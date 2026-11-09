@@ -1,0 +1,2201 @@
+[
+ {
+  "id": "DSEED001",
+  "nationalId": "",
+  "firstName": "محمد",
+  "lastName": "غلامی",
+  "region": "",
+  "organization": "سازمان آتشنشانی و خدمات ایمنی",
+  "unit": "واحد آموزش (اتاق مسئول آموزش و کارشناس آموزش)",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "660012589"
+   }
+  ],
+  "note": "مرکز هزینه: اداره آموزش -سازمان آتش نشانی؛ مسئول: مجید صدیقی"
+ },
+ {
+  "id": "DSEED002",
+  "nationalId": "",
+  "firstName": "مهدی",
+  "lastName": "فراهانی",
+  "region": "",
+  "organization": "سازمان آتشنشانی و خدمات ایمنی",
+  "unit": "واحد آموزش (اتاق مسئول آموزش و کارشناس آموزش)",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "660011380"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "660012586"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "660012914"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "660013066"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "660013069"
+   }
+  ],
+  "note": "مرکز هزینه: اداره آموزش -سازمان آتش نشانی؛ پلاک قدیم: ۰۸۰۲۶۵۱؛ مسئول: مجید صدیقی"
+ },
+ {
+  "id": "DSEED003",
+  "nationalId": "",
+  "firstName": "حمید",
+  "lastName": "راهزانی",
+  "region": "",
+  "organization": "سازمان حمل ونقل،بار ومسافر",
+  "unit": "اتاق406-واحد بار وهوشمند سازی -ساختمان توقفگاه",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560310448"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560310495"
+   },
+   {
+    "item": "LAPTOP DELL",
+    "checked": true,
+    "serial": "",
+    "asset": "560310555"
+   },
+   {
+    "item": "تبلت ایسوس",
+    "checked": true,
+    "serial": "",
+    "asset": "560310567"
+   },
+   {
+    "item": "تبلت ایسوس",
+    "checked": true,
+    "serial": "",
+    "asset": "560310568"
+   },
+   {
+    "item": "تبلت ایسوس",
+    "checked": true,
+    "serial": "",
+    "asset": "560310569"
+   },
+   {
+    "item": "تبلت ایسوس",
+    "checked": true,
+    "serial": "",
+    "asset": "560310570"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560310571"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560310574"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310575"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560310576"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310578"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310783"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310815"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310816"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310817"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310818"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310819"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310820"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310821"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310822"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310823"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310824"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310825"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310826"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "560310828"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560311622"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560311623"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "560311645"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان حمل وبار ومسافر؛ مسئول: اسداله کرمی"
+ },
+ {
+  "id": "DSEED004",
+  "nationalId": "",
+  "firstName": "امین",
+  "lastName": "خسروپور",
+  "region": "",
+  "organization": "سازمان سرمایه گذاری",
+  "unit": "اتاق101-دفترمدیرعامل سازمان سرمایه گذاری",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "860310007"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960011211"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960011212"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960011217"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960310058"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810029"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810030"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160019601"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160019630"
+   },
+   {
+    "item": "لپ تاپ ایسوز",
+    "checked": true,
+    "serial": "",
+    "asset": "160020302"
+   },
+   {
+    "item": "لپ تاپ MSI",
+    "checked": true,
+    "serial": "",
+    "asset": "160310708"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310822"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310823"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310824"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310927"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310932"
+   },
+   {
+    "item": "لپ تاپ دل",
+    "checked": true,
+    "serial": "",
+    "asset": "160310933"
+   },
+   {
+    "item": "لپ تاپ DELL1015",
+    "checked": true,
+    "serial": "",
+    "asset": "160310965"
+   },
+   {
+    "item": "لپ تاپ SONY",
+    "checked": true,
+    "serial": "",
+    "asset": "160310972"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311027"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160311043"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311045"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311047"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311130"
+   },
+   {
+    "item": "لپ تاپ ASUSK451L",
+    "checked": true,
+    "serial": "",
+    "asset": "160311412"
+   },
+   {
+    "item": "لپ تاپ ASUS_N552",
+    "checked": true,
+    "serial": "",
+    "asset": "160311415"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160311417"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311422"
+   },
+   {
+    "item": "لپ تاپ Asus",
+    "checked": true,
+    "serial": "",
+    "asset": "160311456"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311606"
+   },
+   {
+    "item": "لپ تاپ ASUS-8\"-555",
+    "checked": true,
+    "serial": "",
+    "asset": "160311761"
+   },
+   {
+    "item": "تبلت سامسونگ p901",
+    "checked": true,
+    "serial": "",
+    "asset": "160311960"
+   },
+   {
+    "item": "لپ تاپ 510ل",
+    "checked": true,
+    "serial": "",
+    "asset": "160311963"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311969"
+   },
+   {
+    "item": "تبلت تبلت باکلیه متعلقات",
+    "checked": true,
+    "serial": "",
+    "asset": "160312011"
+   },
+   {
+    "item": "لپ تاپ Asus",
+    "checked": true,
+    "serial": "",
+    "asset": "160312016"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312017"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312021"
+   },
+   {
+    "item": "تبلت SAMSUNG_T355_16GB",
+    "checked": true,
+    "serial": "",
+    "asset": "160312154"
+   },
+   {
+    "item": "لپ تاپ بامتعلقات",
+    "checked": true,
+    "serial": "",
+    "asset": "160312295"
+   },
+   {
+    "item": "لپ تاپ ASUS_X555L",
+    "checked": true,
+    "serial": "",
+    "asset": "160312297"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312375"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312380"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312383"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312712"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312902"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160313039"
+   },
+   {
+    "item": "لپ تاپ همراه باکیف",
+    "checked": true,
+    "serial": "",
+    "asset": "160313097"
+   },
+   {
+    "item": "تبلت ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160313105"
+   },
+   {
+    "item": "لپ تاپ ASUS K 556",
+    "checked": true,
+    "serial": "",
+    "asset": "160313218"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313223"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313418"
+   },
+   {
+    "item": "لپ تاپ Asus",
+    "checked": true,
+    "serial": "",
+    "asset": "160313428"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160313788"
+   },
+   {
+    "item": "لپ تاپ Rog Strix",
+    "checked": true,
+    "serial": "",
+    "asset": "160313883"
+   },
+   {
+    "item": "لپ تاپ ایسوز",
+    "checked": true,
+    "serial": "",
+    "asset": "160313886"
+   },
+   {
+    "item": "لپ تاپ بهمراه کیف",
+    "checked": true,
+    "serial": "",
+    "asset": "160313915"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160314127"
+   },
+   {
+    "item": "لپ تاپ ایسوز R565 همراه کیف ومتعلقات",
+    "checked": true,
+    "serial": "",
+    "asset": "160314128"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160314129"
+   },
+   {
+    "item": "لپ تاپ به همراه کیف",
+    "checked": true,
+    "serial": "",
+    "asset": "160314130"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160314564"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160314565"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160314566"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160314571"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160314620"
+   },
+   {
+    "item": "تبلت سرفیس 8pro",
+    "checked": true,
+    "serial": "",
+    "asset": "160314646"
+   },
+   {
+    "item": "تبلت گالکسی S8",
+    "checked": true,
+    "serial": "",
+    "asset": "160314683"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160314684"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160314709"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160314859"
+   },
+   {
+    "item": "تبلت Xvition",
+    "checked": true,
+    "serial": "",
+    "asset": "160315027"
+   },
+   {
+    "item": "تبلت سامسونگ s9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315088"
+   },
+   {
+    "item": "تبلت سامسونگ s9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315089"
+   },
+   {
+    "item": "تبلت سامسونگ s9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315090"
+   },
+   {
+    "item": "تبلت سامسونگ s9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315091"
+   },
+   {
+    "item": "تبلت سامسونگ s9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315093"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160315104"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "160315133"
+   },
+   {
+    "item": "تبلت سامسونگ پلاس S10",
+    "checked": true,
+    "serial": "",
+    "asset": "160315140"
+   },
+   {
+    "item": "تبلت سامسونگ پلاس S10",
+    "checked": true,
+    "serial": "",
+    "asset": "160315141"
+   },
+   {
+    "item": "لپ تاپ ایسوز",
+    "checked": true,
+    "serial": "",
+    "asset": "160315194"
+   },
+   {
+    "item": "لپ تاپ ایسوز",
+    "checked": true,
+    "serial": "",
+    "asset": "160315196"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315261"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315262"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315263"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315264"
+   },
+   {
+    "item": "تبلت ساسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315265"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315266"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315267"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315268"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315269"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315270"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315271"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315272"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315273"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315274"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315275"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315276"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315277"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315278"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315279"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "160315280"
+   },
+   {
+    "item": "تبلت سامسونگ (5جی-11)",
+    "checked": true,
+    "serial": "",
+    "asset": "160315281"
+   },
+   {
+    "item": "تبلت سامسونگ (5جی-11)",
+    "checked": true,
+    "serial": "",
+    "asset": "160315282"
+   },
+   {
+    "item": "تبلت سامسونگ (5جی-11)",
+    "checked": true,
+    "serial": "",
+    "asset": "160315283"
+   },
+   {
+    "item": "تبلت سامسونگ(5 جی-11)",
+    "checked": true,
+    "serial": "",
+    "asset": "160315284"
+   },
+   {
+    "item": "تبلت سامسونگ( 5جی-11)",
+    "checked": true,
+    "serial": "",
+    "asset": "160315285"
+   },
+   {
+    "item": "لپ تاپ Lenovo",
+    "checked": true,
+    "serial": "",
+    "asset": "160315289"
+   },
+   {
+    "item": "لپ تاپ سرفیس Pro9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315314"
+   },
+   {
+    "item": "تبلت S10",
+    "checked": true,
+    "serial": "",
+    "asset": "160315360"
+   },
+   {
+    "item": "تبلت S10",
+    "checked": true,
+    "serial": "",
+    "asset": "160315361"
+   },
+   {
+    "item": "تبلت S10",
+    "checked": true,
+    "serial": "",
+    "asset": "160315362"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315363"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315364"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315365"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315366"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315367"
+   },
+   {
+    "item": "تبلت A9",
+    "checked": true,
+    "serial": "",
+    "asset": "160315368"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160610997"
+   },
+   {
+    "item": "لپ تاپ مدل hp",
+    "checked": true,
+    "serial": "",
+    "asset": "960010036"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960010402"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960310009"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960710013"
+   },
+   {
+    "item": "لپ تاپ ASUS",
+    "checked": true,
+    "serial": "",
+    "asset": "1660310004"
+   },
+   {
+    "item": "لپ تاپ ASUSS)i7)",
+    "checked": true,
+    "serial": "",
+    "asset": "1560310003"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان سرمایه گذاری؛ مسئول: سیدفرامرز مهاجرانی"
+ },
+ {
+  "id": "DSEED005",
+  "nationalId": "",
+  "firstName": "علی",
+  "lastName": "ایزدیار",
+  "region": "",
+  "organization": "سازمان سرمایه گذاری",
+  "unit": "اتاق101-دفترمدیرعامل سازمان سرمایه گذاری",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "860010035"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "360010507"
+   },
+   {
+    "item": "تبلت asus",
+    "checked": true,
+    "serial": "",
+    "asset": "360310011"
+   },
+   {
+    "item": "لپ تاپ سونی",
+    "checked": true,
+    "serial": "",
+    "asset": "360310024"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امور اداری و مالی -سازمان سرمایه گذاری؛ مسئول: سیدفرامرز مهاجرانی"
+ },
+ {
+  "id": "DSEED006",
+  "nationalId": "",
+  "firstName": "رضا قلعه",
+  "lastName": "ئی",
+  "region": "",
+  "organization": "سازمان سیما ،منظر و فضای سبز شهری",
+  "unit": "اتاق شماره 19(اداره فنی و اجرائی)سیما ومنظر",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "360010505"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "360010506"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "360010765"
+   },
+   {
+    "item": "لپ تاپ Lenovo",
+    "checked": true,
+    "serial": "",
+    "asset": "360310007"
+   },
+   {
+    "item": "لپ تاپ مدل acer",
+    "checked": true,
+    "serial": "",
+    "asset": "360310278"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "360310381"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "360310382"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان سیما ومنظر شهری؛ مسئول: شهاب بوالحسنی"
+ },
+ {
+  "id": "DSEED007",
+  "nationalId": "",
+  "firstName": "محمدرضا",
+  "lastName": "قدبیگی",
+  "region": "",
+  "organization": "سازمان سیما ،منظر و فضای سبز شهری",
+  "unit": "سازمان سیما ومنظر شهری",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "تبلت واحد روابط عمومی",
+    "checked": true,
+    "serial": "",
+    "asset": "360310008"
+   },
+   {
+    "item": "تبلت واحد روابط عمومی",
+    "checked": true,
+    "serial": "",
+    "asset": "360310009"
+   },
+   {
+    "item": "تبلت asus",
+    "checked": true,
+    "serial": "",
+    "asset": "360310010"
+   },
+   {
+    "item": "لپ تاب سونی مدل 160 NR",
+    "checked": true,
+    "serial": "",
+    "asset": "360310111"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امور اداری و مالی -سازمان سیما ومنظر شهری؛ مسئول: محمدرضا قدبیگی"
+ },
+ {
+  "id": "DSEED008",
+  "nationalId": "",
+  "firstName": "ارسلان",
+  "lastName": "علیپور",
+  "region": "",
+  "organization": "سازمان عمران وبازآفرینی فضاهای شهری",
+  "unit": "سازمان عمران وبازآفرینی فضاهای شهری",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ مارک دل",
+    "checked": true,
+    "serial": "",
+    "asset": "260310000"
+   },
+   {
+    "item": "لپ تاپ SONY",
+    "checked": true,
+    "serial": "",
+    "asset": "260310008"
+   },
+   {
+    "item": "لپ تاپ DELLمدل1310",
+    "checked": true,
+    "serial": "",
+    "asset": "260310009"
+   },
+   {
+    "item": "لپ تاپ DELLمدل1310",
+    "checked": true,
+    "serial": "",
+    "asset": "260310010"
+   },
+   {
+    "item": "لپ تاپ DELLمدل1310",
+    "checked": true,
+    "serial": "",
+    "asset": "260310012"
+   },
+   {
+    "item": "لپ تاپ مدل دل",
+    "checked": true,
+    "serial": "",
+    "asset": "260310119"
+   },
+   {
+    "item": "لپ تاپ مدلDELL",
+    "checked": true,
+    "serial": "",
+    "asset": "260310149"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "260310213"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان عمران وبازآفرینی؛ مسئول: ارسلان علیپور"
+ },
+ {
+  "id": "DSEED009",
+  "nationalId": "",
+  "firstName": "محسن",
+  "lastName": "عبدی",
+  "region": "",
+  "organization": "سازمان عمران وبازآفرینی فضاهای شهری",
+  "unit": "مجموعه دره گردو -سازمان سیما ومنظر شهری",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "260010635"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "260010636"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "260010640"
+   },
+   {
+    "item": "تبلت سرفیس 8pro",
+    "checked": true,
+    "serial": "",
+    "asset": "260010676"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "260010882"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "260010884"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امور اداری و مالی -سازمان عمران وبازآفرینی؛ مسئول: پژمان قنات"
+ },
+ {
+  "id": "DSEED010",
+  "nationalId": "",
+  "firstName": "تقی",
+  "lastName": "امیدی",
+  "region": "",
+  "organization": "سازمان فرهنگی و ورزشی",
+  "unit": "واحد اجتماعی سازمان",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "971310001"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310551"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310552"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310553"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160310673"
+   },
+   {
+    "item": "لپ تاپ اسنو535",
+    "checked": true,
+    "serial": "",
+    "asset": "160310687"
+   },
+   {
+    "item": "لپ تاپ ACER",
+    "checked": true,
+    "serial": "",
+    "asset": "160310820"
+   },
+   {
+    "item": "لپ تاپ ASUSNB1T-2G K555LN",
+    "checked": true,
+    "serial": "",
+    "asset": "160310964"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160311044"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311196"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311423"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311424"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311435"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311444"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311445"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311446"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311447"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311448"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311449"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311450"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311451"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311452"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311453"
+   },
+   {
+    "item": "تبلت سامسونگ 8 اینچ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311643"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311665"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311726"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311766"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311802"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311830"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311907"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311917"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160311918"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312152"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312161"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312305"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312330"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312381"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312384"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312387"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312639"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312717"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312718"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312839"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312840"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312841"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312842"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312843"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312844"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312845"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312846"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312847"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160312848"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "160312941"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313419"
+   },
+   {
+    "item": "لپ تاپ توشیبا",
+    "checked": true,
+    "serial": "",
+    "asset": "160313444"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313445"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313737"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313738"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313739"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313740"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313741"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313742"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313743"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313744"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313745"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "160313746"
+   }
+  ],
+  "note": "مرکز هزینه: معاونت امور فرهنگی و اجتماعی-سازمان فرهنگی و ورزشی؛ پلاک قدیم: ۶۳۶؛ مسئول: مهدی صالحی نظام آبادی"
+ },
+ {
+  "id": "DSEED011",
+  "nationalId": "",
+  "firstName": "محسن کی",
+  "lastName": "احمدی",
+  "region": "",
+  "organization": "سازمان فرهنگی و ورزشی",
+  "unit": "اتاق 9 - انبار و اموال سازمان فرهنگی",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ سونی مدلsb",
+    "checked": true,
+    "serial": "",
+    "asset": "960010150"
+   },
+   {
+    "item": "تبلت مدل. tabe-a",
+    "checked": true,
+    "serial": "",
+    "asset": "960010172"
+   },
+   {
+    "item": "لپ تاپ acer مدل.5750g",
+    "checked": true,
+    "serial": "",
+    "asset": "960010182"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960010524"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960010525"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960010751"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960710084"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810004"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810005"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امور اداری و مالی -سازمان فرهنگی و ورزشی؛ پلاک قدیم: ۵۴۴؛ مسئول: مهدی یاراحمدی"
+ },
+ {
+  "id": "DSEED012",
+  "nationalId": "",
+  "firstName": "مهدی",
+  "lastName": "یاراحمدی",
+  "region": "",
+  "organization": "سازمان فرهنگی و ورزشی",
+  "unit": "اتاق 20- اداره حراست سازمان فرهنگی",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960310026"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960710097"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "960710108"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810013"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "960810028"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان فرهنگی و ورزشی؛ پلاک قدیم: ۹۵۱؛ مسئول: سید ابراهیم قائم مقامی فرد"
+ },
+ {
+  "id": "DSEED013",
+  "nationalId": "",
+  "firstName": "آتبین",
+  "lastName": "امیری",
+  "region": "",
+  "organization": "سازمان فناوری اطلاعات وارتباطات",
+  "unit": "سازمان فناوری اطلاعات وارتباطات",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ acer",
+    "checked": true,
+    "serial": "",
+    "asset": "760310009"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310157"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310325"
+   }
+  ],
+  "note": "مرکز هزینه: اداره سخت افزار، شبکه وامنیت-سازمان فناوری واطلاعات؛ مسئول: سعید کارخانهء"
+ },
+ {
+  "id": "DSEED014",
+  "nationalId": "",
+  "firstName": "افشین مهدوی",
+  "lastName": "هزاوه",
+  "region": "",
+  "organization": "سازمان فناوری اطلاعات وارتباطات",
+  "unit": "ساختمان فاوا جدید -فردین پور",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760310494"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760810013"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امورمالی-سازمان فناوری واطلاعات؛ مسئول: سمانه اکبری"
+ },
+ {
+  "id": "DSEED015",
+  "nationalId": "",
+  "firstName": "حسین",
+  "lastName": "ملکی",
+  "region": "",
+  "organization": "سازمان فناوری اطلاعات وارتباطات",
+  "unit": "اتاق322 مدیر بازرسی شهرداری مرکز",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310049"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310158"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310336"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310356"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760310393"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310422"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310423"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760310460"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760810014"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760810016"
+   }
+  ],
+  "note": "مرکز هزینه: اداره سخت افزار، شبکه وامنیت-سازمان فناوری واطلاعات؛ مسئول: علی طهماسبی"
+ },
+ {
+  "id": "DSEED016",
+  "nationalId": "",
+  "firstName": "سید فرزین موسوی",
+  "lastName": "تبارکانی",
+  "region": "",
+  "organization": "سازمان فناوری اطلاعات وارتباطات",
+  "unit": "اتاق 406 معاون برنامه ریزی شهرداری مرکز",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310050"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310504"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760310506"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310518"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310523"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310528"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310594"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "760810015"
+   }
+  ],
+  "note": "مرکز هزینه: امور شهر هوشمند-سازمان فناوری واطلاعات؛ مسئول: حسین آشناور"
+ },
+ {
+  "id": "DSEED017",
+  "nationalId": "",
+  "firstName": "وحید",
+  "lastName": "شمس",
+  "region": "",
+  "organization": "سازمان فناوری اطلاعات وارتباطات",
+  "unit": "- اتاق کارشناسان سازمان مدیریت و مهندسی شبکه حمل و نقل",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاب مدل lenovo ip330",
+    "checked": true,
+    "serial": "",
+    "asset": "260310212"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310503"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310515"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "760310517"
+   }
+  ],
+  "note": "مرکز هزینه: اداره نظارت و کنترل-سازمان عمران وبازآفرینی؛ مسئول: جواد بختیاری"
+ },
+ {
+  "id": "DSEED018",
+  "nationalId": "",
+  "firstName": "مجتبی",
+  "lastName": "ابراهیمی",
+  "region": "",
+  "organization": "سازمان مدیریت آرامستانها",
+  "unit": "اتاق شماره 111-روابط عمومی- آرامستان",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاب",
+    "checked": true,
+    "serial": "",
+    "asset": "1060011309"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "1060011634"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "1060810005"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان مدیریت آرامستانها؛ پلاک قدیم: ۲۶۲؛ مسئول: داود حمیدی فرد"
+ },
+ {
+  "id": "DSEED019",
+  "nationalId": "",
+  "firstName": "مسعود ناصحی",
+  "lastName": "پویا",
+  "region": "",
+  "organization": "سازمان مدیریت آرامستانها",
+  "unit": "اتاق شماره 101-دفتر مدیر عامل آرامستان",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "تبلت دوربین دار",
+    "checked": true,
+    "serial": "",
+    "asset": "1060011354"
+   },
+   {
+    "item": "تبلت ای سوز 170",
+    "checked": true,
+    "serial": "",
+    "asset": "1060011467"
+   },
+   {
+    "item": "تبلت ای سوز 380",
+    "checked": true,
+    "serial": "",
+    "asset": "1060011468"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان مدیریت آرامستانها؛ پلاک قدیم: ۷۶۹؛ مسئول: محمود چراغی"
+ },
+ {
+  "id": "DSEED020",
+  "nationalId": "",
+  "firstName": "جمال الدین",
+  "lastName": "مظاهری",
+  "region": "",
+  "organization": "سازمان مدیریت پسماند",
+  "unit": "اتاق 17 - روابط عمومی پسماند",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ(نوت بوک)",
+    "checked": true,
+    "serial": "",
+    "asset": "460010214"
+   },
+   {
+    "item": "لپ تاب",
+    "checked": true,
+    "serial": "",
+    "asset": "460010361"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460010402"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "460310048"
+   },
+   {
+    "item": "لپ تاپ",
+    "checked": true,
+    "serial": "",
+    "asset": "460310049"
+   },
+   {
+    "item": "تبلت سرفیس 9pro",
+    "checked": true,
+    "serial": "",
+    "asset": "460310051"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810001"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810003"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810004"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810005"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810006"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810007"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810008"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810009"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810010"
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "",
+    "asset": "460810011"
+   },
+   {
+    "item": "تبلت سامسونگ",
+    "checked": true,
+    "serial": "",
+    "asset": "460810012"
+   }
+  ],
+  "note": "مرکز هزینه: حوزه ریاست -سازمان مدیریت پسماند؛ پلاک قدیم: ۳۴۹؛ مسئول: رسول بابائی"
+ },
+ {
+  "id": "DSEED021",
+  "nationalId": "",
+  "firstName": "مهرداد",
+  "lastName": "فدوی",
+  "region": "",
+  "organization": "شهرداری منطقه سه",
+  "unit": "اتاق 319 مسئول دفتر شهردار منطقه 3",
+  "date": "2026-11-09",
+  "items": [
+   {
+    "item": "لپ تاپ سورفیس",
+    "checked": true,
+    "serial": "",
+    "asset": "1460310000"
+   }
+  ],
+  "note": "مرکز هزینه: اداره امور اداری، مالی و درآمد-منطقه ۳-شهرداری اراک؛ مسئول: علی حبیبی"
+ }
+]
