@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+
+      - name: Install Electron system dependencies
+        run: >
+          sudo apt-get update &&
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0
+          libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1
+          libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Decode fonts (stored as .b64; snapshot push rejects binary)
+        run: |
+          base64 -d fonts/Samim.ttf.b64 > fonts/Samim.ttf
+          base64 -d fonts/Samim-Bold.ttf.b64 > fonts/Samim-Bold.ttf
+
+      - name: Build HTML and verify byte-identical output
+        run: |
+          python3 build.py
+          test -f "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html"
+          md5sum "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html" | awk '{print $1}' | diff - built-md5.txt
+          if grep -q "__KB_DATA__\|__LESSONS_DATA__\|__BOOK_DATA__\|__QUIZ_DATA__\|__DELIVERIES_DATA__\|__FONT_REG__\|__FONT_BOLD__" "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html"; then
+            echo "FAIL: placeholder left in built HTML" >&2
+            exit 1
+          fi
+
+      - name: node --check both script blocks
+        run: |
+          python3 tools/extract_scripts.py template-v3.html /tmp/kb-scripts
+          node --check /tmp/kb-scripts/script-block-1.js
+          node --check /tmp/kb-scripts/script-block-2.js
+
+      - name: Go build + gofmt
+        working-directory: server
+        run: |
+          go build -o /tmp/kb-server-test main.go
+          test -z "$(gofmt -l .)"
+
+      - name: Electron smoke test (xvfb)
+        working-directory: electron
+        run: |
+          npm ci
+          cp "../built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html" index.html
+          xvfb-run -a npx electron ci-smoke.js --no-sandbox
