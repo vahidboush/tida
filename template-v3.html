@@ -652,6 +652,23 @@ dialog { border-radius: 18px; }
 .book-search-box .search-row input[type=search] { font-size: 19px; padding: 10px 14px; }
 .book-search-box .box-body { padding: 12px 14px; }
 @media print { .book-cover { background: #fff !important; color: #000; border: 2px solid #000; box-shadow: none; } .book-cover .bc-rule { background: #000; } .book-view-toggle, .book-search-box { display: none !important; } }
+/*DRAWER-v1 (BENEFICIARY-v2 layout): فهرست اول، فرم در کشوی کناری*/
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: clamp(8px, 1.6vh, 15px); }
+.view-head h2 { font-size: 22px; margin: 0; }
+.ok-msg { background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; border-radius: var(--radius); padding: 8px 12px; margin-bottom: 10px; cursor: pointer; }
+[data-theme="dark"] .ok-msg { background: #1e3a24; color: #a8e6b8; border-color: #2f5c3a; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 140; }
+.drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(560px, 94vw); background: var(--card); color: var(--ink); z-index: 150; display: flex; flex-direction: column; box-shadow: 0 0 24px rgba(0,0,0,.35); transform: translateX(-105%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+.drawer.open { transform: translateX(0); visibility: visible; transition: transform .25s ease, visibility 0s; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.drawer-head h3 { margin: 0; font-size: 20px; }
+.drawer-head-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.drawer-close { font-family: inherit; font-size: 22px; line-height: 1; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; flex: none; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+.drawer-body .form-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .drawer-body .form-grid { grid-template-columns: 1fr; } }
+.drawer-foot { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); flex: none; background: var(--card); }
+.drawer-foot .btn { flex: 1; }
 </style>
 
 </head>
@@ -709,10 +726,6 @@ dialog { border-radius: 18px; }
       </div>
     </div>
     <div class="row2">
-      <div class="box box-success">
-        <div class="box-header"><h3 class="box-title">💡 راه‌حل روز</h3></div>
-        <div class="box-body" id="dailyBox"></div>
-      </div>
       <div class="box box-warning">
         <div class="box-header"><h3 class="box-title">📈 پربازدیدترین راه‌حل‌ها</h3></div>
         <div class="box-body" id="topBox"></div>
@@ -771,33 +784,26 @@ dialog { border-radius: 18px; }
   </section>
 
   <section class="view" id="view-delivery">
-    <div class="box box-primary">
-      <div class="box-header"><h3 class="box-title">📦 ثبت تحویل تازه</h3><button class="help-btn" data-help="delivForm" title="راهنما">؟</button></div>
-      <div class="box-body">
-      <div id="delivErr" class="err"></div>
-      <div class="form-grid">
-        <label>نام <span class="req">*</span><input id="dFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>نام خانوادگی <span class="req">*</span><input id="dLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>کد ملی کارمند (۱۰ رقم) <span class="req">*</span><input id="dNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>منطقه<input id="dRegion" placeholder="منطقه (اختیاری)"></label>
-        <label>سازمان<input id="dOrg" placeholder="سازمان (اختیاری)"></label>
-        <label>واحد<select id="dUnit"></select></label>
-        <label>تاریخ شمسی<input id="dDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
-      </div>
-      <div id="delivItems"></div>
-      <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="dNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
-      <div class="actions"><button class="btn accent" id="delivSaveBtn">ثبت تحویل</button></div>
-      </div>
+    <div class="view-head">
+      <h2>📦 تحویل تجهیزات</h2>
+      <button class="btn accent" id="delivAddBtn">＋ ثبت تحویل تازه</button>
     </div>
     <div class="box box-primary">
       <div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div>
       <div class="box-body">
-    <div class="toolbar"><input type="search" id="delivQ" placeholder="جست‌وجو: نام، کد ملی، سریال، اموال…">
+    <div class="toolbar"><input type="search" id="delivQ" placeholder="جست‌وجو: نام، بهره‌بردار، کد ملی، سریال، اموال…">
       <select id="delivTypeSel" title="فیلتر بر اساس نوع تجهیز"></select>
       <button class="btn" id="delivTypeClearBtn" style="display:none">✕ پاک‌کردن فیلتر</button>
       <div class="chips" id="delivTypeChips"></div>
     </div>
     <div class="deliv-type-info" id="delivTypeInfo" style="display:none"></div>
+      </div>
+    </div>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">👥 افرادی که الان تجهیزات دارن</h3></div>
+      <div class="box-body">
+    <div id="delivMsg" class="ok-msg" style="display:none" title="برای بستن کلیک کن"></div>
+    <div id="delivList"></div>
       </div>
     </div>
     <div class="box box-primary">
@@ -809,38 +815,17 @@ dialog { border-radius: 18px; }
       <button class="btn" id="delivImportBtn">📥 ایمپورت</button>
       <input type="file" id="delivImportFile" accept=".xlsx,.csv" hidden>
     </div>
-    <p class="hint">ایمپورت لیست دارایی: فایل اکسل (.xlsx) یا CSV با همان ستون‌های خروجی (ردیف، نام، نام خانوادگی، کد ملی، منطقه، سازمان، واحد، تاریخ تحویل، گروه، قلم، شماره سریال، شماره اموال، توضیحات). تاریخ شمسی (۱۴۰۵/۰۸/۱۷) یا میلادی (2026-11-08) پذیرفته می‌شود؛ ستون «ردیف» نادیده گرفته می‌شود. ردیف تکراری (سریال موجود) رد می‌شود و چیزی بازنویسی نمی‌شود. فایل نمونه: «قالب ایمپورت دارایی.xlsx».</p>
-    <p class="hint"><b>ایمپورت لیست دارایی (لپ‌تاپ و تبلت):</b> علاوه بر قالب بالا، فایل اموال شهرداری را هم مستقیم می‌توانید وارد کنید؛ ستون‌ها: شعبه، شماره پلاک، شماره پلاک قدیم، عنوان، مرکز هزینه، محل استقرار، جمع دار، مسئول، نام استفاده کننده، کد ملی، علت استفاده. عنوان → قلم، شماره پلاک → شماره اموال، جمع دار (یا نام استفاده کننده) → گیرنده، شعبه → سازمان، محل استقرار → واحد، مرکز هزینه/پلاک قدیم/مسئول/علت استفاده → توضیحات. کد ملی خالی اشکالی ندارد. ردیف‌های یک جمع دار در یک رکورد جمع می‌شوند و تاریخ تحویل، تاریخ امروز است. شماره اموال تکراری رد می‌شود. لیست لپ‌تاپ و تبلت شهرداری (۳۲۱ قلم، ۲۱ جمع دار) از پیش در بخش تجهیزات هست و نیازی به ایمپورت آن نیست.</p>
+    <p class="hint">ایمپورت لیست دارایی: فایل اکسل (.xlsx) یا CSV با همان ستون‌های خروجی (ردیف، نام، نام خانوادگی، بهره‌بردار، کد ملی، منطقه، سازمان، واحد، تاریخ تحویل، گروه، قلم، شماره سریال، شماره اموال، توضیحات). تاریخ شمسی (۱۴۰۵/۰۸/۱۷) یا میلادی (2026-11-08) پذیرفته می‌شود؛ ستون «ردیف» نادیده گرفته می‌شود. ردیف تکراری (سریال موجود) رد می‌شود و چیزی بازنویسی نمی‌شود. فایل نمونه: «قالب ایمپورت دارایی.xlsx».</p>
+    <p class="hint"><b>ایمپورت لیست دارایی (لپ‌تاپ و تبلت):</b> علاوه بر قالب بالا، فایل اموال شهرداری را هم مستقیم می‌توانید وارد کنید؛ ستون‌ها: شعبه، شماره پلاک، شماره پلاک قدیم، عنوان، مرکز هزینه، محل استقرار، جمع دار، مسئول، نام استفاده کننده، کد ملی، علت استفاده. عنوان → قلم، شماره پلاک → شماره اموال، جمع دار (یا نام استفاده کننده) → گیرنده، نام استفاده کننده → بهره‌بردار، شعبه → سازمان، محل استقرار → واحد، مرکز هزینه/پلاک قدیم/مسئول/علت استفاده → توضیحات. کد ملی خالی اشکالی ندارد. ردیف‌های یک جمع دار در یک رکورد جمع می‌شوند و تاریخ تحویل، تاریخ امروز است. شماره اموال تکراری رد می‌شود. لیست لپ‌تاپ و تبلت شهرداری (۳۲۱ قلم، ۲۱ جمع دار) از پیش در بخش تجهیزات هست و نیازی به ایمپورت آن نیست.</p>
     <div id="delivImportResult"></div>
-      </div>
-    </div>
-    <div class="box box-primary">
-      <div class="box-header"><h3 class="box-title">👥 افرادی که الان تجهیزات دارن</h3></div>
-      <div class="box-body">
-    <div id="delivList"></div>
       </div>
     </div>
   </section>
 
   <section class="view" id="view-users">
-    <div class="box box-primary">
-      <div class="box-header"><h3 class="box-title">👤 کاربر تازه</h3><button class="help-btn" data-help="userForm" title="راهنما">؟</button></div>
-      <div class="box-body">
-      <div id="userErr" class="err"></div>
-      <div class="form-grid">
-        <label>نام <span class="req">*</span><input id="uFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>نام خانوادگی <span class="req">*</span><input id="uLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>کد ملی (۱۰ رقم) <span class="req">*</span><input id="uNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
-        <label>واحد<select id="uUnit"></select></label>
-        <label>وضعیت<select id="uStatus"></select></label>
-        <label id="uReturnWrap" style="display:none">تاریخ بازگشت (شمسی)<input id="uReturnDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
-      </div>
-      <h3 class="sec" style="font-size:19px">دسترسی‌ها <span class="meta" id="uAccessCount"></span> <button class="help-btn" data-help="accessCatalog" title="راهنما">؟</button></h3>
-      <div id="userAccesses"></div>
-      <p class="hint">هر کاربر ۱۷ دسترسی کتاب (یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون اداری، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش، راهکاران) را دارد؛ تیک یعنی «این دسترسی را دارد» و جلوی هر دسترسی می‌شود توضیح نوشت. وضعیت‌ها: در حال کار، بازنشسته، مرخصی بلندمدت، مأموریت، تعلیق از خدمت. در مأموریت بعضی دسترسی‌ها همچنان می‌مانند؛ در مرخصی بلندمدت تعلیق می‌شوند. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>
-      <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="uNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
-      <div class="actions"><button class="btn accent" id="userSaveBtn">ثبت کاربر</button><button class="btn ghost" id="userCancelBtn" style="display:none">✕ انصراف از ویرایش</button></div>
-      </div>
+    <div class="view-head">
+      <h2>👤 دسترسی کاربران</h2>
+      <button class="btn accent" id="userAddBtn">＋ کاربر تازه</button>
     </div>
     <div class="box box-primary">
       <div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر وضعیت</h3></div>
@@ -853,18 +838,19 @@ dialog { border-radius: 18px; }
       </div>
     </div>
     <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">👥 کاربران ثبت‌شده</h3></div>
+      <div class="box-body">
+    <div id="userMsg" class="ok-msg" style="display:none" title="برای بستن کلیک کن"></div>
+    <div id="userList"></div>
+      </div>
+    </div>
+    <div class="box box-primary">
       <div class="box-header"><h3 class="box-title">📤 خروجی</h3></div>
       <div class="box-body">
     <div class="toolbar">
       <button class="btn" id="userXlsxBtn">📊 خروجی اکسل</button>
       <button class="btn" id="userCsvBtn">📄 خروجی CSV</button>
     </div>
-      </div>
-    </div>
-    <div class="box box-primary">
-      <div class="box-header"><h3 class="box-title">👥 کاربران ثبت‌شده</h3></div>
-      <div class="box-body">
-    <div id="userList"></div>
       </div>
     </div>
   </section>
@@ -1033,6 +1019,64 @@ dialog { border-radius: 18px; }
 <div id="lightbox"><button id="lbClose" type="button" title="بستن">×</button><img id="lbImg" alt=""></div>
 <div id="toast"></div>
 
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="delivDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="delivDrawerTitle">
+  <div class="drawer-head">
+    <h3 id="delivDrawerTitle">📦 ثبت تحویل تازه</h3>
+    <div class="drawer-head-actions">
+      <button class="help-btn" data-help="delivForm" title="راهنما">؟</button>
+      <button class="drawer-close" id="delivDrawerClose" type="button" title="بستن">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+      <div id="delivErr" class="err"></div>
+      <div class="form-grid">
+        <label>نام <span class="req">*</span><input id="dFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>نام خانوادگی <span class="req">*</span><input id="dLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>کد ملی کارمند (۱۰ رقم) <span class="req">*</span><input id="dNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>منطقه<input id="dRegion" placeholder="منطقه (اختیاری)"></label>
+        <label>سازمان<input id="dOrg" placeholder="سازمان (اختیاری)"></label>
+        <label>واحد<select id="dUnit"></select></label>
+        <label>تاریخ شمسی<input id="dDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
+        <label>بهره‌بردار / استفاده‌کننده<input id="dBeneficiary" placeholder="نام بهره‌بردار (اختیاری)"></label>
+      </div>
+      <div id="delivItems"></div>
+      <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="dNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn accent" id="delivSaveBtn">ثبت تحویل</button>
+    <button class="btn ghost" id="delivDrawerCancel" type="button">انصراف</button>
+  </div>
+</aside>
+<aside id="userDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="userDrawerTitle">
+  <div class="drawer-head">
+    <h3 id="userDrawerTitle">👤 کاربر تازه</h3>
+    <div class="drawer-head-actions">
+      <button class="help-btn" data-help="userForm" title="راهنما">؟</button>
+      <button class="drawer-close" id="userDrawerClose" type="button" title="بستن">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+      <div id="userErr" class="err"></div>
+      <div class="form-grid">
+        <label>نام <span class="req">*</span><input id="uFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>نام خانوادگی <span class="req">*</span><input id="uLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>کد ملی (۱۰ رقم) <span class="req">*</span><input id="uNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>واحد<select id="uUnit"></select></label>
+        <label>وضعیت<select id="uStatus"></select></label>
+        <label id="uReturnWrap" style="display:none">تاریخ بازگشت (شمسی)<input id="uReturnDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
+      </div>
+      <h3 class="sec" style="font-size:19px">دسترسی‌ها <span class="meta" id="uAccessCount"></span> <button class="help-btn" data-help="accessCatalog" title="راهنما">؟</button></h3>
+      <div id="userAccesses"></div>
+      <p class="hint">هر کاربر ۱۷ دسترسی کتاب (یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون اداری، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش، راهکاران) را دارد؛ تیک یعنی «این دسترسی را دارد» و جلوی هر دسترسی می‌شود توضیح نوشت. وضعیت‌ها: در حال کار، بازنشسته، مرخصی بلندمدت، مأموریت، تعلیق از خدمت. در مأموریت بعضی دسترسی‌ها همچنان می‌مانند؛ در مرخصی بلندمدت تعلیق می‌شوند. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>
+      <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="uNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn accent" id="userSaveBtn">ثبت کاربر</button>
+    <button class="btn ghost" id="userCancelBtn">انصراف</button>
+  </div>
+</aside>
+
 <script>
 const BASE = __KB_DATA__;
 const LESSONS_BASE = __LESSONS_DATA__;
@@ -1133,11 +1177,6 @@ function formatElapsed(sec) {
 function formatClock(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
   return faNum(Math.floor(sec / 60)) + ':' + faNum(String(sec % 60).padStart(2, '0'));
-}
-function solutionOfDay(list, d) {
-  const start = new Date(d.getFullYear(), 0, 0);
-  const doy = Math.floor((d - start) / 86400000);
-  return list[doy % list.length];
 }
 function buildTicketText(e, doneIdx, elapsedSec) {
   const steps = entrySteps(e);
@@ -1388,7 +1427,7 @@ function toast(msg) {
   Wired by delegation on [data-help], so buttons inside dynamically
   rendered content (quiz intro, book) work without per-render wiring. */
 const HELP_TEXTS = {
-  delivForm: ['📦 ثبت تحویل تازه', '<p>اینجا تحویل تجهیزات به کارمند ثبت می‌شود. نام، نام خانوادگی و کد ملی (۱۰ رقم) اجباری‌اند؛ واحد از «من کجام» پر می‌شود.</p><p>بعد اقلام را تیک بزن، شماره سریال و شماره اموال را بنویس و «ثبت تحویل» را بزن. تحویل ثبت‌شده پایین همین صفحه می‌آید و صورت‌جلسه‌اش قابل چاپ است.</p>'],
+  delivForm: ['📦 ثبت تحویل تازه', '<p>اینجا تحویل تجهیزات به کارمند ثبت می‌شود. نام، نام خانوادگی و کد ملی (۱۰ رقم) اجباری‌اند؛ واحد از «من کجام» پر می‌شود. بهره‌بردار (اختیاری) نام کسی است که واقعاً از تجهیز استفاده می‌کند؛ اگر خالی بماند، در جدول «—» نشان داده می‌شود.</p><p>بعد اقلام را تیک بزن، شماره سریال و شماره اموال را بنویس و «ثبت تحویل» را بزن. تحویل ثبت‌شده پایین همین صفحه می‌آید و صورت‌جلسه‌اش قابل چاپ است.</p>'],
   delivImport: ['📤 خروجی و ایمپورت', '<p>«خروجی اکسل/CSV» فهرست تحویل‌ها را می‌دهد؛ اگر قلمی فیلتر کرده باشی، فقط همان قلم‌ها در خروجی می‌آیند.</p><p>با «ایمپورت» می‌توانی فایل اکسل یا CSV با همان ستون‌های خروجی — یا فایل لیست اموال شهرداری — را وارد کنی. ردیف تکراری (سریال یا شماره اموال موجود) رد می‌شود و چیزی بازنویسی نمی‌شود.</p>'],
   userForm: ['👤 کاربر تازه', '<p>کاربر تازه را با نام، نام خانوادگی و کد ملی (۱۰ رقم) ثبت کن. واحد و وضعیت را انتخاب کن؛ برای مرخصی بلندمدت و مأموریت، تاریخ بازگشت هم پرسیده می‌شود.</p><p>بعد از ثبت، کاربر در فهرست پایین می‌آید و می‌توانی دسترسی‌هایش را ویرایش کنی.</p>'],
   accessCatalog: ['🔑 کاتالوگ دسترسی‌ها', '<p>هر کاربر ۱۷ دسترسی کتاب را دارد: یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش و راهکاران.</p><p>تیک یعنی «این دسترسی را دارد»؛ جلوی هر دسترسی می‌شود توضیح نوشت. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>'],
@@ -1493,7 +1532,7 @@ document.getElementById('sidebarToggle').onclick = () => {
   if (window.innerWidth <= 768) document.body.classList.toggle('sidebar-open');
   else document.body.classList.toggle('sidebar-collapse');
 };
-document.getElementById('gotoDelivBtn').onclick = () => showView('delivery');
+document.getElementById('gotoDelivBtn').onclick = () => { const q = document.getElementById('delivQ'); if (q) q.value = ''; showView('delivery'); }; /*BENEFICIARY-v2: always unfiltered*/
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   const v = t.dataset.view;
   if (v === 'diag') { diag = { path: null, node: null, stack: [], qIndex: 0, result: null }; }
@@ -1510,6 +1549,13 @@ function miniCard(e, extra) {
 }
 function catLabel(cat) {
   return { 'سخت‌افزار': 'label-hw', 'نرم‌افزار': 'label-sw', 'شبکه': 'label-net', 'سامانه‌های شهرداری': 'label-sys', 'امنیت': 'label-sec' }[cat] || 'label-gray';
+}
+function openDeliveryFromDashboard(id) { /*BENEFICIARY-v2: dashboard drill-down — that person's list + details*/
+  const r = deliveries.find(x => x.id === id);
+  const q = document.getElementById('delivQ');
+  if (r && q) { q.value = delivFullName(r); q.dispatchEvent(new Event('input', { bubbles: true })); }
+  showView('delivery');
+  if (r) { const row = document.querySelector(`.deliv-row[data-deliv="${id}"]`); if (row) row.click(); }
 }
 function renderHome() {
   const totalVisits = Object.values(stats).reduce((a, b) => a + (typeof b === 'number' ? b : 0), 0);
@@ -1531,9 +1577,6 @@ function renderHome() {
   document.getElementById('statRow').innerHTML = statDefs.map(s =>
     `<div class="small-box ${s.bg}" data-go="${s.go}"><div class="inner"><div class="num">${faNum(s.n)}</div><div class="lbl">${s.l}</div></div><div class="icon">${s.ic}</div><span class="more">اطلاعات بیشتر ←</span></div>`).join('');
   document.querySelectorAll('#statRow .small-box').forEach(el => el.onclick = () => showView(el.dataset.go));
-  const daily = solutionOfDay(entries, new Date());
-  document.getElementById('dailyBox').innerHTML = miniCard(daily, '⭐ ');
-  document.querySelectorAll('#dailyBox .mini').forEach(el => el.onclick = () => openSolution(el.dataset.open));
   const top = entries
     .map(e => ({ e, c: stats[e.code] || 0 }))
     .filter(x => x.c > 0)
@@ -1547,9 +1590,9 @@ function renderHome() {
   const recent = deliveries.slice(0, 5);
   document.getElementById('recentDelivBox').innerHTML = recent.length
     ? `<table class="table table-hover"><thead><tr><th>نام و نام خانوادگی</th><th>کد ملی</th><th>تاریخ</th><th>واحد</th><th>اقلام</th></tr></thead><tbody>${recent.map(r =>
-      `<tr data-delivgo="1"><td>${esc(delivFullName(r))}</td><td>${esc(r.nationalId)}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td><td>${faNum(r.items.filter(i => i.checked).length)} قلم</td></tr>`).join('')}</tbody></table>`
+      `<tr data-delivgo="${r.id}"><td>${esc(delivFullName(r))}</td><td>${esc(r.nationalId)}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td><td>${faNum(r.items.filter(i => i.checked).length)} قلم</td></tr>`).join('')}</tbody></table>`
     : '<p class="meta">📦 هنوز تحویلی ثبت نشده است — اولین تحویل را از بخش تحویل تجهیزات ثبت کن.</p>'; /*SOFT-SKIN-v1*/
-  document.querySelectorAll('#recentDelivBox tr[data-delivgo]').forEach(tr => tr.onclick = () => showView('delivery'));
+  document.querySelectorAll('#recentDelivBox tr[data-delivgo]').forEach(tr => tr.onclick = () => openDeliveryFromDashboard(tr.dataset.delivgo));
   document.getElementById('footStats').textContent = faNum(entries.length) + ' پرسش • ' + faNum(lessons.length) + ' آموزش • ' + faNum(deliveries.length) + ' تحویل • ' + faNum(users.length) + ' کاربر'; /*USER-ACCESS-v1*/
 }
 function homeSearch() {
@@ -2296,6 +2339,7 @@ function normalizeDelivery(d) {
   d.region = d.region || '';
   d.organization = d.organization || '';
   d.unit = d.unit || '';
+  d.beneficiary = d.beneficiary || '';
   if (!Array.isArray(d.items)) d.items = [];
   return d;
 }
@@ -2307,7 +2351,7 @@ function delivFullName(d) {
 /*PURE2-END*/
 
 /*PURE3-START*/
-const DELIV_EXPORT_HEADERS = ['ردیف', 'نام', 'نام خانوادگی', 'کد ملی', 'منطقه', 'سازمان', 'واحد', 'تاریخ تحویل', 'گروه', 'قلم', 'شماره سریال', 'شماره اموال', 'توضیحات'];
+const DELIV_EXPORT_HEADERS = ['ردیف', 'نام', 'نام خانوادگی', 'بهره‌بردار', 'کد ملی', 'منطقه', 'سازمان', 'واحد', 'تاریخ تحویل', 'گروه', 'قلم', 'شماره سریال', 'شماره اموال', 'توضیحات'];
 function delivItemGroup(item) {
   for (const g of DELIVERY_GROUPS) if (g.items.indexOf(item) >= 0) return g.group;
   /*ASSET-IMPORT-v1: free-text titles from the asset-register import (not in the 21 items) still get a group for export. */
@@ -2323,7 +2367,7 @@ function deliveryExportRows(list, itemFilter) {
       if (!it.checked) return;
       if (itemFilter && it.item !== itemFilter) return;
       n++;
-      rows.push([faNum(String(n)), d.firstName || d.name || '', d.lastName || '', d.nationalId || '', d.region || '', d.organization || '', d.unit || '', fmtJalali(d.date), delivItemGroup(it.item), it.item || '', it.serial || '', it.asset || it.assetNo || '', d.note || '']);
+      rows.push([faNum(String(n)), d.firstName || d.name || '', d.lastName || '', d.beneficiary || '', d.nationalId || '', d.region || '', d.organization || '', d.unit || '', fmtJalali(d.date), delivItemGroup(it.item), it.item || '', it.serial || '', it.asset || it.assetNo || '', d.note || '']);
     });
   });
   return rows;
@@ -2556,6 +2600,31 @@ function fmtJalali(iso) {
 function todayJalaliStr() { return fmtJalali(todayISO()); }
 /*PURE4-END*/
 
+/* ---- drawer: کشوی کناری فرم (BENEFICIARY-v2 layout) ---- */
+let drawerOpener = null;
+function openDrawer(id, opener) {
+  drawerOpener = opener || null;
+  document.getElementById('drawerBackdrop').hidden = false;
+  document.getElementById(id).classList.add('open');
+  const f = document.getElementById(id).querySelector('.drawer-body input, .drawer-body select, .drawer-body textarea');
+  if (f) f.focus();
+}
+function closeDrawers() {
+  document.querySelectorAll('.drawer.open').forEach(d => d.classList.remove('open'));
+  document.getElementById('drawerBackdrop').hidden = true;
+  if (drawerOpener && document.contains(drawerOpener)) drawerOpener.focus();
+  drawerOpener = null;
+}
+function showDelivMsg(text) { const m = document.getElementById('delivMsg'); if (!m) return; m.textContent = text; m.style.display = ''; }
+function showUserMsg(text) { const m = document.getElementById('userMsg'); if (!m) return; m.textContent = text; m.style.display = ''; }
+document.getElementById('drawerBackdrop').onclick = closeDrawers;
+document.getElementById('delivDrawerClose').onclick = closeDrawers;
+document.getElementById('userDrawerClose').onclick = closeDrawers;
+document.getElementById('delivDrawerCancel').onclick = () => { resetDelivForm(); closeDrawers(); };
+document.getElementById('delivMsg').onclick = function () { this.style.display = 'none'; };
+document.getElementById('userMsg').onclick = function () { this.style.display = 'none'; };
+document.getElementById('delivAddBtn').onclick = ev => { resetDelivForm(); document.getElementById('delivDrawerTitle').textContent = '📦 ثبت تحویل تازه'; openDrawer('delivDrawer', ev.currentTarget); };
+document.getElementById('userAddBtn').onclick = ev => { resetUserForm(); document.getElementById('userDrawerTitle').textContent = '👤 کاربر تازه'; openDrawer('userDrawer', ev.currentTarget); };
 /* ---- deliveries ---- */
 let deliveries = store.loadDeliveries();
 function todayISO() {
@@ -2579,13 +2648,17 @@ function initDelivForm() {
     if (p) document.getElementById('dDate').value = fmtJalaliParts(p.jy, p.jm, p.jd);
   });
 }
+let editingDelivId = null;
 function resetDelivForm() {
+  editingDelivId = null;
+  document.getElementById('delivSaveBtn').textContent = 'ثبت تحویل';
   document.getElementById('dNid').value = '';
   document.getElementById('dFirstName').value = '';
   document.getElementById('dLastName').value = '';
   document.getElementById('dRegion').value = '';
   document.getElementById('dOrg').value = '';
   fillUnitSelect(document.getElementById('dUnit'), myUnit);
+  document.getElementById('dBeneficiary').value = '';
   document.getElementById('dNote').value = '';
   document.getElementById('dDate').value = todayJalaliStr();
   document.querySelectorAll('#delivItems .drow').forEach(row => {
@@ -2602,6 +2675,7 @@ function saveDelivery() {
   const region = document.getElementById('dRegion').value.trim();
   const organization = document.getElementById('dOrg').value.trim();
   const unit = document.getElementById('dUnit').value.trim();
+  const beneficiary = document.getElementById('dBeneficiary').value.trim();
   const err = document.getElementById('delivErr');
   const nidEl = document.getElementById('dNid');
   const dateEl = document.getElementById('dDate');
@@ -2634,19 +2708,53 @@ function saveDelivery() {
   });
   const rec = {
     id: 'D' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
-    nationalId: nid, firstName, lastName, region, organization, unit,
+    nationalId: nid, firstName, lastName, region, organization, unit, beneficiary,
     date: jalaliToISO(dateJ.jy, dateJ.jm, dateJ.jd),
     items, note: document.getElementById('dNote').value.trim()
   };
+  if (editingDelivId) {
+    const ex = deliveries.find(x => x.id === editingDelivId);
+    if (ex) {
+      ex.nationalId = nid; ex.firstName = firstName; ex.lastName = lastName; ex.region = region; ex.organization = organization; ex.unit = unit; ex.beneficiary = beneficiary; ex.date = jalaliToISO(dateJ.jy, dateJ.jm, dateJ.jd); ex.items = items; ex.note = document.getElementById('dNote').value.trim();
+      logChange('edit', 'delivery', 'تحویل «' + delivFullName(ex) + '»', 'ویرایش شد • ' + faNum(ex.items.filter(i => i.checked).length) + ' قلم');
+      store.save(); renderDelivList(); resetDelivForm(); closeDrawers(); showDelivMsg('✅ ویرایش تحویل ذخیره شد.'); toast('ویرایش تحویل ذخیره شد.');
+      return;
+    }
+    editingDelivId = null;
+  }
   logChange('add', 'delivery', 'تحویل «' + delivFullName(rec) + '»', faNum(rec.items.filter(i => i.checked).length) + ' قلم تحویل شد');
   deliveries.unshift(rec);
-  store.save(); renderDelivList(); resetDelivForm(); toast('تحویل ثبت شد.');
+  store.save(); renderDelivList(); resetDelivForm(); closeDrawers(); showDelivMsg('✅ تحویل ثبت شد.'); toast('تحویل ثبت شد.');
 }
 document.getElementById('delivSaveBtn').onclick = () => requireAdmin('ثبت تحویل', saveDelivery, 'op');
-function delivTableHtml(r) { /*DELIV-BENEFICIARY-v1: 2nd column shows the beneficiary (delivFullName); the list detail and printDelivery both call this function, so both gain the column*/
+function editDelivery(id, opener) { /*DRAWER-v1: edit opens the same drawer, pre-filled*/
+  const r = deliveries.find(x => x.id === id);
+  if (!r) return;
+  editingDelivId = id;
+  document.getElementById('dNid').value = r.nationalId || '';
+  document.getElementById('dFirstName').value = r.firstName || '';
+  document.getElementById('dLastName').value = r.lastName || '';
+  document.getElementById('dRegion').value = r.region || '';
+  document.getElementById('dOrg').value = r.organization || '';
+  fillUnitSelect(document.getElementById('dUnit'), r.unit || myUnit);
+  document.getElementById('dDate').value = r.date ? fmtJalali(r.date) : todayJalaliStr();
+  document.getElementById('dBeneficiary').value = r.beneficiary || '';
+  document.getElementById('dNote').value = r.note || '';
+  document.getElementById('delivErr').textContent = '';
+  document.querySelectorAll('#delivItems .drow').forEach(row => {
+    const it = (r.items || []).find(x => x.item === row.dataset.item);
+    row.querySelector('.dcheck').checked = it ? !!it.checked : false;
+    row.querySelector('.dserial').value = it ? (it.serial || '') : '';
+    row.querySelector('.dasset').value = it ? (it.asset || '') : '';
+  });
+  document.getElementById('delivSaveBtn').textContent = 'ذخیره ویرایش';
+  document.getElementById('delivDrawerTitle').textContent = '✏️ ویرایش تحویل';
+  openDrawer('delivDrawer', opener || null);
+}
+function delivTableHtml(r) { /*DELIV-BENEFICIARY-v2: columns are تحویل‌گیرنده (delivFullName) + بهره‌بردار (r.beneficiary); the list detail and printDelivery both call this function, so both gain the columns*/
   const rows = r.items.map((it, i) =>
-    `<tr><td>${faNum(i + 1)}</td><td>${esc(delivFullName(r))}</td><td>${esc(it.item)}</td><td>${it.checked ? '✓' : '—'}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.asset || '—')}</td></tr>`).join('');
-  return `<table class="deliv-table"><tr><th>ردیف</th><th>بهره‌بردار</th><th>قلم</th><th>تحویل شد</th><th>شماره سریال</th><th>شماره اموال</th></tr>${rows}</table>`;
+    `<tr><td>${faNum(i + 1)}</td><td>${esc(delivFullName(r))}</td><td>${esc(r.beneficiary || '—')}</td><td>${esc(it.item)}</td><td>${it.checked ? '✓' : '—'}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.asset || '—')}</td></tr>`).join('');
+  return `<table class="deliv-table"><tr><th>ردیف</th><th>تحویل‌گیرنده</th><th>بهره‌بردار</th><th>قلم</th><th>تحویل شد</th><th>شماره سریال</th><th>شماره اموال</th></tr>${rows}</table>`;
 }
 /*DELIV-TYPE-FILTER-v1*/
 let delivTypeFilter = '';
@@ -2659,7 +2767,7 @@ function delivTypeCounts() {
 function delivTypeFilteredList() {
   const q = norm(document.getElementById('delivQ').value || '');
   return deliveries.filter(r => {
-    if (q && !(norm(delivFullName(r)).indexOf(q) >= 0 || norm(r.nationalId).indexOf(q) >= 0 || norm(r.region).indexOf(q) >= 0 || norm(r.organization).indexOf(q) >= 0 || norm(r.unit).indexOf(q) >= 0 || (r.items || []).some(it => norm(it.serial).indexOf(q) >= 0 || norm(it.asset || it.assetNo).indexOf(q) >= 0))) return false;
+    if (q && !(norm(delivFullName(r)).indexOf(q) >= 0 || norm(r.beneficiary || '').indexOf(q) >= 0 || norm(r.nationalId).indexOf(q) >= 0 || norm(r.region).indexOf(q) >= 0 || norm(r.organization).indexOf(q) >= 0 || norm(r.unit).indexOf(q) >= 0 || (r.items || []).some(it => norm(it.serial).indexOf(q) >= 0 || norm(it.asset || it.assetNo).indexOf(q) >= 0))) return false;
     if (delivTypeFilter && !delivCheckedItems(r).some(it => it.item === delivTypeFilter)) return false;
     return true;
   });
@@ -2699,7 +2807,7 @@ function renderDelivTypeStats() {
   sort; click again to flip direction. */
 let delivSort = { key: null, dir: 1 };
 const DELIV_SORT_VALS = {
-  name: r => delivFullName(r),
+  name: r => r.beneficiary || delivFullName(r),
   nid: r => r.nationalId || '',
   date: r => r.date || '',
   unit: r => r.unit || '',
@@ -2732,7 +2840,7 @@ function renderDelivList() {
     const n = r.items.filter(i => i.checked).length;
     const full = n === r.items.length && n > 0;
     return `<tr class="deliv-row" data-deliv="${r.id}">
-      <td>${esc(delivFullName(r))}</td><td>${esc(r.nationalId)}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td>
+      <td>${esc(r.beneficiary || delivFullName(r))}</td><td>${esc(r.nationalId)}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td>
       <td>${faNum(n)} از ${faNum(r.items.length)}</td>
       <td><span class="label ${full ? 'label-green' : 'label-yellow'}">${full ? 'کامل' : 'جزئی'}</span></td>
       <td class="arrow">▼</td></tr>
@@ -2742,6 +2850,7 @@ function renderDelivList() {
         ${r.note ? `<p><b>یادداشت:</b> ${esc(r.note)}</p>` : ''}
         <div class="actions">
           <button class="btn accent btn-sm" data-dact="print" data-id="${r.id}">🖨️ چاپ صورت‌جلسه</button>
+          <button class="btn btn-sm" data-dact="edit" data-id="${r.id}">✏️ ویرایش</button>
           <button class="btn danger btn-sm" data-dact="del" data-id="${r.id}">حذف</button>
         </div>
     </div></td></tr>`;
@@ -2770,6 +2879,7 @@ function renderDelivList() {
       store.save(); renderDelivList(); toast('حذف شد.');
     }, 'sup');
     if (b.dataset.dact === 'print') printDelivery(r);
+    if (b.dataset.dact === 'edit') requireAdmin('ویرایش تحویل', () => editDelivery(r.id, b), 'op');
   });
 }
 /* ---- users: دسترسی کاربران (USER-ACCESS-v1) ---- */
@@ -2874,7 +2984,7 @@ function resetUserForm() {
   document.getElementById('userAccesses').innerHTML = userAccessRowsHtml([]);
   document.getElementById('userErr').textContent = '';
   document.getElementById('userSaveBtn').textContent = 'ثبت کاربر';
-  document.getElementById('userCancelBtn').style.display = 'none';
+  document.getElementById('userCancelBtn').textContent = 'انصراف';
   toggleUserReturnWrap();
   updateUserAccessCount();
 }
@@ -2934,7 +3044,7 @@ function saveUser() {
     if (statusChanged) u.statusDate = todayISO();
     u.returnDate = USER_STATUS_WITH_RETURN.indexOf(status) >= 0 ? returnDate : '';
     logChange('edit', 'user', 'کاربر «' + userFullName(u) + '»', 'ویرایش شد • ' + faNum(userCheckedCount(u)) + ' دسترسی از ' + faNum(ACCESS_CATALOG.length) + ' فعال • وضعیت: ' + status);
-    store.save(); renderUserList(); resetUserForm(); toast('کاربر به‌روز شد.');
+    store.save(); renderUserList(); resetUserForm(); closeDrawers(); showUserMsg('✅ کاربر به‌روز شد.'); toast('کاربر به‌روز شد.');
   } else {
     if (users.some(x => x.nationalId === nid)) {
       err.textContent = 'کاربری با این کد ملی از قبل ثبت شده است.';
@@ -2947,12 +3057,12 @@ function saveUser() {
     };
     logChange('add', 'user', 'کاربر «' + userFullName(rec) + '»', 'ثبت شد • ' + faNum(userCheckedCount(rec)) + ' دسترسی از ' + faNum(ACCESS_CATALOG.length) + ' فعال • وضعیت: ' + status);
     users.unshift(rec);
-    store.save(); renderUserList(); resetUserForm(); toast('کاربر ثبت شد.');
+    store.save(); renderUserList(); resetUserForm(); closeDrawers(); showUserMsg('✅ کاربر ثبت شد.'); toast('کاربر ثبت شد.');
   }
 }
 document.getElementById('userSaveBtn').onclick = () => requireAdmin('ثبت کاربر', saveUser, 'op');
-document.getElementById('userCancelBtn').onclick = () => resetUserForm();
-function editUser(id) {
+document.getElementById('userCancelBtn').onclick = () => { resetUserForm(); closeDrawers(); };
+function editUser(id, opener) {
   const u = users.find(x => x.id === id);
   if (!u) return;
   editingUserId = id;
@@ -2966,10 +3076,11 @@ function editUser(id) {
   document.getElementById('userAccesses').innerHTML = userAccessRowsHtml(u.accesses);
   document.getElementById('userErr').textContent = '';
   document.getElementById('userSaveBtn').textContent = 'ذخیره ویرایش';
-  document.getElementById('userCancelBtn').style.display = '';
+  document.getElementById('userCancelBtn').textContent = '✕ انصراف از ویرایش';
   toggleUserReturnWrap();
   updateUserAccessCount();
-  document.getElementById('view-users').scrollIntoView();
+  document.getElementById('userDrawerTitle').textContent = '✏️ ویرایش کاربر';
+  openDrawer('userDrawer', opener || null);
 }
 function userAccessTableHtml(u) {
   const rows = (u.accesses || []).map((a, i) =>
@@ -3059,7 +3170,7 @@ function renderUserList() {
     ev.stopPropagation();
     const u = users.find(x => x.id === b.dataset.id);
     if (!u) return;
-    if (b.dataset.uact === 'edit') requireAdmin('ویرایش کاربر', () => editUser(u.id), 'op');
+    if (b.dataset.uact === 'edit') requireAdmin('ویرایش کاربر', () => editUser(u.id, b), 'op');
     if (b.dataset.uact === 'clear') requireAdmin('برداشتن همه دسترسی‌ها', () => {
       if (!confirm('همه دسترسی‌های ' + userFullName(u) + ' برداشته شود؟')) return;
       (u.accesses || []).forEach(a => { a.checked = false; });
@@ -3411,8 +3522,8 @@ async function exportDeliveries(fmt) {
 document.getElementById('delivXlsxBtn').onclick = () => requireAdmin('خروجی اکسل تحویل‌ها', () => exportDeliveries('xlsx'), 'sup');
 document.getElementById('delivCsvBtn').onclick = () => requireAdmin('خروجی CSV تحویل‌ها', () => exportDeliveries('csv'), 'sup');
 /*DELIV-IMPORT-START*/
-/* ایمپورت لیست دارایی (تحویل تجهیزات) — CSV و XLSX با همان ۱۳ ستون خروجی.
-   ستون‌ها: ردیف، نام، نام خانوادگی، کد ملی، منطقه، سازمان، واحد، تاریخ تحویل،
+/* ایمپورت لیست دارایی (تحویل تجهیزات) — CSV و XLSX با همان ۱۴ ستون خروجی.
+   ستون‌ها: ردیف، نام، نام خانوادگی، بهره‌بردار، کد ملی، منطقه، سازمان، واحد، تاریخ تحویل،
    گروه، قلم، شماره سریال، شماره اموال، توضیحات. ستون «ردیف» نادیده گرفته
    می‌شود. تاریخ شمسی (۱۴۰۵/۰۸/۱۷) یا میلادی (2026-11-08) پذیرفته می‌شود؛
    ذخیره داخلی همیشه ISO میلادی است (مثل فرم تحویل). هیچ ردیفی بازنویسی
@@ -3559,7 +3670,7 @@ async function parseXLSXBuffer(ab) {
   return rows.filter(r => r.some(v => String(v).trim() !== ''));
 }
 function _impMapHeaders(headerRow) {
-  const wanted = ['نام', 'نام خانوادگی', 'کد ملی', 'منطقه', 'سازمان', 'واحد', 'تاریخ تحویل', 'گروه', 'قلم', 'شماره سریال', 'شماره اموال', 'توضیحات'];
+  const wanted = ['نام', 'نام خانوادگی', 'بهره‌بردار', 'کد ملی', 'منطقه', 'سازمان', 'واحد', 'تاریخ تحویل', 'گروه', 'قلم', 'شماره سریال', 'شماره اموال', 'توضیحات'];
   const map = {};
   (headerRow || []).forEach((h, i) => {
     const nh = norm(h);
@@ -3613,6 +3724,7 @@ function processAssetImport(rows, map, sum) {
     sum.totalRows++;
     const get = c => (map[c] === undefined ? '' : String(row[map[c]] == null ? '' : row[map[c]]).trim());
     const person = get('نام استفاده کننده') || get('جمع دار') || 'نامشخص';
+    const beneficiary = get('نام استفاده کننده');
     const nm = _impSplitName(person);
     let nid = normNationalId(get('کد ملی'));
     if (/^[0-9]{9}$/.test(nid)) { nid = '0' + nid; sum.paddedNids++; }
@@ -3635,7 +3747,7 @@ function processAssetImport(rows, map, sum) {
       if (oldPl) parts.push('پلاک قدیم: ' + oldPl);
       if (resp) parts.push('مسئول: ' + resp);
       if (why) parts.push('علت استفاده: ' + why);
-      g = { nationalId: nid, firstName: nm.firstName, lastName: nm.lastName, region: '', organization, unit, date: dateIso, note: faNum(parts.join('؛ ')), items: [] };
+      g = { nationalId: nid, firstName: nm.firstName, lastName: nm.lastName, beneficiary, region: '', organization, unit, date: dateIso, note: faNum(parts.join('؛ ')), items: [] };
       groups.set(gk, g); groupOrder.push(gk);
     } else {
       if (!g.organization) g.organization = organization;
@@ -3661,11 +3773,12 @@ function processAssetImport(rows, map, sum) {
         if (free) { free.checked = true; free.serial = it.serial; free.asset = it.asset; sum.mergedItems++; }
         else { ex.items.push({ item: it.item, checked: true, serial: it.serial, asset: it.asset }); sum.mergedItems++; }
       });
+      if (!ex.beneficiary && g.beneficiary) ex.beneficiary = g.beneficiary;
       return;
     }
     newRecs.push({
       id: 'D' + Date.now().toString(36) + (idSeq++).toString(36) + Math.floor(Math.random() * 1000),
-      nationalId: g.nationalId, firstName: g.firstName, lastName: g.lastName, region: '',
+      nationalId: g.nationalId, firstName: g.firstName, lastName: g.lastName, beneficiary: g.beneficiary || '', region: '',
       organization: g.organization, unit: g.unit, date: g.date,
       items: g.items.map(it => ({ item: it.item, checked: true, serial: '', asset: it.asset })),
       note: g.note
@@ -3722,6 +3835,7 @@ function processDeliveryImport(rows) {
     const serial = get('شماره سریال');
     const asset = get('شماره اموال');
     const note = get('توضیحات');
+    const beneficiary = get('بهره‌بردار');
     const groupRaw = get('گروه');
     if (!firstName) { sum.invalid.push({ row: fileRow, why: 'نام خالی است' }); return; }
     if (!isValidNationalId(nid)) { sum.invalid.push({ row: fileRow, why: 'کد ملی باید ۱۰ رقم باشد' }); return; }
@@ -3739,7 +3853,7 @@ function processDeliveryImport(rows) {
     const gk = nid + '|' + dateIso;
     let g = groups.get(gk);
     if (!g) {
-      g = { nationalId: nid, firstName, lastName, region, organization, unit, date: dateIso, note, items: [] };
+      g = { nationalId: nid, firstName, lastName, beneficiary, region, organization, unit, date: dateIso, note, items: [] };
       groups.set(gk, g); groupOrder.push(gk);
     } else {
       const clash = (a, b) => a && b && norm(a) !== norm(b);
@@ -3750,6 +3864,7 @@ function processDeliveryImport(rows) {
       if (!g.organization) g.organization = organization;
       if (!g.unit) g.unit = unit;
       if (!g.note && note) g.note = note;
+      if (!g.beneficiary) g.beneficiary = beneficiary;
     }
     if (g.items.some(x => norm(x.item) === norm(item))) {
       sum.invalid.push({ row: fileRow, why: 'قلم «' + item + '» برای همین تحویل دوبار آمده است' }); return;
@@ -3789,6 +3904,7 @@ function processDeliveryImport(rows) {
           sum.mergedItems++;
         }
       });
+      if (!ex.beneficiary && g.beneficiary) ex.beneficiary = g.beneficiary;
       return;
     }
     const items = DELIVERY_ITEMS.map(name => {
@@ -3798,7 +3914,7 @@ function processDeliveryImport(rows) {
     });
     newRecs.push({
       id: 'D' + Date.now().toString(36) + (idSeq++).toString(36) + Math.floor(Math.random() * 1000),
-      nationalId: g.nationalId, firstName: g.firstName, lastName: g.lastName, region: g.region,
+      nationalId: g.nationalId, firstName: g.firstName, lastName: g.lastName, beneficiary: g.beneficiary || '', region: g.region,
       organization: g.organization, unit: g.unit, date: g.date, items, note: g.note
     });
     sum.addedItems += g.items.length;
@@ -5819,7 +5935,7 @@ function renderAll() {
 }
 document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').style.display = 'none';
 document.getElementById('lbClose').onclick = ev => { ev.stopPropagation(); document.getElementById('lightbox').style.display = 'none'; };
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.getElementById('lightbox').style.display = 'none'; });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { document.getElementById('lightbox').style.display = 'none'; closeDrawers(); } }); /*DRAWER-v1*/
 document.querySelectorAll('.pick').forEach(b => b.onclick = () => {
   const go = b.dataset.go;
   if (go === 'search') {

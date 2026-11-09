@@ -304,6 +304,7 @@ type delivery struct {
 	Name         string `json:"name"` // legacy single field; fallback for old records
 	FirstName    string `json:"firstName"`
 	LastName     string `json:"lastName"`
+	Beneficiary  string `json:"beneficiary"`
 	Region       string `json:"region"`
 	Organization string `json:"organization"`
 	Unit         string `json:"unit"`
@@ -329,7 +330,7 @@ var delivItemGroup = map[string]string{
 	"توکن سامانه مزایدات": "دسترسی",
 }
 
-var delivExportHeaders = []string{"ردیف", "نام", "نام خانوادگی", "کد ملی", "منطقه", "سازمان", "واحد", "تاریخ تحویل", "گروه", "قلم", "شماره سریال", "شماره اموال", "توضیحات"}
+var delivExportHeaders = []string{"ردیف", "نام", "نام خانوادگی", "بهره‌بردار", "کد ملی", "منطقه", "سازمان", "واحد", "تاریخ تحویل", "گروه", "قلم", "شماره سریال", "شماره اموال", "توضیحات"}
 
 // deliveryExportRows flattens deliveries into one row per CHECKED item.
 func deliveryExportRows(raw []json.RawMessage) [][]string {
@@ -354,7 +355,7 @@ func deliveryExportRows(raw []json.RawMessage) [][]string {
 			}
 			n++
 			rows = append(rows, []string{
-				fmt.Sprint(n), firstName, d.LastName, d.NationalID,
+				fmt.Sprint(n), firstName, d.LastName, d.Beneficiary, d.NationalID,
 				d.Region, d.Organization, d.Unit, d.Date,
 				delivItemGroup[it.Item], it.Item, it.Serial, asset, d.Note,
 			})
@@ -417,7 +418,7 @@ func colLetter(i int) string {
 // buildXLSX writes a minimal but real .xlsx (OOXML) with inline strings.
 func buildXLSX(rows [][]string) ([]byte, error) {
 	const sheetName = "تحویل‌ها"
-	widths := []int{6, 16, 18, 14, 14, 16, 12, 12, 16, 20, 16, 14, 30}
+	widths := []int{6, 16, 18, 18, 14, 14, 16, 12, 12, 16, 20, 16, 14, 30}
 
 	var sheet bytes.Buffer
 	sheet.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
