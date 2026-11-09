@@ -18,6 +18,8 @@
   --chip:#f4f4f4; --input:#ffffff;
   --shadow:0 1px 1px rgba(0,0,0,.1); --shadow-lg:0 2px 6px rgba(0,0,0,.15);
   --radius:3px;
+  --head-h: 50px; /*RESPONSIVE-FIT-v1: single source for the header height; sidebar top + wrapper margin hang off it*/
+  --side-w: 230px; /*RESPONSIVE-FIT-v1: single source for the sidebar width*/
 }
 [data-theme="dark"]{
   color-scheme: dark;
@@ -35,13 +37,13 @@ html, body { height: 100%; }
 body { overflow: hidden; display: flex; flex-direction: column; height: 100vh; } /*SHELL-FIT-v2: flex column page*/
 
 /* ---- AdminLTE shell: top navbar + right sidebar ---- */
-.main-header { position: fixed; top: 0; right: 0; left: 0; height: 50px; background: var(--blue); color: #fff; z-index: 100; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.main-header { position: fixed; top: 0; right: 0; left: 0; height: var(--head-h); /*RESPONSIVE-FIT-v1*/ background: var(--blue); color: #fff; z-index: 100; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .main-header .logo { font-size: 22px; font-weight: bold; white-space: nowrap; }
 .main-header .logo small { font-size: 14px; opacity: .85; font-weight: normal; }
 .main-header .spacer { flex: 1; }
 .hbtn { font-family: inherit; background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 6px 10px; border-radius: 3px; line-height: 1; }
 .hbtn:hover { background: rgba(0,0,0,.12); }
-.main-sidebar { position: fixed; top: 50px; right: 0; bottom: 0; width: 230px; background: var(--sidebar); color: var(--sidebar-ink); z-index: 90; padding-top: 10px; transition: width .2s ease, transform .2s ease; display: flex; flex-direction: column; overflow: hidden; } /*SHELL-FIT-v2: flex column; the menu scrolls inside, the foot stays put*/
+.main-sidebar { position: fixed; top: var(--head-h); right: 0; bottom: 0; width: var(--side-w); /*RESPONSIVE-FIT-v1*/ background: var(--sidebar); color: var(--sidebar-ink); z-index: 90; padding-top: 10px; transition: width .2s ease, transform .2s ease; display: flex; flex-direction: column; overflow: hidden; } /*SHELL-FIT-v2: flex column; the menu scrolls inside, the foot stays put*/
 .sidebar-menu { list-style: none; margin: 0; padding: 0 0 8px; flex: 1 1 auto; min-height: 0; overflow-y: auto; } /*SHELL-FIT-v2: flexes; foot is static now, no dead padding*/
 .sidebar-menu li button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; border-right: 3px solid transparent; color: var(--sidebar-ink); font-family: inherit; font-size: 18px; padding: 9px 14px; /*SHELL-FIT-v1*/ cursor: pointer; text-align: right; }
 .sidebar-menu li button:hover { background: var(--sidebar2); color: #fff; }
@@ -53,11 +55,11 @@ body { overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
 .side-foot-btn { font-family: inherit; width: 100%; background: none; border: 1px solid #3a474e; color: var(--sidebar-ink); border-radius: 3px; padding: 7px 10px; font-size: 16px; cursor: pointer; text-align: right; }
 .side-foot-btn:hover { background: var(--sidebar2); color: #fff; }
 .side-ver { font-size: 13px; color: var(--sidebar-dim); text-align: center; margin-top: 6px; }
-.content-wrapper { margin: 50px 230px 0 0; padding: 15px; flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; overflow-x: hidden; } /*SHELL-FIT-v2: flexes inside the body column*/
-.content-header { margin-bottom: 12px; }
-.content-header h1 { font-size: 26px; margin: 0; line-height: 1.3; }
+.content-wrapper { margin: var(--head-h) var(--side-w) 0 0; padding: clamp(8px, 1.4vh, 15px) clamp(10px, 1.2vw, 15px); /*RESPONSIVE-FIT-v1: fluid padding*/ flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; overflow-x: hidden; } /*SHELL-FIT-v2: flexes inside the body column*/
+.content-header { margin-bottom: clamp(6px, 1.4vh, 12px); } /*RESPONSIVE-FIT-v1*/
+.content-header h1 { font-size: clamp(21px, 3.2vh, 26px); margin: 0; line-height: 1.3; } /*RESPONSIVE-FIT-v1*/
 .breadcrumb { font-size: 15px; color: var(--muted); margin-top: 2px; }
-.main-footer { padding: 12px 4px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); margin-top: 20px; }
+.main-footer { padding: clamp(8px, 1.5vh, 12px) 4px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); margin-top: 20px; } /*RESPONSIVE-FIT-v1*/
 .main-footer { flex: none; margin-top: 0; } /*SHELL-FIT-v2: no margin — the flex column sizes the page exactly*/
 main { display: block; }
 body.sidebar-collapse .main-sidebar { width: 50px; }
@@ -99,7 +101,7 @@ body.sidebar-collapse .content-wrapper { margin-right: 50px; }
 .view { display: none; }
 .view.on { display: block; animation: fadein .25s ease; }
 @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
+h2.sec { font-size: 22px; color: var(--ink); margin: clamp(12px, 2.4vh, 22px) 0 clamp(6px, 1.2vh, 10px); } /*RESPONSIVE-FIT-v1*/
 
 @media (max-height: 820px) { /*SHELL-FIT-v2: sidebar fits 768px incl. the supervisor item*/
   .sidebar-menu li button { padding: 7px 14px; font-size: 17px; }
@@ -109,31 +111,31 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 }
 
 /* ---- AdminLTE box ---- */
-.box { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 15px; }
+.box { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: clamp(8px, 1.6vh, 15px); } /*RESPONSIVE-FIT-v1*/
 .box-primary { border-top-color: var(--blue); }
 .box-success { border-top-color: var(--green); }
 .box-warning { border-top-color: var(--yellow); }
 .box-danger { border-top-color: var(--red); }
-.box-header { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
-.box-header .box-title { font-size: 20px; font-weight: bold; margin: 0; flex: 1; }
-.box-body { padding: 12px 14px; }
+.box-header { padding: clamp(7px, 1.3vh, 10px) clamp(10px, 1vw, 14px); /*RESPONSIVE-FIT-v1*/ border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.box-header .box-title { font-size: clamp(18px, 2.5vh, 20px); /*RESPONSIVE-FIT-v1*/ font-weight: bold; margin: 0; flex: 1; }
+.box-body { padding: clamp(8px, 1.4vh, 12px) clamp(10px, 1vw, 14px); } /*RESPONSIVE-FIT-v1*/
 .box-body > :first-child { margin-top: 0; }
 .box-body > :last-child { margin-bottom: 0; }
-.card { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 14px; }
-.hero { background: var(--card); border-top: 3px solid var(--blue); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 15px; }
-.hero h2 { margin: 0 0 4px; font-size: 22px; }
-.hero p { margin: 0 0 12px; color: var(--muted); }
+.card { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(10px, 1.6vh, 14px) clamp(12px, 1.1vw, 16px); margin-bottom: clamp(8px, 1.4vh, 14px); } /*RESPONSIVE-FIT-v1*/
+.hero { background: var(--card); border-top: 3px solid var(--blue); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(10px, 1.8vh, 16px) clamp(12px, 1.2vw, 18px); margin-bottom: clamp(8px, 1.6vh, 15px); } /*RESPONSIVE-FIT-v1*/
+.hero h2 { margin: 0 0 4px; font-size: clamp(19px, 2.8vh, 22px); } /*RESPONSIVE-FIT-v1*/
+.hero p { margin: 0 0 clamp(6px, 1.4vh, 12px); color: var(--muted); } /*RESPONSIVE-FIT-v1*/
 
 /* ---- small stat boxes (AdminLTE small-box) ---- */
-.row-stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px; }
+.row-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: clamp(8px, 1.2vw, 15px); margin-bottom: clamp(8px, 1.4vh, 15px); } /*RESPONSIVE-FIT-v1: fluid grid, still 4 cols at 1366/1280*/
 @media (max-width: 900px) { .row-stat { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .row-stat { grid-template-columns: 1fr; } }
 .small-box { border-radius: var(--radius); color: #fff; position: relative; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; }
-.small-box .inner { padding: 12px 14px; }
-.small-box .num { font-size: 38px; font-weight: bold; line-height: 1.1; }
-.small-box .lbl { font-size: 18px; }
-.small-box .icon { position: absolute; top: 4px; left: 12px; font-size: 52px; opacity: .18; line-height: 1; }
-.small-box .more { display: block; background: rgba(0,0,0,.1); text-align: center; padding: 4px; font-size: 15px; color: #fff; }
+.small-box .inner { padding: clamp(8px, 1.4vh, 12px) clamp(10px, 1vw, 14px); } /*RESPONSIVE-FIT-v1*/
+.small-box .num { font-size: clamp(28px, 4.6vh, 38px); font-weight: bold; line-height: 1.1; } /*RESPONSIVE-FIT-v1*/
+.small-box .lbl { font-size: clamp(16px, 2.2vh, 18px); } /*RESPONSIVE-FIT-v1*/
+.small-box .icon { position: absolute; top: 4px; left: 12px; font-size: clamp(36px, 6vh, 52px); opacity: .18; line-height: 1; } /*RESPONSIVE-FIT-v1*/
+.small-box .more { display: block; background: rgba(0,0,0,.1); text-align: center; padding: clamp(2px, .6vh, 4px); font-size: 15px; color: #fff; } /*RESPONSIVE-FIT-v1*/
 .small-box:hover .more { background: rgba(0,0,0,.18); }
 .bg-aqua { background: var(--aqua); }
 .bg-green { background: var(--green); }
@@ -144,14 +146,14 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .bg-teal { background: #39cccc; }
 .bg-maroon { background: #d81b60; }
 .bg-orange { background: #ff851b; } /*USER-ACCESS-v1: 8th dashboard box (users)*/
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: clamp(8px, 1.2vw, 15px); } /*RESPONSIVE-FIT-v1: fluid grid, still 2 cols at 1366/1280*/
 @media (max-width: 800px) { .row2 { grid-template-columns: 1fr; } }
 
 /* ---- search / toolbar / buttons ---- */
 .search-row { display: flex; gap: 8px; }
-.search-row input[type=search] { flex: 1; font-family: inherit; font-size: 19px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
+.search-row input[type=search] { flex: 1; font-family: inherit; font-size: 19px; padding: clamp(7px, 1.2vh, 9px) 12px; /*RESPONSIVE-FIT-v1*/ border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
 .search-row input[type=search]:focus, .toolbar input[type=search]:focus, .card input:focus, .card textarea:focus, dialog input:focus, dialog select:focus, dialog textarea:focus { outline: none; border-color: var(--blue); }
-.btn { font-family: inherit; font-size: 17px; padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--blue-dark); background: var(--blue); color: #fff; cursor: pointer; box-shadow: none; }
+.btn { font-family: inherit; font-size: 17px; line-height: 1.5; /*PATCH2-CTRL-SCALE-v1: shared control line-height (body is 1.7); .btn was 46-50px tall*/ padding: clamp(5px, 1vh, 7px) 14px; /*RESPONSIVE-FIT-v1*/ border-radius: var(--radius); border: 1px solid var(--blue-dark); background: var(--blue); color: #fff; cursor: pointer; box-shadow: none; }
 .btn:hover { background: var(--blue-dark); }
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { background: var(--chip); }
@@ -159,7 +161,7 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .btn.accent:hover { filter: brightness(.92); }
 .btn.danger { background: var(--red); border-color: var(--red-dark); }
 .btn.danger:hover { filter: brightness(.92); }
-.btn.big { font-size: 20px; padding: 11px 24px; }
+.btn.big { font-size: 20px; padding: clamp(8px, 1.6vh, 11px) 24px; } /*RESPONSIVE-FIT-v1*/
 .btn-sm { font-size: 15px; padding: 4px 10px; }
 .btn:disabled { opacity: .5; cursor: default; }
 .diag-cta { background: var(--blue); color: #fff; border-top: 3px solid var(--blue-dark); }
@@ -172,15 +174,16 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .mini .code { font-weight: bold; color: var(--blue); }
 .mini .t { font-size: 19px; font-weight: bold; }
 .mini .m { font-size: 15px; color: var(--muted); }
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 clamp(6px, 1.4vh, 12px); } /*RESPONSIVE-FIT-v1*/
 .toolbar .chips { flex: 1 1 100%; order: 3; }
-.toolbar input[type=search] { flex: 1 1 200px; font-family: inherit; font-size: 18px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
+.toolbar label { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; } /*PATCH2-CTRL-SCALE-v1: quiz toolbar label on one row — was two lines, stretching its button to 76.6px; flex:none stops the toolbar shrinking it so the text wraps again (measured 61.2px without it)*/
+.toolbar input[type=search] { flex: 1 1 200px; font-family: inherit; font-size: 18px; padding: clamp(6px, 1.1vh, 8px) 12px; /*RESPONSIVE-FIT-v1*/ border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
 .toolbar .btn { flex: none; order: 2; }
 .toolbar select { font-family: inherit; font-size: 18px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); max-width: 220px; }
 .deliv-type-info { font-size: 16px; color: var(--muted); padding: 2px 2px 10px; }
 .deliv-type-info b { color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-family: inherit; font-size: 16px; padding: 5px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.chip { font-family: inherit; font-size: 16px; line-height: 1.5; /*PATCH2-CTRL-SCALE-v1: padding stays 5px — 7px made every chips row 3px taller (wrapOver +3 in faq/les/history/delivery); 36px vs the 41.5px standalone .btn is the accepted small-pill gap, chips sit on their own row*/ padding: 5px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
 .chip.on { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
 
 /* ---- labels / badges (Snipe-IT pills) ---- */
@@ -252,8 +255,8 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 
 /* ---- tables (AdminLTE) ---- */
 .table { width: 100%; border-collapse: collapse; font-size: 17px; }
-.table th { text-align: right; padding: 8px 10px; border-bottom: 2px solid var(--line); color: var(--ink); font-size: 16px; white-space: nowrap; }
-.table td { padding: 8px 10px; border-top: 1px solid #f4f4f4; vertical-align: middle; }
+.table th { text-align: right; padding: clamp(6px, 1vh, 8px) 10px; border-bottom: 2px solid var(--line); color: var(--ink); font-size: 16px; white-space: nowrap; } /*RESPONSIVE-FIT-v1*/
+.table td { padding: clamp(6px, 1vh, 8px) 10px; border-top: 1px solid #f4f4f4; vertical-align: middle; } /*RESPONSIVE-FIT-v1*/
 [data-theme="dark"] .table td { border-top-color: #333d44; }
 .table-striped tbody > tr:nth-child(4n+1) > td, .table-striped tbody > tr:nth-child(4n+2) > td { background: #f9f9f9; }
 [data-theme="dark"] .table-striped tbody > tr:nth-child(4n+1) > td, [data-theme="dark"] .table-striped tbody > tr:nth-child(4n+2) > td { background: rgba(255,255,255,.03); }
@@ -272,19 +275,19 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .detail-in ol, .detail-in ul { padding-right: 22px; }
 
 /* ---- accordion (lessons keep structure, AdminLTE box look) ---- */
-.acc { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow); }
-.acc-head { width: 100%; background: none; border: none; font-family: inherit; text-align: right; padding: 12px 16px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; color: var(--ink); }
+.acc { background: var(--card); border-top: 3px solid var(--line); border-radius: var(--radius); margin-bottom: clamp(8px, 1.4vh, 12px); overflow: hidden; box-shadow: var(--shadow); } /*RESPONSIVE-FIT-v1*/
+.acc-head { width: 100%; background: none; border: none; font-family: inherit; text-align: right; padding: clamp(8px, 1.6vh, 12px) clamp(12px, 1.1vw, 16px); /*RESPONSIVE-FIT-v1*/ cursor: pointer; display: flex; gap: 10px; align-items: baseline; color: var(--ink); }
 .acc-head:hover { background: rgba(0,0,0,.03); }
 [data-theme="dark"] .acc-head:hover { background: rgba(255,255,255,.04); }
 .acc-head .code { font-weight: bold; color: var(--blue); font-size: 16px; white-space: nowrap; }
-.acc-head .q { flex: 1; font-size: 19px; text-wrap: balance; }
+.acc-head .q { flex: 1; font-size: clamp(17px, 2.4vh, 19px); text-wrap: balance; } /*RESPONSIVE-FIT-v1*/
 .acc-head .cat { font-size: 14px; background: var(--chip); border-radius: 12px; padding: 1px 10px; white-space: nowrap; }
 .acc-head .arrow { font-size: 15px; color: var(--muted); transition: transform .25s ease; }
 .acc.open .acc-head .arrow { transform: rotate(180deg); }
 .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
 .acc.open .acc-body { grid-template-rows: 1fr; }
 .acc-body-in { overflow: hidden; }
-.acc-body-pad { border-top: 1px solid var(--line); padding: 6px 18px 16px; }
+.acc-body-pad { border-top: 1px solid var(--line); padding: clamp(4px, 1vh, 6px) clamp(14px, 1.2vw, 18px) clamp(10px, 1.8vh, 16px); } /*RESPONSIVE-FIT-v1*/
 .acc-body h3 { margin: 14px 0 4px; font-size: 19px; color: var(--ink); }
 .acc-body p, .acc-body li { margin: 2px 0; line-height: 1.75; }
 .acc-body ol, .acc-body ul { padding-right: 22px; }
@@ -296,7 +299,7 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .timer { font-weight: bold; color: var(--blue); }
 .steps { list-style: none; padding: 0; margin: 8px 0; }
 .steps li { margin-bottom: 6px; }
-.steps label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; }
+.steps label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(7px, 1.2vh, 9px) 12px; } /*RESPONSIVE-FIT-v1*/
 .steps label.done { opacity: .62; }
 .steps label.done .st { text-decoration: line-through; }
 .steps input[type=checkbox] { width: 22px; height: 22px; margin-top: 4px; accent-color: var(--good); flex: none; cursor: pointer; }
@@ -330,12 +333,12 @@ h2.sec { font-size: 22px; color: var(--ink); margin: 22px 0 10px; }
 .path-card .ic { font-size: 38px; display: block; margin-bottom: 4px; }
 .path-card .t { font-size: 21px; font-weight: bold; display: block; }
 .path-card .d { font-size: 15px; color: var(--muted); display: block; }
-.qcard { text-align: center; padding: 26px 20px; min-height: 340px; display: flex; flex-direction: column; justify-content: center; }
-#diagBox { min-height: calc(100vh - 180px); display: flex; flex-direction: column; justify-content: center; }
+.qcard { text-align: center; padding: clamp(16px, 3vh, 26px) 20px; min-height: 340px; display: flex; flex-direction: column; justify-content: center; } /*RESPONSIVE-FIT-v1*/
+#diagBox { min-height: calc(100vh - var(--head-h) - 130px); display: flex; flex-direction: column; justify-content: center; } /*RESPONSIVE-FIT-v1: was a fixed 180px guess at the chrome height*/
 .qcard .qstep { font-size: 16px; color: var(--muted); }
 .qcard .q { font-size: 25px; font-weight: bold; margin: 8px 0 20px; }
 /*QUIZ-v1*/
-.quiz-opt { display: block; width: 100%; text-align: right; font-family: inherit; font-size: 18px; padding: 12px 14px; margin: 8px 0; background: var(--input); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.quiz-opt { display: block; width: 100%; text-align: right; font-family: inherit; font-size: 18px; line-height: 1.5; /*PATCH2-CTRL-SCALE-v1*/ padding: clamp(8px, 1.6vh, 12px) 14px; margin: clamp(5px, 1vh, 8px) 0; /*RESPONSIVE-FIT-v1*/ background: var(--input); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
 .quiz-opt:hover { border-color: var(--blue); }
 .quiz-opt.sel { border-color: var(--blue); background: #e8f2fa; }
 .quiz-opt.right { border-color: #3c763d; background: #dff0d8; }
@@ -366,10 +369,11 @@ dialog .hint { font-size: 15px; color: var(--muted); }
 #lbClose { position: absolute; top: 14px; left: 14px; width: 46px; height: 46px; border-radius: 50%; border: none; background: rgba(255,255,255,.92); color: #222; font-size: 28px; line-height: 1; cursor: pointer; z-index: 301; box-shadow: 0 1px 6px rgba(0,0,0,.4); }
 #lbClose:hover { background: #fff; }
 #toast { position: fixed; bottom: 18px; right: 50%; transform: translateX(50%); background: #222d32; color: #fff; padding: 10px 20px; border-radius: var(--radius); display: none; z-index: 400; box-shadow: var(--shadow-lg); }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(6px, 1.2vh, 10px); margin-bottom: clamp(5px, 1vh, 8px); } /*RESPONSIVE-FIT-v1*/
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 .form-grid label { display: block; font-size: 17px; margin: 8px 0 3px; }
-.form-grid input, .card input, .card textarea { width: 100%; font-family: inherit; font-size: 18px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
+.req { color: var(--danger); font-weight: bold; } /*PATCH2-REQUIRED-v1: red asterisk marking mandatory fields*/
+.form-grid input, .form-grid select, .card input, .card select, .card textarea { width: 100%; font-family: inherit; font-size: 18px; /*PATCH2-FORM-SELECT-v1: selects join the input rule, same values — they were 19px tall with 13.33px font and 0 padding. No line-height here: Chromium ignores line-height on <select>, so 1.5 would shrink inputs to 45px while selects stay 48px; with the inherited 1.7 the input is 46px vs the select 48px (within 2px)*/ padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--input); color: var(--ink); }
 input.invalid { border-color: var(--danger) !important; }
 .err { color: var(--danger); font-weight: bold; min-height: 1.5em; }
 .dgroup { font-weight: bold; color: var(--blue); margin: 14px 0 4px; font-size: 19px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
@@ -446,6 +450,105 @@ input.invalid { border-color: var(--danger) !important; }
 
 input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
 [data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #b7c2c9; opacity: 1; }
+/*RESPONSIVE-FIT-v1: stepped compact rhythm on short viewports.
+  900px = mild step (800-900px heights); 820px = the SHELL-FIT-v1 values,
+  restated here where they win; 720px = aggressive step for 1280x720 and
+  shorter (the header itself shrinks via --head-h, so the sidebar top and
+  the wrapper margin follow automatically). Print is untouched: the print
+  blocks below still undo the flex column exactly as before. */
+@media (max-height: 900px) {
+  .content-wrapper { padding: 12px 14px; }
+  .content-header { margin-bottom: 10px; }
+  .content-header h1 { font-size: 24px; }
+  h2.sec { margin: 18px 0 8px; }
+  .hero { padding: 14px 16px; margin-bottom: 12px; }
+  .box, .card { margin-bottom: 12px; }
+  .box-body { padding: 11px 13px; }
+  .card { padding: 12px 15px; }
+  .row-stat { gap: 12px; margin-bottom: 12px; }
+  .small-box .inner { padding: 10px 12px; }
+  .small-box .num { font-size: 34px; }
+  .small-box .icon { font-size: 46px; }
+  .row2 { gap: 12px; }
+  .toolbar { padding-bottom: 10px; }
+}
+@media (max-height: 820px) { /*RESPONSIVE-FIT-v1: SHELL-FIT-v1 values, restated where they win*/
+  .content-wrapper { padding: 10px 12px; }
+  .content-header { margin-bottom: 8px; }
+  .content-header h1 { font-size: 23px; }
+  h2.sec { margin: 14px 0 8px; }
+  .hero { padding: 12px 14px; margin-bottom: 10px; }
+  .hero p { margin-bottom: 8px; }
+  .box, .card { margin-bottom: 10px; }
+  .box-body { padding: 10px 12px; }
+  .card { padding: 10px 14px; }
+  .row-stat { gap: 10px; margin-bottom: 10px; }
+  .small-box .inner { padding: 8px 12px; }
+  .small-box .num { font-size: 30px; }
+  .small-box .icon { font-size: 42px; }
+  .row2 { gap: 10px; }
+  .toolbar { padding-bottom: 8px; }
+  .acc-head { padding: 10px 14px; }
+  .acc-head .q { font-size: 18px; }
+  .main-footer { margin-top: 12px; padding: 8px 4px; }
+}
+@media (max-height: 720px) { /*RESPONSIVE-FIT-v1: aggressive step for 720px and shorter*/
+  :root { --head-h: 44px; }
+  body { font-size: 17px; line-height: 1.6; }
+  .main-header { gap: 6px; padding: 0 10px; }
+  .main-header .logo { font-size: 19px; }
+  .hbtn { font-size: 18px; padding: 4px 8px; }
+  .myunit { font-size: 14px; }
+  .myunit select { font-size: 14px; max-width: 180px; }
+  .net-status { font-size: 13px; padding: 2px 10px; }
+  .content-wrapper { padding: 8px 10px; }
+  .content-header { margin-bottom: 6px; }
+  .content-header h1 { font-size: 20px; }
+  .breadcrumb { font-size: 14px; }
+  h2.sec { font-size: 19px; margin: 10px 0 6px; }
+  .hero { padding: 10px 12px; margin-bottom: 8px; }
+  .hero h2 { font-size: 19px; }
+  .hero p { margin-bottom: 6px; }
+  .box, .card { margin-bottom: 8px; }
+  .box-header { padding: 7px 10px; }
+  .box-header .box-title { font-size: 18px; }
+  .box-body { padding: 8px 10px; }
+  .card { padding: 8px 12px; }
+  .row-stat { gap: 8px; margin-bottom: 8px; }
+  .small-box .inner { padding: 6px 10px; }
+  .small-box .num { font-size: 26px; }
+  .small-box .lbl { font-size: 16px; }
+  .small-box .icon { font-size: 34px; }
+  .small-box .more { padding: 2px; font-size: 14px; }
+  .row2 { gap: 8px; }
+  .toolbar { padding-bottom: 6px; }
+  .toolbar input[type=search] { padding: 7px 10px; font-size: 17px; }
+  .search-row input[type=search] { padding: 7px 10px; font-size: 18px; }
+  .btn { padding: 5px 12px; font-size: 16px; }
+  .btn.big { padding: 8px 18px; font-size: 18px; }
+  .acc { margin-bottom: 8px; }
+  .acc-head { padding: 8px 12px; }
+  .acc-head .q { font-size: 17px; }
+  .acc-body-pad { padding: 4px 12px 10px; }
+  .table { font-size: 16px; }
+  .table th, .table td { padding: 5px 8px; }
+  .form-grid { gap: 6px; }
+  .steps label { padding: 7px 10px; }
+  .qcard { padding: 16px 14px; min-height: 280px; }
+  .qcard .q { font-size: 22px; margin: 6px 0 14px; }
+  .quiz-opt { padding: 8px 12px; margin: 5px 0; }
+  .dgroup { margin: 10px 0 3px; font-size: 18px; }
+  .drow, .arow { padding: 4px 0; }
+  .main-footer { margin-top: 0; padding: 6px 4px; font-size: 14px; }
+  .sidebar-menu li button { padding: 5px 12px; font-size: 16px; }
+  .sidebar-menu .ic { font-size: 18px; width: 24px; }
+  .sidebar-menu .section { padding: 3px 16px 1px; }
+  .main-sidebar { padding-top: 6px; }
+  .sidebar-foot { padding: 6px 10px; }
+  .side-foot-btn { padding: 5px 8px; font-size: 15px; }
+  .side-ver { font-size: 12px; margin-top: 0; }
+}
+
 @media print {
   body { background: #fff; color: #000; }
   html, body { overflow: visible !important; height: auto !important; display: block !important; } /*SHELL-FIT-v2: undo the flex column in print*/
@@ -469,6 +572,86 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
   body.print-checklist .main-header, body.print-checklist .main-sidebar, body.print-checklist .main-footer, body.print-checklist .content-wrapper, body.print-checklist #toast, body.print-checklist dialog, body.print-checklist #lightbox { display: none !important; }
   body.print-checklist #printArea { display: block !important; color: #000; background: #fff; }
 }
+/*SOFT-SKIN-v1: soft modern skin — rounded cards, soft diffused shadows,
+  pill buttons/chips, modern scrollbars, gentle motion. Contrast is kept:
+  cards stay a solid --card surface (NOT pure neumorphism — a same-colour
+  surface would kill table readability); only the shadow softens. */
+:root { --shadow-soft: 0 8px 28px rgba(15,23,42,.10); --shadow-soft-lg: 0 14px 36px rgba(15,23,42,.16); }
+[data-theme="dark"] { --shadow-soft: 0 8px 28px rgba(0,0,0,.45); --shadow-soft-lg: 0 14px 36px rgba(0,0,0,.55); }
+.box, .card, .hero, .acc, .path-card { border-radius: 18px; box-shadow: var(--shadow-soft); }
+.small-box { border-radius: 16px; box-shadow: var(--shadow-soft); }
+.box, .card, .hero, .acc { transition: box-shadow .2s ease, transform .2s ease; }
+.btn { border-radius: 12px; transition: background .15s ease, box-shadow .15s ease, transform .15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.chip { border-radius: 999px; }
+.label { border-radius: 999px; }
+dialog { border-radius: 18px; }
+#toast { border-radius: 12px; }
+.form-grid input, .form-grid select, .card input, .card select, .card textarea, .search-row input[type=search], .toolbar input[type=search], .toolbar select, dialog input, dialog select, dialog textarea, .quiz-name, #ticketText { border-radius: 10px; }
+.quiz-opt { border-radius: 14px; }
+.steps label { border-radius: 12px; }
+.drow input[type=text], .arow input[type=text] { border-radius: 10px; }
+.form-grid input:focus, .form-grid select:focus, .card input:focus, .card textarea:focus, .search-row input[type=search]:focus, .toolbar input[type=search]:focus, .toolbar select:focus, dialog input:focus, dialog select:focus, dialog textarea:focus { box-shadow: 0 0 0 3px rgba(60,141,188,.18); }
+/*SOFT-SKIN-v1: help (?) button — small circle, sits at the end of a box header */
+.help-btn { font-family: inherit; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--blue); font-size: 16px; font-weight: bold; line-height: 1; cursor: pointer; padding: 0; }
+.help-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue-dark); }
+#helpDlgBody p { margin: 6px 0; }
+/*SOFT-SKIN-v1: settings dialog sections read as boxes, like the views */
+#serverDlg .admin-sec, #serverDlg .ss-sec { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+#serverDlg .admin-sec h3, #serverDlg .ss-sec h3 { margin-top: 0; }
+/*SOFT-SKIN-v1: friendly empty states — soft dashed card, icon + warm lines */
+.empty { background: var(--bg); border: 1px dashed var(--line); border-radius: 16px; padding: 36px 16px; margin: 8px 0; }
+.empty .e-ic { display: block; font-size: 44px; margin-bottom: 8px; }
+.empty .e-t { display: block; font-size: 19px; font-weight: bold; color: var(--ink); margin-bottom: 4px; }
+.empty .e-s { display: block; font-size: 16px; }
+/*SOFT-SKIN-v1: sortable table headers */
+.table th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+.table th[data-sort]:hover { color: var(--blue); }
+/*SOFT-SKIN-v1: uniform section hierarchy inside FAQ details and lessons */
+.detail-in h3, .acc-body h3 { border-right: 3px solid var(--blue); padding-right: 10px; }
+/*SOFT-SKIN-v1: sidebar menu groups read as groups */
+.sidebar-menu .section { border-top: 1px solid rgba(255,255,255,.07); margin-top: 6px; padding-top: 10px; }
+/*SOFT-SKIN-v1: modern thin scrollbars (Electron is Chromium) */
+* { scrollbar-width: thin; scrollbar-color: rgba(100,116,139,.45) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(100,116,139,.45); border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,.70); }
+[data-theme="dark"] * { scrollbar-color: rgba(148,163,184,.45) transparent; }
+[data-theme="dark"] *::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); }
+[data-theme="dark"] *::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,.70); }
+/*SOFT-SKIN-v1: respect reduced motion — the view fade-in and hover lifts go quiet */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { .help-btn { display: none !important; } }
+/*SOFT-SKIN-BOOK-v1: the book inside the app should feel like a book —
+  cover page, numbered table of contents, centred reading page with
+  margins, book-style chapter headings and a page line. Counts on the
+  cover are computed from BOOK at render time, never hardcoded. */
+.book-cover { background: linear-gradient(160deg, #1f3a5f, #3c8dbc); color: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); padding: 34px 28px 28px; text-align: center; margin-bottom: 14px; }
+.book-cover .bc-kicker { font-size: 15px; opacity: .85; }
+.book-cover .bc-title { font-size: clamp(24px, 3.4vh, 32px); font-weight: bold; line-height: 1.5; margin: 10px 0 6px; }
+.book-cover .bc-sub { font-size: 18px; opacity: .92; }
+.book-cover .bc-rule { width: 72px; height: 3px; background: #f39c12; border-radius: 2px; margin: 16px auto 12px; }
+.book-cover .bc-meta { font-size: 15px; opacity: .85; }
+[data-theme="dark"] .book-cover { background: linear-gradient(160deg, #16283d, #2b5f7e); }
+.book-toc td.toc-no { width: 44px; color: var(--muted); font-weight: bold; }
+.book-toc td { border-bottom: 1px dotted var(--line); }
+.book-chapter { max-width: 820px; margin-left: auto; margin-right: auto; }
+.book-chapter .box-body { padding: clamp(18px, 3vw, 32px) clamp(16px, 4vw, 40px); }
+.bookread h2.chap { text-align: center; font-size: 28px; border-bottom: 3px double var(--line); padding-bottom: 10px; margin-bottom: 18px; }
+.bookread h2.chap .no { display: block; font-size: 16px; margin-bottom: 4px; }
+.book-pageno { text-align: center; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.book-nav { border-top: 1px solid var(--line); padding-top: 14px; justify-content: space-between; }
+/*SOFT-SKIN-BOOKVIEW-v1: the list/book toggle — two chips side by side */
+.book-view-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
+.book-view-toggle .chip { font-size: 17px; padding: 7px 16px; }
+/*SOFT-SKIN-BOOKSEARCH-v1: the prominent search box at the top of the book view */
+.book-search-box .search-row input[type=search] { font-size: 19px; padding: 10px 14px; }
+.book-search-box .box-body { padding: 12px 14px; }
+@media print { .book-cover { background: #fff !important; color: #000; border: 2px solid #000; box-shadow: none; } .book-cover .bc-rule { background: #000; } .book-view-toggle, .book-search-box { display: none !important; } }
 </style>
 
 </head>
@@ -551,6 +734,7 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
   </section>
 
   <section class="view" id="view-faq">
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div><div class="box-body">
     <div class="toolbar">
       <input type="search" id="q" placeholder="جست‌وجو: کد (KB-HW-01) یا کلمه…">
       <div class="chips" id="cats"></div>
@@ -559,16 +743,23 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
       <button class="btn ghost" id="importBtn">ورود JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
+    </div></div>
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">❓ پرسش‌های پرتکرار</h3></div><div class="box-body">
     <div id="list"></div>
+    </div></div>
   </section>
 
   <section class="view" id="view-les">
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div><div class="box-body">
     <div class="toolbar">
       <input type="search" id="q2" placeholder="جست‌وجو در آموزش‌ها…">
       <div class="chips" id="cats2"></div>
       <button class="btn" id="addLesBtn">+ آموزش تازه</button>
     </div>
+    </div></div>
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🎓 آموزش‌ها</h3></div><div class="box-body">
     <div id="list2"></div>
+    </div></div>
   </section>
 
   <section class="view" id="view-quiz">
@@ -580,13 +771,14 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
   </section>
 
   <section class="view" id="view-delivery">
-    <div class="card">
-      <h2 class="sec" style="margin-top:0">📦 تحویل تجهیزات — فرم تازه</h2>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">📦 ثبت تحویل تازه</h3><button class="help-btn" data-help="delivForm" title="راهنما">؟</button></div>
+      <div class="box-body">
       <div id="delivErr" class="err"></div>
       <div class="form-grid">
-        <label>نام<input id="dFirstName" placeholder="نام کارمند"></label>
-        <label>نام خانوادگی<input id="dLastName" placeholder="نام خانوادگی کارمند"></label>
-        <label>کد ملی کارمند (۱۰ رقم)<input id="dNid" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label>
+        <label>نام <span class="req">*</span><input id="dFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>نام خانوادگی <span class="req">*</span><input id="dLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>کد ملی کارمند (۱۰ رقم) <span class="req">*</span><input id="dNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
         <label>منطقه<input id="dRegion" placeholder="منطقه (اختیاری)"></label>
         <label>سازمان<input id="dOrg" placeholder="سازمان (اختیاری)"></label>
         <label>واحد<select id="dUnit"></select></label>
@@ -595,73 +787,116 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
       <div id="delivItems"></div>
       <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="dNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
       <div class="actions"><button class="btn accent" id="delivSaveBtn">ثبت تحویل</button></div>
+      </div>
     </div>
-    <h2 class="sec">تحویل‌های ثبت‌شده</h2>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div>
+      <div class="box-body">
     <div class="toolbar"><input type="search" id="delivQ" placeholder="جست‌وجو: نام، کد ملی، سریال، اموال…">
       <select id="delivTypeSel" title="فیلتر بر اساس نوع تجهیز"></select>
       <button class="btn" id="delivTypeClearBtn" style="display:none">✕ پاک‌کردن فیلتر</button>
+      <div class="chips" id="delivTypeChips"></div>
+    </div>
+    <div class="deliv-type-info" id="delivTypeInfo" style="display:none"></div>
+      </div>
+    </div>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">📤 خروجی</h3><button class="help-btn" data-help="delivImport" title="راهنما">؟</button></div>
+      <div class="box-body">
+    <div class="toolbar">
       <button class="btn" id="delivXlsxBtn">📊 خروجی اکسل</button>
       <button class="btn" id="delivCsvBtn">📄 خروجی CSV</button>
       <button class="btn" id="delivImportBtn">📥 ایمپورت</button>
       <input type="file" id="delivImportFile" accept=".xlsx,.csv" hidden>
-      <div class="chips" id="delivTypeChips"></div>
     </div>
-    <div class="deliv-type-info" id="delivTypeInfo" style="display:none"></div>
     <p class="hint">ایمپورت لیست دارایی: فایل اکسل (.xlsx) یا CSV با همان ستون‌های خروجی (ردیف، نام، نام خانوادگی، کد ملی، منطقه، سازمان، واحد، تاریخ تحویل، گروه، قلم، شماره سریال، شماره اموال، توضیحات). تاریخ شمسی (۱۴۰۵/۰۸/۱۷) یا میلادی (2026-11-08) پذیرفته می‌شود؛ ستون «ردیف» نادیده گرفته می‌شود. ردیف تکراری (سریال موجود) رد می‌شود و چیزی بازنویسی نمی‌شود. فایل نمونه: «قالب ایمپورت دارایی.xlsx».</p>
     <p class="hint"><b>ایمپورت لیست دارایی (لپ‌تاپ و تبلت):</b> علاوه بر قالب بالا، فایل اموال شهرداری را هم مستقیم می‌توانید وارد کنید؛ ستون‌ها: شعبه، شماره پلاک، شماره پلاک قدیم، عنوان، مرکز هزینه، محل استقرار، جمع دار، مسئول، نام استفاده کننده، کد ملی، علت استفاده. عنوان → قلم، شماره پلاک → شماره اموال، جمع دار (یا نام استفاده کننده) → گیرنده، شعبه → سازمان، محل استقرار → واحد، مرکز هزینه/پلاک قدیم/مسئول/علت استفاده → توضیحات. کد ملی خالی اشکالی ندارد. ردیف‌های یک جمع دار در یک رکورد جمع می‌شوند و تاریخ تحویل، تاریخ امروز است. شماره اموال تکراری رد می‌شود. لیست لپ‌تاپ و تبلت شهرداری (۳۲۱ قلم، ۲۱ جمع دار) از پیش در بخش تجهیزات هست و نیازی به ایمپورت آن نیست.</p>
     <div id="delivImportResult"></div>
+      </div>
+    </div>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">👥 افرادی که الان تجهیزات دارن</h3></div>
+      <div class="box-body">
     <div id="delivList"></div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="view-users">
-    <div class="card">
-      <h2 class="sec" style="margin-top:0">👤 دسترسی کاربران — کاربر تازه / ویرایش</h2>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">👤 کاربر تازه</h3><button class="help-btn" data-help="userForm" title="راهنما">؟</button></div>
+      <div class="box-body">
       <div id="userErr" class="err"></div>
       <div class="form-grid">
-        <label>نام<input id="uFirstName" placeholder="نام کارمند"></label>
-        <label>نام خانوادگی<input id="uLastName" placeholder="نام خانوادگی کارمند"></label>
-        <label>کد ملی (۱۰ رقم)<input id="uNid" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label>
+        <label>نام <span class="req">*</span><input id="uFirstName" required placeholder="نام کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>نام خانوادگی <span class="req">*</span><input id="uLastName" required placeholder="نام خانوادگی کارمند"></label> <!--PATCH2-REQUIRED-v1-->
+        <label>کد ملی (۱۰ رقم) <span class="req">*</span><input id="uNid" required dir="ltr" style="text-align:left" inputmode="numeric" placeholder="مثلاً ۰۰۱۲۳۴۵۶۷۸"></label> <!--PATCH2-REQUIRED-v1-->
         <label>واحد<select id="uUnit"></select></label>
         <label>وضعیت<select id="uStatus"></select></label>
         <label id="uReturnWrap" style="display:none">تاریخ بازگشت (شمسی)<input id="uReturnDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
       </div>
-      <h3 class="sec" style="font-size:19px">دسترسی‌ها <span class="meta" id="uAccessCount"></span></h3>
+      <h3 class="sec" style="font-size:19px">دسترسی‌ها <span class="meta" id="uAccessCount"></span> <button class="help-btn" data-help="accessCatalog" title="راهنما">؟</button></h3>
       <div id="userAccesses"></div>
+      <p class="hint">هر کاربر ۱۷ دسترسی کتاب (یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون اداری، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش، راهکاران) را دارد؛ تیک یعنی «این دسترسی را دارد» و جلوی هر دسترسی می‌شود توضیح نوشت. وضعیت‌ها: در حال کار، بازنشسته، مرخصی بلندمدت، مأموریت، تعلیق از خدمت. در مأموریت بعضی دسترسی‌ها همچنان می‌مانند؛ در مرخصی بلندمدت تعلیق می‌شوند. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>
       <label style="display:block;font-size:17px;margin:10px 0 3px">یادداشت<textarea id="uNote" rows="2" placeholder="توضیح اضافه (اختیاری)"></textarea></label>
       <div class="actions"><button class="btn accent" id="userSaveBtn">ثبت کاربر</button><button class="btn ghost" id="userCancelBtn" style="display:none">✕ انصراف از ویرایش</button></div>
+      </div>
     </div>
-    <h2 class="sec">کاربران ثبت‌شده</h2>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر وضعیت</h3></div>
+      <div class="box-body">
     <div class="toolbar"><input type="search" id="userQ" placeholder="جست‌وجو: نام، کد ملی، واحد…">
       <select id="userStatusSel" title="فیلتر بر اساس وضعیت"></select>
       <button class="btn" id="userStatusClearBtn" style="display:none">✕ پاک‌کردن فیلتر</button>
-      <button class="btn" id="userXlsxBtn">📊 خروجی اکسل</button>
-      <button class="btn" id="userCsvBtn">📄 خروجی CSV</button>
       <div class="chips" id="userStatusChips"></div>
     </div>
-    <p class="hint">هر کاربر ۱۷ دسترسی کتاب (یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون اداری، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش، راهکاران) را دارد؛ تیک یعنی «این دسترسی را دارد» و جلوی هر دسترسی می‌شود توضیح نوشت. وضعیت‌ها: در حال کار، بازنشسته، مرخصی بلندمدت، مأموریت، تعلیق از خدمت. در مأموریت بعضی دسترسی‌ها همچنان می‌مانند؛ در مرخصی بلندمدت تعلیق می‌شوند. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>
+      </div>
+    </div>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">📤 خروجی</h3></div>
+      <div class="box-body">
+    <div class="toolbar">
+      <button class="btn" id="userXlsxBtn">📊 خروجی اکسل</button>
+      <button class="btn" id="userCsvBtn">📄 خروجی CSV</button>
+    </div>
+      </div>
+    </div>
+    <div class="box box-primary">
+      <div class="box-header"><h3 class="box-title">👥 کاربران ثبت‌شده</h3></div>
+      <div class="box-body">
     <div id="userList"></div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="view-history">
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div><div class="box-body">
     <div class="toolbar">
       <input type="search" id="hq" placeholder="جست‌وجو در تاریخچه: نام راهبر، هدف، خلاصه…">
       <div class="chips" id="histActChips"></div>
       <div class="chips" id="histKindChips"></div>
     </div>
+    </div></div>
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">📜 تاریخچه تغییرات</h3></div><div class="box-body">
     <p class="meta">تغییرها از این به بعد ثبت می‌شوند؛ تاریخچه گذشته بازسازی نمی‌شود. فقط ۳۰۰ رکورد تازه نگه داشته می‌شود. در حالت شبکه، تاریخچه با بقیه راهبرها همگام می‌شود.</p>
     <div id="histList"></div>
+    </div></div>
   </section>
 
   <section class="view" id="view-supervisorLog">
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🔎 جست‌وجو و فیلتر</h3></div><div class="box-body">
     <div class="toolbar">
       <input type="search" id="slq" placeholder="جست‌وجو در لاگ: نام راهبر، هدف، خلاصه…">
       <select id="slActor" title="فیلتر بر اساس راهبر"></select>
       <div class="chips" id="slActChips"></div>
       <div class="chips" id="slKindChips"></div>
     </div>
+    </div></div>
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">🛡️ لاگ سرپرست</h3></div><div class="box-body">
     <p class="meta" id="slSummary"></p>
     <p class="meta">فقط سرپرست این لاگ را می‌بیند — همه تغییرهای ثبت‌شده (افزودن/ویرایش/حذف ورودی، آموزش، تحویل و کاربر) اینجاست. برای دیدن تغییرهای یک راهبر، نام او را از کشویی انتخاب کنید.</p>
     <div id="slList"></div>
+    </div></div>
   </section>
 </main>
   <footer class="main-footer">پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — نسخه ۳ • <span id="footStats"></span></footer>
@@ -737,7 +972,7 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
 <dialog id="serverDlg">
 <h2>⚙️ تنظیمات</h2>
   <div class="admin-sec" id="adminSettings">
-    <h3>🔒 تنظیمات ادمین</h3>
+    <h3>🔒 تنظیمات ادمین <button class="help-btn" data-help="adminSettings" title="راهنما">؟</button></h3>
     <p class="hint">رمز سرپرست برای کارهای حساس است (حذف، گزارش‌گیری، تنظیمات سرور و مدیریت راهبرها) و سرپرست با آن همه کارها را می‌تواند بکند. راهبرها هر کدام نام و رمز خودشان را دارند و فقط افزودن و ویرایش می‌کنند.</p>
     <div class="admin-pw-row">
       <div class="admin-pw-info"><b>رمز سرپرست</b><div class="meta" id="supStatusLine">—</div></div>
@@ -753,13 +988,13 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
     </div>
     <div id="adminRecBox" style="display:none"></div>
   </div>
-  <h3 style="margin:16px 0 2px">🌐 اتصال به سرور</h3>
+  <div class="ss-sec"><h3 style="margin:0 0 2px">🌐 اتصال به سرور <button class="help-btn" data-help="serverSettings" title="راهنما">؟</button></h3>
   <p class="hint">آدرس سرور شبکه را یک بار وارد کن؛ داده‌ها بین همه اپراتورها مشترک می‌شود. خالی یعنی فقط حافظه شخصی.</p>
   <label>آدرس سرور (مثل http://192.168.1.10:3000)</label>
   <input id="serverUrl" dir="ltr" style="text-align:left" placeholder="http://192.168.1.10:3000">
   <label>نام راهبر (در تاریخچه تغییرات نمایش داده می‌شود)</label>
   <input id="actorName" placeholder="مثلاً وحید بوش">
-  <p class="hint" id="serverStatus"></p>
+  <p class="hint" id="serverStatus"></p></div>
   <div class="row dlg-foot">
     <button class="btn" id="saveServerBtn">ذخیره</button>
     <button class="btn ghost" id="checkConnBtn">بررسی اتصال</button>
@@ -785,6 +1020,14 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
   <h2 id="adminDlgTitle">رمز سرپرست</h2>
   <div id="adminDlgBody"></div>
   <div class="row dlg-foot" id="adminDlgFoot"></div>
+</dialog>
+
+<dialog id="helpDlg">
+  <h2 id="helpDlgTitle">راهنما</h2>
+  <div id="helpDlgBody" style="font-size:17px;line-height:1.8"></div>
+  <div class="row dlg-foot">
+    <button class="btn" id="helpDlgClose">باشه، فهمیدم</button>
+  </div>
 </dialog>
 
 <div id="lightbox"><button id="lbClose" type="button" title="بستن">×</button><img id="lbImg" alt=""></div>
@@ -1141,6 +1384,30 @@ function toast(msg) {
   t.textContent = msg; t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 2600);
 }
+/*SOFT-SKIN-HELP-v1: «؟» buttons — one small dialog reused everywhere.
+  Wired by delegation on [data-help], so buttons inside dynamically
+  rendered content (quiz intro, book) work without per-render wiring. */
+const HELP_TEXTS = {
+  delivForm: ['📦 ثبت تحویل تازه', '<p>اینجا تحویل تجهیزات به کارمند ثبت می‌شود. نام، نام خانوادگی و کد ملی (۱۰ رقم) اجباری‌اند؛ واحد از «من کجام» پر می‌شود.</p><p>بعد اقلام را تیک بزن، شماره سریال و شماره اموال را بنویس و «ثبت تحویل» را بزن. تحویل ثبت‌شده پایین همین صفحه می‌آید و صورت‌جلسه‌اش قابل چاپ است.</p>'],
+  delivImport: ['📤 خروجی و ایمپورت', '<p>«خروجی اکسل/CSV» فهرست تحویل‌ها را می‌دهد؛ اگر قلمی فیلتر کرده باشی، فقط همان قلم‌ها در خروجی می‌آیند.</p><p>با «ایمپورت» می‌توانی فایل اکسل یا CSV با همان ستون‌های خروجی — یا فایل لیست اموال شهرداری — را وارد کنی. ردیف تکراری (سریال یا شماره اموال موجود) رد می‌شود و چیزی بازنویسی نمی‌شود.</p>'],
+  userForm: ['👤 کاربر تازه', '<p>کاربر تازه را با نام، نام خانوادگی و کد ملی (۱۰ رقم) ثبت کن. واحد و وضعیت را انتخاب کن؛ برای مرخصی بلندمدت و مأموریت، تاریخ بازگشت هم پرسیده می‌شود.</p><p>بعد از ثبت، کاربر در فهرست پایین می‌آید و می‌توانی دسترسی‌هایش را ویرایش کنی.</p>'],
+  accessCatalog: ['🔑 کاتالوگ دسترسی‌ها', '<p>هر کاربر ۱۷ دسترسی کتاب را دارد: یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره و اثر انگشت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش و راهکاران.</p><p>تیک یعنی «این دسترسی را دارد»؛ جلوی هر دسترسی می‌شود توضیح نوشت. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند.</p>'],
+  serverSettings: ['🌐 اتصال به سرور', '<p>آدرس سرور شبکه (مثل http://192.168.1.10:3000) را یک بار وارد کن تا داده‌ها بین همه راهبرها مشترک شود. خالی یعنی فقط حافظه شخصی همین دستگاه.</p><p>«بررسی اتصال» وصل‌بودن سرور را تست می‌کند؛ تغییر یا حذف اتصال فقط با رمز سرپرست انجام می‌شود.</p>'],
+  adminSettings: ['🔒 تنظیمات ادمین', '<p>رمز سرپرست برای کارهای حساس است: حذف، گزارش‌گیری، تنظیمات سرور و مدیریت راهبرها.</p><p>سرپرست از همین‌جا راهبرها را اضافه و حذف می‌کند؛ رمز پیش‌فرض هر راهبر تازه ۱۲۳۴ است و راهبر موقع اولین ویرایش باید عوضش کند.</p>'],
+  quiz: ['📝 آزمون', '<p>آزمون ۱۰ سؤال چندگزینه‌ای از درس‌های مختلف است؛ سؤال‌ها از متن واقعی درس‌ها ساخته شده‌اند.</p><p>نامت را بنویس و «شروع آزمون» را بزن؛ آخر آزمون نمره، جواب‌های درست و غلط و ارجاع به درس مربوطه را می‌بینی. نتیجه با نام تو ثبت می‌شود و سرپرست پیشرفت همه راهبرها را می‌بیند.</p>']
+};
+function showHelp(key) {
+  const h = HELP_TEXTS[key];
+  if (!h) return;
+  document.getElementById('helpDlgTitle').textContent = h[0];
+  document.getElementById('helpDlgBody').innerHTML = h[1];
+  document.getElementById('helpDlg').showModal();
+}
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest ? ev.target.closest('[data-help]') : null;
+  if (b) showHelp(b.dataset.help);
+});
+document.getElementById('helpDlgClose').onclick = () => document.getElementById('helpDlg').close();
 function stripHtml(html) {
   const d = document.createElement('div');
   d.innerHTML = html || '';
@@ -1281,7 +1548,7 @@ function renderHome() {
   document.getElementById('recentDelivBox').innerHTML = recent.length
     ? `<table class="table table-hover"><thead><tr><th>نام و نام خانوادگی</th><th>کد ملی</th><th>تاریخ</th><th>واحد</th><th>اقلام</th></tr></thead><tbody>${recent.map(r =>
       `<tr data-delivgo="1"><td>${esc(delivFullName(r))}</td><td>${esc(r.nationalId)}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td><td>${faNum(r.items.filter(i => i.checked).length)} قلم</td></tr>`).join('')}</tbody></table>`
-    : '<p class="meta">هنوز تحویلی ثبت نشده است.</p>';
+    : '<p class="meta">📦 هنوز تحویلی ثبت نشده است — اولین تحویل را از بخش تحویل تجهیزات ثبت کن.</p>'; /*SOFT-SKIN-v1*/
   document.querySelectorAll('#recentDelivBox tr[data-delivgo]').forEach(tr => tr.onclick = () => showView('delivery'));
   document.getElementById('footStats').textContent = faNum(entries.length) + ' پرسش • ' + faNum(lessons.length) + ' آموزش • ' + faNum(deliveries.length) + ' تحویل • ' + faNum(users.length) + ' کاربر'; /*USER-ACCESS-v1*/
 }
@@ -1293,7 +1560,7 @@ function homeSearch() {
   box.innerHTML = res.length
     ? '<h2 class="sec">نتایج جست‌وجو</h2>' + res.map(r => miniCard(r.e)).join('') +
       '<p><button class="btn ghost" id="seeAllBtn">مشاهده همه در پرسش‌ها</button></p>'
-    : '<div class="empty">موردی پیدا نشد. عیب‌یاب را امتحان کن.</div>';
+    : '<div class="empty"><span class="e-ic">🔍</span><span class="e-t">چیزی پیدا نشد!</span><span class="e-s">عیب‌یاب را امتحان کن؛ با ۲ تا ۳ سؤال راه‌حل را پیدا می‌کند.</span></div>'; /*SOFT-SKIN-v1*/
   box.querySelectorAll('.mini').forEach(el => el.onclick = () => openSolution(el.dataset.open));
   const all = document.getElementById('seeAllBtn');
   if (all) all.onclick = () => { document.getElementById('q').value = q; showView('faq'); };
@@ -1394,7 +1661,7 @@ function renderFaq() {
   const el = document.getElementById('list');
   el.innerHTML = list.length
     ? `<table class="table table-hover table-striped"><thead><tr><th>کد</th><th>مشکل</th><th>دسته</th><th>زمان تقریبی</th><th>بازدید</th><th class="arrow"></th></tr></thead><tbody>${list.map(faqRow).join('')}</tbody></table>`
-    : '<div class="empty">موردی پیدا نشد. عیب‌یاب را امتحان کن.</div>';
+    : '<div class="empty"><span class="e-ic">🔍</span><span class="e-t">چیزی پیدا نشد!</span><span class="e-s">عیب‌یاب را امتحان کن؛ با ۲ تا ۳ سؤال راه‌حل را پیدا می‌کند.</span></div>'; /*SOFT-SKIN-v1*/
   el.querySelectorAll('.entry-row').forEach(r => r.onclick = () => {
     const code = r.dataset.code;
     const wasOpen = r.classList.contains('open');
@@ -1501,7 +1768,7 @@ function renderLessons() {
     (curLCat === 'همه' || l.cat === curLCat) &&
     (!q || norm(l.title + ' ' + stripHtml(l.body)).indexOf(q) >= 0));
   const el = document.getElementById('list2');
-  el.innerHTML = list.length ? list.map(lessonItem).join('') : '<div class="empty">موردی پیدا نشد.</div>';
+  el.innerHTML = list.length ? list.map(lessonItem).join('') : '<div class="empty"><span class="e-ic">🎓</span><span class="e-t">آموزشی با این جست‌وجو پیدا نشد.</span><span class="e-s">کلمه دیگری را امتحان کن یا فیلتر دسته را عوض کن.</span></div>'; /*SOFT-SKIN-v1*/
   el.querySelectorAll('.acc-head').forEach(h => h.onclick = () => {
     const acc = h.parentElement, num = +acc.dataset.num;
     const wasOpen = acc.classList.contains('open');
@@ -1607,17 +1874,16 @@ function renderQuiz() {
   const actor = quizActorName() || 'راهبر';
   const mine = quizResults[actor] || [];
   const st = quizStats(mine);
-  let html = `<div class="card">
-    <h2 class="sec" style="margin-top:0">📝 آزمون آموزش راهبر تازه‌کار</h2>
+  let html = `<div class="box box-primary"><div class="box-header"><h3 class="box-title">📝 آزمون آموزش راهبر تازه‌کار</h3><button class="help-btn" data-help="quiz" title="راهنما">؟</button></div><div class="box-body">
     <p class="meta">${faNum(QUIZ_COUNT)} سؤال چندگزینه‌ای از درس‌های مختلف؛ سؤال‌ها از متن واقعی درس‌ها ساخته شده‌اند. آخر آزمون نمره و جواب‌های درست و غلط را با ارجاع به درس مربوطه می‌بینی.</p>
     <div class="toolbar">
       <label>نام راهبر <input class="quiz-name" id="quizName" value="${esc(quizActorName())}" placeholder="مثلاً علی رضایی"></label>
       <button class="btn accent" id="quizStartBtn">شروع آزمون</button>
     </div>
     <p class="meta">نتیجه آزمون‌ها با نام تو ثبت می‌شود؛ در حالت شبکه با سرور همگام می‌شود و سرپرست پیشرفت همه راهبرها را می‌بیند. نتیجه‌ها فقط روی همین دستگاه نیستند — با اتصال به سرور، روی سرور هم ذخیره می‌شوند.</p>
-  </div>`;
+  </div></div>`;
   html += `<div class="box box-primary"><div class="box-header"><h3 class="box-title">📈 پیشرفت من — ${esc(actor)}</h3></div><div class="box-body">`;
-  if (!st) html += '<p class="meta">هنوز آزمونی نداده‌اید.</p>';
+  if (!st) html += '<p class="meta">هنوز آزمونی نداده‌ای — با «شروع آزمون» اولین آزمونت را بده.</p>'; /*SOFT-SKIN-v1*/
   else {
     html += `<p>تعداد آزمون‌ها: <b>${faNum(st.n)}</b> • بهترین نمره: <b>${quizPct(st.best)}</b> • میانگین: <b>${quizPct(st.avg)}</b></p>` + quizWeakHtml(mine);
     html += `<table class="table table-hover"><thead><tr><th>تاریخ</th><th>نمره</th><th>درصد</th></tr></thead><tbody>` +
@@ -1629,7 +1895,7 @@ function renderQuiz() {
     html += '<p class="meta">این بخش فقط وقتی در دسترس است که با رمز سرپرست وارد شده باشی.</p>';
   } else {
     const actors = Object.keys(quizResults).sort();
-    if (!actors.length) html += '<p class="meta">هنوز هیچ آزمونی ثبت نشده است.</p>';
+    if (!actors.length) html += '<p class="meta">هنوز هیچ آزمونی ثبت نشده است — به محض اینکه راهبری آزمون بدهد، نتیجه‌اش اینجا می‌آید.</p>'; /*SOFT-SKIN-v1*/
     else html += actors.map(a => {
       const list = quizResults[a];
       const s = quizStats(list);
@@ -1735,9 +2001,9 @@ function renderDiag() {
     return;
   }
   if (!diag.path) {
-    box.innerHTML = `<h2 class="sec">عیب‌یاب — مشکل کجاست؟</h2>
+    box.innerHTML = `<div class="box box-primary"><div class="box-header"><h3 class="box-title">🔍 عیب‌یاب — مشکل کجاست؟</h3></div><div class="box-body">
       <div class="path-grid">${WIZARD_PATHS.map(p => `<button class="path-card" data-path="${p}"><span class="ic">${WIZARD[p].icon}</span><span class="t">${WIZARD[p].title}</span><span class="d">${WIZARD[p].desc}</span></button>`).join('')}</div>
-      <div class="qnav"><button class="btn ghost" id="diagNoneBtn">هیچ‌کدام — برو به جست‌وجو</button></div>`;
+      <div class="qnav"><button class="btn ghost" id="diagNoneBtn">هیچ‌کدام — برو به جست‌وجو</button></div></div></div>`;
     box.querySelectorAll('.path-card').forEach(b => b.onclick = () => { diag.path = b.dataset.path; diag.node = WIZARD[diag.path]; diag.stack = []; diag.qIndex = 0; diag.result = null; renderDiag(); });
     document.getElementById('diagNoneBtn').onclick = () => { showView('faq'); setTimeout(() => document.getElementById('q').focus(), 50); };
     return;
@@ -2377,10 +2643,10 @@ function saveDelivery() {
   store.save(); renderDelivList(); resetDelivForm(); toast('تحویل ثبت شد.');
 }
 document.getElementById('delivSaveBtn').onclick = () => requireAdmin('ثبت تحویل', saveDelivery, 'op');
-function delivTableHtml(r) {
+function delivTableHtml(r) { /*DELIV-BENEFICIARY-v1: 2nd column shows the beneficiary (delivFullName); the list detail and printDelivery both call this function, so both gain the column*/
   const rows = r.items.map((it, i) =>
-    `<tr><td>${faNum(i + 1)}</td><td>${esc(it.item)}</td><td>${it.checked ? '✓' : '—'}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.asset || '—')}</td></tr>`).join('');
-  return `<table class="deliv-table"><tr><th>ردیف</th><th>قلم</th><th>تحویل شد</th><th>شماره سریال</th><th>شماره اموال</th></tr>${rows}</table>`;
+    `<tr><td>${faNum(i + 1)}</td><td>${esc(delivFullName(r))}</td><td>${esc(it.item)}</td><td>${it.checked ? '✓' : '—'}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.asset || '—')}</td></tr>`).join('');
+  return `<table class="deliv-table"><tr><th>ردیف</th><th>بهره‌بردار</th><th>قلم</th><th>تحویل شد</th><th>شماره سریال</th><th>شماره اموال</th></tr>${rows}</table>`;
 }
 /*DELIV-TYPE-FILTER-v1*/
 let delivTypeFilter = '';
@@ -2428,12 +2694,41 @@ function renderDelivTypeStats() {
     clearBtn.style.display = 'none';
   }
 }
+/*SOFT-SKIN-SORT-v1: sortable table headers — sorts the FILTERED list,
+  so it composes with search + type/status filter. Click a header to
+  sort; click again to flip direction. */
+let delivSort = { key: null, dir: 1 };
+const DELIV_SORT_VALS = {
+  name: r => delivFullName(r),
+  nid: r => r.nationalId || '',
+  date: r => r.date || '',
+  unit: r => r.unit || '',
+  items: r => (r.items || []).filter(i => i.checked).length,
+  status: r => { const it = r.items || []; const n = it.filter(i => i.checked).length; return (n === it.length && n > 0) ? 1 : 0; }
+};
+function sortListCopy(list, sort, vals) {
+  if (!sort.key || !vals[sort.key]) return list;
+  const f = vals[sort.key];
+  return list.slice().sort((a, b) => {
+    const va = f(a), vb = f(b);
+    const c = (typeof va === 'number' && typeof vb === 'number') ? va - vb : String(va).localeCompare(String(vb), 'fa');
+    return c * sort.dir;
+  });
+}
+function sortInd(sort, key) { return sort.key === key ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''; }
+function bindSortHeads(el, sort, onChange) {
+  el.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => {
+    const k = th.dataset.sort;
+    if (sort.key === k) sort.dir = -sort.dir; else { sort.key = k; sort.dir = 1; }
+    onChange();
+  });
+}
 function renderDelivList() {
-  const list = delivTypeFilteredList();
+  const list = sortListCopy(delivTypeFilteredList(), delivSort, DELIV_SORT_VALS); /*SOFT-SKIN-SORT-v1*/
   renderDelivTypeStats();
   const el = document.getElementById('delivList');
-  if (!list.length) { el.innerHTML = '<div class="empty">' + (deliveries.length ? 'موردی با این فیلتر یافت نشد.' : 'تحویلی ثبت نشده است.') + '</div>'; return; }
-  el.innerHTML = `<table class="table table-hover table-striped"><thead><tr><th>نام و نام خانوادگی</th><th>کد ملی</th><th>تاریخ</th><th>واحد</th><th>اقلام تحویل‌شده</th><th>وضعیت</th><th class="arrow"></th></tr></thead><tbody>${list.map(r => {
+  if (!list.length) { el.innerHTML = '<div class="empty">' + (deliveries.length ? '<span class="e-ic">🔍</span><span class="e-t">با این فیلتر چیزی پیدا نشد.</span><span class="e-s">فیلتر یا جست‌وجو را عوض کن؛ شاید تحویل موردنظرت با اسم دیگری ثبت شده باشد.</span>' : '<span class="e-ic">📦</span><span class="e-t">هنوز تحویلی ثبت نشده است.</span><span class="e-s">اولین تحویل را از فرم بالا ثبت کن؛ صورت‌جلسه‌اش همین‌جا می‌آید.</span>') + '</div>'; return; } /*SOFT-SKIN-v1*/
+  el.innerHTML = `<table class="table table-hover table-striped"><thead><tr><th data-sort="name">نام و نام خانوادگی${sortInd(delivSort, 'name')}</th><th data-sort="nid">کد ملی${sortInd(delivSort, 'nid')}</th><th data-sort="date">تاریخ${sortInd(delivSort, 'date')}</th><th data-sort="unit">واحد${sortInd(delivSort, 'unit')}</th><th data-sort="items">اقلام تحویل‌شده${sortInd(delivSort, 'items')}</th><th data-sort="status">وضعیت${sortInd(delivSort, 'status')}</th><th class="arrow"></th></tr></thead><tbody>${list.map(r => {
     const n = r.items.filter(i => i.checked).length;
     const full = n === r.items.length && n > 0;
     return `<tr class="deliv-row" data-deliv="${r.id}">
@@ -2451,6 +2746,7 @@ function renderDelivList() {
         </div>
     </div></td></tr>`;
   }).join('')}</tbody></table>`;
+  bindSortHeads(el, delivSort, renderDelivList); /*SOFT-SKIN-SORT-v1*/
   el.querySelectorAll('.deliv-row').forEach(row => row.onclick = () => {
     const id = row.dataset.deliv;
     const wasOpen = row.classList.contains('open');
@@ -2712,12 +3008,22 @@ function renderUserStatusStats() {
   const clearBtn = document.getElementById('userStatusClearBtn');
   if (clearBtn) clearBtn.style.display = userStatusFilter ? '' : 'none';
 }
+/*SOFT-SKIN-SORT-v1: users table sorting (same helpers as deliveries). */
+let userSort = { key: null, dir: 1 };
+const USER_SORT_VALS = {
+  name: u => userFullName(u),
+  nid: u => u.nationalId || '',
+  unit: u => u.unit || '',
+  status: u => u.status || '',
+  access: u => userCheckedCount(u),
+  date: u => u.statusDate || ''
+};
 function renderUserList() {
-  const list = userFilteredList();
+  const list = sortListCopy(userFilteredList(), userSort, USER_SORT_VALS); /*SOFT-SKIN-SORT-v1*/
   renderUserStatusStats();
   const el = document.getElementById('userList');
-  if (!list.length) { el.innerHTML = '<div class="empty">' + (users.length ? 'موردی با این فیلتر یافت نشد.' : 'کاربری ثبت نشده است.') + '</div>'; return; }
-  el.innerHTML = `<table class="table table-hover table-striped"><thead><tr><th>نام و نام خانوادگی</th><th>کد ملی</th><th>واحد</th><th>وضعیت</th><th>دسترسی‌ها</th><th>تاریخ تغییر وضعیت</th><th class="arrow"></th></tr></thead><tbody>${list.map(u => {
+  if (!list.length) { el.innerHTML = '<div class="empty">' + (users.length ? '<span class="e-ic">🔍</span><span class="e-t">با این فیلتر کاربری پیدا نشد.</span><span class="e-s">فیلتر وضعیت یا جست‌وجو را عوض کن؛ شاید کاربر با اسم دیگری ثبت شده باشد.</span>' : '<span class="e-ic">👤</span><span class="e-t">هنوز کاربری ثبت نشده است.</span><span class="e-s">اولین کاربر را از فرم بالا ثبت کن؛ دسترسی‌هایش همین‌جا می‌آید.</span>') + '</div>'; return; } /*SOFT-SKIN-v1*/
+  el.innerHTML = `<table class="table table-hover table-striped"><thead><tr><th data-sort="name">نام و نام خانوادگی${sortInd(userSort, 'name')}</th><th data-sort="nid">کد ملی${sortInd(userSort, 'nid')}</th><th data-sort="unit">واحد${sortInd(userSort, 'unit')}</th><th data-sort="status">وضعیت${sortInd(userSort, 'status')}</th><th data-sort="access">دسترسی‌ها${sortInd(userSort, 'access')}</th><th data-sort="date">تاریخ تغییر وضعیت${sortInd(userSort, 'date')}</th><th class="arrow"></th></tr></thead><tbody>${list.map(u => {
     const n = userCheckedCount(u);
     return `<tr class="user-row" data-user="${u.id}">
       <td>${esc(userFullName(u))}</td><td>${esc(u.nationalId)}</td><td>${esc(u.unit || '—')}</td>
@@ -2736,6 +3042,7 @@ function renderUserList() {
         </div>
     </div></td></tr>`;
   }).join('')}</tbody></table>`;
+  bindSortHeads(el, userSort, renderUserList); /*SOFT-SKIN-SORT-v1*/
   el.querySelectorAll('.user-row').forEach(row => row.onclick = () => {
     const id = row.dataset.user;
     const wasOpen = row.classList.contains('open');
@@ -2775,6 +3082,7 @@ function renderUsers() {
 }
 document.getElementById('userQ').addEventListener('input', renderUserList);
 document.getElementById('userStatusSel').addEventListener('change', ev => setUserStatusFilter(ev.target.value));
+document.getElementById('userStatusClearBtn').addEventListener('click', () => setUserStatusFilter('')); /*PATCH2-USER-STATUS-CLEAR-v1: was missing — renderUserStatusStats only showed/hid the button*/
 /*USER-EXPORT-v1*/
 const USER_EXPORT_HEADERS = ['ردیف', 'نام', 'نام خانوادگی', 'کد ملی', 'واحد', 'وضعیت', 'تاریخ تغییر وضعیت', 'تاریخ بازگشت', 'دسترسی', 'دارد؟', 'توضیحات دسترسی', 'یادداشت'];
 function userExportRows(list, statusFilter) {
@@ -3580,15 +3888,44 @@ function bookClById(id) { return BOOK.checklists.find(c => c.id === id); }
 function renderBook() {
   const el = document.getElementById('bookBox');
   const subs = [['toc', '📖 فهرست'], ['duties', '📋 شرح وظایف'], ['checklists', '✅ چک‌لیست‌ها'], ['glossary', '📚 واژه‌نامه'], ['full', '📕 متن کامل']];
-  el.innerHTML = `<div class="toolbar"><div class="chips">${subs.map(([k, t]) =>
+  el.innerHTML = `<div class="book-view-toggle"><button class="chip${bookView === 'list' ? ' on' : ''}" data-bview="list">📋 نمای فهرست</button><button class="chip${bookView === 'book' ? ' on' : ''}" data-bview="book">📖 نمای کتاب</button></div>
+    <div class="box box-primary book-search-box"><div class="box-body">
+    <div class="search-row"><input type="search" id="bookQ" placeholder="🔎 جست‌وجو در همه کتاب… (فصل، وظیفه، چک‌لیست، واژه‌نامه، فلوچارت)" value="${esc(bookFullQ)}"><button class="btn ghost" id="bookQClear" style="${bookFullQ ? '' : 'display:none'}">✕ پاک‌کردن</button></div>
+    <p class="meta" style="margin:6px 0 0">روی متن کامل، شرح وظایف، چک‌لیست‌ها، واژه‌نامه و فلوچارت‌ها می‌گردد؛ با کلیک روی هر نتیجه مستقیم به همان بخش کتاب می‌روی.</p>
+    </div></div>
+    <div class="box box-primary"><div class="box-header"><h3 class="box-title">📖 بخش‌های کتاب</h3></div><div class="box-body"><div class="toolbar"><div class="chips">${subs.map(([k, t]) =>
     `<button class="chip${bookSub === k ? ' on' : ''}" data-bsub="${k}">${t}</button>`).join('')}
-    <button class="chip" data-bsub="lessons">🎓 آموزش‌ها ←</button></div></div>
+    <button class="chip" data-bsub="lessons">🎓 آموزش‌ها ←</button></div></div></div></div>
     <div id="bookTools"></div><div id="bookBody"></div>`;
   el.querySelectorAll('[data-bsub]').forEach(b => b.onclick = () => {
     const k = b.dataset.bsub;
     if (k === 'lessons') { showView('les'); return; }
-    bookSub = k; bookCl = null; renderBook();
+    bookSub = k; bookCl = null; bookFullQ = ''; bookSearchReturn = null; renderBook(); /*SOFT-SKIN-BOOKSEARCH-v1: leaving the section clears the search */
   });
+  el.querySelectorAll('[data-bview]').forEach(b => b.onclick = () => setBookView(b.dataset.bview)); /*SOFT-SKIN-BOOKVIEW-v1*/
+  const bookQ = document.getElementById('bookQ');
+  if (bookQ) {
+    bookQ.addEventListener('input', ev => {
+      bookFullQ = ev.target.value;
+      const cb = document.getElementById('bookQClear');
+      if (cb) cb.style.display = bookFullQ ? '' : 'none';
+      if (norm(bookFullQ).length >= 2) {
+        if (bookSub !== 'full') bookSearchReturn = bookSub;
+        bookSub = 'full';
+      } else if (bookSearchReturn !== null) {
+        bookSub = bookSearchReturn; bookSearchReturn = null;
+      }
+      el.querySelectorAll('[data-bsub]').forEach(b => b.classList.toggle('on', b.dataset.bsub === bookSub));
+      renderBookBody(true);
+    });
+    const bookQClear = document.getElementById('bookQClear');
+    if (bookQClear) bookQClear.onclick = () => {
+      bookFullQ = ''; bookQ.value = ''; bookQClear.style.display = 'none';
+      if (bookSearchReturn !== null) { bookSub = bookSearchReturn; bookSearchReturn = null; }
+      el.querySelectorAll('[data-bsub]').forEach(b => b.classList.toggle('on', b.dataset.bsub === bookSub));
+      renderBookBody(true); bookQ.focus();
+    };
+  }
   renderBookBody(true);
 }
 function renderBookBody(withTools) {
@@ -3604,8 +3941,10 @@ function renderBookBody(withTools) {
       tools.querySelector('#bookGlossQ').addEventListener('input', ev => { bookGlossQ = ev.target.value; renderBookBody(false); });
       if (bookIsOperator()) { const ab = document.createElement('button'); ab.className = 'btn'; ab.type = 'button'; ab.setAttribute('data-badd', 'gloss'); ab.textContent = '+ اصطلاح تازه'; ab.onclick = () => bookAddGloss(); tools.querySelector('.toolbar').appendChild(ab); }
     } else if (bookSub === 'full') {
-      tools.innerHTML = `<div class="toolbar"><input type="search" id="bookFullQ" placeholder="جست‌وجو در متن کامل کتاب… (فصل، وظیفه، چک‌لیست، واژه‌نامه، فلوچارت)" value="${esc(bookFullQ)}"></div>`;
-      tools.querySelector('#bookFullQ').addEventListener('input', ev => { bookFullQ = ev.target.value; renderBookBody(false); });
+      /*SOFT-SKIN-BOOKSEARCH-v1: the prominent search box at the top of
+        the book view (renderBook) is the only book search input now;
+        the small tools input is removed so the two never disagree. */
+      tools.innerHTML = '';
     } else tools.innerHTML = '';
   }
   if (bookSub === 'toc') body.innerHTML = bookTocHtml();
@@ -3657,16 +3996,29 @@ function renderBookBody(withTools) {
 }
 function bookTocHtml() {
   const hasFull = Array.isArray(BOOK.full) && BOOK.full.length;
-  const rows = BOOK.chapters.map(ch => {
-    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer"><td>${esc(ch.title)}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
+  const rows = BOOK.chapters.map((ch, ci) => {
+    const no = bookView === 'book' ? `<td class="toc-no">${faNum(ci + 1)}</td>` : '';
+    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer">${no}<td>${esc(ch.title)}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
     const go = { c6: 'duties', c9: 'checklists', c14: 'lessons', gloss: 'glossary' };
     const g = go[ch.id];
     const badge = g ? '<span class="label label-green">مشاهده</span>' : '<span class="label label-gray">در نسخه بعد</span>';
-    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}"><td>${esc(ch.title)}</td><td>${badge}</td></tr>`;
+    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}">${no}<td>${esc(ch.title)}</td><td>${badge}</td></tr>`;
   }).join('');
-  return `<div class="box box-primary"><div class="box-header"><h3 class="box-title">📖 فهرست کتاب راهبر سیستم</h3></div>
+  /*SOFT-SKIN-BOOK-v1: cover counts, computed from BOOK (never hardcoded). */
+  const bcDuties = (BOOK.dutyGroups || []).reduce((a, g) => a + (Array.isArray(g.duties) ? g.duties.length : 0), 0);
+  const bcClItems = (BOOK.checklists || []).reduce((a, c) => a + bookItemsCount(c), 0);
+  const bcTerms = (BOOK.glossary || []).reduce((a, g) => a + (Array.isArray(g.terms) ? g.terms.length : 0), 0);
+  const bcFlows = (BOOK.flows || []).length;
+  return (bookView === 'book' ? `<div class="book-cover">
+    <div class="bc-kicker">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</div>
+    <div class="bc-title">پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</div>
+    <div class="bc-sub">کتاب راهبر سیستم — راهنمای جامع پشتیبانی سیستم‌های رایانه‌ای در سازمان</div>
+    <div class="bc-rule"></div>
+    <div class="bc-meta">${faNum(BOOK.chapters.length)} فصل • ${faNum(bcDuties)} شرح وظیفه • ${faNum(BOOK.checklists.length)} چک‌لیست (${faNum(bcClItems)} مورد) • ${faNum(bcTerms)} اصطلاح • ${faNum(bcFlows)} فلوچارت</div>
+  </div>` : '') +
+  `<div class="box box-primary"><div class="box-header"><h3 class="box-title">📖 فهرست کتاب راهبر سیستم</h3></div>
   <div class="box-body"><p class="meta">کتاب ۸۹ صفحه‌ای راهبر سیستم (۶ فصل، ۳۱ شرح وظیفه). متن کامل هر فصل را با زدن روی آن بخوان؛ یا از تب «📕 متن کامل» با جست‌وجو در همه متن کتاب (فصل، وظیفه، چک‌لیست، واژه‌نامه، فلوچارت) استفاده کن.</p>
-  <table class="table table-hover"><tbody>${rows}</tbody></table></div></div>`;
+  <table class="table table-hover${bookView === 'book' ? ' book-toc' : ''}"><tbody>${rows}</tbody></table></div></div>`;
 }
 function bookDutyAcc(d) {
   return `<div class="acc${d.num === openDuty ? ' open' : ''}" data-duty="${d.num}">
@@ -3682,7 +4034,7 @@ function bookDutiesHtml() {
     const ds = g.duties.filter(d => !q || norm(d.title + ' ' + d.fields.map(f => f.k + ' ' + f.v).join(' ')).indexOf(q) >= 0);
     return { g, ds };
   }).filter(x => x.ds.length);
-  if (!groups.length) return '<div class="empty">موردی پیدا نشد.</div>';
+  if (!groups.length) return '<div class="empty"><span class="e-ic">📋</span><span class="e-t">وظیفه‌ای با این جست‌وجو پیدا نشد.</span><span class="e-s">کلمه دیگری را امتحان کن؛ وظیفه‌ها با عنوان و متن‌شان جست‌وجو می‌شوند.</span></div>'; /*SOFT-SKIN-v1*/
   return groups.map(({ g, ds }) => `<div class="box box-primary"><div class="box-header"><h3 class="box-title">گروه ${faNum(g.n)} — ${esc(g.title)} (${faNum(ds.length)} وظیفه)</h3></div><div class="box-body"><p class="meta">${esc(g.intro)}</p>${ds.map(bookDutyAcc).join('')}</div></div>`).join('');
 }
 function bookClRow(c) {
@@ -3734,7 +4086,19 @@ function bookGlossHtml() {
 /*BOOKFULL-v1: full book text reading + cross-content search (chapters, duties,
    checklist items, glossary, flowcharts) — uses the app's norm() so Persian /
    Arabic digits and ی/ک match exactly like the rest of the app. */
-let bookFullCh = null, bookFullQ = '', bookFullIdx = null, bookFullPending = null, bookFullPendingQ = '', bookLastRes = [];
+let bookFullCh = null, bookFullQ = '', bookFullIdx = null, bookFullPending = null, bookFullPendingQ = '', bookLastRes = [], bookSearchReturn = null;
+/*SOFT-SKIN-BOOKVIEW-v1: «نمای فهرست» (current, default) vs «نمای کتاب»
+  (cover + numbered TOC + reading page). Choice persists in localStorage
+  (kb-book-view-v3); default 'list' so nobody is surprised. Both modes
+  share the same search, checklist ticks and book editing logic. */
+const BOOK_VIEW_KEY = 'kb-book-view-v3';
+let bookView = 'list';
+try { if (localStorage.getItem(BOOK_VIEW_KEY) === 'book') bookView = 'book'; } catch (e) {}
+function setBookView(v) {
+  bookView = (v === 'book') ? 'book' : 'list';
+  try { localStorage.setItem(BOOK_VIEW_KEY, bookView); } catch (e) {}
+  renderBook();
+}
 function bookFullChapters() { return (BOOK.full && BOOK.full.length) ? BOOK.full : []; }
 function bookPlainText(htmlStr) {
   const d = document.createElement('div'); d.innerHTML = htmlStr || '';
@@ -3815,17 +4179,18 @@ function bookFullHtml() {
     const ch = chs.find(c => c.id === bookFullCh) || chs[0];
     const i = chs.indexOf(ch);
     const prev = chs[i - 1], next = chs[i + 1];
-    return '<div class="box box-primary"><div class="box-header"><h3 class="box-title">' + esc(ch.title) + '</h3>' +
+    return '<div class="box box-primary' + (bookView === 'book' ? ' book-chapter' : '') + '"><div class="box-header"><h3 class="box-title">' + esc(ch.title) + '</h3>' + /*SOFT-SKIN-BOOK-v1: chapter box reads as a book page */
       '<span><button class="btn ghost btn-sm" data-bfullback="1">← فهرست فصل‌ها</button>' + bookChEditBtn(ch) + '</span></div>' +
       '<div class="box-body">' + (ch.id === 'c9' ? bookFlowsIndexHtml() : '') +
       '<div class="bookread" id="bookRead">' + bookEffChapterHtml(ch) + '</div>' +
-      '<div class="toolbar" style="margin-top:14px">' + (prev ? '<button class="btn ghost" data-bfullnav="' + prev.id + '">→ ' + esc(prev.title) + '</button>' : '') + (next ? '<button class="btn ghost" data-bfullnav="' + next.id + '">' + esc(next.title) + ' ←</button>' : '') + '</div>' +
+      (bookView === 'book' ? '<div class="book-pageno">فصل ' + faNum(i + 1) + ' از ' + faNum(chs.length) + '</div>' : '') + /*SOFT-SKIN-BOOK-v1: page line — chapter X of Y, from BOOK data */
+      '<div class="toolbar' + (bookView === 'book' ? ' book-nav' : '') + '" style="margin-top:14px">' + (prev ? '<button class="btn ghost" data-bfullnav="' + prev.id + '">→ ' + esc(prev.title) + '</button>' : '') + (next ? '<button class="btn ghost" data-bfullnav="' + next.id + '">' + esc(next.title) + ' ←</button>' : '') + '</div>' +
       '</div></div>';
   }
-  const rows = chs.map(c => '<tr data-bfull="' + c.id + '" style="cursor:pointer"><td>' + esc(c.title) + '</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>').join('');
+  const rows = chs.map((c, ci) => '<tr data-bfull="' + c.id + '" style="cursor:pointer">' + (bookView === 'book' ? '<td class="toc-no">' + faNum(ci + 1) + '</td>' : '') + '<td>' + esc(c.title) + '</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>').join('');
   return '<div class="box box-primary"><div class="box-header"><h3 class="box-title">📕 متن کامل کتاب راهبر سیستم</h3></div>' +
     '<div class="box-body"><p class="meta">متن کامل هر ۶ فصل، ۳۱ شرح وظیفه، ۱۴ چک‌لیست، واژه‌نامه و ۱۳ فلوچارت فصل ۳ — برای جست‌وجو در همه متن کتاب (فصل، وظیفه، چک‌لیست، واژه‌نامه، فلوچارت) عبارت را در کادر بالا بنویس.</p>' +
-    '<table class="table table-hover"><tbody>' + rows + '</tbody></table></div></div>';
+    '<table class="table table-hover' + (bookView === 'book' ? ' book-toc' : '') + '"><tbody>' + rows + '</tbody></table></div></div>';
 }
 function bookOpenFull(chId, pending) {
   bookSub = 'full'; bookFullCh = chId; bookFullQ = ''; bookFullPending = pending || null;
@@ -4591,7 +4956,7 @@ function renderHistory() {
   mk('histActChips', histAction, v => histAction = v, [['all', 'همه'], ['add', 'افزودن'], ['edit', 'ویرایش'], ['delete', 'حذف'], ['import', 'ایمپورت']]);
   mk('histKindChips', histKind, v => histKind = v, [['all', 'همه'], ['faq', 'پرسش'], ['lesson', 'آموزش'], ['delivery', 'تحویل'], ['book', 'کتاب'], ['user', 'کاربر']]); /*USER-ACCESS-v1*/
   const el = document.getElementById('histList');
-  if (!list.length) { el.innerHTML = '<div class="empty">' + (changeLog.length ? 'موردی با این فیلتر پیدا نشد.' : 'هنوز تغییری ثبت نشده است. تغییرها از این به بعد ثبت می‌شوند؛ تاریخچه گذشته بازسازی نمی‌شود.') + '</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty">' + (changeLog.length ? '<span class="e-ic">📜</span><span class="e-t">با این فیلتر چیزی ثبت نشده است.</span><span class="e-s">فیلتر یا جست‌وجو را عوض کن.</span>' : '<span class="e-ic">📜</span><span class="e-t">هنوز تغییری ثبت نشده است.</span><span class="e-s">از این به بعد هر تغییری اینجا ثبت می‌شود؛ تاریخچه گذشته بازسازی نمی‌شود.</span>') + '</div>'; return; } /*SOFT-SKIN-v1*/
   el.innerHTML = '<table class="table"><thead><tr><th>زمان</th><th>راهبر</th><th>اقدام</th><th>نوع</th><th>هدف</th><th>خلاصه</th></tr></thead><tbody>' +
     list.map(h => '<tr><td style="white-space:nowrap">' + esc(fmtJalaliDT(h.ts)) + '</td><td style="white-space:nowrap">' + esc(h.actor || 'راهبر') + ' <span class="label ' + ((h.role || 'راهبر') === 'سرپرست' ? 'label-red' : 'label-gray') + '" style="font-size:12px;padding:1px 8px">' + esc(h.role || 'راهبر') + '</span></td><td><span class="label ' + (HIST_ACTION_CLASS[h.action] || 'label-gray') + '">' + (HIST_ACTION_LABEL[h.action] || h.action) + '</span></td><td>' + (HIST_KIND_LABEL[h.kind] || h.kind) + '</td><td>' + esc(h.target || '') + '</td><td>' + esc(h.summary || '') + '</td></tr>').join('') + '</tbody></table>';
 }
@@ -4616,7 +4981,7 @@ function renderSupLog() {
   if (!isSupervisor()) {
     if (tb) tb.style.display = 'none';
     sumEl.innerHTML = '';
-    el.innerHTML = '<div class="empty">این بخش فقط برای سرپرست است. برای مشاهده لاگ، با رمز سرپرست وارد شوید.</div>';
+    el.innerHTML = '<div class="empty"><span class="e-ic">🛡️</span><span class="e-t">این بخش فقط برای سرپرست است.</span><span class="e-s">برای دیدن لاگ، با رمز سرپرست وارد شو.</span></div>'; /*SOFT-SKIN-v1*/
     return;
   }
   if (tb) tb.style.display = '';
@@ -4644,7 +5009,7 @@ function renderSupLog() {
     (slAction === 'all' || h.action === slAction) &&
     (slKind === 'all' || h.kind === slKind) &&
     (!q || norm((h.actor || '') + ' ' + (h.role || 'راهبر') + ' ' + (h.target || '') + ' ' + (h.summary || '')).indexOf(q) >= 0));
-  if (!list.length) { el.innerHTML = '<div class="empty">' + (changeLog.length ? 'موردی با این فیلتر پیدا نشد.' : 'هنوز تغییری ثبت نشده است. تغییرها از این به بعد ثبت می‌شوند؛ تاریخچه گذشته بازسازی نمی‌شود.') + '</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty">' + (changeLog.length ? '<span class="e-ic">🛡️</span><span class="e-t">با این فیلتر چیزی ثبت نشده است.</span><span class="e-s">فیلتر یا جست‌وجو را عوض کن.</span>' : '<span class="e-ic">🛡️</span><span class="e-t">هنوز تغییری ثبت نشده است.</span><span class="e-s">از این به بعد هر تغییری اینجا ثبت می‌شود؛ تاریخچه گذشته بازسازی نمی‌شود.</span>') + '</div>'; return; } /*SOFT-SKIN-v1*/
   el.innerHTML = '<table class="table"><thead><tr><th>زمان</th><th>راهبر</th><th>اقدام</th><th>نوع</th><th>هدف</th><th>خلاصه</th></tr></thead><tbody>' +
     list.map(h => '<tr><td style="white-space:nowrap">' + esc(fmtJalaliDT(h.ts)) + '</td><td style="white-space:nowrap">' + esc(h.actor || 'راهبر') + ' <span class="label ' + ((h.role || 'راهبر') === 'سرپرست' ? 'label-red' : 'label-gray') + '" style="font-size:12px;padding:1px 8px">' + esc(h.role || 'راهبر') + '</span></td><td><span class="label ' + (HIST_ACTION_CLASS[h.action] || 'label-gray') + '">' + (HIST_ACTION_LABEL[h.action] || h.action) + '</span></td><td>' + (HIST_KIND_LABEL[h.kind] || h.kind) + '</td><td>' + esc(h.target || '') + '</td><td>' + esc(h.summary || '') + '</td></tr>').join('') + '</tbody></table>';
 }
