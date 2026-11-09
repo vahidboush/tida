@@ -1,0 +1,17 @@
+# build outputs
+built/
+electron/node_modules/
+electron/dist/
+electron/index.html
+server/kb-server.exe
+server/kb-data.json
+server/admin.json
+server/backups/
+# fonts and icons are committed as .b64 and decoded at build time
+fonts/*.ttf
+electron/icon.ico
+electron/icon.png
+# logs / caches
+*.log
+__pycache__/
+*.muse-github-snapshot-sync.json
