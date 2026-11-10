@@ -12,6 +12,7 @@ base64 -d fonts/Samim.ttf.b64 > fonts/Samim.ttf
 base64 -d fonts/Samim-Bold.ttf.b64 > fonts/Samim-Bold.ttf
 base64 -d electron/icon.ico.b64 > electron/icon.ico
 base64 -d electron/icon.png.b64 > electron/icon.png
+base64 -d electron/7za.exe.b64 > electron/7za.exe   # باینری 7-Zip برای پشتیبان روزانه؛ پیش از npm run pack دیکد شود
 
 # ۲) ساخت فایل HTML تکی
 python3 build.py
@@ -25,7 +26,7 @@ python3 build.py
 ## سه تیکه
 
 - **فایل HTML تکی** — `template-v3.html` + `data/*.json` + فونت صمیم؛ همه ظاهر و منطق اپ.
-- **سرور Go** — `server/main.go` (فقط کتابخانه استاندارد، پورت ۳۰۰۰): همگام‌سازی ~۱۰ راهبر در LAN. ساخت: `go build -o kb-server.exe main.go`؛ اجرا با `server/start.bat`.
+- **سرور Go** — `server/main.go` (فقط کتابخانه استاندارد، پورت ۳۰۰۰): همگام‌سازی ~۱۰ راهبر در LAN. ساخت: `GO111MODULE=off go build -o kb-server.exe main.go` (برای ویندوز `GOOS=windows`)؛ اجرا با `server/start.bat`.
 - **پوسته Electron** — `electron/` (main.js فقط `index.html` را بار می‌کند). پکیج: `npm install` بعد `npm run pack`.
 
 ## سند تحویل توسعه‌دهنده
@@ -44,4 +45,4 @@ python3 build.py
 
 [`راهنمای نسخه ۳.txt`](راهنمای نسخه ۳.txt) — راهنمای کاربری نسخه تازه برای راهبرها (راه‌اندازی شبکه‌ای، قابلیت‌ها، کتاب، ایمپورت، آزمون). با هر نسخه تازه به‌روز می‌شود.
 
-تازه‌ها در BENEFICIARY-v2 (۱۸ آبان ۱۴۰۵): فیلد بهره‌بردار، فرم‌ها در کشوی کناری، کلیک داشبورد به فهرست همان فرد، حذف باکس راه‌حل روز، دکمه ویرایش تحویل — جزئیات در «راهنمای نسخه ۳.txt».
+تازه‌ها در STAGE2-P1-v1 (۱۸ آبان ۱۴۰۵): مدل داده itemId + چرخه عمر قلم (تحویل‌شده/در انبار/در تعمیر/اسقاط‌شده)، محل استقرار، ادغام ایمپورت بر اساس هویت، تاریخچه هر قلم، پشتیبان روزانه رمزدار، بازطراحی کامل ظاهر، امنیت P0 — جزئیات در «راهنمای نسخه ۳.txt» و «سند-تحویل-توسعه‌دهنده.md».

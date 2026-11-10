@@ -8,10 +8,11 @@
 // never in the synced state and never logged. Trusted LAN only, do NOT
 // expose this to the internet.
 //
-//	GET  /api/admin/status          -> {hasSup, sup:{salt,hash,recoveryHash}, roster:[...], rosterVersion}
+//	GET  /api/admin/status          -> {hasSup, hasRecovery, roster:[{id,name,mustChange}], rosterVersion}
+//	POST /api/admin/salt            -> {which:'sup'} or {adminId} -> {salt} (salt is public, no auth)
 //	POST /api/admin/setup           -> register the supervisor password (only when unset)
 //	POST /api/admin/verify          -> {which:'sup', hash} -> {ok, token, level}
-//	POST /api/admin/verify-operator -> {adminId, hash} -> {ok, name, mustChange}
+//	POST /api/admin/verify-operator -> {adminId, hash} -> {ok, level:'op', name, mustChange, token}
 //	POST /api/admin/change          -> change the supervisor password / re-issue its recovery code
 //	POST /api/admin/change-operator -> {adminId, currentHash, salt, hash} (forced / own change)
 //	POST /api/admin/recover         -> {which:'sup', codeHash} -> reset token (10 min, one use)
@@ -22,12 +23,14 @@
 //
 //	GET  /api/health  -> {"ok":true,"version":N}
 //	GET  /api/state   -> full state {version, entries, lessons, deliveries, stats, history, quizResults, bookOverrides}
-//	POST /api/state   -> body {baseVersion, entries, lessons, deliveries, stats, history, quizResults, bookOverrides}
+//	POST /api/state   -> body {baseVersion, token, entries, lessons, deliveries, stats, history, quizResults, bookOverrides, cleared}
+//	                     requires a valid sup/op session token (401 otherwise),
+//	                     except the first-run bootstrap (empty server, no supervisor yet);
 //	                     409 + current state when baseVersion is stale,
 //	                     otherwise saves atomically and bumps the version.
 //	GET  /            -> serves index.html from the exe folder (if present).
-//	GET  /api/export/deliveries.xlsx -> Excel list of delivered items.
-//	GET  /api/export/deliveries.csv  -> CSV list of delivered items.
+//	GET  /api/export/deliveries.xlsx -> Excel list of delivered items (supervisor token via ?token= or X-KB-Token).
+//	GET  /api/export/deliveries.csv  -> CSV list of delivered items (supervisor token via ?token= or X-KB-Token).
 package main
 
 import (
@@ -62,6 +65,7 @@ type State struct {
 	History       []json.RawMessage `json:"history"`
 	QuizResults   json.RawMessage   `json:"quizResults"`
 	BookOverrides json.RawMessage   `json:"bookOverrides"`
+	Cleared       map[string]string `json:"cleared"`
 }
 
 // stateRequest is the body a client posts to /api/state.
@@ -75,6 +79,8 @@ type stateRequest struct {
 	History       []json.RawMessage `json:"history"`
 	QuizResults   json.RawMessage   `json:"quizResults"`
 	BookOverrides json.RawMessage   `json:"bookOverrides"`
+	Cleared       map[string]string `json:"cleared"`
+	Token         string            `json:"token"`
 }
 
 type server struct {
@@ -100,6 +106,7 @@ func emptyState() State {
 		History:       []json.RawMessage{},
 		QuizResults:   json.RawMessage("{}"),
 		BookOverrides: json.RawMessage("{}"),
+		Cleared:       map[string]string{},
 	}
 }
 
@@ -148,6 +155,9 @@ func (st *State) normalize() {
 	}
 	if len(st.BookOverrides) == 0 {
 		st.BookOverrides = json.RawMessage("{}")
+	}
+	if st.Cleared == nil {
+		st.Cleared = map[string]string{}
 	}
 }
 
@@ -199,19 +209,40 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// withCORS adds Access-Control-Allow-Origin: * to every response and
-// answers preflight OPTIONS requests.
+// withCORS echoes an allowlisted Origin and answers preflight OPTIONS
+// requests. Allowed: empty Origin (non-browser / same-origin call),
+// "null" (Electron file://), http://localhost:* and http://127.0.0.1:*.
+// Any other Origin gets no Access-Control-Allow-Origin header.
 func withCORS(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		origin := r.Header.Get("Origin")
+		if corsAllowedOrigin(origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-KB-Token")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 		next(w, r)
 	}
+}
+
+// corsAllowedOrigin reports whether an Origin may be echoed back.
+// Empty origin returns false here: a non-browser call needs no ACAO.
+func corsAllowedOrigin(origin string) bool {
+	if origin == "" {
+		return false
+	}
+	if origin == "null" {
+		return true
+	}
+	if strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") {
+		return true
+	}
+	return false
 }
 
 func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -247,6 +278,10 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if !s.stateWriteAllowed(req.Token) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+		return
+	}
 	if req.BaseVersion != s.state.Version {
 		// Stale writer: refuse, hand back the current state so the client
 		// can merge/retry. Nothing is saved.
@@ -279,6 +314,11 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.History = req.History
 	s.state.QuizResults = req.QuizResults
 	s.state.BookOverrides = req.BookOverrides
+	cleared := map[string]string{}
+	for k, v := range req.Cleared {
+		cleared[k] = v
+	}
+	s.state.Cleared = cleared
 	s.state.Version++
 	if err := s.saveLocked(); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "save failed"})
@@ -308,14 +348,22 @@ type delivery struct {
 	Region       string `json:"region"`
 	Organization string `json:"organization"`
 	Unit         string `json:"unit"`
+	Location     string `json:"location"` /*STAGE2-P1 (P1-8)*/
 	Date         string `json:"date"`
 	Note         string `json:"note"`
 	Items        []struct {
-		Item    string `json:"item"`
-		Checked bool   `json:"checked"`
-		Serial  string `json:"serial"`
-		Asset   string `json:"asset"`
-		AssetNo string `json:"assetNo"`
+		Item       string            `json:"item"`
+		Checked    bool              `json:"checked"`
+		Serial     string            `json:"serial"`
+		Asset      string            `json:"asset"`
+		AssetNo    string            `json:"assetNo"`
+		BenFirst   string            `json:"benFirst"`
+		BenLast    string            `json:"benLast"`
+		BenNid     string            `json:"benNid"`
+		ItemID     string            `json:"itemId"`     /*STAGE2-P1 (P1-4)*/
+		Status     string            `json:"status"`     /*STAGE2-P1 (P1-1)*/
+		StatusDate string            `json:"statusDate"` /*STAGE2-P1 (P1-1)*/
+		History    []json.RawMessage `json:"history"`    /*STAGE2-P1 (P1-7)*/
 	} `json:"items"`
 }
 
@@ -330,10 +378,245 @@ var delivItemGroup = map[string]string{
 	"توکن سامانه مزایدات": "دسترسی",
 }
 
-var delivExportHeaders = []string{"ردیف", "نام", "نام خانوادگی", "بهره‌بردار", "کد ملی", "منطقه", "سازمان", "واحد", "تاریخ تحویل", "گروه", "قلم", "شماره سریال", "شماره اموال", "توضیحات"}
+var delivExportHeaders = []string{"ردیف", "نام", "نام خانوادگی", "بهره‌بردار", "کد ملی", "منطقه", "سازمان", "واحد", "محل استقرار", "تاریخ تحویل", "گروه", "قلم", "نام بهره‌بردار قلم", "نام خانوادگی بهره‌بردار قلم", "کد ملی بهره‌بردار قلم", "شماره سریال", "شماره اموال", "توضیحات"} /*STAGE2-P1: 17 -> 18 columns (P1-8, P1-9) */
+
+// ---- STAGE2-P1 (P1-9): client-parity helpers for the delivery export ----
+
+// normGo mirrors the client's norm(): Arabic Yeh/Kaf -> Persian, Persian and
+// Arabic digits -> Latin, ZWNJ/ZWJ removed, lowercased, spaces collapsed.
+func normGo(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r == 'ي':
+			b.WriteRune('ی')
+		case r == 'ك':
+			b.WriteRune('ک')
+		case r >= '۰' && r <= '۹':
+			b.WriteRune('0' + r - '۰')
+		case r >= '٠' && r <= '٩':
+			b.WriteRune('0' + r - '٠')
+		case r == '\u200c' || r == '\u200d':
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return strings.Join(strings.Fields(strings.ToLower(b.String())), " ")
+}
+
+var delivItems21 = []string{"کیس", "مانیتور", "موس", "کیبورد", "وبکم", "اسپیکر",
+	"لپ‌تاپ و شارژر", "تبلت", "گوشی", "سیم‌کارت", "پاوربانک", "تلفن تحت شبکه",
+	"هدست", "پرینتر", "اسکنر", "مودم اینترنت", "روتر/سوئیچ", "رادیو وایرلس",
+	"هارد اکسترنال", "فلش", "توکن سامانه مزایدات"}
+
+// delivItemType is a line-for-line port of the client's delivItemType
+// (DELIV-FILTER-v2): free-text titles map to one of the 21 fixed items;
+// unmatched titles fall back to the raw title. The check order matters.
+func delivItemType(raw string) string {
+	t := normGo(raw)
+	if t == "" {
+		return raw
+	}
+	for _, it := range delivItems21 {
+		if normGo(it) == t {
+			return it
+		}
+	}
+	has := func(subs ...string) bool {
+		for _, s := range subs {
+			if strings.Contains(t, s) {
+				return true
+			}
+		}
+		return false
+	}
+	switch {
+	case strings.Contains(t, "تبلت"):
+		return "تبلت"
+	case has("لپ", "laptop", "notebook", "نوت بوک", "نوتبوک"):
+		return "لپ‌تاپ و شارژر"
+	case has("مانیتور", "monitor"):
+		return "مانیتور"
+	case has("موس", "ماوس", "mouse"):
+		return "موس"
+	case has("کیبورد", "keyboard", "صفحه کلید"):
+		return "کیبورد"
+	case strings.Contains(t, "کیس"):
+		return "کیس"
+	case has("وبکم", "webcam"):
+		return "وبکم"
+	case has("اسپیکر", "بلندگو", "speaker"):
+		return "اسپیکر"
+	case has("گوشی", "موبایل", "phone"):
+		return "گوشی"
+	case has("سیمکارت", "سیم کارت", "sim"):
+		return "سیم‌کارت"
+	case has("پاوربانک", "پاور بانک", "powerbank", "power bank"):
+		return "پاوربانک"
+	case strings.Contains(t, "تلفن"):
+		return "تلفن تحت شبکه"
+	case has("هدست", "headset", "هدفون"):
+		return "هدست"
+	case has("پرینتر", "چاپگر", "printer"):
+		return "پرینتر"
+	case has("اسکنر", "scanner"):
+		return "اسکنر"
+	case has("مودم", "modem"):
+		return "مودم اینترنت"
+	case has("روتر", "سوئیچ", "سوییچ", "router", "switch"):
+		return "روتر/سوئیچ"
+	case has("رادیو", "وایرلس", "آنتن"):
+		return "رادیو وایرلس"
+	case has("هارد", "hard"):
+		return "هارد اکسترنال"
+	case has("فلش", "flash"):
+		return "فلش"
+	case has("توکن", "token"):
+		return "توکن سامانه مزایدات"
+	}
+	return raw
+}
+
+// delivItemGroupGo mirrors the client's delivItemGroup(): exact match in the
+// 21 items, else the 'همراه' fallback for tablet/laptop-like titles, else ”.
+func delivItemGroupGo(item string) string {
+	if g, ok := delivItemGroup[item]; ok {
+		return g
+	}
+	t := normGo(item)
+	if strings.Contains(t, "تبلت") || strings.Contains(t, "لپ") ||
+		strings.Contains(t, "لب") || strings.Contains(t, "laptop") ||
+		strings.Contains(t, "notebook") {
+		return "همراه"
+	}
+	return ""
+}
+
+// faNumGo mirrors the client's faNum(): Latin digits -> Persian digits.
+func faNumGo(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r >= '0' && r <= '9' {
+			b.WriteRune('۰' + r - '0')
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// --- Jalali conversion, ported from the client's jalaali-js code
+// (_jalCal/_jalG2d/_jalD2g/_jalJ2d/_jalD2j). Go integer division truncates
+// toward zero, matching JS Math.trunc used by _jalDiv/_jalMod.
+var jalBreaks = []int{-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+	1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178}
+
+func jalDiv(a, b int) int { return a / b }
+func jalMod(a, b int) int { return a - (a/b)*b }
+
+type jalCalRes struct{ leap, gy, march int }
+
+func jalCal(jy int) jalCalRes {
+	bl := len(jalBreaks)
+	gy := jy + 621
+	leapJ := -14
+	jp := jalBreaks[0]
+	jm, jump, leap, leapG, march, n := 0, 0, 0, 0, 0, 0
+	if jy < jp || jy >= jalBreaks[bl-1] {
+		return jalCalRes{}
+	}
+	for i := 1; i < bl; i++ {
+		jm = jalBreaks[i]
+		jump = jm - jp
+		if jy < jm {
+			break
+		}
+		leapJ += jalDiv(jump, 33)*8 + jalDiv(jalMod(jump, 33), 4)
+		jp = jm
+	}
+	n = jy - jp
+	leapJ += jalDiv(n, 33)*8 + jalDiv(jalMod(n, 33)+3, 4)
+	if jalMod(jump, 33) == 4 && jump-n == 4 {
+		leapJ++
+	}
+	leapG = jalDiv(gy, 4) - jalDiv((jalDiv(gy, 100)+1)*3, 4) - 150
+	march = 20 + leapJ - leapG
+	if jump-n < 6 {
+		n = n - jump + jalDiv(jump+4, 33)*33
+	}
+	leap = jalMod(jalMod(n+1, 33)-1, 4)
+	if leap == -1 {
+		leap = 4
+	}
+	return jalCalRes{leap, gy, march}
+}
+
+func jalG2d(gy, gm, gd int) int {
+	d := jalDiv((gy+jalDiv(gm-8, 6)+100100)*1461, 4) +
+		jalDiv(153*jalMod(gm+9, 12)+2, 5) + gd - 34840408
+	d = d - jalDiv(jalDiv(gy+100100+jalDiv(gm-8, 6), 100)*3, 4) + 752
+	return d
+}
+
+func jalD2g(jdn int) (gy, gm, gd int) {
+	j := 4*jdn + 139361631
+	j = j + jalDiv(jalDiv(4*jdn+183187720, 146097)*3, 4)*4 - 3908
+	i := jalDiv(jalMod(j, 1461), 4)*5 + 308
+	gd = jalDiv(jalMod(i, 153), 5) + 1
+	gm = jalMod(jalDiv(i, 153), 12) + 1
+	gy = jalDiv(j, 1461) - 100100 + jalDiv(8-gm, 6)
+	return gy, gm, gd
+}
+
+func jalJ2d(jy, jm, jd int) int {
+	r := jalCal(jy)
+	return jalG2d(r.gy, 3, r.march) + (jm-1)*31 - jalDiv(jm, 7)*(jm-7) + jd - 1
+}
+
+func jalD2j(jdn int) (jy, jm, jd int) {
+	gy, _, _ := jalD2g(jdn)
+	jy = gy - 621
+	r := jalCal(jy)
+	jdn1f := jalG2d(gy, 3, r.march)
+	k := jdn - jdn1f
+	if k >= 0 {
+		if k <= 185 {
+			jm = 1 + jalDiv(k, 31)
+			jd = jalMod(k, 31) + 1
+			return jy, jm, jd
+		}
+		k -= 186
+	} else {
+		jy--
+		k += 179
+		if r.leap == 1 {
+			k++
+		}
+	}
+	jm = 7 + jalDiv(k, 30)
+	jd = jalMod(k, 30) + 1
+	return jy, jm, jd
+}
+
+func gregorianToJalali(gy, gm, gd int) (int, int, int) {
+	return jalD2j(jalG2d(gy, gm, gd))
+}
+
+// fmtJalaliGo mirrors the client's fmtJalali(): ISO date -> "۱۴۰۵/۰۸/۱۸".
+// Unparseable input is returned unchanged, like the client.
+func fmtJalaliGo(iso string) string {
+	var gy, gm, gd int
+	if _, err := fmt.Sscanf(iso, "%d-%d-%d", &gy, &gm, &gd); err != nil {
+		return iso
+	}
+	jy, jm, jd := gregorianToJalali(gy, gm, gd)
+	return faNumGo(fmt.Sprintf("%d/%02d/%02d", jy, jm, jd))
+}
 
 // deliveryExportRows flattens deliveries into one row per CHECKED item.
-func deliveryExportRows(raw []json.RawMessage) [][]string {
+// STAGE2-P1 (P1-9): same 18 columns in the same order as the client export,
+// Jalali dates like the client, and the same type filter (?type= / itemFilter).
+func deliveryExportRows(raw []json.RawMessage, itemFilter string) [][]string {
 	rows := [][]string{delivExportHeaders}
 	n := 0
 	for _, m := range raw {
@@ -343,6 +626,9 @@ func deliveryExportRows(raw []json.RawMessage) [][]string {
 		}
 		for _, it := range d.Items {
 			if !it.Checked {
+				continue
+			}
+			if itemFilter != "" && delivItemType(it.Item) != itemFilter {
 				continue
 			}
 			asset := it.Asset
@@ -356,8 +642,8 @@ func deliveryExportRows(raw []json.RawMessage) [][]string {
 			n++
 			rows = append(rows, []string{
 				fmt.Sprint(n), firstName, d.LastName, d.Beneficiary, d.NationalID,
-				d.Region, d.Organization, d.Unit, d.Date,
-				delivItemGroup[it.Item], it.Item, it.Serial, asset, d.Note,
+				d.Region, d.Organization, d.Unit, d.Location, fmtJalaliGo(d.Date),
+				delivItemGroupGo(it.Item), it.Item, it.BenFirst, it.BenLast, it.BenNid, it.Serial, asset, d.Note,
 			})
 		}
 	}
@@ -418,7 +704,7 @@ func colLetter(i int) string {
 // buildXLSX writes a minimal but real .xlsx (OOXML) with inline strings.
 func buildXLSX(rows [][]string) ([]byte, error) {
 	const sheetName = "تحویل‌ها"
-	widths := []int{6, 16, 18, 18, 14, 14, 16, 12, 12, 16, 20, 16, 14, 30}
+	widths := []int{6, 16, 18, 14, 14, 16, 12, 12, 14, 16, 20, 16, 14, 16, 14, 16, 14, 30} /*STAGE2-P1: 18 columns, same as the client export */
 
 	var sheet bytes.Buffer
 	sheet.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
@@ -501,7 +787,16 @@ func (s *server) handleExport(w http.ResponseWriter, r *http.Request, xlsx bool)
 		return
 	}
 	s.mu.RLock()
-	rows := deliveryExportRows(s.state.Deliveries)
+	tok := r.URL.Query().Get("token")
+	if tok == "" {
+		tok = r.Header.Get("X-KB-Token")
+	}
+	if t, ok := s.adminTokenValid(tok, "session"); !ok || t.Level != "sup" {
+		s.mu.RUnlock()
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	rows := deliveryExportRows(s.state.Deliveries, r.URL.Query().Get("type")) /*STAGE2-P1 (P1-9): same type filter as the client export */
 	s.mu.RUnlock()
 	if xlsx {
 		data, err := buildXLSX(rows)
@@ -702,6 +997,17 @@ func (s *server) adminTokenValid(tok, kind string) (adminToken, bool) {
 	return t, true
 }
 
+// stateWriteAllowed: a valid sup/op session token, or the first-run
+// bootstrap (empty server, no supervisor password yet).
+func (s *server) stateWriteAllowed(tok string) bool {
+	if tok != "" {
+		if t, ok := s.adminTokenValid(tok, "session"); ok && (t.Level == "sup" || t.Level == "op") {
+			return true
+		}
+	}
+	return s.state.Version == 0 && s.admin.Sup.Hash == ""
+}
+
 // supervisorAuthed: a supervisor session token or the current supervisor
 // password hash. Used by every roster-management endpoint and by the
 // supervisor password change.
@@ -731,6 +1037,13 @@ func writeAdminErr(w http.ResponseWriter, status int, msg string) {
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
+// rosterPublic is the safe, public view of a roster entry: no salt/hash.
+type rosterPublic struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	MustChange bool   `json:"mustChange"`
+}
+
 func (s *server) handleAdminStatus(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -738,17 +1051,51 @@ func (s *server) handleAdminStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	roster := s.admin.Roster
-	if roster == nil {
-		roster = []adminRosterEntry{}
+	roster := make([]rosterPublic, 0, len(s.admin.Roster))
+	for _, e := range s.admin.Roster {
+		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
 		"hasSup":        s.admin.Sup.Hash != "",
-		"sup":           s.admin.Sup,
+		"hasRecovery":   s.admin.Sup.RecoveryHash != "",
 		"roster":        roster,
 		"rosterVersion": s.admin.RosterVersion,
 	})
+}
+
+func (s *server) handleAdminSalt(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Which   string `json:"which"`
+		AdminID string `json:"adminId"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if req.Which == "sup" {
+		if s.admin.Sup.Hash == "" {
+			writeAdminErr(w, http.StatusNotFound, "no supervisor password set")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"salt": s.admin.Sup.Salt})
+		return
+	}
+	if req.AdminID != "" {
+		for _, e := range s.admin.Roster {
+			if e.ID == req.AdminID {
+				writeJSON(w, http.StatusOK, map[string]any{"salt": e.Salt})
+				return
+			}
+		}
+	}
+	writeAdminErr(w, http.StatusNotFound, "no such admin")
 }
 
 func (s *server) handleAdminSetup(w http.ResponseWriter, r *http.Request) {
@@ -866,8 +1213,14 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	s.adminFailReset(ip)
+	tok, err := newToken()
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+		return
+	}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op"}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"ok": true, "level": "op", "name": entry.Name, "mustChange": entry.MustChange})
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "level": "op", "name": entry.Name, "mustChange": entry.MustChange, "token": tok})
 }
 
 func (s *server) handleAdminChange(w http.ResponseWriter, r *http.Request) {
@@ -982,8 +1335,13 @@ func (s *server) handleAdminChangeOperator(w http.ResponseWriter, r *http.Reques
 		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
 		return
 	}
+	resp := map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion}
+	if tok, err := newToken(); err == nil {
+		s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op"}
+		resp["token"] = tok
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion})
+	json.NewEncoder(w).Encode(resp)
 }
 
 func (s *server) handleAdminRecover(w http.ResponseWriter, r *http.Request) {
@@ -1269,6 +1627,7 @@ func main() {
 	mux.HandleFunc("/api/health", withCORS(s.handleHealth))
 	mux.HandleFunc("/api/state", withCORS(s.handleState))
 	mux.HandleFunc("/api/admin/status", withCORS(s.handleAdminStatus))
+	mux.HandleFunc("/api/admin/salt", withCORS(s.handleAdminSalt))
 	mux.HandleFunc("/api/admin/setup", withCORS(s.handleAdminSetup))
 	mux.HandleFunc("/api/admin/verify", withCORS(s.handleAdminVerify))
 	mux.HandleFunc("/api/admin/verify-operator", withCORS(s.handleAdminVerifyOperator))
