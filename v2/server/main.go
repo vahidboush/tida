@@ -1,0 +1,2400 @@
+// kb-server: tiny LAN server for the Persian help-desk knowledge-base app.
+//
+// One shared dataset (kb-data.json) for ~10 operators on the same office LAN.
+// Standard library only. Two roles (ADMIN-LOCK-v1): the supervisor password
+// for sensitive actions and roster management, and one password per admin
+// (راهبر) for add/edit, with a forced change on first use. Passwords are
+// stored only as salted SHA-256 hashes in admin.json next to the state —
+// never in the synced state and never logged. Trusted LAN only, do NOT
+// expose this to the internet.
+//
+//	GET  /api/admin/status          -> {hasSup, hasRecovery, rosterVersion} (L1-v2.4.3: no roster — unauthenticated callers must not enumerate operators)
+//	POST /api/admin/salt            -> {which:'sup'} or {adminId|username} -> {salt} (salt is public, no auth)
+//	POST /api/admin/setup           -> register the supervisor password (only when unset)
+//	POST /api/admin/verify          -> {which:'sup', hash} -> {ok, token, level}
+//	POST /api/admin/verify-operator -> {adminId|username, hash} -> {ok, level:'op', name, mustChange, token, roleId, scopes, serverScope, accountId}
+//	GET  /api/admin/roster           -> {roster:[{id,name,mustChange}], rosterVersion} (L1-v2.4.3: session token required)
+//	POST /api/admin/change          -> change the supervisor password / re-issue its recovery code
+//	POST /api/admin/change-operator -> {adminId, currentHash, salt, hash} (forced / own change)
+//	POST /api/admin/recover         -> {which:'sup', codeHash} -> reset token (10 min, one use)
+//	POST /api/admin/roster/add      -> supervisor: add an admin (entry with hashed password)
+//	POST /api/admin/roster/remove   -> supervisor: remove an admin
+//	POST /api/admin/roster/reset    -> supervisor: reset an admin's password to the default (hashed by the client)
+//	POST /api/admin/roster/sync     -> supervisor: push a newer local roster (offline changes)
+//
+//	GET  /api/health  -> {"ok":true,"version":N}
+//	GET  /api/state   -> full state {version, entries, lessons, deliveries, users, tickets, servers, netEquip, posts, roles, ticketCategories, accessTypes, userStatuses, cannedReplies, trash, stats, history, quizResults, bookOverrides}
+//	POST /api/state   -> body {baseVersion, token, entries, lessons, deliveries, stats, history, quizResults, bookOverrides, cleared}
+//	                     requires a valid sup/op session token (401 otherwise),
+//	                     except the first-run bootstrap (empty server, no supervisor yet);
+//	                     409 + current state when baseVersion is stale,
+//	                     otherwise saves atomically and bumps the version.
+//	POST /api/history -> {token, history:[...]} merges change-log rows by id
+//	                     (union, newest-first, max 300); any valid sup/op
+//	                     session token; does NOT bump the state version.
+//	GET  /            -> serves index.html from the exe folder (if present).
+//	GET  /api/export/deliveries.xlsx -> Excel list of delivered items (supervisor token via ?token= or X-KB-Token).
+//	POST /api/servers/check         -> {host, port, token} -> {ok, ms}: TCP availability probe (UNIFIED-v1 live monitoring).
+//	GET  /api/export/deliveries.csv  -> CSV list of delivered items (supervisor token via ?token= or X-KB-Token).
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"compress/gzip" /*v2.4.4: response compression */
+	"crypto/rand"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv" /*UNIFIED-v1: /api/servers/check*/
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+// State is the whole shared dataset. Entries/lessons/deliveries are kept as
+// raw JSON so the server never rewrites client data.
+type State struct {
+	Version          int               `json:"version"`
+	Entries          []json.RawMessage `json:"entries"`
+	Lessons          []json.RawMessage `json:"lessons"`
+	Deliveries       []json.RawMessage `json:"deliveries"`
+	Users            []json.RawMessage `json:"users"` /*USER-ACCESS-v1*/
+	Stats            json.RawMessage   `json:"stats"`
+	History          []json.RawMessage `json:"history"`
+	QuizResults      json.RawMessage   `json:"quizResults"`
+	BookOverrides    json.RawMessage   `json:"bookOverrides"`
+	Tickets          []json.RawMessage `json:"tickets"`
+	Servers          []json.RawMessage `json:"servers"`
+	NetEquip         []json.RawMessage `json:"netEquip"` /*UNIFIED-v1 item 11: network equipment*/
+	Posts            []json.RawMessage `json:"posts"`
+	Roles            []json.RawMessage `json:"roles"`
+	TicketCategories []json.RawMessage `json:"ticketCategories"`
+	AccessTypes      []json.RawMessage `json:"accessTypes"`
+	UserStatuses     []json.RawMessage `json:"userStatuses"`
+	CannedReplies    []json.RawMessage `json:"cannedReplies"`
+	LoginLog         []json.RawMessage `json:"loginLog"`      /*UNIFIED-v1: login history with role access snapshot*/
+	AccessReviews    []json.RawMessage `json:"accessReviews"` /*UNIFIED-v1: manager review of access+asset decisions after a user post/unit change*/
+	Trash            []json.RawMessage `json:"trash"`         /*UNIFIED-v1 item 12.1: recycle bin (30 days, supervisor restores)*/
+	Projects         []json.RawMessage `json:"projects"`      /*v2.3: Mizito — projects*/
+	Tasks            []json.RawMessage `json:"tasks"`         /*v2.3: Mizito — tasks*/
+	TaskTemplates    []json.RawMessage `json:"taskTemplates"` /*v2.4: Mizito — task templates*/
+	Cleared          map[string]string `json:"cleared"`
+}
+
+// stateRequest is the body a client posts to /api/state.
+type stateRequest struct {
+	BaseVersion      int               `json:"baseVersion"`
+	Entries          []json.RawMessage `json:"entries"`
+	Lessons          []json.RawMessage `json:"lessons"`
+	Deliveries       []json.RawMessage `json:"deliveries"`
+	Users            []json.RawMessage `json:"users"` /*USER-ACCESS-v1*/
+	Stats            json.RawMessage   `json:"stats"`
+	History          []json.RawMessage `json:"history"`
+	QuizResults      json.RawMessage   `json:"quizResults"`
+	BookOverrides    json.RawMessage   `json:"bookOverrides"`
+	Tickets          []json.RawMessage `json:"tickets"`
+	Servers          []json.RawMessage `json:"servers"`
+	NetEquip         []json.RawMessage `json:"netEquip"` /*UNIFIED-v1 item 11: network equipment*/
+	Posts            []json.RawMessage `json:"posts"`
+	Roles            []json.RawMessage `json:"roles"`
+	TicketCategories []json.RawMessage `json:"ticketCategories"`
+	AccessTypes      []json.RawMessage `json:"accessTypes"`
+	UserStatuses     []json.RawMessage `json:"userStatuses"`
+	CannedReplies    []json.RawMessage `json:"cannedReplies"`
+	LoginLog         []json.RawMessage `json:"loginLog"`      /*UNIFIED-v1: login history with role access snapshot*/
+	AccessReviews    []json.RawMessage `json:"accessReviews"` /*UNIFIED-v1: manager review of access+asset decisions after a user post/unit change*/
+	Trash            []json.RawMessage `json:"trash"`         /*UNIFIED-v1 item 12.1: recycle bin (30 days, supervisor restores)*/
+	Projects         []json.RawMessage `json:"projects"`      /*v2.3: Mizito — projects*/
+	Tasks            []json.RawMessage `json:"tasks"`         /*v2.3: Mizito — tasks*/
+	TaskTemplates    []json.RawMessage `json:"taskTemplates"` /*v2.4: Mizito — task templates*/
+	Cleared          map[string]string `json:"cleared"`
+	Token            string            `json:"token"`
+}
+
+type server struct {
+	mu              sync.RWMutex
+	state           State
+	dir             string
+	dataPath        string
+	backupDir       string
+	admin           adminCreds
+	adminPath       string
+	adminTokens     map[string]adminToken
+	adminFails      map[string]adminFail
+	portalFails     map[string]adminFail
+	db              *sql.DB           /*v2: SQLite store (kb-data.db) */
+	dbPath          string            /*v2*/
+	recVer          map[string]int    /*v2: per-record versions, key collection+"\x00"+id */
+	recDel          map[string]bool   /*v2: tombstones */
+	storedCache     map[string]string /*v2.4.4: last-persisted record data (key collection+"\x00"+id) — persist diffs against memory instead of a full SELECT per write */
+	storedDelCache  map[string]bool   /*v2.4.4: tombstone flags for the stored cache */
+	storedCacheOK   bool              /*v2.4.4: stored cache populated (by loadFromStore, or lazily on first persist) */
+	lastHistoryJSON string            /*v2.4.4: history blob as last persisted — skip the meta write when unchanged */
+	auditMu         sync.Mutex        /*v2: guards server_audit hash chain */
+	limiter         *rateLimiter      /*v2: per-IP rate limiting (CC6.8) */
+	metrics         *serverMetrics    /*v2: monitoring (A1.2) */
+	tlsEnabled      bool              /*v2: served over TLS */
+}
+
+func emptyState() State {
+	return State{
+		Version:          0,
+		Entries:          []json.RawMessage{},
+		Lessons:          []json.RawMessage{},
+		Deliveries:       []json.RawMessage{},
+		Users:            []json.RawMessage{}, /*USER-ACCESS-v1*/
+		Stats:            json.RawMessage("{}"),
+		History:          []json.RawMessage{},
+		QuizResults:      json.RawMessage("{}"),
+		BookOverrides:    json.RawMessage("{}"),
+		Tickets:          []json.RawMessage{},
+		Servers:          []json.RawMessage{},
+		NetEquip:         []json.RawMessage{},
+		Posts:            []json.RawMessage{},
+		Roles:            []json.RawMessage{},
+		TicketCategories: []json.RawMessage{},
+		AccessTypes:      []json.RawMessage{},
+		UserStatuses:     []json.RawMessage{},
+		CannedReplies:    []json.RawMessage{},
+		LoginLog:         []json.RawMessage{},
+		AccessReviews:    []json.RawMessage{},
+		Trash:            []json.RawMessage{},
+		Cleared:          map[string]string{},
+	}
+}
+
+func (s *server) load() {
+	// v2: SQLite (kb-data.db) is the durable store. A v1 kb-data.json is
+	// imported once and renamed (never deleted); an encrypted backup is
+	// restored when no live database exists. loadAdmin() must run first
+	// (main does that) so the supervisor hash is known for backup restore.
+	s.recVer = map[string]int{}
+	s.recDel = map[string]bool{}
+	if s.dbPath == "" {
+		s.dbPath = filepath.Join(s.dir, "kb-data.db")
+	}
+	if _, err := os.Stat(s.dbPath); os.IsNotExist(err) {
+		s.restoreLatestBackupLocked()
+	}
+	if err := s.openStore(); err != nil {
+		log.Printf("warning: cannot open SQLite store %s: %v (starting empty, in-memory only)", s.dbPath, err)
+		s.state = emptyState()
+		return
+	}
+	any, err := s.loadFromStore()
+	if err != nil {
+		log.Printf("warning: cannot load SQLite store: %v (starting empty)", err)
+		s.state = emptyState()
+		return
+	}
+	if any {
+		log.Printf("loaded SQLite %s (version %d, %d entries, %d lessons, %d deliveries, %d history)",
+			s.dbPath, s.state.Version, len(s.state.Entries), len(s.state.Lessons), len(s.state.Deliveries), len(s.state.History))
+		return
+	}
+	if _, err := os.Stat(s.dataPath); err == nil {
+		if err := s.migrateJSONLocked(); err != nil {
+			log.Printf("warning: migration from %s failed: %v (starting empty)", s.dataPath, err)
+			s.state = emptyState()
+		}
+		return
+	}
+	// The store has no records, but loadFromStore may still have
+	// restored a history blob from the meta table — keep it.
+	hist := s.state.History
+	s.state = emptyState()
+	s.state.History = hist
+}
+
+func (st *State) normalize() {
+	if st.Entries == nil {
+		st.Entries = []json.RawMessage{}
+	}
+	if st.Lessons == nil {
+		st.Lessons = []json.RawMessage{}
+	}
+	if st.Deliveries == nil {
+		st.Deliveries = []json.RawMessage{}
+	}
+	if st.Users == nil { /*USER-ACCESS-v1*/
+		st.Users = []json.RawMessage{}
+	}
+	if len(st.Stats) == 0 {
+		st.Stats = json.RawMessage("{}")
+	}
+	if st.History == nil {
+		st.History = []json.RawMessage{}
+	}
+	if len(st.QuizResults) == 0 {
+		st.QuizResults = json.RawMessage("{}")
+	}
+	if len(st.BookOverrides) == 0 {
+		st.BookOverrides = json.RawMessage("{}")
+	}
+	if st.Tickets == nil { /*UNIFIED-v1*/
+		st.Tickets = []json.RawMessage{}
+	}
+	if st.Servers == nil {
+		st.Servers = []json.RawMessage{}
+	}
+	if st.NetEquip == nil { /*UNIFIED-v1 item 11*/
+		st.NetEquip = []json.RawMessage{}
+	}
+	if st.Posts == nil {
+		st.Posts = []json.RawMessage{}
+	}
+	if st.Roles == nil {
+		st.Roles = []json.RawMessage{}
+	}
+	if st.TicketCategories == nil {
+		st.TicketCategories = []json.RawMessage{}
+	}
+	if st.AccessTypes == nil {
+		st.AccessTypes = []json.RawMessage{}
+	}
+	if st.UserStatuses == nil {
+		st.UserStatuses = []json.RawMessage{}
+	}
+	if st.CannedReplies == nil {
+		st.CannedReplies = []json.RawMessage{}
+	}
+	if st.LoginLog == nil {
+		st.LoginLog = []json.RawMessage{}
+	}
+	if st.AccessReviews == nil {
+		st.AccessReviews = []json.RawMessage{}
+	}
+	if st.Trash == nil { /*UNIFIED-v1 item 12.1*/
+		st.Trash = []json.RawMessage{}
+	}
+	if st.Projects == nil { /*v2.3: Mizito*/
+		st.Projects = []json.RawMessage{}
+	}
+	if st.Tasks == nil { /*v2.3: Mizito*/
+		st.Tasks = []json.RawMessage{}
+	}
+	if st.TaskTemplates == nil { /*v2.4: Mizito — task templates*/
+		st.TaskTemplates = []json.RawMessage{}
+	}
+	if st.Cleared == nil {
+		st.Cleared = map[string]string{}
+	}
+}
+
+// saveLocked persists the state into SQLite (diffed per record, so
+// per-record versions only move for changed records). Caller holds the
+// lock. No-op when no store is open (unit tests).
+func (s *server) saveLocked() error {
+	return s.persistStateLocked()
+}
+
+// backup writes an encrypted backup of the SQLite database (see
+// store.go backupEncryptedLocked). The v1 plaintext kb-data.json copy is
+// gone: the live store is kb-data.db (0600) and backups are AES-256-GCM
+// encrypted whenever a supervisor password exists.
+func (s *server) backup() {
+	s.backupEncryptedLocked()
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// ---- gzip (v2.4.4) ----
+//
+// withGzip compresses HTML / JSON / text responses when the client sends
+// Accept-Encoding: gzip. The 4.1MB app HTML gzips to ~1.7MB and the state
+// JSON shrinks by a similar ratio; on the office LAN the win is the first
+// load on slow Wi-Fi (the Android app) and every /api/state pull.
+// Skipped for: no gzip in Accept-Encoding, HEAD, Range requests (a partial
+// response must not be re-encoded), non-200, already-encoded, and
+// non-compressible types (xlsx / zip / octet-stream).
+func (s *server) withGzip(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodHead || r.Header.Get("Range") != "" ||
+			!strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		gw := &gzipWriter{ResponseWriter: w}
+		next.ServeHTTP(gw, r)
+		_ = gw.Close()
+	})
+}
+
+func gzipCompressible(ct string) bool {
+	ct = strings.ToLower(strings.TrimSpace(ct))
+	for _, p := range []string{"text/", "application/json", "application/javascript", "application/xml", "image/svg+xml"} {
+		if strings.HasPrefix(ct, p) {
+			return true
+		}
+	}
+	return false
+}
+
+type gzipWriter struct {
+	http.ResponseWriter
+	gz          *gzip.Writer
+	wroteHeader bool
+}
+
+func (w *gzipWriter) WriteHeader(code int) {
+	if w.wroteHeader {
+		return
+	}
+	w.wroteHeader = true
+	if code == http.StatusOK && w.Header().Get("Content-Encoding") == "" &&
+		gzipCompressible(w.Header().Get("Content-Type")) {
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Header().Add("Vary", "Accept-Encoding")
+		w.Header().Del("Content-Length")
+		w.gz = gzip.NewWriter(w.ResponseWriter)
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *gzipWriter) Write(b []byte) (int, error) {
+	if !w.wroteHeader {
+		w.WriteHeader(http.StatusOK)
+	}
+	if w.gz != nil {
+		return w.gz.Write(b)
+	}
+	return w.ResponseWriter.Write(b)
+}
+
+func (w *gzipWriter) Close() error {
+	if w.gz != nil {
+		return w.gz.Close()
+	}
+	return nil
+}
+
+// withCORS echoes an allowlisted Origin and answers preflight OPTIONS
+// requests. Allowed: empty Origin (non-browser / same-origin call),
+// "null" (Electron file://), http://localhost:* and http://127.0.0.1:*.
+// Any other Origin gets no Access-Control-Allow-Origin header.
+// v2: also applies per-IP rate limiting (CC6.8) and request metrics.
+func (s *server) withCORS(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if corsAllowedOrigin(origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+		}
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-KB-Token")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if s.limiter != nil && strings.HasPrefix(r.URL.Path, "/api/") {
+			authKind := strings.HasPrefix(r.URL.Path, "/api/admin/verify") ||
+				strings.HasPrefix(r.URL.Path, "/api/admin/recover") ||
+				strings.HasPrefix(r.URL.Path, "/api/portal/login") ||
+				strings.HasPrefix(r.URL.Path, "/api/admin/setup")
+			limit, window := 300, time.Minute
+			kind := "api"
+			if authKind {
+				limit, window = 10, time.Minute
+				kind = "auth"
+			}
+			if !s.limiter.allow(s.clientIP(r)+":"+kind, limit, window) {
+				s.audit("system", "ratelimit.block", "ip="+s.clientIP(r)+" kind="+kind+" path="+r.URL.Path)
+				w.Header().Set("Retry-After", "60")
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusTooManyRequests)
+				_, _ = w.Write([]byte(`{"error":"too many requests"}`))
+				return
+			}
+		}
+		if s.metrics != nil {
+			s.metrics.counted(next)(w, r)
+			return
+		}
+		next(w, r)
+	}
+}
+
+// corsAllowedOrigin reports whether an Origin may be echoed back.
+// Empty origin returns false here: a non-browser call needs no ACAO.
+func corsAllowedOrigin(origin string) bool {
+	if origin == "" {
+		return false
+	}
+	if origin == "null" {
+		return true
+	}
+	if strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") {
+		return true
+	}
+	return false
+}
+
+func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	s.mu.RLock()
+	v := s.state.Version
+	records := len(s.recVer)
+	s.mu.RUnlock()
+	uptime := 0
+	if s.metrics != nil {
+		uptime = int(time.Since(s.metrics.startedAt).Seconds())
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled})
+}
+
+func (s *server) handleState(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		// v2 (CC6.1): reading the full state requires a session token
+		// once a supervisor password exists. Fresh servers (no sup yet)
+		// stay open so a first-run client can seed them.
+		if !s.readAllowed(tokenFromRequest(r), s.clientIP(r)) {
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+			return
+		}
+		s.mu.RLock()
+		st := s.state
+		s.mu.RUnlock()
+		// SEC-v2: role-filtered view — forbidden collections are emptied
+		// and national IDs are stripped for non-supervisor roles.
+		writeJSON(w, http.StatusOK, filterStateForView(st, s.requestView(tokenFromRequest(r), s.clientIP(r))))
+	case http.MethodPost:
+		s.handleStatePost(w, r)
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
+	var req stateRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad json"})
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.stateWriteAllowed(req.Token, s.clientIP(r)) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+		return
+	}
+	if req.BaseVersion != s.state.Version {
+		// Stale writer: refuse, hand back the current state so the client
+		// can merge/retry. Nothing is saved. SEC-v2: the returned state
+		// is role-filtered like a GET.
+		s.audit("system", "state.conflict", "baseVersion="+itoa(req.BaseVersion)+" serverVersion="+itoa(s.state.Version))
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":   "conflict",
+			"version": s.state.Version,
+			"state":   filterStateForView(s.state, s.requestView(req.Token, s.clientIP(r))),
+		})
+		return
+	}
+	// SEC-v2: merge-on-write — a filtered client does not have the
+	// forbidden collections or the national IDs, so saving its body
+	// verbatim would wipe them. Forbidden sets are re-injected from
+	// the server (trash/history unioned, netEquip/bookOverrides
+	// server-wins) and national IDs of existing records are restored.
+	s.mergeStatePostForView(&req, s.requestView(req.Token, s.clientIP(r)))
+	req.Entries = orEmpty(req.Entries)
+	req.Lessons = orEmpty(req.Lessons)
+	req.Deliveries = orEmpty(req.Deliveries)
+	req.Users = orEmpty(req.Users) /*USER-ACCESS-v1*/
+	if len(req.Stats) == 0 {
+		req.Stats = json.RawMessage("{}")
+	}
+	req.History = orEmpty(req.History)
+	if len(req.QuizResults) == 0 {
+		req.QuizResults = json.RawMessage("{}")
+	}
+	if len(req.BookOverrides) == 0 {
+		req.BookOverrides = json.RawMessage("{}")
+	}
+	req.Tickets = orEmpty(req.Tickets) /*UNIFIED-v1*/
+	req.Servers = orEmpty(req.Servers)
+	req.NetEquip = orEmpty(req.NetEquip) /*UNIFIED-v1 item 11*/
+	req.Posts = orEmpty(req.Posts)
+	req.Roles = orEmpty(req.Roles)
+	req.TicketCategories = orEmpty(req.TicketCategories)
+	req.AccessTypes = orEmpty(req.AccessTypes)
+	req.UserStatuses = orEmpty(req.UserStatuses)
+	req.CannedReplies = orEmpty(req.CannedReplies)
+	req.LoginLog = orEmpty(req.LoginLog)
+	req.AccessReviews = orEmpty(req.AccessReviews)
+	req.Trash = orEmpty(req.Trash)                 /*UNIFIED-v1 item 12.1*/
+	req.Projects = orEmpty(req.Projects)           /*v2.3: Mizito*/
+	req.Tasks = orEmpty(req.Tasks)                 /*v2.3: Mizito*/
+	req.TaskTemplates = orEmpty(req.TaskTemplates) /*v2.4: Mizito — task templates*/
+	s.state.Entries = req.Entries
+	s.state.Lessons = req.Lessons
+	s.state.Deliveries = req.Deliveries
+	s.state.Users = req.Users /*USER-ACCESS-v1*/
+	s.state.Stats = req.Stats
+	s.state.History = req.History
+	s.state.QuizResults = req.QuizResults
+	s.state.BookOverrides = req.BookOverrides
+	s.state.Tickets = req.Tickets /*UNIFIED-v1*/
+	s.state.Servers = req.Servers
+	s.state.NetEquip = req.NetEquip /*UNIFIED-v1 item 11*/
+	s.state.Posts = req.Posts
+	s.state.Roles = req.Roles
+	s.state.TicketCategories = req.TicketCategories
+	s.state.AccessTypes = req.AccessTypes
+	s.state.UserStatuses = req.UserStatuses
+	s.state.CannedReplies = req.CannedReplies
+	s.state.LoginLog = req.LoginLog
+	s.state.AccessReviews = req.AccessReviews
+	s.state.Trash = req.Trash                 /*UNIFIED-v1 item 12.1*/
+	s.state.Projects = req.Projects           /*v2.3: Mizito*/
+	s.state.Tasks = req.Tasks                 /*v2.3: Mizito*/
+	s.state.TaskTemplates = req.TaskTemplates /*v2.4: Mizito — task templates*/
+	cleared := map[string]string{}
+	for k, v := range req.Cleared {
+		cleared[k] = v
+	}
+	s.state.Cleared = cleared
+	s.state.Version++
+	if err := s.saveLocked(); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "save failed"})
+		return
+	}
+	log.Printf("state saved, version %d", s.state.Version)
+	// SEC-AUDIT-M5: a successful whole-state save is logged with the
+	// real actor (was "system" for every writer).
+	s.audit(s.tokenActor(req.Token, s.clientIP(r)), "state.save", "version="+itoa(s.state.Version))
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": s.state.Version})
+}
+
+func itoa(n int) string { return strconv.Itoa(n) }
+
+// handleHistory — POST /api/history {token, history:[...]}.
+//
+// The change log (history) is NOT a record collection: the client only
+// syncs it through whole-state posts, and record sync never carries it,
+// so in network mode a successful record save meant the history never
+// reached the server and the dashboard showed "no activity yet" after
+// every reload. This endpoint closes that gap: the client sends its
+// history rows best-effort after a successful record save, and the
+// server merges them by row id into state.History (the same list GET
+// /api/state returns).
+//
+//   - Auth: any valid sup/op session token (operators log their own
+//     actions too — the supervisor log is fed from here). First-run
+//     bootstrap stays open, like the state writes.
+//   - Merge: union by row id (stored rows win on duplicates), invalid
+//     rows (missing id/ts/action/kind, or an unparseable ts) are
+//     dropped, rows are kept newest-first by ts, capped at 300
+//     (HISTORY_MAX on the client).
+//   - The global state version is NOT bumped: history is append-only
+//     metadata, and bumping would 409 whole-state posts that were
+//     based on the pre-merge version. Record versions are untouched
+//     too (history is not a record collection). Durability comes from
+//     the meta-table blob (see persistHistoryLocked in store.go), so
+//     merged rows survive a server restart.
+//   - Safe to call from an old client that never calls it, and safe to
+//     call twice with the same rows (id dedup).
+func (s *server) handleHistory(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
+		return
+	}
+	var req struct {
+		Token   string            `json:"token"`
+		History []json.RawMessage `json:"history"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad json"})
+		return
+	}
+	if len(req.History) > 500 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "too many history rows (max 500)"})
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.stateWriteAllowed(req.Token, s.clientIP(r)) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+		return
+	}
+	merged, added := mergeHistoryRows(s.state.History, req.History)
+	s.state.History = merged
+	if err := s.persistHistoryLocked(); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "save failed"})
+		return
+	}
+	if added > 0 {
+		s.audit("system", "history.merge", "added="+itoa(added)+" total="+itoa(len(merged)))
+	}
+	// NOTE: version is intentionally unchanged — see the comment above.
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "added": added, "total": len(merged), "version": s.state.Version})
+}
+
+func orEmpty(in []json.RawMessage) []json.RawMessage {
+	if in == nil {
+		return []json.RawMessage{}
+	}
+	return in
+}
+
+/* ---- delivery export (Excel + CSV) ---- */
+
+// delivery is one handover record. assetNo is accepted as an alias of asset.
+type delivery struct {
+	ID           string `json:"id"`
+	NationalID   string `json:"nationalId"`
+	Name         string `json:"name"` // legacy single field; fallback for old records
+	FirstName    string `json:"firstName"`
+	LastName     string `json:"lastName"`
+	Beneficiary  string `json:"beneficiary"`
+	Region       string `json:"region"`
+	Organization string `json:"organization"`
+	Unit         string `json:"unit"`
+	Location     string `json:"location"` /*STAGE2-P1 (P1-8)*/
+	Date         string `json:"date"`
+	Note         string `json:"note"`
+	Items        []struct {
+		Item       string            `json:"item"`
+		Checked    bool              `json:"checked"`
+		Serial     string            `json:"serial"`
+		Asset      string            `json:"asset"`
+		AssetNo    string            `json:"assetNo"`
+		BenFirst   string            `json:"benFirst"`
+		BenLast    string            `json:"benLast"`
+		BenNid     string            `json:"benNid"`
+		ItemID     string            `json:"itemId"`     /*STAGE2-P1 (P1-4)*/
+		Status     string            `json:"status"`     /*STAGE2-P1 (P1-1)*/
+		StatusDate string            `json:"statusDate"` /*STAGE2-P1 (P1-1)*/
+		History    []json.RawMessage `json:"history"`    /*STAGE2-P1 (P1-7)*/
+	} `json:"items"`
+}
+
+// delivItemGroup maps each of the 21 fixed items to its group.
+var delivItemGroup = map[string]string{
+	"کیس": "سیستم و متعلقات", "مانیتور": "سیستم و متعلقات", "موس": "سیستم و متعلقات", "کیبورد": "سیستم و متعلقات", "وبکم": "سیستم و متعلقات", "اسپیکر": "سیستم و متعلقات",
+	"لپ‌تاپ و شارژر": "همراه", "تبلت": "همراه", "گوشی": "همراه", "سیم‌کارت": "همراه", "پاوربانک": "همراه",
+	"تلفن تحت شبکه": "تلفن و صدا", "هدست": "تلفن و صدا",
+	"پرینتر": "چاپ و اسکن", "اسکنر": "چاپ و اسکن",
+	"مودم اینترنت": "شبکه", "روتر/سوئیچ": "شبکه", "رادیو وایرلس": "شبکه",
+	"هارد اکسترنال": "ذخیره‌سازی", "فلش": "ذخیره‌سازی",
+	"توکن سامانه مزایدات": "دسترسی",
+}
+
+var delivExportHeaders = []string{"ردیف", "نام", "نام خانوادگی", "بهره‌بردار", "کد ملی", "منطقه", "سازمان", "واحد", "محل استقرار", "تاریخ تحویل", "گروه", "قلم", "نام بهره‌بردار قلم", "نام خانوادگی بهره‌بردار قلم", "کد ملی بهره‌بردار قلم", "شماره سریال", "شماره اموال", "توضیحات"} /*STAGE2-P1: 17 -> 18 columns (P1-8, P1-9) */
+
+// ---- STAGE2-P1 (P1-9): client-parity helpers for the delivery export ----
+
+// normGo mirrors the client's norm(): Arabic Yeh/Kaf -> Persian, Persian and
+// Arabic digits -> Latin, ZWNJ/ZWJ removed, lowercased, spaces collapsed.
+func normGo(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r == 'ي':
+			b.WriteRune('ی')
+		case r == 'ك':
+			b.WriteRune('ک')
+		case r >= '۰' && r <= '۹':
+			b.WriteRune('0' + r - '۰')
+		case r >= '٠' && r <= '٩':
+			b.WriteRune('0' + r - '٠')
+		case r == '\u200c' || r == '\u200d':
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return strings.Join(strings.Fields(strings.ToLower(b.String())), " ")
+}
+
+var delivItems21 = []string{"کیس", "مانیتور", "موس", "کیبورد", "وبکم", "اسپیکر",
+	"لپ‌تاپ و شارژر", "تبلت", "گوشی", "سیم‌کارت", "پاوربانک", "تلفن تحت شبکه",
+	"هدست", "پرینتر", "اسکنر", "مودم اینترنت", "روتر/سوئیچ", "رادیو وایرلس",
+	"هارد اکسترنال", "فلش", "توکن سامانه مزایدات"}
+
+// delivItemType is a line-for-line port of the client's delivItemType
+// (DELIV-FILTER-v2): free-text titles map to one of the 21 fixed items;
+// unmatched titles fall back to the raw title. The check order matters.
+func delivItemType(raw string) string {
+	t := normGo(raw)
+	if t == "" {
+		return raw
+	}
+	for _, it := range delivItems21 {
+		if normGo(it) == t {
+			return it
+		}
+	}
+	has := func(subs ...string) bool {
+		for _, s := range subs {
+			if strings.Contains(t, s) {
+				return true
+			}
+		}
+		return false
+	}
+	switch {
+	case strings.Contains(t, "تبلت"):
+		return "تبلت"
+	case has("لپ", "laptop", "notebook", "نوت بوک", "نوتبوک"):
+		return "لپ‌تاپ و شارژر"
+	case has("مانیتور", "monitor"):
+		return "مانیتور"
+	case has("موس", "ماوس", "mouse"):
+		return "موس"
+	case has("کیبورد", "keyboard", "صفحه کلید"):
+		return "کیبورد"
+	case strings.Contains(t, "کیس"):
+		return "کیس"
+	case has("وبکم", "webcam"):
+		return "وبکم"
+	case has("اسپیکر", "بلندگو", "speaker"):
+		return "اسپیکر"
+	case has("گوشی", "موبایل", "phone"):
+		return "گوشی"
+	case has("سیمکارت", "سیم کارت", "sim"):
+		return "سیم‌کارت"
+	case has("پاوربانک", "پاور بانک", "powerbank", "power bank"):
+		return "پاوربانک"
+	case strings.Contains(t, "تلفن"):
+		return "تلفن تحت شبکه"
+	case has("هدست", "headset", "هدفون"):
+		return "هدست"
+	case has("پرینتر", "چاپگر", "printer"):
+		return "پرینتر"
+	case has("اسکنر", "scanner"):
+		return "اسکنر"
+	case has("مودم", "modem"):
+		return "مودم اینترنت"
+	case has("روتر", "سوئیچ", "سوییچ", "router", "switch"):
+		return "روتر/سوئیچ"
+	case has("رادیو", "وایرلس", "آنتن"):
+		return "رادیو وایرلس"
+	case has("هارد", "hard"):
+		return "هارد اکسترنال"
+	case has("فلش", "flash"):
+		return "فلش"
+	case has("توکن", "token"):
+		return "توکن سامانه مزایدات"
+	}
+	return raw
+}
+
+// delivItemGroupGo mirrors the client's delivItemGroup(): exact match in the
+// 21 items, else the 'همراه' fallback for tablet/laptop-like titles, else ”.
+func delivItemGroupGo(item string) string {
+	if g, ok := delivItemGroup[item]; ok {
+		return g
+	}
+	t := normGo(item)
+	if strings.Contains(t, "تبلت") || strings.Contains(t, "لپ") ||
+		strings.Contains(t, "لب") || strings.Contains(t, "laptop") ||
+		strings.Contains(t, "notebook") {
+		return "همراه"
+	}
+	return ""
+}
+
+// faNumGo mirrors the client's faNum(): Latin digits -> Persian digits.
+func faNumGo(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r >= '0' && r <= '9' {
+			b.WriteRune('۰' + r - '0')
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// --- Jalali conversion, ported from the client's jalaali-js code
+// (_jalCal/_jalG2d/_jalD2g/_jalJ2d/_jalD2j). Go integer division truncates
+// toward zero, matching JS Math.trunc used by _jalDiv/_jalMod.
+var jalBreaks = []int{-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+	1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178}
+
+func jalDiv(a, b int) int { return a / b }
+func jalMod(a, b int) int { return a - (a/b)*b }
+
+type jalCalRes struct{ leap, gy, march int }
+
+func jalCal(jy int) jalCalRes {
+	bl := len(jalBreaks)
+	gy := jy + 621
+	leapJ := -14
+	jp := jalBreaks[0]
+	jm, jump, leap, leapG, march, n := 0, 0, 0, 0, 0, 0
+	if jy < jp || jy >= jalBreaks[bl-1] {
+		return jalCalRes{}
+	}
+	for i := 1; i < bl; i++ {
+		jm = jalBreaks[i]
+		jump = jm - jp
+		if jy < jm {
+			break
+		}
+		leapJ += jalDiv(jump, 33)*8 + jalDiv(jalMod(jump, 33), 4)
+		jp = jm
+	}
+	n = jy - jp
+	leapJ += jalDiv(n, 33)*8 + jalDiv(jalMod(n, 33)+3, 4)
+	if jalMod(jump, 33) == 4 && jump-n == 4 {
+		leapJ++
+	}
+	leapG = jalDiv(gy, 4) - jalDiv((jalDiv(gy, 100)+1)*3, 4) - 150
+	march = 20 + leapJ - leapG
+	if jump-n < 6 {
+		n = n - jump + jalDiv(jump+4, 33)*33
+	}
+	leap = jalMod(jalMod(n+1, 33)-1, 4)
+	if leap == -1 {
+		leap = 4
+	}
+	return jalCalRes{leap, gy, march}
+}
+
+func jalG2d(gy, gm, gd int) int {
+	d := jalDiv((gy+jalDiv(gm-8, 6)+100100)*1461, 4) +
+		jalDiv(153*jalMod(gm+9, 12)+2, 5) + gd - 34840408
+	d = d - jalDiv(jalDiv(gy+100100+jalDiv(gm-8, 6), 100)*3, 4) + 752
+	return d
+}
+
+func jalD2g(jdn int) (gy, gm, gd int) {
+	j := 4*jdn + 139361631
+	j = j + jalDiv(jalDiv(4*jdn+183187720, 146097)*3, 4)*4 - 3908
+	i := jalDiv(jalMod(j, 1461), 4)*5 + 308
+	gd = jalDiv(jalMod(i, 153), 5) + 1
+	gm = jalMod(jalDiv(i, 153), 12) + 1
+	gy = jalDiv(j, 1461) - 100100 + jalDiv(8-gm, 6)
+	return gy, gm, gd
+}
+
+func jalJ2d(jy, jm, jd int) int {
+	r := jalCal(jy)
+	return jalG2d(r.gy, 3, r.march) + (jm-1)*31 - jalDiv(jm, 7)*(jm-7) + jd - 1
+}
+
+func jalD2j(jdn int) (jy, jm, jd int) {
+	gy, _, _ := jalD2g(jdn)
+	jy = gy - 621
+	r := jalCal(jy)
+	jdn1f := jalG2d(gy, 3, r.march)
+	k := jdn - jdn1f
+	if k >= 0 {
+		if k <= 185 {
+			jm = 1 + jalDiv(k, 31)
+			jd = jalMod(k, 31) + 1
+			return jy, jm, jd
+		}
+		k -= 186
+	} else {
+		jy--
+		k += 179
+		if r.leap == 1 {
+			k++
+		}
+	}
+	jm = 7 + jalDiv(k, 30)
+	jd = jalMod(k, 30) + 1
+	return jy, jm, jd
+}
+
+func gregorianToJalali(gy, gm, gd int) (int, int, int) {
+	return jalD2j(jalG2d(gy, gm, gd))
+}
+
+// fmtJalaliGo mirrors the client's fmtJalali(): ISO date -> "۱۴۰۵/۰۸/۱۸".
+// Unparseable input is returned unchanged, like the client.
+func fmtJalaliGo(iso string) string {
+	var gy, gm, gd int
+	if _, err := fmt.Sscanf(iso, "%d-%d-%d", &gy, &gm, &gd); err != nil {
+		return iso
+	}
+	jy, jm, jd := gregorianToJalali(gy, gm, gd)
+	return faNumGo(fmt.Sprintf("%d/%02d/%02d", jy, jm, jd))
+}
+
+// deliveryExportRows flattens deliveries into one row per CHECKED item.
+// STAGE2-P1 (P1-9): same 18 columns in the same order as the client export,
+// Jalali dates like the client, and the same type filter (?type= / itemFilter).
+func deliveryExportRows(raw []json.RawMessage, itemFilter string) [][]string {
+	rows := [][]string{delivExportHeaders}
+	n := 0
+	for _, m := range raw {
+		var d delivery
+		if err := json.Unmarshal(m, &d); err != nil {
+			continue
+		}
+		for _, it := range d.Items {
+			if !it.Checked {
+				continue
+			}
+			if itemFilter != "" && delivItemType(it.Item) != itemFilter {
+				continue
+			}
+			asset := it.Asset
+			if asset == "" {
+				asset = it.AssetNo
+			}
+			firstName := d.FirstName
+			if firstName == "" {
+				firstName = d.Name // legacy record: full name goes in «نام»
+			}
+			n++
+			rows = append(rows, []string{
+				fmt.Sprint(n), firstName, d.LastName, d.Beneficiary, d.NationalID,
+				d.Region, d.Organization, d.Unit, d.Location, fmtJalaliGo(d.Date),
+				delivItemGroupGo(it.Item), it.Item, it.BenFirst, it.BenLast, it.BenNid, it.Serial, asset, d.Note,
+			})
+		}
+	}
+	return rows
+}
+
+func csvCell(v string) string {
+	if strings.ContainsAny(v, ",\"\r\n") {
+		return "\"" + strings.ReplaceAll(v, "\"", "\"\"") + "\""
+	}
+	return v
+}
+
+func buildCSV(rows [][]string) []byte {
+	var b bytes.Buffer
+	b.WriteString("\xEF\xBB\xBF") // UTF-8 BOM so Excel shows Persian correctly
+	for _, r := range rows {
+		cells := make([]string, len(r))
+		for i, c := range r {
+			cells[i] = csvCell(c)
+		}
+		b.WriteString(strings.Join(cells, ","))
+		b.WriteString("\r\n")
+	}
+	return b.Bytes()
+}
+
+func xmlEsc(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch r {
+		case '&':
+			b.WriteString("&amp;")
+		case '<':
+			b.WriteString("&lt;")
+		case '>':
+			b.WriteString("&gt;")
+		case '"':
+			b.WriteString("&quot;")
+		case '\'':
+			b.WriteString("&apos;")
+		default:
+			// Strip control chars that are illegal in XML.
+			if r < 0x20 && r != '\t' && r != '\n' && r != '\r' {
+				continue
+			}
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func colLetter(i int) string {
+	// 0 -> A, 25 -> Z, 26 -> AA (we only have 9 columns, so single letters suffice).
+	return string(rune('A' + i))
+}
+
+// buildXLSX writes a minimal but real .xlsx (OOXML) with inline strings.
+func buildXLSX(rows [][]string) ([]byte, error) {
+	const sheetName = "تحویل‌ها"
+	widths := []int{6, 16, 18, 14, 14, 16, 12, 12, 14, 16, 20, 16, 14, 16, 14, 16, 14, 30} /*STAGE2-P1: 18 columns, same as the client export */
+
+	var sheet bytes.Buffer
+	sheet.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
+	sheet.WriteString(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`)
+	fmt.Fprintf(&sheet, `<dimension ref="A1:%s%d"/>`, colLetter(len(delivExportHeaders)-1), len(rows))
+	sheet.WriteString(`<sheetViews><sheetView workbookViewId="0"/></sheetViews><cols>`)
+	for i, w := range widths {
+		fmt.Fprintf(&sheet, `<col min="%d" max="%d" width="%d"/>`, i+1, i+1, w)
+	}
+	sheet.WriteString(`</cols><sheetData>`)
+	for ri, row := range rows {
+		fmt.Fprintf(&sheet, `<row r="%d">`, ri+1)
+		for ci, cell := range row {
+			style := ""
+			if ri == 0 {
+				style = ` s="1"`
+			}
+			fmt.Fprintf(&sheet, `<c r="%s%d" t="inlineStr"%s><is><t>%s</t></is></c>`,
+				colLetter(ci), ri+1, style, xmlEsc(cell))
+		}
+		sheet.WriteString(`</row>`)
+	}
+	sheet.WriteString(`</sheetData></worksheet>`)
+
+	parts := map[string]string{
+		"[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+			`<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+			`<Default Extension="xml" ContentType="application/xml"/>` +
+			`<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+			`<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+			`<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+			`</Types>`,
+		"_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+			`<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+			`</Relationships>`,
+		"xl/workbook.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+			`<sheets><sheet name="` + xmlEsc(sheetName) + `" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+		"xl/_rels/workbook.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+			`<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+			`<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+			`</Relationships>`,
+		"xl/styles.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+			`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+			`<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+			`<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor rgb="FFD9D9D9"/></patternFill></fill></fills>` +
+			`<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+			`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+			`<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="1" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>` +
+			`<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+			`</styleSheet>`,
+		"xl/worksheets/sheet1.xml": sheet.String(),
+	}
+	order := []string{"[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml"}
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, name := range order {
+		hdr := &zip.FileHeader{Name: name, Method: zip.Deflate}
+		w, err := zw.CreateHeader(hdr)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := w.Write([]byte(parts[name])); err != nil {
+			return nil, err
+		}
+	}
+	if err := zw.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func (s *server) handleExport(w http.ResponseWriter, r *http.Request, xlsx bool) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	s.mu.RLock()
+	tok := r.URL.Query().Get("token")
+	if tok == "" {
+		tok = r.Header.Get("X-KB-Token")
+	}
+	if t, ok := s.adminTokenValid(tok, "session", s.clientIP(r)); !ok || t.Level != "sup" {
+		s.mu.RUnlock()
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	rows := deliveryExportRows(s.state.Deliveries, r.URL.Query().Get("type")) /*STAGE2-P1 (P1-9): same type filter as the client export */
+	s.mu.RUnlock()
+	if xlsx {
+		data, err := buildXLSX(rows)
+		if err != nil {
+			http.Error(w, "xlsx build failed", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+		w.Header().Set("Content-Disposition", `attachment; filename="deliveries.xlsx"`)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(data)
+		return
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="deliveries.csv"`)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(buildCSV(rows))
+}
+
+func (s *server) handleRoot(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	p := ""
+	var data []byte
+	for _, name := range []string{"index.html", "app.html", "built-v2.html"} {
+		if b, err := os.ReadFile(filepath.Join(s.dir, name)); err == nil && len(b) > 0 {
+			p = name
+			data = b
+			break
+		}
+	}
+	if p == "" {
+		http.Error(w, "app html not found next to kb-server.exe — put app.html (a copy of built-v2.html) here", http.StatusNotFound)
+		return
+	}
+	_ = p
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(data)
+}
+
+// ---- supervisor password + admin roster (ADMIN-LOCK-v1) ----
+//
+// Two roles:
+//   - supervisor (سرپرست): delete, reports, settings, import/export, and
+//     managing the admin roster. Unlocks everything, including add/edit.
+//   - admin (راهبر): add and edit entries, lessons, deliveries. Every admin
+//     has their OWN password (own random salt, SHA-256). A newly added
+//     admin's password is the default, hashed by the CLIENT the moment the
+//     admin is created — the server never sees the literal default.
+//     On first use the admin MUST change it (mustChange flag).
+// Passwords are stored ONLY as salted SHA-256 hashes (SHA-256(salt + "\n"
+// + password)) in admin.json, a separate file next to the state — never
+// inside the synced state and never logged. The supervisor recovery code
+// is also stored only as a hash. The server is the single source of truth
+// in network mode; offline clients use their last synced hashes. The
+// roster is versioned (rosterVersion, last-writer-wins) so offline roster
+// changes can be pushed back on reconnect. Deleting/renaming admin.json
+// (physical access to the server computer) resets the supervisor password
+// and the roster and forces a new first-run setup.
+
+type adminPwCreds struct {
+	Salt         string `json:"salt"`
+	Hash         string `json:"hash"`
+	RecoveryHash string `json:"recoveryHash"`
+}
+
+type adminRosterEntry struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Salt        string   `json:"salt"`
+	Hash        string   `json:"hash"`
+	MustChange  bool     `json:"mustChange"`
+	Username    string   `json:"username"`    /*UNIFIED-v1: login username (defaults to Name)*/
+	RoleID      string   `json:"roleId"`      /*UNIFIED-v1: role id from the roles list*/
+	Scopes      []string `json:"scopes"`      /*UNIFIED-v1: unit names this admin may see; empty = all*/
+	ServerScope []string `json:"serverScope"` /*SEC-v2b: server ids a role-sw expert may see; empty = all servers. Decoded like Scopes, so roster/add and roster/sync both carry it — but a roster/sync push from a client that does not know the field wipes it (see security-server-notes.md §9).*/
+}
+
+type adminCreds struct {
+	Sup           adminPwCreds       `json:"sup"`
+	ADKeySeed     string             `json:"adKeySeed"` /*v2: stable hex seed for the AD service-password key (decoupled from the supervisor hash, so the bcrypt migration cannot orphan AD credentials)*/
+	BackupKey     string             `json:"backupKey"` /*SEC-AUDIT-H4: stable random hex key for backup encryption (decoupled from the supervisor hash, so changing the supervisor password cannot orphan old backups)*/
+	AuditKey      string             `json:"auditKey"`  /*SEC-AUDIT-M3: stable random hex key for the HMAC of the audit-log hash chain*/
+	AD            adSettings         `json:"ad"`        /*UNIFIED-v1 item 9: AD/LDAP settings (service password AES-GCM encrypted)*/
+	Roster        []adminRosterEntry `json:"roster"`
+	RosterVersion int                `json:"rosterVersion"`
+	CreatedAt     string             `json:"createdAt"`
+}
+
+type adminToken struct {
+	Expires time.Time
+	Kind    string // "session" | "reset"
+	Level   string // "sup" (session tokens)
+	Which   string // "sup" (reset tokens)
+	IP      string // v2: IP the token was issued to ("" = unbound, pre-v2/test tokens)
+	RoleID  string // SEC-v2: roster RoleID of an operator token ("role-op"/"role-sw"/"role-net"/"role-admin"); "" for sup tokens and legacy entries
+	// SEC-v2b: identity/scope of an operator token, for per-record
+	// filtering (tickets by assignee, servers by scope).
+	OperatorID  string
+	ServerScope []string
+}
+
+type adminFail struct {
+	count int
+	until time.Time
+}
+
+const (
+	adminSessionMin  = 30
+	adminResetMin    = 10
+	adminMaxFails    = 5
+	adminLockoutSecs = 60
+)
+
+func isHex(s string) bool {
+	if len(s) == 0 || len(s)%2 != 0 {
+		return false
+	}
+	_, err := hex.DecodeString(s)
+	return err == nil
+}
+
+func validPwCreds(c adminPwCreds) bool {
+	// SHA-256 hex is 64 chars; salt is hex from the client (16 bytes = 32 chars).
+	return isHex(c.Salt) && len(c.Salt) >= 16 && len(c.Hash) == 64 && isHex(c.Hash) &&
+		(c.RecoveryHash == "" || (len(c.RecoveryHash) == 64 && isHex(c.RecoveryHash)))
+}
+
+func validRosterEntry(e adminRosterEntry) bool {
+	if !(strings.TrimSpace(e.ID) != "" && len(e.ID) <= 64 && strings.TrimSpace(e.Name) != "" && len(e.Name) <= 100 &&
+		isHex(e.Salt) && len(e.Salt) >= 16 && len(e.Hash) == 64 && isHex(e.Hash)) {
+		return false
+	}
+	if len(e.Username) > 100 || len(e.RoleID) > 64 {
+		return false
+	}
+	for _, sc := range e.Scopes {
+		if len(sc) > 100 {
+			return false
+		}
+	}
+	if len(e.ServerScope) > 200 {
+		return false
+	}
+	for _, sv := range e.ServerScope {
+		if len(sv) > 100 {
+			return false
+		}
+	}
+	return true
+} /*UNIFIED-v1: username/role/scopes validated (username may be empty on old entries; the client migrates it). ID is an opaque key, not hex-only: pilot/legacy ids like R-P02 must sync. Salt/hash stay strict.*/
+
+func (s *server) loadAdmin() {
+	data, err := os.ReadFile(s.adminPath)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			log.Printf("warning: cannot read %s: %v (no admin passwords)", s.adminPath, err)
+		}
+		return
+	}
+	var a adminCreds
+	if err := json.Unmarshal(data, &a); err != nil {
+		log.Printf("warning: %s is corrupt (%v); admin passwords ignored", s.adminPath, err)
+		return
+	}
+	if a.Roster == nil {
+		a.Roster = []adminRosterEntry{}
+	}
+	// v2 migration: pre-v2 AD ciphertexts were keyed by the supervisor
+	// hash. Preserve that key material as the stable seed so existing AD
+	// credentials keep decrypting after the bcrypt migration.
+	if a.ADKeySeed == "" && a.AD.EncPassword != "" && a.Sup.Hash != "" && a.Sup.Salt != "" {
+		if key, err := adKey(a.Sup.Hash, a.Sup.Salt); err == nil {
+			a.ADKeySeed = hex.EncodeToString(key)
+		}
+	}
+	// SEC-AUDIT-H4/M3: stable random keys for backup encryption and the
+	// audit-log HMAC. Generated once on first load and persisted, so they
+	// survive restarts and supervisor-password changes.
+	keysNew := false
+	if a.BackupKey == "" {
+		if k, err := newHexKey(); err == nil {
+			a.BackupKey = k
+			keysNew = true
+		}
+	}
+	if a.AuditKey == "" {
+		if k, err := newHexKey(); err == nil {
+			a.AuditKey = k
+			keysNew = true
+		}
+	}
+	s.admin = a
+	if (a.ADKeySeed != "" && a.AD.EncPassword != "") || keysNew {
+		// Persist the derived seed so later boots do not depend on the
+		// (possibly bcrypt-migrated) supervisor hash.
+		_ = s.saveAdminLocked()
+	}
+	log.Printf("admin passwords loaded (supervisor: %v, roster: %d admins)", a.Sup.Hash != "", len(a.Roster))
+}
+
+func (s *server) saveAdminLocked() error {
+	data, err := json.MarshalIndent(s.admin, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := s.adminPath + ".tmp"
+	if err := os.WriteFile(tmp, data, 0600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.adminPath)
+}
+
+func newToken() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+func (s *server) clientIP(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
+// newHexKey returns 32 random bytes as hex (SEC-AUDIT-H4/M3: stable
+// server keys for backup encryption and the audit-log HMAC).
+func newHexKey() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+// adminFailCheck returns true when the IP is currently locked out.
+func (s *server) adminFailCheck(ip string) bool {
+	f := s.adminFails[ip]
+	if f.until.IsZero() {
+		return false
+	}
+	if time.Now().Before(f.until) {
+		return true
+	}
+	delete(s.adminFails, ip)
+	return false
+}
+
+func (s *server) adminFailNote(ip string) {
+	f := s.adminFails[ip]
+	f.count++
+	if f.count >= adminMaxFails {
+		f.until = time.Now().Add(adminLockoutSecs * time.Second)
+		f.count = 0
+	}
+	s.adminFails[ip] = f
+}
+
+func (s *server) adminFailReset(ip string) {
+	delete(s.adminFails, ip)
+}
+
+func (s *server) adminTokenValid(tok, kind, ip string) (adminToken, bool) {
+	t, ok := s.adminTokens[tok]
+	if !ok || t.Kind != kind || time.Now().After(t.Expires) {
+		return adminToken{}, false
+	}
+	// v2 (CC6.6): a token bound to an IP only works from that IP.
+	// Tokens without an IP (pre-v2, tests) stay unbound.
+	if t.IP != "" && ip != "" && t.IP != ip {
+		return adminToken{}, false
+	}
+	return t, true
+}
+
+// stateWriteAllowed: a valid sup/op session token, or the first-run
+// bootstrap (empty server, no supervisor password yet).
+func (s *server) stateWriteAllowed(tok, ip string) bool {
+	if tok != "" {
+		if t, ok := s.adminTokenValid(tok, "session", ip); ok && (t.Level == "sup" || t.Level == "op") {
+			return true
+		}
+	}
+	return s.state.Version == 0 && s.admin.Sup.Hash == "" && isLoopbackIP(ip)
+}
+
+// supervisorAuthed: a supervisor session token or the current supervisor
+// password hash. Used by every roster-management endpoint and by the
+// supervisor password change.
+func (s *server) supervisorAuthed(token, currentHash, ip string) bool {
+	if token != "" {
+		if t, ok := s.adminTokenValid(token, "session", ip); ok && t.Level == "sup" {
+			return true
+		}
+	}
+	// v2: bcrypt-aware compare (stored hash may be bcrypt now).
+	if currentHash != "" && s.admin.Sup.Hash != "" && hashMatch(s.admin.Sup.Hash, currentHash) {
+		return true
+	}
+	return false
+}
+
+func writeAdminErr(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": msg})
+}
+
+// rosterPublic is the safe, public view of a roster entry: no salt/hash.
+type rosterPublic struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	MustChange  bool     `json:"mustChange"`
+	Username    string   `json:"username"` /*UNIFIED-v1*/
+	RoleID      string   `json:"roleId"`
+	Scopes      []string `json:"scopes"`
+	ServerScope []string `json:"serverScope"` /*SEC-v2b: so a client can round-trip it in roster/sync instead of wiping it*/
+}
+
+func (s *server) handleAdminStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	// L1-v2.4.3: the roster (operator names) is NOT returned here anymore.
+	// Unauthenticated callers only learn whether a supervisor password and a
+	// recovery code exist, plus the roster version (a bare number). The
+	// roster itself moved to GET /api/admin/roster (session token required).
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"hasSup":        s.admin.Sup.Hash != "",
+		"hasRecovery":   s.admin.Sup.RecoveryHash != "",
+		"rosterVersion": s.admin.RosterVersion,
+	})
+}
+
+// L1-v2.4.3: authenticated roster read. Any sup/op session token works —
+// every operator needs the roster for assignee lists and scope checks.
+// Without a token (or with an expired/foreign one) the names stay hidden.
+func (s *server) handleAdminRoster(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	tok := tokenFromRequest(r)
+	if _, ok := s.adminTokenValid(tok, "session", s.clientIP(r)); !ok {
+		writeAdminErr(w, http.StatusUnauthorized, "login required")
+		return
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	roster := make([]rosterPublic, 0, len(s.admin.Roster))
+	for _, e := range s.admin.Roster {
+		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange, Username: e.Username, RoleID: e.RoleID, Scopes: e.Scopes, ServerScope: e.ServerScope})
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"roster":        roster,
+		"rosterVersion": s.admin.RosterVersion,
+	})
+}
+
+func (s *server) handleAdminSalt(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Which    string `json:"which"`
+		AdminID  string `json:"adminId"`
+		Username string `json:"username"` /*L1-v2.4.3: fresh-machine login by username*/
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if req.Which == "sup" {
+		if s.admin.Sup.Hash == "" {
+			writeAdminErr(w, http.StatusNotFound, "no supervisor password set")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"salt": s.admin.Sup.Salt})
+		return
+	}
+	if req.AdminID != "" || req.Username != "" {
+		for _, e := range s.admin.Roster {
+			// Same match as the client's login dialog: username, or the
+			// display name when the entry has no username yet.
+			if (req.AdminID != "" && e.ID == req.AdminID) || (req.Username != "" && (e.Username == req.Username || (e.Username == "" && e.Name == req.Username))) {
+				writeJSON(w, http.StatusOK, map[string]any{"salt": e.Salt})
+				return
+			}
+		}
+	}
+	writeAdminErr(w, http.StatusNotFound, "no such admin")
+}
+
+func (s *server) handleAdminSetup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Sup *adminPwCreds `json:"sup"`
+		// SEC-v2: length attestation for the new password (see
+		// checkNewPasswordLength in security.go). Hash-only requests
+		// cannot be verified and stay accepted for compatibility.
+		Password string `json:"password"`
+		PwLen    *int   `json:"pwLen"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if req.Sup == nil || !validPwCreds(*req.Sup) {
+		writeAdminErr(w, http.StatusBadRequest, "invalid supervisor credentials")
+		return
+	}
+	// SEC-v2: server-side minimum password length (10 characters).
+	if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Sup.Salt, req.Sup.Hash); msg != "" {
+		writeAdminErr(w, http.StatusBadRequest, msg)
+		return
+	} else {
+		req.Sup.Hash = h
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.admin.Sup.Hash != "" {
+		writeAdminErr(w, http.StatusForbidden, "supervisor password already set")
+		return
+	}
+	// v2 (CC6.4): bcrypt the client hash before storing it.
+	bh, err := storePasswordHash(req.Sup.Hash)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot store password")
+		return
+	}
+	req.Sup.Hash = bh
+	s.admin.Sup = *req.Sup
+	if s.admin.CreatedAt == "" {
+		s.admin.CreatedAt = time.Now().Format(time.RFC3339)
+	}
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	s.audit("system", "admin.setup", "supervisor password set")
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+}
+
+func (s *server) handleAdminVerify(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	ip := s.clientIP(r)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.adminFailCheck(ip) {
+		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		return
+	}
+	var req struct {
+		Which string `json:"which"`
+		Hash  string `json:"hash"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if req.Which != "" && req.Which != "sup" {
+		writeAdminErr(w, http.StatusBadRequest, "which must be sup")
+		return
+	}
+	if s.admin.Sup.Hash == "" {
+		writeAdminErr(w, http.StatusNotFound, "no supervisor password set")
+		return
+	}
+	if !hashMatch(s.admin.Sup.Hash, req.Hash) {
+		s.adminFailNote(ip)
+		if s.metrics != nil {
+			atomic.AddInt64(&s.metrics.authFails, 1)
+		}
+		s.audit("system", "auth.fail", "ip="+ip+" kind=sup")
+		writeAdminErr(w, http.StatusUnauthorized, "wrong password")
+		return
+	}
+	// v2 (CC6.4): transparent bcrypt upgrade of a legacy SHA-256 row.
+	if _, needsUpgrade := verifyStoredPassword(s.admin.Sup.Hash, req.Hash); needsUpgrade {
+		if bh, err := storePasswordHash(req.Hash); err == nil {
+			s.admin.Sup.Hash = bh
+			_ = s.saveAdminLocked()
+		}
+	}
+	s.adminFailReset(ip)
+	s.audit("sup", "auth.ok", "ip="+ip)
+	tok, err := newToken()
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+		return
+	}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "sup", IP: ip}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "token": tok, "level": "sup"})
+}
+
+func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	ip := s.clientIP(r)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.adminFailCheck(ip) {
+		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		return
+	}
+	var req struct {
+		AdminID  string `json:"adminId"`
+		Username string `json:"username"` /*L1-v2.4.3: fresh-machine login by username*/
+		Hash     string `json:"hash"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	var entry *adminRosterEntry
+	for i := range s.admin.Roster {
+		// Same match as the client's login dialog: id, else username,
+		// else the display name when the entry has no username yet.
+		if (req.AdminID != "" && s.admin.Roster[i].ID == req.AdminID) || (req.AdminID == "" && req.Username != "" && (s.admin.Roster[i].Username == req.Username || (s.admin.Roster[i].Username == "" && s.admin.Roster[i].Name == req.Username))) {
+			entry = &s.admin.Roster[i]
+			break
+		}
+	}
+	if entry == nil {
+		writeAdminErr(w, http.StatusNotFound, "no such admin")
+		return
+	}
+	if !hashMatch(entry.Hash, req.Hash) {
+		s.adminFailNote(ip)
+		if s.metrics != nil {
+			atomic.AddInt64(&s.metrics.authFails, 1)
+		}
+		s.audit("system", "auth.fail", "ip="+ip+" kind=op admin="+req.AdminID+req.Username)
+		writeAdminErr(w, http.StatusUnauthorized, "wrong password")
+		return
+	}
+	if _, needsUpgrade := verifyStoredPassword(entry.Hash, req.Hash); needsUpgrade {
+		if bh, err := storePasswordHash(req.Hash); err == nil {
+			entry.Hash = bh
+			_ = s.saveAdminLocked()
+		}
+	}
+	s.adminFailReset(ip)
+	s.audit("op:"+entry.Name, "auth.ok", "ip="+ip)
+	tok, err := newToken()
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+		return
+	}
+	// SEC-v2: the session token carries the roster RoleID so reads and
+	// writes can be filtered by role server-side (see roles.go).
+	// SEC-v2b: it also carries the roster id and serverScope, for
+	// per-record filtering (tickets by assignee, servers by scope).
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope}
+	w.Header().Set("Content-Type", "application/json")
+	// L1-v2.4.3: the session identity rides along so a fresh client can
+	// unlock (role/scopes/serverScope) without a local roster entry.
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "level": "op", "name": entry.Name, "mustChange": entry.MustChange, "token": tok, "roleId": entry.RoleID, "scopes": entry.Scopes, "serverScope": entry.ServerScope, "accountId": entry.ID})
+}
+
+func (s *server) handleAdminChange(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Which        string `json:"which"`
+		Token        string `json:"token"`
+		CurrentHash  string `json:"currentHash"`
+		ResetToken   string `json:"resetToken"`
+		Salt         string `json:"salt"`
+		Hash         string `json:"hash"`
+		RecoveryHash string `json:"recoveryHash"`
+		// SEC-v2: length attestation for the new password (see
+		// checkNewPasswordLength in security.go).
+		Password string `json:"password"`
+		PwLen    *int   `json:"pwLen"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if req.Which != "sup" {
+		writeAdminErr(w, http.StatusBadRequest, "which must be sup")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// Authorisation: a supervisor session token, the current supervisor
+	// password hash, or a reset token issued for the supervisor password.
+	authorized := false
+	resetUsed := false
+	if s.supervisorAuthed(req.Token, req.CurrentHash, s.clientIP(r)) {
+		authorized = true
+	}
+	if !authorized && req.ResetToken != "" {
+		if t, ok := s.adminTokenValid(req.ResetToken, "reset", ""); ok && t.Which == "sup" {
+			authorized = true
+			resetUsed = true
+		}
+	}
+	if !authorized {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	if req.Hash != "" {
+		// SEC-v2: server-side minimum password length (10 characters).
+		// Runs before the hash is validated/stored; a plaintext
+		// "password" is verified against the hash when both are sent.
+		if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Salt, req.Hash); msg != "" {
+			writeAdminErr(w, http.StatusBadRequest, msg)
+			return
+		} else {
+			req.Hash = h
+		}
+		if req.Salt == "" || !validPwCreds(adminPwCreds{Salt: req.Salt, Hash: req.Hash, RecoveryHash: req.RecoveryHash}) {
+			writeAdminErr(w, http.StatusBadRequest, "invalid credentials")
+			return
+		}
+		oldSupHash := s.admin.Sup.Hash /*UNIFIED-v1 item 9: AD service password re-encrypt */
+		bh, err := storePasswordHash(req.Hash)
+		if err != nil {
+			writeAdminErr(w, http.StatusInternalServerError, "cannot store password")
+			return
+		}
+		s.admin.Sup.Salt = req.Salt
+		s.admin.Sup.Hash = bh
+		s.adReencryptForNewSupHash(oldSupHash, req.Hash)
+		s.audit("sup", "admin.change-password", "supervisor password changed")
+		// SEC-AUDIT-H5: a stolen session token must not survive a password
+		// change — revoke every session token now.
+		for tok := range s.adminTokens {
+			delete(s.adminTokens, tok)
+		}
+	}
+	if req.RecoveryHash != "" {
+		if len(req.RecoveryHash) != 64 || !isHex(req.RecoveryHash) {
+			writeAdminErr(w, http.StatusBadRequest, "invalid recovery hash")
+			return
+		}
+		s.admin.Sup.RecoveryHash = req.RecoveryHash
+	}
+	if resetUsed {
+		delete(s.adminTokens, req.ResetToken)
+	}
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	log.Printf("supervisor password changed")
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+}
+
+func (s *server) handleAdminChangeOperator(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		AdminID     string `json:"adminId"`
+		CurrentHash string `json:"currentHash"`
+		Salt        string `json:"salt"`
+		Hash        string `json:"hash"`
+		// SEC-v2: length attestation for the new password (see
+		// checkNewPasswordLength in security.go).
+		Password string `json:"password"`
+		PwLen    *int   `json:"pwLen"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	// SEC-v2: server-side minimum password length (10 characters).
+	if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Salt, req.Hash); msg != "" {
+		writeAdminErr(w, http.StatusBadRequest, msg)
+		return
+	} else {
+		req.Hash = h
+	}
+	if req.Salt == "" || req.Hash == "" || !validPwCreds(adminPwCreds{Salt: req.Salt, Hash: req.Hash}) {
+		writeAdminErr(w, http.StatusBadRequest, "invalid credentials")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var entry *adminRosterEntry
+	for i := range s.admin.Roster {
+		if s.admin.Roster[i].ID == req.AdminID {
+			entry = &s.admin.Roster[i]
+			break
+		}
+	}
+	if entry == nil {
+		writeAdminErr(w, http.StatusNotFound, "no such admin")
+		return
+	}
+	if !hashMatch(entry.Hash, req.CurrentHash) {
+		writeAdminErr(w, http.StatusUnauthorized, "wrong current password")
+		return
+	}
+	bh, err := storePasswordHash(req.Hash)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot store password")
+		return
+	}
+	entry.Salt = req.Salt
+	entry.Hash = bh
+	entry.MustChange = false
+	s.admin.RosterVersion++
+	s.audit("op:"+entry.Name, "admin.change-operator-password", "operator changed own password")
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	resp := map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion}
+	if tok, err := newToken(); err == nil {
+		// SEC-v2: the re-issued session token carries the RoleID.
+		// SEC-v2b: and the roster id + serverScope (see roles.go).
+		s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: s.clientIP(r), RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope}
+		resp["token"] = tok
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+func (s *server) handleAdminRecover(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	ip := s.clientIP(r)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.adminFailCheck(ip) {
+		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		return
+	}
+	var req struct {
+		Which    string `json:"which"`
+		CodeHash string `json:"codeHash"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if req.Which != "sup" {
+		writeAdminErr(w, http.StatusBadRequest, "which must be sup")
+		return
+	}
+	if s.admin.Sup.RecoveryHash == "" {
+		writeAdminErr(w, http.StatusNotFound, "no recovery code set")
+		return
+	}
+	if !hashMatch(s.admin.Sup.RecoveryHash, req.CodeHash) {
+		s.adminFailNote(ip)
+		writeAdminErr(w, http.StatusUnauthorized, "wrong recovery code")
+		return
+	}
+	s.adminFailReset(ip)
+	tok, err := newToken()
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+		return
+	}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminResetMin * time.Minute), Kind: "reset", Which: "sup"}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "resetToken": tok})
+}
+
+func (s *server) handleAdminRosterAdd(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token string           `json:"token"`
+		Entry adminRosterEntry `json:"entry"`
+		// SEC-v2: length attestation for the new admin's password.
+		Password string `json:"password"`
+		PwLen    *int   `json:"pwLen"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	// SEC-v2: server-side minimum password length (10 characters).
+	if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Entry.Salt, req.Entry.Hash); msg != "" {
+		writeAdminErr(w, http.StatusBadRequest, msg)
+		return
+	} else {
+		req.Entry.Hash = h
+	}
+	if !validRosterEntry(req.Entry) {
+		writeAdminErr(w, http.StatusBadRequest, "invalid admin entry")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.supervisorAuthed(req.Token, "", s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	for _, e := range s.admin.Roster {
+		if e.ID == req.Entry.ID {
+			writeAdminErr(w, http.StatusConflict, "admin already exists")
+			return
+		}
+		if e.Name == req.Entry.Name {
+			writeAdminErr(w, http.StatusConflict, "name already exists")
+			return
+		}
+		if req.Entry.Username != "" && e.Username == req.Entry.Username {
+			writeAdminErr(w, http.StatusConflict, "username already exists") /*UNIFIED-v1*/
+			return
+		}
+	}
+	bh, err := storePasswordHash(req.Entry.Hash)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot store password")
+		return
+	}
+	req.Entry.Hash = bh
+	s.admin.Roster = append(s.admin.Roster, req.Entry)
+	s.admin.RosterVersion++
+	s.audit("sup", "roster.add", "admin="+req.Entry.Name+" id="+req.Entry.ID)
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion})
+}
+
+func (s *server) handleAdminRosterRemove(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token   string `json:"token"`
+		AdminID string `json:"adminId"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.supervisorAuthed(req.Token, "", s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	found := false
+	kept := s.admin.Roster[:0]
+	for _, e := range s.admin.Roster {
+		if e.ID == req.AdminID {
+			found = true
+			continue
+		}
+		kept = append(kept, e)
+	}
+	if !found {
+		writeAdminErr(w, http.StatusNotFound, "no such admin")
+		return
+	}
+	s.admin.Roster = kept
+	s.admin.RosterVersion++
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	s.audit("sup", "roster.remove", "admin="+req.AdminID)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion})
+}
+
+func (s *server) handleAdminRosterReset(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token   string `json:"token"`
+		AdminID string `json:"adminId"`
+		Salt    string `json:"salt"`
+		Hash    string `json:"hash"`
+		// SEC-v2: length attestation for the reset password.
+		Password string `json:"password"`
+		PwLen    *int   `json:"pwLen"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	// SEC-v2: server-side minimum password length (10 characters).
+	if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Salt, req.Hash); msg != "" {
+		writeAdminErr(w, http.StatusBadRequest, msg)
+		return
+	} else {
+		req.Hash = h
+	}
+	if req.Salt == "" || req.Hash == "" || !validPwCreds(adminPwCreds{Salt: req.Salt, Hash: req.Hash}) {
+		writeAdminErr(w, http.StatusBadRequest, "invalid credentials")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.supervisorAuthed(req.Token, "", s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	var entry *adminRosterEntry
+	for i := range s.admin.Roster {
+		if s.admin.Roster[i].ID == req.AdminID {
+			entry = &s.admin.Roster[i]
+			break
+		}
+	}
+	if entry == nil {
+		writeAdminErr(w, http.StatusNotFound, "no such admin")
+		return
+	}
+	bh, err := storePasswordHash(req.Hash)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot store password")
+		return
+	}
+	entry.Salt = req.Salt
+	entry.Hash = bh
+	entry.MustChange = true
+	s.admin.RosterVersion++
+	s.audit("sup", "roster.reset", "admin="+entry.Name+" id="+entry.ID+" (temporary password, must change)")
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion})
+}
+
+func (s *server) handleAdminRosterSync(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token         string             `json:"token"`
+		Roster        []adminRosterEntry `json:"roster"`
+		RosterVersion int                `json:"rosterVersion"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if req.Roster == nil {
+		req.Roster = []adminRosterEntry{}
+	}
+	for _, e := range req.Roster {
+		if !validRosterEntry(e) {
+			writeAdminErr(w, http.StatusBadRequest, "invalid admin entry")
+			return
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.supervisorAuthed(req.Token, "", s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	if req.RosterVersion <= s.admin.RosterVersion {
+		// Stale push: keep the server roster.
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion, "stale": true})
+		return
+	}
+	for i := range req.Roster {
+		if !bcryptStored(req.Roster[i].Hash) {
+			if bh, err := storePasswordHash(req.Roster[i].Hash); err == nil {
+				req.Roster[i].Hash = bh
+			}
+		}
+	}
+	s.admin.Roster = req.Roster
+	s.admin.RosterVersion = req.RosterVersion
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	s.audit("sup", "roster.sync", "roster pushed from client")
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion})
+}
+
+/*
+UNIFIED-v1: live server monitoring — TCP availability probe.
+
+	The client polls this for each registered server (host:port) and stores
+	the result on the server record. LAN-trusted like /api/state: when a
+	supervisor password exists, a valid sup/op session token is required;
+	on a fresh server without any supervisor, the probe is open (same rule
+	as the first-run state bootstrap). No agent on the target machine.
+*/
+func (s *server) handleServerCheck(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Host  string `json:"host"`
+		Port  int    `json:"port"`
+		Token string `json:"token"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	host := strings.TrimSpace(req.Host)
+	host = strings.TrimPrefix(host, "http://")
+	host = strings.TrimPrefix(host, "https://")
+	if i := strings.Index(host, "/"); i >= 0 {
+		host = host[:i]
+	}
+	if i := strings.LastIndex(host, ":"); i >= 0 {
+		// A port embedded in the host wins over the separate field.
+		if p, err := strconv.Atoi(host[i+1:]); err == nil && p >= 1 && p <= 65535 {
+			req.Port = p
+		}
+		host = host[:i]
+	}
+	if host == "" || len(host) > 253 {
+		writeAdminErr(w, http.StatusBadRequest, "bad host")
+		return
+	}
+	for _, c := range host {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '_') {
+			writeAdminErr(w, http.StatusBadRequest, "bad host")
+			return
+		}
+	}
+	port := req.Port
+	if port == 0 {
+		port = 80
+	}
+	if port < 1 || port > 65535 {
+		writeAdminErr(w, http.StatusBadRequest, "bad port")
+		return
+	}
+	if !s.checkAllowed(req.Token, s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	// SEC-AUDIT-H3: the TCP probe is a port-scan/SSRF oracle. A supervisor
+	// may probe any host; an operator may only probe hosts that are
+	// registered in the state (servers / network equipment).
+	if t, ok := s.adminTokenValid(req.Token, "session", s.clientIP(r)); ok && t.Level != "sup" {
+		if !s.registeredHost(host) {
+			writeAdminErr(w, http.StatusForbidden, "host is not a registered server")
+			return
+		}
+	}
+	start := time.Now()
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort(host, strconv.Itoa(port)), 3*time.Second)
+	ms := time.Since(start).Milliseconds()
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "ms": ms, "host": host, "port": port})
+		return
+	}
+	conn.Close()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "ms": ms, "host": host, "port": port})
+}
+
+// registeredHost reports whether host appears as a "host"/"ip" field of a
+// registered server or network-equipment record (SEC-AUDIT-H3).
+func (s *server) registeredHost(host string) bool {
+	h := strings.ToLower(strings.TrimSpace(host))
+	if h == "" {
+		return false
+	}
+	for _, list := range [][]json.RawMessage{s.state.Servers, s.state.NetEquip} {
+		for _, raw := range list {
+			var m map[string]any
+			if json.Unmarshal(raw, &m) != nil {
+				continue
+			}
+			for _, k := range []string{"host", "ip", "hostname", "address"} {
+				if v, _ := m[k].(string); strings.ToLower(strings.TrimSpace(v)) == h {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func (s *server) checkAllowed(tok, ip string) bool {
+	if tok != "" {
+		if t, ok := s.adminTokenValid(tok, "session", ip); ok && (t.Level == "sup" || t.Level == "op") {
+			return true
+		}
+	}
+	return s.admin.Sup.Hash == ""
+}
+
+func (s *server) sweepAdminTokens() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for tok, t := range s.adminTokens {
+		if time.Now().After(t.Expires) {
+			delete(s.adminTokens, tok)
+		}
+	}
+}
+
+func main() {
+	port := flag.Int("port", 3000, "port to listen on")
+	tlsCert := flag.String("tls-cert", "", "TLS certificate file (enables HTTPS)")
+	tlsKey := flag.String("tls-key", "", "TLS key file (enables HTTPS)")
+	flag.Parse()
+	if flag.NArg() > 0 && (flag.Arg(0) == "-h" || flag.Arg(0) == "--help" || flag.Arg(0) == "help") {
+		fmt.Println("kb-server: shared-data server for the help-desk knowledge-base app")
+		fmt.Println("usage: kb-server [-port 3000]")
+		fmt.Println("serves index.html + JSON API on 0.0.0.0:<port>; data in kb-data.db (SQLite, 0600) next to the exe")
+		return
+	}
+
+	exe, err := os.Executable()
+	if err != nil {
+		log.Fatalf("cannot find exe path: %v", err)
+	}
+	dir := filepath.Dir(exe)
+	s := &server{
+		dir:         dir,
+		dataPath:    filepath.Join(dir, "kb-data.json"),
+		dbPath:      filepath.Join(dir, "kb-data.db"),
+		backupDir:   filepath.Join(dir, "backups"),
+		adminPath:   filepath.Join(dir, "admin.json"),
+		adminTokens: map[string]adminToken{},
+		adminFails:  map[string]adminFail{},
+		portalFails: map[string]adminFail{},
+		limiter:     newRateLimiter(),
+		metrics:     &serverMetrics{startedAt: time.Now()},
+	}
+	s.loadAdmin() // v2: before load() — the supervisor hash unlocks encrypted backup restore
+	s.load()
+	s.backup()         // backup on startup (encrypted, see store.go)
+	s.retentionSweep() // v2: archive old tickets, purge expired trash
+
+	// Backups every 6 hours (v2: RPO <= 6h scheduled, ~0 with a manual
+	// backup) + retention sweep once a day.
+	go func() {
+		t := time.NewTicker(6 * time.Hour)
+		defer t.Stop()
+		for range t.C {
+			s.mu.RLock()
+			s.backup()
+			s.mu.RUnlock()
+		}
+	}()
+	go func() {
+		t := time.NewTicker(24 * time.Hour)
+		defer t.Stop()
+		for range t.C {
+			s.mu.Lock()
+			s.retentionSweep()
+			s.mu.Unlock()
+			s.limiter.sweep()
+		}
+	}()
+
+	// Expire admin session/reset tokens.
+	go func() {
+		t := time.NewTicker(10 * time.Minute)
+		defer t.Stop()
+		for range t.C {
+			s.sweepAdminTokens()
+		}
+	}()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/health", s.withCORS(s.handleHealth))
+	mux.HandleFunc("/api/state", s.withCORS(s.handleState))
+	mux.HandleFunc("/api/history", s.withCORS(s.handleHistory))                              /*SEC-v2: history merge (append-only, no version bump)*/
+	mux.HandleFunc("/api/records", s.withCORS(func(w http.ResponseWriter, r *http.Request) { /*v2: record-level sync*/
+		if r.Method == http.MethodGet {
+			s.handleRecordsGet(w, r)
+		} else {
+			s.handleRecordsPost(w, r)
+		}
+	}))
+	mux.HandleFunc("/api/directory", s.withCORS(s.handleDirectory)) /*v2: read-only directory for the phonebook mini-app*/
+	mux.HandleFunc("/api/admin/status", s.withCORS(s.handleAdminStatus))
+	mux.HandleFunc("/api/admin/roster", s.withCORS(s.handleAdminRoster)) /*L1-v2.4.3: authenticated roster read*/
+	mux.HandleFunc("/api/admin/salt", s.withCORS(s.handleAdminSalt))
+	mux.HandleFunc("/api/admin/setup", s.withCORS(s.handleAdminSetup))
+	mux.HandleFunc("/api/admin/verify", s.withCORS(s.handleAdminVerify))
+	mux.HandleFunc("/api/admin/verify-operator", s.withCORS(s.handleAdminVerifyOperator))
+	mux.HandleFunc("/api/admin/change", s.withCORS(s.handleAdminChange))
+	mux.HandleFunc("/api/admin/change-operator", s.withCORS(s.handleAdminChangeOperator))
+	mux.HandleFunc("/api/admin/recover", s.withCORS(s.handleAdminRecover))
+	mux.HandleFunc("/api/admin/roster/add", s.withCORS(s.handleAdminRosterAdd))
+	mux.HandleFunc("/api/admin/roster/remove", s.withCORS(s.handleAdminRosterRemove))
+	mux.HandleFunc("/api/admin/roster/reset", s.withCORS(s.handleAdminRosterReset))
+	mux.HandleFunc("/api/admin/roster/sync", s.withCORS(s.handleAdminRosterSync))
+	mux.HandleFunc("/api/servers/check", s.withCORS(s.handleServerCheck)) /*UNIFIED-v1*/
+	mux.HandleFunc("/api/ad/status", s.withCORS(s.handleADStatus))        /*UNIFIED-v1 item 9*/
+	mux.HandleFunc("/api/ad/test", s.withCORS(s.handleADTest))
+	mux.HandleFunc("/api/ad/settings", s.withCORS(s.handleADSettings))
+	mux.HandleFunc("/api/ad/user/read", s.withCORS(s.handleADUserRead))
+	mux.HandleFunc("/api/ad/user/update", s.withCORS(s.handleADUserUpdate))
+	mux.HandleFunc("/api/ad/user/reset-password", s.withCORS(s.handleADUserResetPassword))
+	mux.HandleFunc("/api/ad/users/search", s.withCORS(s.handleADUsersSearch))                                                                    /*v2: ADManager Plus replacement*/
+	mux.HandleFunc("/api/ad/user/create", s.withCORS(s.handleADUserCreate))                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/user/set-enabled", s.withCORS(s.handleADUserSetEnabled))                                                             /*v2*/
+	mux.HandleFunc("/api/ad/user/unlock", s.withCORS(s.handleADUserUnlock))                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/user/groups", s.withCORS(s.handleADUserGroups))                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/user/group-add", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleADGroupChange(w, r, true) }))     /*v2*/
+	mux.HandleFunc("/api/ad/user/group-remove", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleADGroupChange(w, r, false) })) /*v2*/
+	mux.HandleFunc("/api/ad/users/batch", s.withCORS(s.handleADUsersBatch))                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/audit", s.withCORS(s.handleADAudit))                                                                                 /*v2: AD audit trail*/
+	mux.HandleFunc("/api/ad/access-review", s.withCORS(s.handleADAccessReview))                                                                  /*v2: roster vs AD status (CC6.2)*/
+	mux.HandleFunc("/api/admin/verify-ad", s.withCORS(s.handleAdminVerifyAD))                                                                    /*v2: SSO via AD (LDAP bind)*/
+	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                                                                           /*v2: server audit log (CC7.2)*/
+	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                                                                       /*v2: monitoring*/
+	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                                                                        /*v2: retention policy*/
+	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                                                                      /*v2: manual encrypted backup*/
+	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                                                                                    /*v2: server-side search*/
+	mux.HandleFunc("/portal", s.withCORS(s.handlePortalPage))                                                                                    /*v2: employee web portal*/
+	mux.HandleFunc("/api/portal/login", s.withCORS(s.handlePortalLogin))                                                                         /*v2: portal login (nationalId + internal phone)*/
+	mux.HandleFunc("/api/portal/tickets", s.withCORS(s.handlePortalTickets))                                                                     /*v2: portal own-tickets only*/
+	mux.HandleFunc("/api/portal/tasks", s.withCORS(s.handlePortalTasks))                                                                         /*v2.3: portal own-tasks (Mizito, read-only)*/
+	mux.HandleFunc("/api/desktop-link", s.withCORS(s.handleDesktopLink))                                                                         /*v2: desktop download link (public)*/
+	mux.HandleFunc("/download/desktop", s.withCORS(s.handleDesktopDownload))                                                                     /*v2: serve desktop.zip or redirect*/
+	mux.HandleFunc("/api/admin/desktop-link", s.withCORS(s.handleAdminDesktopLink))                                                              /*v2: supervisor sets the download link*/
+	mux.HandleFunc("/api/export/deliveries.xlsx", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, true) }))
+	mux.HandleFunc("/api/export/deliveries.csv", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, false) }))
+	mux.HandleFunc("/", s.withCORS(s.handleRoot))
+
+	addr := fmt.Sprintf("0.0.0.0:%d", *port)
+	log.Printf("kb-server listening on %s (data: %s)", addr, s.dbPath)
+	if *tlsCert != "" && *tlsKey != "" {
+		s.tlsEnabled = true
+		log.Printf("TLS enabled (https://<this-PC-LAN-IP>:%d/)", *port)
+		log.Printf("operators open https://<this-PC-LAN-IP>:%d/ in a browser", *port)
+		if err := http.ListenAndServeTLS(addr, *tlsCert, *tlsKey, s.withGzip(mux)); err != nil {
+			log.Fatalf("server failed: %v", err)
+		}
+		return
+	}
+	// v2 (CC6.6): plain HTTP on the LAN is a known, documented gap —
+	// run with -tls-cert/-tls-key (organisation certificate) in production.
+	log.Printf("WARNING: plain HTTP (no TLS) — pass -tls-cert/-tls-key for HTTPS in production")
+	log.Printf("operators open http://<this-PC-LAN-IP>:%d/ in a browser", *port)
+	if err := http.ListenAndServe(addr, s.withGzip(mux)); err != nil {
+		log.Fatalf("server failed: %v", err)
+	}
+}
