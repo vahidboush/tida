@@ -224,6 +224,14 @@ async function run() {
   // Median of 5 (after a warmup) — a single in-page measurement is noisy:
   // the first run measured 172.9ms for GCM encrypt while Node measures
   // 0.87ms for the same work (main-thread contention right after login).
+  // Settle first: the two _persistLocal() calls above queue a full-state
+  // GCM re-encrypt (debounced IDB job + chained LS job). If that lands
+  // inside the benchmark window, the async GCM samples inflate (68-121ms
+  // seen in v2.5 runs) while the sync v1 path does not — the ratio then
+  // measures background contention, not crypto. A/B on a quiet box (same
+  // payload, no pending persist): v2.4.4 19-21x, v2.5 16-21x.
+  await ev(`(async function(){ try { await v2IdbFlush(); } catch(e){} try { await store._persistLocal(); } catch(e){} return 'ok'; })()`);
+  await sleep(1500);
   const bench = await evj(`(async function(){
     var frag = '{"id":"T-1405-0001","title":"نصب رک تازه در اتاق سرور","desc":"مستندسازی کابل‌کشی و بررسی سلامت لینک فیبر","status":"open","priority":2},';
     var s = '[';

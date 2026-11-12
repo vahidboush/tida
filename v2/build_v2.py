@@ -54,17 +54,20 @@ def esbuild_minify(code, loader):
 
 
 def read_text(p):
+    """خواندن فایل متنی با UTF-8. / Reads a text file as UTF-8."""
     return pathlib.Path(p).read_text(encoding='utf-8')
 
 
 def read_json_compact(p):
+    """خواندن JSON و برگرداندن نسخه فشرده (بدون فاصله). / Reads JSON and returns a compact (no-space) version."""
     return json.dumps(json.loads(read_text(p)), ensure_ascii=False, separators=(',', ':'))
 
 
 def main():
+    """ساخت built-v2.html از قالب + دیتای پایلوت و node --check روی هر ۳ بلاک اسکریپت. / Builds built-v2.html from the template + pilot data and node --checks all 3 script blocks."""
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.4.4 • شبکه‌ای' in tpl
+    assert 'v2.7 • شبکه‌ای' in tpl  # v2.7-ABLIGH
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
@@ -79,6 +82,7 @@ def main():
         '__PROJECTS_DATA__': read_json_compact(PILOT / 'projects.json'),  # v2.3: Mizito
         '__TASKS_DATA__': read_json_compact(PILOT / 'tasks.json'),  # v2.3: Mizito
         '__TASKTEMPLATES_DATA__': read_json_compact(PILOT / 'tasktemplates.json'),  # v2.4: Mizito — task templates
+        '__ABLAGHS_DATA__': '[]',  # v2.7: no pilot ابلاغs — empty seed
         '__FONT_REG__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim.ttf', 'rb').read()).decode(),
         '__FONT_BOLD__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim-Bold.ttf', 'rb').read()).decode(),
     }

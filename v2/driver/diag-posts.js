@@ -1,3 +1,5 @@
+/* Diagnostic: do the posts load in Electron, and does each carry accessKeys?
+   Loads built-v2.html headless and logs POSTS (id, name, accessKeys count). */
 const { app, BrowserWindow } = require('electron');
 const PROFILE = '/home/hatch/workspace/kb-app/v2/driver/profile-v2tests';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';

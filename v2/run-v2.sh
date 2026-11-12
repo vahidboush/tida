@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # run-v2.sh — full v2 test run: Go tests + Electron drivers (functional,
-# regression, v2 features, org scenarios, scale, matrix, visual QA).
+# regression, v2 features, v2.4.4 + v2.5 (AI) feature and visual drivers,
+# org scenarios, scale, matrix, visual QA).
 # Usage: bash run-v2.sh [all|go|ui|org|scale|matrix|visual]
 set -u
 U="$HOME/workspace/kb-app/v2"
@@ -20,6 +21,8 @@ fi
 # ---- test server (fresh dir, pilot state, sup 1234, AD -> local slapd) ----
 SRV_DIR="$U/staging/v2test-server"
 SRV_BIN="$U/staging/v2test-server/kb-server"
+# راه‌اندازی سرور تست تازه (بیلد لینوکس + کپی به پوشه تست).
+# Starts a fresh test server (Linux build + copy to the test dir).
 setup_server() {
   rm -rf "$SRV_DIR"; mkdir -p "$SRV_DIR"
   # durable binary (never /tmp: tmpfs is wiped on VM/service restart)
@@ -42,11 +45,15 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
 print('server state written')
 PY
-  (cd "$SRV_DIR" && ./kb-server -port 3323 > server.log 2>&1 &)
+  (cd "$SRV_DIR" && exec ./kb-server -port 3323 > server.log 2>&1 &)
   for i in $(seq 1 20); do
     sleep 0.5
     curl -s --max-time 2 http://127.0.0.1:3323/api/health >/dev/null 2>&1 && break
   done
+  # Fail loud if the fresh server did not bind (stale server on the port).
+  if grep -q "address already in use" "$SRV_DIR/server.log"; then
+    echo "FATAL: fresh server failed to bind (stale server on port 3323)"; tail -3 "$SRV_DIR/server.log"; exit 1
+  fi
   # supervisor (pilot sup.json: salt+hash for password 1234)
   SUP_JSON=$(python3 -c "import json; d=json.load(open('/home/hatch/workspace/kb-app/v2/pilot-data/sup.json')); print(json.dumps({'sup': d}))")
   curl -s -X POST http://127.0.0.1:3323/api/admin/setup -H 'Content-Type: application/json' -d "$SUP_JSON" | head -c 100; echo
@@ -62,21 +69,28 @@ PY
   curl -s -X POST http://127.0.0.1:3323/api/ad/settings -H 'Content-Type: application/json' -d "{\"token\":\"$TOK\",\"enabled\":true,\"host\":\"127.0.0.1\",\"port\":1636,\"useTLS\":true,\"allowInsecure\":true,\"baseDN\":\"dc=shahrdari,dc=local\",\"bindDN\":\"cn=svc-kb,ou=ServiceAccounts,dc=shahrdari,dc=local\",\"password\":\"SvcPass123!\",\"ouMap\":{\"منطقه ۱\":\"OU=Region1,DC=shahrdari,DC=local\"}}" | head -c 200; echo
   curl -s http://127.0.0.1:3323/api/health; echo
 }
+# کشتن همه سرورهای تست و انتظار تا آزادشدن پورت (تله سرور کهنه).
+# Kills all test servers and waits for the port to free (stale-server trap).
 kill_server() {
-  local pid
-  pid=$(pgrep -f "[k]b-server -port 3323" | head -1)
-  [ -n "$pid" ] && kill "$pid" 2>/dev/null
-  pid=$(pgrep -f "[k]b-server -port 3324" | head -1)
-  [ -n "$pid" ] && kill "$pid" 2>/dev/null
-  sleep 1
+  # Kill ALL matching servers (not just the first PID) and wait until the
+  # port is actually free; a stale server answers health with old state
+  # (stale-server trap, 12 Nov 2026).
+  for pid in $(pgrep -f "[k]b-server -port 3323"); do kill "$pid" 2>/dev/null; done
+  for pid in $(pgrep -f "[k]b-server -port 3324"); do kill "$pid" 2>/dev/null; done
+  for i in $(seq 1 20); do
+    sleep 0.5
+    pgrep -f "[k]b-server -port 3323" >/dev/null 2>&1 || break
+  done
 }
 
+# اجرای یک درایور الکترون با پروفایل تازه و تایم‌اوت.
+# Runs one Electron driver with a fresh profile and a timeout.
 run_driver() { # name script profile [extra env...]
   local name="$1" script="$2" profile="$3"; shift 3
   echo "===== $name ====="
   rm -rf "$profile"
   env W=1914 H=1020 PROFILE="$profile" HTML="$HTML" OUT="$DRIVER" "$@" \
-    timeout 780 "$ELECTRON" "$DRIVER/$script" --no-sandbox > "$DRIVER/run-$name.log" 2>&1
+    timeout ${TIMEOUT:-780} "$ELECTRON" "$DRIVER/$script" --no-sandbox > "$DRIVER/run-$name.log" 2>&1
   echo "   electron exit=$?"
   tail -5 "$DRIVER/run-$name.log"
 }
@@ -88,6 +102,10 @@ if [ "$WHAT" = go ] || [ "$WHAT" = all ]; then
 fi
 
 if [ "$WHAT" = all ] || [ "$WHAT" = ui ] || [ "$WHAT" = org ] || [ "$WHAT" = scale ] || [ "$WHAT" = matrix ] || [ "$WHAT" = visual ]; then
+  # Pre-flight: a stale test server from a manual run would make the fresh
+  # server's bind fail silently while health still answers (stale-server
+  # trap, 12 Nov 2026).
+  kill_server
   setup_server
   trap kill_server EXIT
 fi
@@ -97,6 +115,32 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   run_driver regression check-regression.js "$DRIVER/profile-regression"
   run_driver v2 check-v2.js "$DRIVER/profile-v2tests" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
   run_driver v244 check-v244.js "$DRIVER/profile-v244" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.5: AI driver needs the mock Ollama on 11434 (mock started/stopped
+  # here so the other drivers never see it; PID file, not pkill).
+  MOCK_PID="$U/staging/mock-ollama.pid"
+  (python3 "$WORK/mock_ollama.py" --port 11434 > "$DRIVER/mock-ollama.log" 2>&1 & echo $! > "$MOCK_PID")
+  for i in $(seq 1 20); do sleep 0.5; curl -s --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1 && break; done
+  run_driver v25 check-v25.js "$DRIVER/profile-v25" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # Fresh server before visual-v25: check-v25 leaves AI enabled and
+  # dismisses the only alert, which would corrupt visual-v25's "AI off"
+  # and "alerts visible" checks. (Binary already built; setup reseeds.)
+  kill_server
+  setup_server
+  run_driver visual-v25 visual-v25.js "$DRIVER/profile-v25-visual" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  [ -f "$MOCK_PID" ] && kill "$(cat "$MOCK_PID")" 2>/dev/null || true
+  rm -f "$MOCK_PID"
+  # v2.6: inventory-agents view + alert flows + settings token card.
+  # Fresh server: check-v25/visual-v25 leave AI enabled, which does not
+  # affect v26, but the seed must be pristine (Binary already built.)
+  kill_server
+  setup_server
+  run_driver v26 check-v26.js "$DRIVER/profile-v26" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.7: ابلاغ workflow + chat ticketing + timeline + PC uppercase.
+  # Fresh server: the v26 driver leaves agent alerts resolved, which would
+  # change the timeline counts here. (Binary already built.)
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v27 check-v27.js "$DRIVER/profile-v27" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # S1 creates uid=new.employee in the test slapd; a previous run leaves it

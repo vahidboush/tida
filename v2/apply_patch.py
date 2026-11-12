@@ -20,14 +20,17 @@ EXPECTED_MD5 = '95e041641c19ab7c8f680ade19e4559a'
 
 
 def read(p):
+    """خواندن فایل متنی با UTF-8. / Reads a text file as UTF-8."""
     return p.read_text(encoding='utf-8')
 
 
 def snip(name):
+    """خواندن یک اسنیپت از پوشه snippets با نام. / Reads a snippet from snippets/ by name."""
     return read(SNIP / name)
 
 
 def rep(s, old, new, what):
+    """جایگذاری لنگرمحور؛ اگر لنگر دقیقاً یک بار نباشد، fail-loud. / Anchor replace; fails loudly unless the anchor occurs exactly once."""
     n = s.count(old)
     if n != 1:
         print(f'FAIL {what}: anchor found {n} times (expected 1)')
@@ -36,14 +39,17 @@ def rep(s, old, new, what):
 
 
 def ins_before(s, anchor, text, what):
+    """درج متن دقیقاً قبل از لنگر. / Inserts text just before an anchor."""
     return rep(s, anchor, text + anchor, what)
 
 
 def ins_after(s, anchor, text, what):
+    """درج متن دقیقاً بعد از لنگر. / Inserts text just after an anchor."""
     return rep(s, anchor, anchor + text, what)
 
 
 def main():
+    """اعتبارسنجی md5 قالب pristine، اعمال همه پچ‌ها و نوشتن template-patched.html. / MD5-checks the pristine template, applies all patches, writes template-patched.html."""
     raw = SRC.read_bytes()
     md5 = hashlib.md5(raw).hexdigest()
     if md5 != EXPECTED_MD5:
