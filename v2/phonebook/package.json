@@ -1,0 +1,1 @@
+{"description":"دفترچه تلفن سازمانی شهرداری اراک — فقط‌خواندنی (v2)","devDependencies":{"@electron/packager":"^18.0.0","electron":"^33.0.0"},"main":"main.js","name":"kb-phonebook","scripts":{"pack":"electron-packager . KBPhonebook --platform=win32 --arch=x64 --out=dist --overwrite --icon=icon.ico --app-version=2.0.0"},"version":"2.0.0"}

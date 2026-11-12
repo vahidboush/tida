@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Build v2 HTML from the v2 template (template-v2.html) + pilot data.
+
+Reads unified-v1/work/template-patched.html, injects:
+  - kb/lessons/book/quiz from ~/workspace/your_files/payegeh-danesh-app/
+    (unchanged reference content, NOT personal data)
+  - deliveries/tickets/servers/netequip/users/roster/sup from pilot-data/
+    (fake, realistic-looking demo data; real seed files are untouched)
+  - Samim fonts (base64) like build_v3.py
+Writes unified-v1/work/built-test.html and node --checks its script block.
+"""
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+U = pathlib.Path(__file__).resolve().parent
+WORK = U / 'work'
+PILOT = U / 'pilot-data'
+SRC_DIR = pathlib.Path('/home/hatch/workspace/your_files/payegeh-danesh-app')
+TPL = WORK / 'template-v2.html'
+OUT = WORK / 'built-v2.html'
+# v2.4.4: esbuild for JS/CSS minify — durable install under ~/workspace
+# (never /tmp: tmpfs is wiped). Overridable with ESBUILD_BIN.
+ESBUILD = pathlib.Path(os.environ.get(
+    'ESBUILD_BIN',
+    str(U.parent.parent / 'tools' / 'esbuild' / 'node_modules' / '.bin' / 'esbuild')))
+
+
+def esbuild_minify(code, loader):
+    """Minify one JS/CSS block with esbuild. Fail-loud: a missing binary
+    or a non-zero exit aborts the build (never silently ship unminified).
+    JS uses --minify-whitespace --minify-syntax WITHOUT identifier
+    mangling (cross-block references + inline handlers call functions by
+    name); --charset=utf8 is required — the default escapes non-ASCII as
+    \\uXXXX and made the Persian-heavy main script 20% bigger."""
+    if not ESBUILD.is_file():
+        print(f'esbuild not found at {ESBUILD} — install it under ~/workspace/tools/esbuild (npm install esbuild)')
+        sys.exit(1)
+    args = [str(ESBUILD), '--loader=' + loader, '--charset=utf8']
+    if loader == 'js':
+        args += ['--minify-whitespace', '--minify-syntax']
+    else:
+        args += ['--minify']
+    r = subprocess.run(args, input=code.encode('utf-8'), capture_output=True)
+    if r.returncode != 0:
+        print(f'esbuild failed ({loader}):\n{r.stderr.decode("utf-8", "replace")[:2000]}')
+        sys.exit(1)
+    return r.stdout.decode('utf-8')
+
+
+def read_text(p):
+    return pathlib.Path(p).read_text(encoding='utf-8')
+
+
+def read_json_compact(p):
+    return json.dumps(json.loads(read_text(p)), ensure_ascii=False, separators=(',', ':'))
+
+
+def main():
+    tpl = read_text(TPL)
+    assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
+    assert 'v2.4.4 • شبکه‌ای' in tpl
+    assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
+
+    repl = {
+        '__KB_DATA__': read_text(SRC_DIR / 'kb-data.json'),
+        '__LESSONS_DATA__': read_text(SRC_DIR / 'lessons-data.json'),
+        '__BOOK_DATA__': read_text(SRC_DIR / 'book-data.json'),
+        '__QUIZ_DATA__': read_text(SRC_DIR / 'quiz-data.json'),
+        '__DELIVERIES_DATA__': read_json_compact(PILOT / 'deliveries.json'),
+        '__TICKETS_DATA__': read_json_compact(PILOT / 'tickets.json'),
+        '__SERVERS_DATA__': read_json_compact(PILOT / 'servers.json'),
+        '__NETEQ_DATA__': read_json_compact(PILOT / 'netequip.json'),
+        '__PROJECTS_DATA__': read_json_compact(PILOT / 'projects.json'),  # v2.3: Mizito
+        '__TASKS_DATA__': read_json_compact(PILOT / 'tasks.json'),  # v2.3: Mizito
+        '__TASKTEMPLATES_DATA__': read_json_compact(PILOT / 'tasktemplates.json'),  # v2.4: Mizito — task templates
+        '__FONT_REG__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim.ttf', 'rb').read()).decode(),
+        '__FONT_BOLD__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim-Bold.ttf', 'rb').read()).decode(),
+    }
+    for ph, val in repl.items():
+        assert ph in tpl, f'missing placeholder {ph}'
+        assert '</script>' not in val, f'{ph} contains </script>'
+        tpl = tpl.replace(ph, val)
+    for ph in repl:
+        assert ph not in tpl, f'placeholder left: {ph}'
+
+    # ---- pilot seeding: users / supervisor / roster (literal defaults) ----
+    users = read_json_compact(PILOT / 'users.json')
+    sup = read_json_compact(PILOT / 'sup.json')
+    roster = read_json_compact(PILOT / 'roster.json')
+    a = "const USERS_BASE = []; /*USER-ACCESS-v1: users start empty; no seed. */"
+    assert tpl.count(a) == 1, 'USERS_BASE anchor'
+    tpl = tpl.replace(a, 'const USERS_BASE = ' + users + '; /*v2: pilot users (100, fake) */')
+    b = "sup: { salt: null, hash: null, recoveryHash: null },"
+    assert tpl.count(b) == 1, 'sup anchor'
+    tpl = tpl.replace(b, 'sup: ' + sup + ', /*v2: pilot supervisor (password 1234) */')
+    c = "roster: [], // [{id, name, salt, hash, mustChange}]"
+    assert tpl.count(c) == 1, 'roster anchor'
+    tpl = tpl.replace(c, 'roster: ' + roster + ', /*v2: pilot roster (31, passwords 1234) */')
+    d = "rosterVersion: 0,"
+    assert tpl.count(d) == 1, 'rosterVersion anchor'
+    tpl = tpl.replace(d, 'rosterVersion: 1,')
+
+    # ---- v2.4.4: minify JS/CSS with esbuild (after data injection,
+    # so the measured sizes are the shipped ones). The script blocks are
+    # extracted FIRST and replaced by placeholders: the app's JS strings
+    # contain literal <style>...</style> fragments (print/transfer HTML
+    # in template literals), and a naive CSS regex would "minify" those
+    # and corrupt the JS (caught by node --check: a </style> inside a JS
+    # string was treated as a real style element). ----
+    size_before = len(tpl.encode('utf-8'))
+    scripts = []
+
+    def _take_js(m):
+        scripts.append((m.group(1), m.group(2), m.group(3)))
+        return f'\x00SCRIPT{len(scripts) - 1}\x00'
+
+    tpl = re.sub(r'(<script[^>]*>)(.*?)(</script>)', _take_js, tpl, flags=re.S)
+
+    def _min_css(m):
+        inner = m.group(2)
+        out = esbuild_minify(inner, 'css')
+        print(f'  minify css: {len(inner.encode("utf-8"))} -> {len(out.encode("utf-8"))} bytes')
+        return m.group(1) + out + m.group(3)
+
+    tpl = re.sub(r'(<style[^>]*>)(.*?)(</style>)', _min_css, tpl, flags=re.S)
+
+    for i, (open_tag, code, close_tag) in enumerate(scripts):
+        out = esbuild_minify(code, 'js')
+        assert '</script>' not in out, 'minified script contains </script>'
+        print(f'  minify js: {len(code.encode("utf-8"))} -> {len(out.encode("utf-8"))} bytes')
+        token = f'\x00SCRIPT{i}\x00'
+        assert tpl.count(token) == 1, f'script placeholder {i} lost'
+        tpl = tpl.replace(token, open_tag + out + close_tag, 1)
+    print(f'minify total: {size_before} -> {len(tpl.encode("utf-8"))} bytes')
+
+    OUT.write_text(tpl, encoding='utf-8')
+    print(f'built {OUT} bytes={len(tpl.encode("utf-8"))} md5={hashlib.md5(OUT.read_bytes()).hexdigest()}')
+
+    # node --check on EVERY script block after minify (was: only the last)
+    blocks = re.findall(r'<script[^>]*>(.*?)</script>', tpl, re.S)
+    for i, b in enumerate(blocks):
+        assert '</script>' not in b, f'script block {i} contains </script>'
+        js = WORK / 'built-test-script.js'
+        js.write_text(b, encoding='utf-8')
+        r = subprocess.run(['node', '--check', str(js)], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f'node --check failed on script block {i}:\n{r.stderr}')
+            sys.exit(1)
+    print(f'node --check OK ({len(blocks)} script blocks)')
+
+
+if __name__ == '__main__':
+    main()
