@@ -137,6 +137,10 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 	var entryID string
 	var entryScope []string
 	for _, en := range s.admin.Roster {
+		// v2.13-TEST-OP: a disabled roster entry must not log in via SSO either.
+		if en.Disabled {
+			continue
+		}
 		if en.Username != "" && (strings.EqualFold(en.Username, sam) || strings.EqualFold(en.Username, req.Username) || strings.EqualFold(en.Name, name)) {
 			roleID, entryID, entryScope = en.RoleID, en.ID, en.ServerScope
 			break

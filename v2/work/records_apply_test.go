@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestRecordsBatchApplyIndex (v2.4.4): POST /api/records applies a mixed
@@ -179,5 +180,150 @@ func TestRecordsBatchApplyIndex(t *testing.T) {
 		} else if got != want {
 			t.Fatalf("reload user %s differs: %s vs %s", id, got, want)
 		}
+	}
+}
+
+// TestRecordsPostKeepsNationalID (v2.9, V27-52b/53): a filtered
+// client's record save must not wipe national IDs. GET /api/records
+// strips them for views without nationalID, so the operator's pulls
+// apply an ID-less copy to its globals; a save carrying that copy
+// used to overwrite the server's record, and every later lookup by
+// nationalId then missed the real record and matched a
+// migrateSeedCustodians duplicate instead (edit+save kept the tick
+// on the server, but the check read the duplicate). The whole-state
+// merge already re-injects them (roles.go mergeStatePostForView);
+// this path did not.
+func TestRecordsPostKeepsNationalID(t *testing.T) {
+	s := newStoreServer(t)
+	s.adminTokens["test-op-1"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", OperatorID: "R-OP1", RoleID: "role-op"}
+	// Seed one user with a national ID (supervisor whole-state POST).
+	rec := postJSON(t, s, s.handleStatePost, map[string]any{
+		"baseVersion": 0, "token": "test-sup-token",
+		"users": []json.RawMessage{json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی","nationalId":"1389296078"}`)},
+	})
+	if rec.Code != 200 {
+		t.Fatalf("seed state: %d %s", rec.Code, rec.Body.String())
+	}
+	// The operator's read strips the national ID (the client-side
+	// starting point of the bug).
+	req := httptest.NewRequest(http.MethodGet, "/api/records?since=0&token=test-op-1", nil)
+	req.RemoteAddr = "127.0.0.1:1234"
+	w := httptest.NewRecorder()
+	s.handleRecordsGet(w, req)
+	if w.Code != 200 {
+		t.Fatalf("op records get: %d", w.Code)
+	}
+	var get struct {
+		Records []struct {
+			Collection string          `json:"collection"`
+			ID         string          `json:"id"`
+			Version    int             `json:"version"`
+			Data       json.RawMessage `json:"data"`
+		} `json:"records"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &get); err != nil {
+		t.Fatalf("records get decode: %v", err)
+	}
+	bv := -1
+	for _, r := range get.Records {
+		if r.Collection == "users" && r.ID == "U-1" {
+			bv = r.Version
+			if strings.Contains(string(r.Data), "1389296078") {
+				t.Fatalf("op read must strip the national ID, got %s", r.Data)
+			}
+		}
+	}
+	if bv < 0 {
+		t.Fatalf("U-1 missing from op records get: %s", w.Body.String())
+	}
+	// The operator's client saves the ID-less copy (with a legitimate
+	// edit: lastName changed) — the record must apply AND keep the ID.
+	rec2 := postJSON(t, s, s.handleRecordsPost, map[string]any{
+		"token": "test-op-1",
+		"records": []map[string]any{{"collection": "users", "id": "U-1",
+			"data":        json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی‌نژاد"}`),
+			"baseVersion": bv}},
+	})
+	if rec2.Code != 200 {
+		t.Fatalf("op records post: %d %s", rec2.Code, rec2.Body.String())
+	}
+	var post struct {
+		Applied []string `json:"applied"`
+	}
+	if err := json.Unmarshal(rec2.Body.Bytes(), &post); err != nil {
+		t.Fatalf("records post decode: %v", err)
+	}
+	if len(post.Applied) != 1 || post.Applied[0] != "users:U-1" {
+		t.Fatalf("applied = %v, want [users:U-1] body %s", post.Applied, rec2.Body.String())
+	}
+	// The server's copy must still carry the national ID, and the
+	// operator's legitimate edit must have applied.
+	if len(s.state.Users) != 1 {
+		t.Fatalf("server users = %d, want 1", len(s.state.Users))
+	}
+	var u struct {
+		NationalID string `json:"nationalId"`
+		LastName   string `json:"lastName"`
+	}
+	if err := json.Unmarshal(s.state.Users[0], &u); err != nil {
+		t.Fatalf("server user decode: %v", err)
+	}
+	if u.NationalID != "1389296078" {
+		t.Fatalf("nationalId = %q, want 1389296078 (wiped by the record post)", u.NationalID)
+	}
+	if u.LastName != "همدانی‌نژاد" {
+		t.Fatalf("lastName = %q, want همدانی‌نژاد (legitimate edit lost)", u.LastName)
+	}
+	// Straddle case: a save chain started under the operator session
+	// fires after a supervisor re-login, so it reaches here with a
+	// SUPERVISOR token but the operator session's ID-less data. The
+	// token alone cannot tell the two apart — the data must.
+	req3 := httptest.NewRequest(http.MethodGet, "/api/records?since=0&token=test-sup-token", nil)
+	req3.RemoteAddr = "127.0.0.1:1234"
+	w3 := httptest.NewRecorder()
+	s.handleRecordsGet(w3, req3)
+	if w3.Code != 200 {
+		t.Fatalf("sup records get: %d", w3.Code)
+	}
+	var get3 struct {
+		Records []struct {
+			Collection string `json:"collection"`
+			ID         string `json:"id"`
+			Version    int    `json:"version"`
+		} `json:"records"`
+	}
+	if err := json.Unmarshal(w3.Body.Bytes(), &get3); err != nil {
+		t.Fatalf("sup records get decode: %v", err)
+	}
+	bv3 := -1
+	for _, r := range get3.Records {
+		if r.Collection == "users" && r.ID == "U-1" {
+			bv3 = r.Version
+		}
+	}
+	if bv3 < 0 {
+		t.Fatalf("U-1 missing from sup records get")
+	}
+	rec3 := postJSON(t, s, s.handleRecordsPost, map[string]any{
+		"token": "test-sup-token",
+		"records": []map[string]any{{"collection": "users", "id": "U-1",
+			"data":        json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی‌اصل"}`),
+			"baseVersion": bv3}},
+	})
+	if rec3.Code != 200 {
+		t.Fatalf("sup records post: %d %s", rec3.Code, rec3.Body.String())
+	}
+	var u3 struct {
+		NationalID string `json:"nationalId"`
+		LastName   string `json:"lastName"`
+	}
+	if err := json.Unmarshal(s.state.Users[0], &u3); err != nil {
+		t.Fatalf("server user decode after straddle: %v", err)
+	}
+	if u3.NationalID != "1389296078" {
+		t.Fatalf("straddle: nationalId = %q, want 1389296078", u3.NationalID)
+	}
+	if u3.LastName != "همدانی‌اصل" {
+		t.Fatalf("straddle: lastName = %q, want همدانی‌اصل", u3.LastName)
 	}
 }

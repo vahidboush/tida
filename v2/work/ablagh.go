@@ -8,7 +8,7 @@ package main
 // شخص را خودکار عوض می‌کند و تیکت‌های بازش را به راهبر تازه منصوب
 // می‌کند. کارشناس کار را در خود سامانه انجام می‌دهد و در تیکت
 // «تأیید» (اعمال همان اقدام خواسته‌شده) یا «قطع دسترسی» می‌زند؛
-// با تأیید، تیک همان سامانه در «دسترسی کاربران» رکورد شخص
+// با تأیید، تیک همان سامانه در «لیست پرسنل» رکورد شخص
 // زده/برداشته می‌شود و تاریخ و مرجع ابلاغ کنارش ثبت می‌شود.
 //
 // SEAM-AUTO-ABLIGH-INPUT: ورودی ابلاغ امروز فرم دستی است (handleAblaghCreate).
@@ -50,7 +50,7 @@ var ablaghAccessCatalog = []struct {
 	{"a07", "پوشه‌های اشتراکی"},
 	{"a08", "VPN"},
 	{"a09", "تلفن داخلی"},
-	{"a10", "چهره و اثر انگشت"},
+	{"a10", "چهره، اثر انگشت و کارت ساعت"},
 	{"a11", "سامانه‌های تخصصی واحد"},
 	{"a12", "مارلیک/شهرآذین"},
 	{"a13", "سبا"},
@@ -150,11 +150,16 @@ func (s *server) ablaghRRPick(unit string) *adminRosterEntry {
 // user-approved routing rules (12 Nov 2026):
 //   - a08 VPN            -> راهبر (assignee) + کارشناس شبکه و سخت‌افزار (cc)
 //   - a09 تلفن داخلی    -> کارشناس سخت‌افزار مسئول تلفن داخلی + راهبر (cc)
-//   - a10 چهره و اثر انگشت -> کارشناس سخت‌افزار مسئول همین کار
+//   - a10 چهره، اثر انگشت و کارت ساعت -> کارشناس سخت‌افزار مسئول همین کار
 //   - بقیه (نرم‌افزاری)  -> کارشناس نرم‌افزار مسئول همان سامانه + راهبر (cc)
-// When no responsible expert is set for a system, the ticket goes to
-// the supervisor queue (assignee "" = «بدون مسئول»).
-func (s *server) ablaghRoute(key, unit string) (assigneeID string, ccIDs []string) {
+//
+// v2.9: the راهبر CC goes to BOTH راهبران — the راهبر of the person's
+// previous unit (prevUnit: source, read from the record before the
+// OU/Office update) and the راهبر of the new unit (unit: destination).
+// Same person → one CC; the assignee is never also CC'd. When no
+// responsible expert is set for a system, the ticket goes to the
+// supervisor queue (assignee "" = «بدون مسئول»).
+func (s *server) ablaghRoute(key, unit, prevUnit string) (assigneeID string, ccIDs []string) {
 	rr := s.ablaghRRPick(unit)
 	rrID := ""
 	if rr != nil {
@@ -168,7 +173,7 @@ func (s *server) ablaghRoute(key, unit string) (assigneeID string, ccIDs []strin
 		if ex := s.ablaghResponsible(key, "role-net"); ex != nil {
 			ccIDs = append(ccIDs, ex.ID)
 		}
-	case "a09", "a10": // تلفن داخلی / چهره و اثر انگشت -> کارشناس سخت‌افزار
+	case "a09", "a10": // تلفن داخلی / چهره، اثر انگشت و کارت ساعت -> کارشناس سخت‌افزار
 		if ex := s.ablaghResponsible(key, "role-net"); ex != nil {
 			assigneeID = ex.ID
 		}
@@ -181,6 +186,26 @@ func (s *server) ablaghRoute(key, unit string) (assigneeID string, ccIDs []strin
 		}
 		if rr != nil {
 			ccIDs = append(ccIDs, rr.ID)
+		}
+	}
+	// v2.9: both راهبران are CC'd — the راهبر of the previous unit
+	// (source) and the راهبر of the new unit (destination). Dedupe:
+	// same person → one CC; the assignee is already involved, so he
+	// is never also listed as CC (e.g. a08, where the destination
+	// راهبر IS the assignee — only a different source راهبر is added).
+	for _, src := range []*adminRosterEntry{s.ablaghRRPick(prevUnit), rr} {
+		if src == nil || src.ID == "" || src.ID == assigneeID {
+			continue
+		}
+		found := false
+		for _, id := range ccIDs {
+			if id == src.ID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			ccIDs = append(ccIDs, src.ID)
 		}
 	}
 	_ = rrID
@@ -309,19 +334,19 @@ func (s *server) ablaghAppendHistory(actor, role, action, kind, target, summary,
 // it in the form, pre-filled from the person's current accesses and
 // the new post's template); `action:"block"` revokes everything.
 type ablaghCreateRequest struct {
-	Token      string   `json:"token"`
-	Number     string   `json:"number"`
-	Date       string   `json:"date"`
-	NationalID string   `json:"nationalId"`
-	FirstName  string   `json:"firstName"`
-	LastName   string   `json:"lastName"`
-	NewPost    string   `json:"newPost"`
-	NewPostName string  `json:"newPostName"` // display name of the new post (for ticket text); the record stores the post id
-	Unit       string   `json:"unit"`
-	Office     string   `json:"office"`
-	OU         string   `json:"ou"`
-	Action     string   `json:"action"`
-	Accesses   []string `json:"accesses"`
+	Token       string   `json:"token"`
+	Number      string   `json:"number"`
+	Date        string   `json:"date"`
+	NationalID  string   `json:"nationalId"`
+	FirstName   string   `json:"firstName"`
+	LastName    string   `json:"lastName"`
+	NewPost     string   `json:"newPost"`
+	NewPostName string   `json:"newPostName"` // display name of the new post (for ticket text); the record stores the post id
+	Unit        string   `json:"unit"`
+	Office      string   `json:"office"`
+	OU          string   `json:"ou"`
+	Action      string   `json:"action"`
+	Accesses    []string `json:"accesses"`
 }
 
 // handleAblaghCreate registers an ابلاغ (supervisor only) and runs
@@ -390,17 +415,65 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "action must be update or block")
 		return
 	}
-	desired := map[string]bool{}
+	// Unknown keys are rejected here (400); the desired end-state set is
+	// built inside ablaghCreateLocked via ablaghDesiredSet.
 	if req.Action == "update" {
 		for _, k := range req.Accesses {
 			if !ablaghValidKey(k) {
 				writeAdminErr(w, http.StatusBadRequest, "unknown access key: "+k)
 				return
 			}
-			desired[k] = true
 		}
 	}
 
+	res, err := s.ablaghCreateLocked(req, false)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"ok": true, "ablagh": res.Ablagh, "tickets": res.Tickets,
+		"personId": res.PersonID, "createdUser": res.CreatedUser, "reassigned": res.Reassigned,
+	})
+}
+
+// ablaghDesiredSet builds the desired end-state access set for an ابلاغ:
+// update => exactly the requested keys; block => none (all revoked).
+// Keys are validated by the caller (the handler head rejects unknown
+// keys with 400; the AI tool validates via aiValidateAblaghArgs).
+func ablaghDesiredSet(req ablaghCreateRequest) map[string]bool {
+	desired := map[string]bool{}
+	if req.Action == "update" {
+		for _, k := range req.Accesses {
+			desired[k] = true
+		}
+	}
+	return desired
+}
+
+// ablaghCreateResult is the outcome of one ابلاغ workflow run.
+type ablaghCreateResult struct {
+	Ablagh      map[string]any
+	Tickets     []map[string]any
+	PersonID    string
+	CreatedUser bool
+	Reassigned  int
+}
+
+// ablaghCreateLocked runs the whole ابلاغ workflow (person lookup/
+// creation, OU/Office auto-update, one ticket per changed system,
+// ticket reassignment to the new راهبر) under the caller's lock.
+// It is shared by the supervisor form (handleAblaghCreate) and the
+// command assistant's ablagh.create tool (aiExecWrite) — the engine
+// is never rewritten per caller. viaAI marks assistant-driven runs
+// in the audit log and timeline.
+func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablaghCreateResult, error) {
+	desired := ablaghDesiredSet(req)
+	actorLabel := "سرپرست"
+	if viaAI {
+		actorLabel = "سرپرست (دستیار فرمان)"
+	}
 	now := aiNowISO()
 	// --- person: find or create from the ابلاغ itself. ---
 	person := s.agentFindUserByNationalID(req.NationalID)
@@ -418,8 +491,7 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if user == nil {
-			writeAdminErr(w, http.StatusInternalServerError, "user record missing")
-			return
+			return nil, fmt.Errorf("user record missing")
 		}
 		prevPost = aiStr(user, "post")
 	} else {
@@ -459,6 +531,9 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 	ticketIDs := []string{}
 	ticketsOut := []map[string]any{}
 	actions := map[string]string{}
+	// v2.9: the source راهبر is the راهبر of the person's CURRENT unit —
+	// read here, before the OU/Office update below rewrites it.
+	prevUnit := aiStr(user, "unit")
 	for _, key := range changed {
 		action := "grant"
 		if !desired[key] {
@@ -468,7 +543,7 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 			action = "block"
 		}
 		actions[key] = action
-		assigneeID, ccIDs := s.ablaghRoute(key, req.Unit)
+		assigneeID, ccIDs := s.ablaghRoute(key, req.Unit, prevUnit)
 		status := "open"
 		if assigneeID == "" {
 			status = "new"
@@ -493,7 +568,7 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 		t := map[string]any{
 			"id": tid, "code": s.aiNextTicketCode(),
 			"title": "ابلاغ " + req.Number + ": " + ablaghAccessTitle(key) + " — " + fullName,
-			"desc": desc, "type": "access", "categoryId": "tc-acc",
+			"desc":  desc, "type": "access", "categoryId": "tc-acc",
 			"priority": "high", "status": status,
 			"requesterId": userID, "assetRef": nil, "accessKey": key,
 			"serverId": "", "assigneeId": assigneeID, "ccIds": ccIDs,
@@ -502,8 +577,8 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 			"solution": "", "slaFirstDue": "", "slaResolveDue": "",
 			"slaPausedMs": 0, "pendingSince": "", "kbIds": []any{},
 			"messages": []any{}, "followUpOf": "",
-			"history": []any{map[string]any{"ts": now, "actor": "سرپرست", "text": "از ابلاغ " + req.Number + " ساخته شد • اقدام: " + verb}},
-			"origin": "ablagh", "ablaghId": ablaghID, "ablaghRef": req.Number,
+			"history": []any{map[string]any{"ts": now, "actor": actorLabel, "text": "از ابلاغ " + req.Number + " ساخته شد • اقدام: " + verb}},
+			"origin":  "ablagh", "ablaghId": ablaghID, "ablaghRef": req.Number,
 			"ablaghDate": req.Date, "ablaghAction": action,
 		}
 		s.state.Tickets = append([]json.RawMessage{ablaghMarshal(t)}, s.state.Tickets...)
@@ -604,23 +679,22 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 	s.state.Ablaghs = append([]json.RawMessage{ablaghMarshal(ablagh)}, s.state.Ablaghs...)
 	// History rows (timeline events) are built before the single
 	// persist below, so one persist writes everything.
-	s.ablaghAppendHistory("سرپرست", "sup", "add", "ablagh", "ابلاغ "+req.Number+" — "+fullName,
+	s.ablaghAppendHistory(actorLabel, "sup", "add", "ablagh", "ابلاغ "+req.Number+" — "+fullName,
 		"ابلاغ ثبت شد • نقش سازمانی: "+s.ablaghPostName(prevPost)+" ← "+req.NewPostName+" • "+fmt.Sprint(len(ticketIDs))+" تیکت", userID)
 	if ouChanged {
-		s.ablaghAppendHistory("سرپرست", "sup", "edit", "ablagh", fullName,
+		s.ablaghAppendHistory(actorLabel, "sup", "edit", "ablagh", fullName,
 			"واحد/محل با ابلاغ "+req.Number+" عوض شد: "+req.Unit+" / "+req.Office, userID)
 	}
 	s.state.Version++
 	if err := s.persistStateLocked(); err != nil {
-		writeAdminErr(w, http.StatusInternalServerError, "cannot persist: "+err.Error())
-		return
+		return nil, fmt.Errorf("cannot persist: %w", err)
 	}
-	s.audit("sup", "ablagh.create", "ابلاغ "+req.Number+" برای "+fullName+" — "+fmt.Sprint(len(ticketIDs))+" تیکت")
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{
-		"ok": true, "ablagh": ablagh, "tickets": ticketsOut,
-		"personId": userID, "createdUser": createdUser, "reassigned": reassigned,
-	})
+	detail := "ابلاغ " + req.Number + " برای " + fullName + " — " + fmt.Sprint(len(ticketIDs)) + " تیکت"
+	if viaAI {
+		detail += " (دستیار فرمان)"
+	}
+	s.audit("sup", "ablagh.create", detail)
+	return &ablaghCreateResult{Ablagh: ablagh, Tickets: ticketsOut, PersonID: userID, CreatedUser: createdUser, Reassigned: reassigned}, nil
 }
 
 // ablaghPostName resolves a post id to its display name from the

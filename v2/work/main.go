@@ -68,6 +68,8 @@ import (
 	"sync/atomic"
 	"syscall" /*v2.7: SIGTERM/SIGINT handler*/
 	"time"
+
+	"github.com/jcmturner/gokrb5/v8/keytab" /*v2.15: Kerberos keytab type (SPNEGO validation) */
 )
 
 // State is the whole shared dataset. Entries/lessons/deliveries are kept as
@@ -97,7 +99,7 @@ type State struct {
 	Projects         []json.RawMessage `json:"projects"`      /*v2.3: Mizito — projects*/
 	Tasks            []json.RawMessage `json:"tasks"`         /*v2.3: Mizito — tasks*/
 	TaskTemplates    []json.RawMessage `json:"taskTemplates"` /*v2.4: Mizito — task templates*/
-	Ablaghs          []json.RawMessage `json:"ablaghs"`         /*v2.7: ابلاغ records*/
+	Ablaghs          []json.RawMessage `json:"ablaghs"`       /*v2.7: ابلاغ records*/
 	MsgSpaces        []json.RawMessage `json:"msgSpaces"`     /*v2.7-MSG: پیام‌رسان — فضاها (گروه/کانال). Messenger spaces. Never served via /api/state or /api/records. */
 	MsgMessages      []json.RawMessage `json:"msgMessages"`   /*v2.7-MSG: پیام‌رسان — پیام‌های متنی. Messenger messages. Server-only access via /api/messenger/*. */
 	Cleared          map[string]string `json:"cleared"`
@@ -156,6 +158,9 @@ type server struct {
 	limiter         *rateLimiter      /*v2: per-IP rate limiting (CC6.8) */
 	metrics         *serverMetrics    /*v2: monitoring (A1.2) */
 	tlsEnabled      bool              /*v2: served over TLS */
+	krbKeytab       *keytab.Keytab    /*v2.15: Kerberos keytab for Windows auto-login (nil = disabled) */
+	krbRealm        string            /*v2.15: expected Kerberos realm ("" = any realm accepted) */
+	ragIdx          *ragIndex         /*v2.10: RAG index (book + tickets), lazy */
 }
 
 // وضعیت خالی تازه (همه کالکشن‌ها خالی، نسخه ۰).
@@ -878,6 +883,7 @@ var jalBreaks = []int{-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
 // تقسیم صحیح جلالی (کمکی تقویم).
 // Jalali calendar integer division helper.
 func jalDiv(a, b int) int { return a / b }
+
 // باقی‌مانده جلالی (کمکی تقویم).
 // Jalali calendar modulo helper.
 func jalMod(a, b int) int { return a - (a/b)*b }
@@ -1262,16 +1268,19 @@ type adminPwCreds struct {
 }
 
 type adminRosterEntry struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Salt        string   `json:"salt"`
-	Hash        string   `json:"hash"`
-	MustChange  bool     `json:"mustChange"`
-	Username    string   `json:"username"`    /*UNIFIED-v1: login username (defaults to Name)*/
-	RoleID      string   `json:"roleId"`      /*UNIFIED-v1: role id from the roles list*/
-	Scopes      []string `json:"scopes"`      /*UNIFIED-v1: unit names this admin may see; empty = all*/
-	ServerScope []string `json:"serverScope"` /*SEC-v2b: server ids a role-sw expert may see; empty = all servers. Decoded like Scopes, so roster/add and roster/sync both carry it — but a roster/sync push from a client that does not know the field wipes it (see security-server-notes.md §9).*/
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	Salt             string   `json:"salt"`
+	Hash             string   `json:"hash"`
+	MustChange       bool     `json:"mustChange"`
+	Username         string   `json:"username"`         /*UNIFIED-v1: login username (defaults to Name)*/
+	RoleID           string   `json:"roleId"`           /*UNIFIED-v1: role id from the roles list*/
+	Scopes           []string `json:"scopes"`           /*UNIFIED-v1: unit names this admin may see; empty = all*/
+	ServerScope      []string `json:"serverScope"`      /*SEC-v2b: server ids a role-sw expert may see; empty = all servers. Decoded like Scopes, so roster/add and roster/sync both carry it — but a roster/sync push from a client that does not know the field wipes it (see security-server-notes.md §9).*/
 	Responsibilities []string `json:"responsibilities"` /*v2.7: access keys (a01-a17) this expert is responsible for; empty = none. Multi-select in the roster editor; ابلاغ tickets route by this, never by personal name.*/
+	AdLinked         bool     `json:"adLinked"`         /*v2.13-AD-ROSTER: login via AD/SSO only; the stored hash is a random unusable value, never a password.*/
+	Disabled         bool     `json:"disabled"`         /*v2.13-TEST-OP: the supervisor can deactivate an operator without deleting it; verify refuses disabled accounts.*/
+	Test             bool     `json:"test"`             /*v2.13-TEST-OP: seeded test operator; server-pinned (roster/sync cannot wipe it).*/
 }
 
 type adminCreds struct {
@@ -1282,6 +1291,7 @@ type adminCreds struct {
 	AD            adSettings         `json:"ad"`        /*UNIFIED-v1 item 9: AD/LDAP settings (service password AES-GCM encrypted)*/
 	Roster        []adminRosterEntry `json:"roster"`
 	RosterVersion int                `json:"rosterVersion"`
+	TestOpRemoved bool               `json:"testOpRemoved"` /*v2.13-TEST-OP: the supervisor removed the seeded test operator; loadAdmin must not re-seed it.*/
 	CreatedAt     string             `json:"createdAt"`
 }
 
@@ -1332,7 +1342,13 @@ func validPwCreds(c adminPwCreds) bool {
 // Validates a roster entry for operators.
 func validRosterEntry(e adminRosterEntry) bool {
 	if !(strings.TrimSpace(e.ID) != "" && len(e.ID) <= 64 && strings.TrimSpace(e.Name) != "" && len(e.Name) <= 100 &&
-		isHex(e.Salt) && len(e.Salt) >= 16 && len(e.Hash) == 64 && isHex(e.Hash)) {
+		// v2.13-TEST-OP (G11): the hash may be a bcrypt-stored server
+		// credential — handleAdminRosterSync fills empty pushed hashes from
+		// its own stored entry, and the stored form is bcrypt (see
+		// storePasswordHash), not 64-hex. Rejecting it made every roster
+		// push that carried the seeded test-op fail with 400, so renames
+		// and removals never reached the server (v212 driver V212-18/21).
+		isHex(e.Salt) && len(e.Salt) >= 16 && ((len(e.Hash) == 64 && isHex(e.Hash)) || bcryptStored(e.Hash))) {
 		return false
 	}
 	if len(e.Username) > 100 || len(e.RoleID) > 64 {
@@ -1366,14 +1382,18 @@ func validRosterEntry(e adminRosterEntry) bool {
 // Loads admin.json (supervisor/operator passwords).
 func (s *server) loadAdmin() {
 	data, err := os.ReadFile(s.adminPath)
+	var a adminCreds
 	if err != nil {
 		if !os.IsNotExist(err) {
 			log.Printf("warning: cannot read %s: %v (no admin passwords)", s.adminPath, err)
+			return
 		}
-		return
-	}
-	var a adminCreds
-	if err := json.Unmarshal(data, &a); err != nil {
+		// v2.13-TEST-OP: a fresh server has no admin.json yet — fall through
+		// with an empty adminCreds so the keys and the seeded test operator
+		// are created and persisted on first boot. The old early return here
+		// made the seed one restart late (the file was only created by the
+		// supervisor setup, after the seed had already been skipped).
+	} else if err := json.Unmarshal(data, &a); err != nil {
 		log.Printf("warning: %s is corrupt (%v); admin passwords ignored", s.adminPath, err)
 		return
 	}
@@ -1404,13 +1424,60 @@ func (s *server) loadAdmin() {
 			keysNew = true
 		}
 	}
+	// v2.13-TEST-OP: seed the test operator on the server (like the
+	// supervisor pilot, it lives in admin.json, not in any browser cache) so
+	// operator login can be tested from any machine. Seeded once: if the
+	// supervisor removes it, TestOpRemoved stops it coming back. The roster
+	// version is NOT bumped — a bumped version would make the client's
+	// pilot-roster push look stale and wipe the pilot roster on first sync.
+	seededTestOp := seedTestOperator(&a)
 	s.admin = a
-	if (a.ADKeySeed != "" && a.AD.EncPassword != "") || keysNew {
+	if (a.ADKeySeed != "" && a.AD.EncPassword != "") || keysNew || seededTestOp {
 		// Persist the derived seed so later boots do not depend on the
 		// (possibly bcrypt-migrated) supervisor hash.
 		_ = s.saveAdminLocked()
 	}
 	log.Printf("admin passwords loaded (supervisor: %v, roster: %d admins)", a.Sup.Hash != "", len(a.Roster))
+}
+
+const (
+	// v2.13-TEST-OP: seeded test-operator identity (username + password).
+	// Same "1234" convention as the supervisor pilot; the supervisor must
+	// disable or remove it before production use (see REPORT §30).
+	testOpUsername = "test-op"
+	testOpPassword = "1234"
+)
+
+// seedTestOperator appends the test operator to a (once) and reports whether
+// it did. The password is a real one (bcrypt of the salted client hash), so
+// the account logs in exactly like any operator; it is marked Test so the
+// roster/sync handler pins it server-side and the client shows its badge.
+// Seeding the test operator (username test-op, password 1234).
+func seedTestOperator(a *adminCreds) bool {
+	if a.TestOpRemoved {
+		return false
+	}
+	for _, e := range a.Roster {
+		if e.Test || e.Username == testOpUsername || e.ID == testOpUsername {
+			return false
+		}
+	}
+	salt, err := newHexKey()
+	if err != nil {
+		return false
+	}
+	salt = salt[:32]
+	clientHash := sha256HexString(salt + "\n" + testOpPassword)
+	bh, err := storePasswordHash(clientHash)
+	if err != nil {
+		return false
+	}
+	a.Roster = append(a.Roster, adminRosterEntry{
+		ID: testOpUsername, Name: "راهبر تستی", Salt: salt, Hash: bh,
+		MustChange: false, Username: testOpUsername, RoleID: "role-op",
+		Scopes: []string{}, Test: true,
+	})
+	return true
 }
 
 // ذخیره admin.json با دسترسی 0600 (فراخواننده قفل را دارد).
@@ -1540,14 +1607,17 @@ func writeAdminErr(w http.ResponseWriter, status int, msg string) {
 
 // rosterPublic is the safe, public view of a roster entry: no salt/hash.
 type rosterPublic struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	MustChange  bool     `json:"mustChange"`
-	Username    string   `json:"username"` /*UNIFIED-v1*/
-	RoleID      string   `json:"roleId"`
-	Scopes      []string `json:"scopes"`
-	ServerScope []string `json:"serverScope"` /*SEC-v2b: so a client can round-trip it in roster/sync instead of wiping it*/
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	MustChange       bool     `json:"mustChange"`
+	Username         string   `json:"username"` /*UNIFIED-v1*/
+	RoleID           string   `json:"roleId"`
+	Scopes           []string `json:"scopes"`
+	ServerScope      []string `json:"serverScope"`      /*SEC-v2b: so a client can round-trip it in roster/sync instead of wiping it*/
 	Responsibilities []string `json:"responsibilities"` /*v2.7: access keys this expert is responsible for*/
+	AdLinked         bool     `json:"adLinked"`
+	Disabled         bool     `json:"disabled"`
+	Test             bool     `json:"test"`
 } // v2.7-ABLIGH
 
 // هندلر وضعیت مدیریت (بدون افشای roster — L1).
@@ -1588,7 +1658,7 @@ func (s *server) handleAdminRoster(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.RUnlock()
 	roster := make([]rosterPublic, 0, len(s.admin.Roster))
 	for _, e := range s.admin.Roster {
-		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange, Username: e.Username, RoleID: e.RoleID, Scopes: e.Scopes, ServerScope: e.ServerScope, Responsibilities: e.Responsibilities})
+		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange, Username: e.Username, RoleID: e.RoleID, Scopes: e.Scopes, ServerScope: e.ServerScope, Responsibilities: e.Responsibilities, AdLinked: e.AdLinked, Disabled: e.Disabled, Test: e.Test})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
@@ -1784,6 +1854,18 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 	}
 	if entry == nil {
 		writeAdminErr(w, http.StatusNotFound, "no such admin")
+		return
+	}
+	// v2.13-AD-ROSTER / v2.13-TEST-OP: a disabled account never verifies, and
+	// an AD-linked account never verifies with a stored password — it must
+	// come through SSO (verify-ad). Checked before the hash, so no password
+	// can open either kind of account.
+	if entry.Disabled {
+		writeAdminErr(w, http.StatusForbidden, "account disabled")
+		return
+	}
+	if entry.AdLinked {
+		writeAdminErr(w, http.StatusForbidden, "ad-only")
 		return
 	}
 	if !hashMatch(entry.Hash, req.Hash) {
@@ -2126,6 +2208,11 @@ func (s *server) handleAdminRosterRemove(w http.ResponseWriter, r *http.Request)
 	kept := s.admin.Roster[:0]
 	for _, e := range s.admin.Roster {
 		if e.ID == req.AdminID {
+			// v2.13-TEST-OP: removing the seeded test operator must stick —
+			// set the flag so loadAdmin never re-seeds it on restart.
+			if e.Test {
+				s.admin.TestOpRemoved = true
+			}
 			found = true
 			continue
 		}
@@ -2231,17 +2318,37 @@ func (s *server) handleAdminRosterSync(w http.ResponseWriter, r *http.Request) {
 	if req.Roster == nil {
 		req.Roster = []adminRosterEntry{}
 	}
-	for _, e := range req.Roster {
-		if !validRosterEntry(e) {
-			writeAdminErr(w, http.StatusBadRequest, "invalid admin entry")
-			return
-		}
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !s.supervisorAuthed(req.Token, "", s.clientIP(r)) {
 		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 		return
+	}
+	// v2.13-TEST-OP: entries the server already has keep their stored
+	// salt/hash — the client never sees hashes (rosterPublic omits them), so
+	// a server-seeded entry (test operator) would otherwise fail validation
+	// with empty credentials and break the whole sync. Validation moved
+	// inside the lock (after auth) for the same reason; unauthenticated
+	// callers no longer learn whether an entry is invalid.
+	byID := make(map[string]adminRosterEntry, len(s.admin.Roster))
+	for _, e := range s.admin.Roster {
+		byID[e.ID] = e
+	}
+	for i := range req.Roster {
+		if srv, ok := byID[req.Roster[i].ID]; ok {
+			if req.Roster[i].Salt == "" {
+				req.Roster[i].Salt = srv.Salt
+			}
+			if req.Roster[i].Hash == "" {
+				req.Roster[i].Hash = srv.Hash
+			}
+		}
+	}
+	for _, e := range req.Roster {
+		if !validRosterEntry(e) {
+			writeAdminErr(w, http.StatusBadRequest, "invalid admin entry")
+			return
+		}
 	}
 	if req.RosterVersion <= s.admin.RosterVersion {
 		// Stale push: keep the server roster.
@@ -2254,6 +2361,23 @@ func (s *server) handleAdminRosterSync(w http.ResponseWriter, r *http.Request) {
 			if bh, err := storePasswordHash(req.Roster[i].Hash); err == nil {
 				req.Roster[i].Hash = bh
 			}
+		}
+	}
+	// v2.13-TEST-OP: server-pinned — a push that does not carry the test
+	// operator (e.g. a stale client) must not wipe it from the server.
+	for _, e := range s.admin.Roster {
+		if !e.Test {
+			continue
+		}
+		found := false
+		for _, ne := range req.Roster {
+			if ne.ID == e.ID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			req.Roster = append(req.Roster, e)
 		}
 	}
 	s.admin.Roster = req.Roster
@@ -2399,6 +2523,8 @@ func main() {
 	port := flag.Int("port", 3000, "port to listen on")
 	tlsCert := flag.String("tls-cert", "", "TLS certificate file (enables HTTPS)")
 	tlsKey := flag.String("tls-key", "", "TLS key file (enables HTTPS)")
+	krbKeytabPath := flag.String("kerberos-keytab", "", "Kerberos keytab file for Windows auto-login (SPNEGO); empty = auto-login disabled") /*v2.15*/
+	krbRealm := flag.String("kerberos-realm", "", "expected Kerberos realm for Windows auto-login (empty = any realm)")                       /*v2.15*/
 	flag.Parse()
 	if flag.NArg() > 0 && (flag.Arg(0) == "-h" || flag.Arg(0) == "--help" || flag.Arg(0) == "help") {
 		fmt.Println("kb-server: shared-data server for the help-desk knowledge-base app")
@@ -2425,10 +2551,12 @@ func main() {
 		metrics:     &serverMetrics{startedAt: time.Now()},
 	}
 	s.loadAdmin() // v2: before load() — the supervisor hash unlocks encrypted backup restore
+	s.krbRealm = *krbRealm
+	s.loadKerberosKeytab(*krbKeytabPath) // v2.15: Windows auto-login (SPNEGO); a bad keytab only disables it
 	s.load()
 	s.ensureAgentToken() // v2.6: shared inventory-agent token, generated on first start
-	s.backup()         // backup on startup (encrypted, see store.go)
-	s.retentionSweep() // v2: archive old tickets, purge expired trash
+	s.backup()           // backup on startup (encrypted, see store.go)
+	s.retentionSweep()   // v2: archive old tickets, purge expired trash
 
 	// Backups every 6 hours (v2: RPO <= 6h scheduled, ~0 with a manual
 	// backup) + retention sweep once a day.
@@ -2515,7 +2643,8 @@ func main() {
 	mux.HandleFunc("/api/ad/users/batch", s.withCORS(s.handleADUsersBatch))                                                                      /*v2*/
 	mux.HandleFunc("/api/ad/audit", s.withCORS(s.handleADAudit))                                                                                 /*v2: AD audit trail*/
 	mux.HandleFunc("/api/ad/access-review", s.withCORS(s.handleADAccessReview))                                                                  /*v2: roster vs AD status (CC6.2)*/
-	mux.HandleFunc("/api/admin/verify-ad", s.withCORS(s.handleAdminVerifyAD))                                                                    /*v2: SSO via AD (LDAP bind)*/
+	mux.HandleFunc("/api/admin/verify-ad", s.withCORS(s.handleAdminVerifyAD))
+	mux.HandleFunc("/api/admin/verify-negotiate", s.withCORS(s.kerberosNegotiateHandler())) /*v2.15: Windows auto-login (Kerberos/SPNEGO) */                                                                    /*v2: SSO via AD (LDAP bind)*/
 	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                                                                           /*v2: server audit log (CC7.2)*/
 	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                                                                       /*v2: monitoring*/
 	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                                                                        /*v2: retention policy*/
@@ -2526,6 +2655,7 @@ func main() {
 	   app behaves exactly like classic (v2.4.4). Model is configurable in
 	   settings (default qwen3:8b); health reports the active model. */
 	mux.HandleFunc("/api/ai/settings", s.withCORS(s.handleAISettings))
+	mux.HandleFunc("/api/delivery-settings", s.withCORS(s.handleDeliverySettings)) /*v2.11-DELIVERY: supervisor-editable delivery warnings*/
 	mux.HandleFunc("/api/ai/health", s.withCORS(s.handleAIHealth))
 	mux.HandleFunc("/api/ai/triage", s.withCORS(s.handleAITriage))
 	mux.HandleFunc("/api/ai/draft-reply", s.withCORS(s.handleAIDraft))
@@ -2533,28 +2663,30 @@ func main() {
 	mux.HandleFunc("/api/ai/command/confirm", s.withCORS(s.handleAICommandConfirm))
 	mux.HandleFunc("/api/ai/alerts", s.withCORS(s.handleAIAlerts))
 	mux.HandleFunc("/api/ai/alerts/dismiss", s.withCORS(s.handleAIAlertsDismiss))
+	mux.HandleFunc("/api/ai/voice-intake", s.withCORS(s.handleAIVoiceIntake))
+	mux.HandleFunc("/api/ai/index", s.withCORS(s.handleAIRagIndex))
 	mux.HandleFunc("/api/agents/inventory", s.withCORS(s.handleAgentsInventory))              /*v2.6: inventory agent report*/
-	mux.HandleFunc("/api/agents/token", s.withCORS(s.handleAgentsToken))                       /*v2.6: agent token (supervisor)*/
+	mux.HandleFunc("/api/agents/token", s.withCORS(s.handleAgentsToken))                      /*v2.6: agent token (supervisor)*/
 	mux.HandleFunc("/api/agents/token/regenerate", s.withCORS(s.handleAgentsTokenRegenerate)) /*v2.6: rotate agent token*/
-	mux.HandleFunc("/api/ablagh", s.withCORS(func(w http.ResponseWriter, r *http.Request) { /*v2.7-ABLIGH: ابلاغ register (POST, sup) + list (GET)*/
+	mux.HandleFunc("/api/ablagh", s.withCORS(func(w http.ResponseWriter, r *http.Request) {   /*v2.7-ABLIGH: ابلاغ register (POST, sup) + list (GET)*/
 		if r.Method == http.MethodGet {
 			s.handleAblaghList(w, r)
 		} else {
 			s.handleAblaghCreate(w, r)
 		}
 	}))
-	mux.HandleFunc("/api/ablagh/tickets/", s.withCORS(s.handleAblaghTicketAction)) /*v2.7: ابلاغ ticket confirm/cut*/
-	mux.HandleFunc("/api/tickets/", s.withCORS(s.handleTicketRefer)) /*v2.7: ticket referral between راهبر/کارشناس*/
+	mux.HandleFunc("/api/ablagh/tickets/", s.withCORS(s.handleAblaghTicketAction))       /*v2.7: ابلاغ ticket confirm/cut*/
+	mux.HandleFunc("/api/tickets/", s.withCORS(s.handleTicketRefer))                     /*v2.7: ticket referral between راهبر/کارشناس*/
 	mux.HandleFunc("/api/messenger/spaces", s.withCORS(s.handleMessengerSpaces))         /*v2.7-MSG: پیام‌رسان — list/create spaces*/
 	mux.HandleFunc("/api/messenger/spaces/", s.withCORS(s.handleMessengerSpace))         /*v2.7-MSG: پیام‌رسان — one space: detail/messages/read/manage*/
-	mux.HandleFunc("/api/agents/alerts/resolve", s.withCORS(s.handleAgentsAlertResolve))      /*v2.6: answer a transfer warning*/
-	mux.HandleFunc("/portal", s.withCORS(s.handlePortalPage))                                                                                    /*v2: employee web portal*/
-	mux.HandleFunc("/api/portal/login", s.withCORS(s.handlePortalLogin))                                                                         /*v2: portal login (nationalId + internal phone)*/
-	mux.HandleFunc("/api/portal/tickets", s.withCORS(s.handlePortalTickets))                                                                     /*v2: portal own-tickets only*/
-	mux.HandleFunc("/api/portal/tasks", s.withCORS(s.handlePortalTasks))                                                                         /*v2.3: portal own-tasks (Mizito, read-only)*/
-	mux.HandleFunc("/api/desktop-link", s.withCORS(s.handleDesktopLink))                                                                         /*v2: desktop download link (public)*/
-	mux.HandleFunc("/download/desktop", s.withCORS(s.handleDesktopDownload))                                                                     /*v2: serve desktop.zip or redirect*/
-	mux.HandleFunc("/api/admin/desktop-link", s.withCORS(s.handleAdminDesktopLink))                                                              /*v2: supervisor sets the download link*/
+	mux.HandleFunc("/api/agents/alerts/resolve", s.withCORS(s.handleAgentsAlertResolve)) /*v2.6: answer a transfer warning*/
+	mux.HandleFunc("/portal", s.withCORS(s.handlePortalPage))                            /*v2: employee web portal*/
+	mux.HandleFunc("/api/portal/login", s.withCORS(s.handlePortalLogin))                 /*v2: portal login (nationalId + internal phone)*/
+	mux.HandleFunc("/api/portal/tickets", s.withCORS(s.handlePortalTickets))             /*v2: portal own-tickets only*/
+	mux.HandleFunc("/api/portal/tasks", s.withCORS(s.handlePortalTasks))                 /*v2.3: portal own-tasks (Mizito, read-only)*/
+	mux.HandleFunc("/api/desktop-link", s.withCORS(s.handleDesktopLink))                 /*v2: desktop download link (public)*/
+	mux.HandleFunc("/download/desktop", s.withCORS(s.handleDesktopDownload))             /*v2: serve desktop.zip or redirect*/
+	mux.HandleFunc("/api/admin/desktop-link", s.withCORS(s.handleAdminDesktopLink))      /*v2: supervisor sets the download link*/
 	mux.HandleFunc("/api/export/deliveries.xlsx", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, true) }))
 	mux.HandleFunc("/api/export/deliveries.csv", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, false) }))
 	mux.HandleFunc("/", s.withCORS(s.handleRoot))

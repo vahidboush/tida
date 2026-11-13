@@ -156,7 +156,18 @@ func (x *recordPosIndex) invalidate(coll string) {
 
 // اعمال یک رکورد همگام (درج/جایگزینی/حذف درجا، v2.4.4).
 // Applies one synced record (in-place insert/replace/delete, v2.4.4).
-func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) {
+func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) bool {
+	// v2.11: a users record whose nationalId already belongs to a
+	// different record is skipped (server-side uniqueness — the form
+	// check alone lets imports/seeds create duplicates). Deletes and
+	// empty-data records still apply.
+	if rec.Collection == "users" && !rec.Deleted && len(rec.Data) > 0 {
+		if nid := userNationalIDOf(rec.Data); nid != "" {
+			if s.findUserByNationalIDLocked(nid, rec.ID) != nil {
+				return false
+			}
+		}
+	}
 	// v2.4.4: in-place apply. The old set() rebuilt the whole slice
 	// (alloc + copy + recordIDOf per element) for every record in the
 	// batch; this scans once (via the per-request index) and replaces /
@@ -263,6 +274,94 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) {
 			}
 		}
 	}
+	return true
+}
+
+// normNationalIDDigits normalizes a nationalId for comparison: Persian /
+// Arabic-Indic digits become Latin, everything else is dropped.
+// (v2.11: server-side nationalId uniqueness.)
+func normNationalIDDigits(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r >= '۰' && r <= '۹':
+			b.WriteRune('0' + (r - '۰'))
+		case r >= '٠' && r <= '٩':
+			b.WriteRune('0' + (r - '٠'))
+		}
+	}
+	return b.String()
+}
+
+// userNationalIDOf extracts the nationalId field of a user record.
+func userNationalIDOf(raw json.RawMessage) string {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return ""
+	}
+	var nid string
+	_ = json.Unmarshal(m["nationalId"], &nid)
+	return normNationalIDDigits(nid)
+}
+
+// resolveDeliveryNID fills a blank nationalId on a delivery record from
+// the custodian's user record (by custodianId). v2.13-SERVER-FIRST (U26):
+// a non-supervisor client never receives nationalIds, so a new delivery
+// it creates carries a blank NID — the server knows the custodian and
+// must resolve it, or the stored record has no NID and later lookups by
+// nationalId miss it. A non-empty incoming NID always wins; records
+// without a custodianId (or an unknown custodian) are left untouched
+// (and returned byte-identical, so recVer bookkeeping is unaffected).
+func resolveDeliveryNID(data json.RawMessage, users []json.RawMessage) json.RawMessage {
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		return data
+	}
+	nid, _ := m["nationalId"].(string)
+	if strings.TrimSpace(nid) != "" {
+		return data
+	}
+	custID, _ := m["custodianId"].(string)
+	if custID == "" {
+		return data
+	}
+	var resolved string
+	for _, raw := range users {
+		if recordIDOf(raw) != custID {
+			continue
+		}
+		resolved = userNationalIDOf(raw)
+		break
+	}
+	if resolved == "" {
+		return data
+	}
+	m["nationalId"] = resolved
+	b, err := json.Marshal(m)
+	if err != nil {
+		return data
+	}
+	return json.RawMessage(b)
+}
+
+// findUserByNationalIDLocked returns the existing user record that holds
+// this nationalId, excluding id (empty = no exclusion). Caller holds s.mu.
+func (s *server) findUserByNationalIDLocked(nid, excludeID string) json.RawMessage {
+	nid = normNationalIDDigits(nid)
+	if nid == "" {
+		return nil
+	}
+	for _, raw := range s.state.Users {
+		if recordIDOf(raw) == excludeID {
+			continue
+		}
+		if userNationalIDOf(raw) == nid {
+			return raw
+		}
+	}
+	return nil
 }
 
 // findRecordInState returns the current data + deleted flag for a record.
@@ -505,6 +604,33 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 	if s.recDel == nil {
 		s.recDel = map[string]bool{}
 	}
+	// v2.9 (V27-52b/53): a filtered client's record save must not wipe
+	// national IDs. GET /api/records strips them for views without
+	// nationalID, the client's pull then applies the stripped copy to
+	// its globals, and a save that straddles a re-login can reach here
+	// with a supervisor token but the operator session's ID-less data
+	// (the whole-state merge already re-injects them — roles.go
+	// mergeStatePostForView — but this path did not, so one such save
+	// blanked the server's nationalId and every later lookup by
+	// nationalId missed the real record). Gated on the DATA, not the
+	// view: a blank incoming ID is restored from the server's copy; a
+	// non-empty one always wins. Records the server has never seen
+	// keep the client's values.
+	for i := range req.Records {
+		rec := &req.Records[i]
+		if rec.Deleted || (rec.Collection != "users" && rec.Collection != "deliveries") {
+			continue
+		}
+		if srv, _ := s.findRecordInState(rec.Collection, rec.ID, idx); len(srv) > 0 {
+			rec.Data = reinjectNationalIDsIfBlank(rec.Data, srv)
+		} else if rec.Collection == "deliveries" {
+			// v2.13-SERVER-FIRST (U26/G13): a NEW delivery from a
+			// non-supervisor client carries a blank nationalId (stripped
+			// for their view) — resolve it from the custodianId, or the
+			// stored record has no NID at all.
+			rec.Data = resolveDeliveryNID(rec.Data, s.state.Users)
+		}
+	}
 	applied := []string{}
 	appliedRecs := []recordSyncItem{}
 	conflicts := []recordConflict{}
@@ -533,7 +659,12 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 			})
 			continue
 		}
-		s.applyRecordToState(rec, idx)
+		if !s.applyRecordToState(rec, idx) {
+			// v2.11: duplicate nationalId — report the owner as the conflict.
+			data := s.findUserByNationalIDLocked(userNationalIDOf(rec.Data), rec.ID)
+			conflicts = append(conflicts, recordConflict{Collection: rec.Collection, ID: rec.ID, ServerVersion: curVer, ServerData: data})
+			continue
+		}
 		applied = append(applied, rec.Collection+":"+rec.ID)
 		appliedRecs = append(appliedRecs, rec)
 		changed = true

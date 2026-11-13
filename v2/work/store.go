@@ -60,7 +60,7 @@ var recordCollections = []string{
 	"netEquip", "posts", "roles", "ticketCategories", "accessTypes",
 	"userStatuses", "cannedReplies", "loginLog", "accessReviews", "trash",
 	"projects", "tasks", "taskTemplates", /*v2.4: Mizito — task templates*/
-	"ablaghs", /*v2.7: ابلاغ records*/
+	"ablaghs",                  /*v2.7: ابلاغ records*/
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 

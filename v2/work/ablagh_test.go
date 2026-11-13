@@ -1,7 +1,7 @@
 package main
 
 // v2.7 tests: ابلاغ workflow — routing by roster responsibility,
-// non-software routing (VPN / تلفن داخلی / چهره و اثر انگشت),
+// non-software routing (VPN / تلفن داخلی / چهره، اثر انگشت و کارت ساعت),
 // unassigned fallback, block action, user auto-creation, OU/Office
 // auto-update + ticket reassignment to the new راهبر, confirm/cut
 // applying the access tick + ابلاغ date/ref, auth rules, and the
@@ -242,14 +242,111 @@ func TestAblaghNonSoftwareRouting(t *testing.T) {
 	if len(cc) != 1 || cc[0] != "R-OP1" {
 		t.Errorf("a09 ccIds = %v, want [R-OP1] (راهبر informed)", cc)
 	}
-	// a10 چهره و اثر انگشت -> net expert, no cc.
+	// a10 چهره، اثر انگشت و کارت ساعت -> net expert; v2.9: both راهبران
+	// are CC'd (same unit here, so source == destination == R-OP1).
 	face := byKey["a10"]
 	if aiStr(face, "assigneeId") != "R-NET1" {
 		t.Errorf("a10 assignee = %q, want R-NET1", aiStr(face, "assigneeId"))
 	}
 	cc, _ = face["ccIds"].([]any)
-	if len(cc) != 0 {
-		t.Errorf("a10 ccIds = %v, want []", cc)
+	if len(cc) != 1 || cc[0] != "R-OP1" {
+		t.Errorf("a10 ccIds = %v, want [R-OP1] (v2.9: راهبر CC)", cc)
+	}
+}
+
+// تست CC راهبر مبدا و مقصد در تیکت‌های ابلاغ (v2.9).
+// Test: ablagh tickets CC BOTH راهبران — the راهبر of the person's
+// previous unit (source) and the راهبر of the new unit (destination).
+// Same person → one CC; the assignee is never also CC'd.
+func TestAblaghCCSourceAndDest(t *testing.T) {
+	// Two scoped راهبران, no catch-all: مالی و اقتصادی -> R-OPA, منطقه ۱ -> R-OPB.
+	roster := []adminRosterEntry{
+		{ID: "R-SW1", Name: "عبدالله صادقی", RoleID: "role-sw", Responsibilities: []string{"a04", "a05"}},
+		{ID: "R-NET1", Name: "نسرین هاشمی", RoleID: "role-net", Responsibilities: []string{"a08", "a09", "a10"}},
+		{ID: "R-OPA", Name: "راهبر مالی", RoleID: "role-op", Scopes: []string{"مالی و اقتصادی"}},
+		{ID: "R-OPB", Name: "راهبر یک", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
+	}
+	ccSet := func(m map[string]any) map[string]bool {
+		out := map[string]bool{}
+		if cc, ok := m["ccIds"].([]any); ok {
+			for _, id := range cc {
+				if s, ok := id.(string); ok {
+					out[s] = true
+				}
+			}
+		}
+		return out
+	}
+	byKey := func(d map[string]any) map[string]map[string]any {
+		out := map[string]map[string]any{}
+		if tickets, ok := d["tickets"].([]any); ok {
+			for _, it := range tickets {
+				if m, ok := it.(map[string]any); ok {
+					out[aiStr(m, "accessKey")] = m
+				}
+			}
+		}
+		return out
+	}
+	create := func(s *server, unit string, accesses []string) map[string]any {
+		rec := ablaghTestCreate(t, s, map[string]any{
+			"number": "99", "date": "۱۴۰۵/۰۸/۲۲", "nationalId": "1389296078",
+			"firstName": "حسین", "lastName": "همدانی", "newPost": "مسئول اتوماسیون",
+			"unit": unit, "office": "ساختمان منطقه ۱", "action": "update", "accesses": accesses,
+		})
+		if rec.Code != 200 {
+			t.Fatalf("create: %d %s", rec.Code, rec.Body.String())
+		}
+		return ablaghTestDecode(t, rec)
+	}
+
+	// Move مالی و اقتصادی -> منطقه ۱, grant a05: CC = both راهبران.
+	s := newStoreServer(t)
+	ablaghTestSeed(t, s)
+	s.admin.Roster = roster
+	d := create(s, "منطقه ۱", []string{"a05"})
+	g := byKey(d)["a05"]
+	if g == nil {
+		t.Fatalf("a05 ticket missing")
+	}
+	if aiStr(g, "assigneeId") != "R-SW1" {
+		t.Errorf("move a05 assignee = %q, want R-SW1", aiStr(g, "assigneeId"))
+	}
+	cc := ccSet(g)
+	if !cc["R-OPA"] || !cc["R-OPB"] || len(cc) != 2 {
+		t.Errorf("move a05 ccIds = %v, want {R-OPA (source), R-OPB (destination)}", cc)
+	}
+
+	// Same unit (no move): one CC only.
+	s2 := newStoreServer(t)
+	ablaghTestSeed(t, s2)
+	s2.admin.Roster = roster
+	d2 := create(s2, "مالی و اقتصادی", []string{"a05"})
+	g2 := byKey(d2)["a05"]
+	if g2 == nil {
+		t.Fatalf("same-unit a05 ticket missing")
+	}
+	cc2 := ccSet(g2)
+	if !cc2["R-OPA"] || len(cc2) != 1 {
+		t.Errorf("same-unit a05 ccIds = %v, want {R-OPA} only", cc2)
+	}
+
+	// Move + a08 VPN: assignee is the destination راهبر, so only the
+	// source راهبر (plus the network expert) is CC'd.
+	s3 := newStoreServer(t)
+	ablaghTestSeed(t, s3)
+	s3.admin.Roster = roster
+	d3 := create(s3, "منطقه ۱", []string{"a08"})
+	v := byKey(d3)["a08"]
+	if v == nil {
+		t.Fatalf("a08 ticket missing")
+	}
+	if aiStr(v, "assigneeId") != "R-OPB" {
+		t.Errorf("move a08 assignee = %q, want R-OPB (destination راهبر)", aiStr(v, "assigneeId"))
+	}
+	cc3 := ccSet(v)
+	if !cc3["R-OPA"] || !cc3["R-NET1"] || cc3["R-OPB"] || len(cc3) != 2 {
+		t.Errorf("move a08 ccIds = %v, want {R-OPA (source), R-NET1 (expert)}", cc3)
 	}
 }
 

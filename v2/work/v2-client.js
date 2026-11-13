@@ -13,13 +13,15 @@ window.v2GenTempPassword = function () {
   for (i = 0; i < 12; i++) out += chars[a[i] % chars.length];
   return out;
 };
-window.v2ShowTempOnce = function (title, pw) {
-  var old = document.getElementById('v2TempModal'); if (old) old.remove();
-  var d = document.createElement('div'); d.id = 'v2TempModal';
-  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
-  d.innerHTML = '<div style="background:#fff;color:#111;border-radius:10px;max-width:440px;width:92%;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.3)"><h3 style="margin:0 0 8px">' + esc(title) + '</h3><p class="meta">فقط همین یک بار نشان داده می‌شود؛ جای دیگری ذخیره نمی‌شود.</p><input readonly value="' + esc(pw) + '" dir="ltr" style="width:100%;text-align:left;font-size:18px;padding:8px" onclick="this.select()"><p style="margin-top:12px;text-align:left"><button class="btn" id="v2TempHide" type="button">بستن و پاک‌کردن</button></p></div>';
+window.v2ShowTempOnce = function (title, pw, note) { /*v2.12-ROSTER-SYNC: native <dialog> + showModal() — a fixed div with z-index:9999 sits UNDER any open <dialog> (adminDlg settings, AD dialogs: the top layer beats every z-index), so the temp password and the warning were invisible; the newest top-layer dialog paints on top. Optional warning note (e.g. server push failed) shown inside the dialog*/
+  var old = document.getElementById('v2TempModal'); if (old) { try { old.close(); } catch (e) {} old.remove(); }
+  var d = document.createElement('dialog'); d.id = 'v2TempModal';
+  d.style.cssText = 'border:none;border-radius:10px;padding:0;max-width:440px;width:92%;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+  d.innerHTML = '<div style="background:#fff;color:#111;border-radius:10px;padding:18px"><h3 style="margin:0 0 8px">' + esc(title) + '</h3><p class="meta">فقط همین یک بار نشان داده می‌شود؛ جای دیگری ذخیره نمی‌شود.</p>' + (note ? '<p class="admin-warn" style="margin:8px 0">' + esc(note) + '</p>' : '') + '<input readonly value="' + esc(pw) + '" dir="ltr" style="width:100%;text-align:left;font-size:18px;padding:8px" onclick="this.select()"><p style="margin-top:12px;text-align:left"><button class="btn" id="v2TempHide" type="button">بستن و پاک‌کردن</button></p></div>';
   document.body.appendChild(d);
-  document.getElementById('v2TempHide').onclick = function () { d.remove(); };
+  d.addEventListener('close', function () { d.remove(); }); /*v2.12-ROSTER-SYNC: Esc closes a native dialog visually — remove it so the password does not linger in the DOM*/
+  document.getElementById('v2TempHide').onclick = function () { try { d.close(); } catch (e) {} d.remove(); };
+  d.showModal();
 };
 
 /* --- collections (accessors: the main script's globals are `let`, so
@@ -110,6 +112,11 @@ function v2SnapApplyServerVersions(st, newVer, applied, conflicts, sent) {
     v2CollArr(coll).forEach(function (o) { if (v2RecIdOf(o) === id) loc = o; });
     if (loc) snap[key] = { v: newVer, h: (sent && sent[key]) ? sent[key].h : v2Hash(JSON.stringify(loc)) };
     else delete snap[key]; /* a deletion the server applied — drop the key */
+    /* v2.9 (V27-29): an applied record is in globals now — a later user
+       deletion of it is legitimate. (A server-applied deletion drops the
+       key, like the snapshot.) */
+    st._recSnapSeen = st._recSnapSeen || {};
+    if (loc) st._recSnapSeen[key] = 1; else delete st._recSnapSeen[key];
   });
   (conflicts || []).forEach(function (c) {
     var srv = c.serverData;
@@ -143,6 +150,10 @@ function v2ApplyRecordToGlobals(coll, data, deleted, id) {
   if (deleted) { if (idx >= 0) arr.splice(idx, 1); }
   else if (data) { if (idx >= 0) arr[idx] = data; else arr.push(data); }
   acc.set(arr);
+  /* v2.9 (V27-29): keep the diff's seen-set in step with pulls — a record a
+     pull just put in globals may legitimately be deleted later; a record a
+     pull just removed was deleted server-side, not by this user. */
+  try { var _s = (typeof store !== 'undefined' && store) ? store : null; if (_s) { _s._recSnapSeen = _s._recSnapSeen || {}; if (deleted) delete _s._recSnapSeen[coll + ':' + rid]; else _s._recSnapSeen[coll + ':' + rid] = 1; } } catch (e) {}
 }
 
 /* --- IndexedDB: big collections live here (localStorage 5MB cap) --- */
@@ -271,6 +282,26 @@ window.v2IdbSaveSoon = function () {
    seen the server's versions, so a diff against an empty snapshot would
    send every record with baseVersion 0 and the server would 409 them all.
    The snapshot is "what the server has"; the diff is "what I changed". */
+/* v2.9 (V27-29): keys the client currently has in its globals — the "seen"
+   set for the record diff. A record is a deletion only if the client HAD it
+   in globals when the snapshot was last synchronised; a record the client
+   never loaded (role-filtered out of an operator's state, or not yet pulled)
+   must never be sent as deleted, or a save diffed against filtered globals
+   tombstones server records the user never touched. */
+function v2GlobalsKeys() {
+  var keys = {};
+  V2_REC_COLLS.forEach(function (coll) {
+    v2CollArr(coll).forEach(function (o) {
+      var id = v2RecIdOf(o);
+      if (id) keys[coll + ':' + id] = 1;
+    });
+  });
+  return keys;
+}
+/* The sync helpers live in a different <script> IIFE than the store object,
+   so the helper must be on window (like window.v2EstablishSnapshot) for
+   _applyState to call it. */
+window.v2GlobalsKeys = v2GlobalsKeys;
 window.v2EstablishSnapshot = async function (force) {
   try {
     if (store.mode !== 'network' || !store.online || !store.serverUrl || !admin.token) return false;
@@ -285,6 +316,8 @@ window.v2EstablishSnapshot = async function (force) {
       if (data) snap[it.collection + ':' + it.id] = { v: it.version, h: v2Hash(JSON.stringify(data)) };
     });
     store._recSnap = snap;
+    store._recSnapSeen = v2GlobalsKeys(); /* v2.9 (V27-29): deletions are only for records the client had in globals when this snapshot was taken — never for records it has not loaded yet. */
+    store._recSnapFull = true; /* v2.9 (V29-18): snapshot established from since=0 — complete. Pulls only add newer records and must never set this. */
     store._recMeta = v2MetaSnapshot();
     if (typeof d.version === 'number') store.version = d.version;
     return true;
@@ -305,8 +338,14 @@ function v2RecDiff(store) {
       if (!cur || cur.h !== v2Hash(JSON.stringify(o))) items.push({ collection: coll, id: id, data: o, baseVersion: cur ? cur.v : 0 });
     });
   });
+  /* v2.9 (V27-29): a snapshot key is a deletion ONLY if the client had
+     that record in globals when the snapshot was synchronised
+     (_recSnapSeen). A key the client never loaded (role-filtered state,
+     not-yet-pulled server record) is not a deletion — sending it as
+     deleted tombstoned server records the user never touched. */
+  var snapSeen = store._recSnapSeen || {};
   Object.keys(snap).forEach(function (key) {
-    if (!seen[key]) {
+    if (!seen[key] && snapSeen[key]) {
       var i = key.indexOf(':'), coll = key.slice(0, i), id = key.slice(i + 1);
       /* Server-side records the client does not iterate (singletons,
          accessTypes, userStatuses) are synced via whole-state/meta — the
@@ -319,6 +358,7 @@ function v2RecDiff(store) {
   });
   return { items: items, needWhole: needWhole };
 }
+window.v2RecDiff = v2RecDiff; /* v2.9 (V27-29): expose for driver/test probes. */
 /* CACHE-ENC-v2.4.3: the conflict stash goes through the cache crypto
    hooks (defined by the main script); the IIFE also works standalone,
    so both fall back to plain localStorage. */
@@ -374,8 +414,14 @@ window.v2ForceRestore = async function (coll, id) {
 window.v2RecordSave = async function () {
   var st = this;
   if (st.mode !== 'network' || !st.online || !st.serverUrl) return false;
-  if (!st._recSnap || !Object.keys(st._recSnap).length) {
-    var established = await window.v2EstablishSnapshot();
+  /* v2.9 (V29-18): a pull-populated snapshot is PARTIAL — pulls only deliver
+     records newer than the client's version, so seed records (server version
+     == seed version) are never in it. The first incremental save of such a
+     record would send baseVersion 0 against a server version > 0 and
+     conflict, silently reverting the user's change. Establish the full
+     snapshot (since=0) once before the first record save. */
+  if (!st._recSnapFull) {
+    var established = await window.v2EstablishSnapshot(true);
     if (!established) return false; /* fall back to whole-state below */
   }
   var diff = v2RecDiff(st);

@@ -215,9 +215,29 @@ func recordWriteCollectionAllowed(coll, id string, v roleView) bool {
 // them from a whole-state POST. (SEC-AUDIT-C2)
 func mergeUsersKeepServer(serverRows, clientRows []json.RawMessage) []json.RawMessage {
 	byID := map[string]bool{}
+	// v2.11: a client row whose nationalId already belongs to a server
+	// row of a different id is dropped — the server record wins, so a
+	// whole-state POST can never re-introduce a duplicate nationalId.
+	// A client row that IS the same record (same id) is kept.
+	serverNIDOwner := map[string]string{}
+	for _, raw := range serverRows {
+		if nid := userNationalIDOf(raw); nid != "" {
+			serverNIDOwner[nid] = recordIDOf(raw)
+		}
+	}
+	clientNIDs := map[string]bool{}
 	out := make([]json.RawMessage, 0, len(serverRows)+len(clientRows))
 	for _, raw := range clientRows {
 		byID[recordIDOf(raw)] = true
+		if nid := userNationalIDOf(raw); nid != "" {
+			if owner, ok := serverNIDOwner[nid]; ok && owner != recordIDOf(raw) {
+				continue
+			}
+			if clientNIDs[nid] {
+				continue
+			}
+			clientNIDs[nid] = true
+		}
 		out = append(out, raw)
 	}
 	for _, raw := range serverRows {
@@ -1015,6 +1035,148 @@ func reinjectNationalIDsOne(incoming, serverRaw json.RawMessage) json.RawMessage
 	return json.RawMessage(b)
 }
 
+// reinjectNationalIDsIfBlank copies the national-ID fields of the
+// server's copy of a record into the incoming copy, but only where the
+// incoming value is missing or empty. Unlike reinjectNationalIDsOne
+// (whole-state merge, view-gated), this one is gated on the DATA, not
+// the view: a save chain that straddles a re-login can reach the
+// record endpoint with a supervisor token but an operator session's
+// ID-less data, and the token alone cannot tell the two apart. A
+// caller that explicitly provides a non-empty ID always wins; a blank
+// one is treated as "never received", not as "clear it" — so a
+// supervisor can no longer blank an existing national ID through a
+// record save (the whole-state POST still replaces verbatim).
+// Records the server has never seen are left untouched.
+func reinjectNationalIDsIfBlank(incoming, serverRaw json.RawMessage) json.RawMessage {
+	var inMap map[string]any
+	if err := json.Unmarshal(incoming, &inMap); err != nil {
+		return incoming
+	}
+	var srvMap map[string]any
+	if err := json.Unmarshal(serverRaw, &srvMap); err != nil {
+		return incoming
+	}
+	blankID := func(m map[string]any, want string) bool {
+		for k, v := range m {
+			if strings.ToLower(k) == want {
+				s, _ := v.(string)
+				return strings.TrimSpace(s) == ""
+			}
+		}
+		return true
+	}
+	// v2.9 (C2): return the incoming bytes UNTOUCHED when nothing
+	// needs injecting. Re-marshalling here would reorder the keys
+	// (Go sorts map keys), and persistStateLocked treats a
+	// byte-identical record as unchanged and keeps its recVer — a
+	// later whole-state save would then not bump it, and a delete
+	// carrying the state version would conflict instead of applying.
+	needs := false
+	for k, v := range srvMap {
+		if strings.ToLower(k) != "nationalid" {
+			continue
+		}
+		if s, _ := v.(string); s != "" && blankID(inMap, "nationalid") {
+			needs = true
+		}
+	}
+	if !needs {
+		if srvItems, ok := srvMap["items"].([]any); ok {
+			if inItems, ok := inMap["items"].([]any); ok {
+				byItemID := map[string]string{}
+				for _, si := range srvItems {
+					if m, ok := si.(map[string]any); ok {
+						if id, _ := m["itemId"].(string); id != "" {
+							if s, _ := m["benNid"].(string); s != "" {
+								byItemID[id] = s
+							}
+						}
+					}
+				}
+				for i, ii := range inItems {
+					m, ok := ii.(map[string]any)
+					if !ok || !blankID(m, "bennid") {
+						continue
+					}
+					if id, _ := m["itemId"].(string); id != "" {
+						if _, ok := byItemID[id]; ok {
+							needs = true
+							break
+						}
+					} else if i < len(srvItems) {
+						if sm, ok := srvItems[i].(map[string]any); ok {
+							if s, _ := sm["benNid"].(string); s != "" {
+								needs = true
+								break
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if !needs {
+		return incoming
+	}
+	// Top-level nationalId: fill only when the incoming copy has none.
+	for k, v := range srvMap {
+		if strings.ToLower(k) != "nationalid" {
+			continue
+		}
+		s, _ := v.(string)
+		if s == "" {
+			continue
+		}
+		if blankID(inMap, "nationalid") {
+			inMap[k] = v
+		}
+	}
+	// Delivery items: benNid per item (by itemId, else by position).
+	if srvItems, ok := srvMap["items"].([]any); ok {
+		if inItems, ok := inMap["items"].([]any); ok {
+			byItemID := map[string]any{}
+			for _, si := range srvItems {
+				if m, ok := si.(map[string]any); ok {
+					if id, _ := m["itemId"].(string); id != "" {
+						byItemID[id] = m["benNid"]
+					}
+				}
+			}
+			for i, ii := range inItems {
+				m, ok := ii.(map[string]any)
+				if !ok {
+					continue
+				}
+				if !blankID(m, "bennid") {
+					continue
+				}
+				if id, _ := m["itemId"].(string); id != "" {
+					if ben, ok := byItemID[id]; ok {
+						if s, _ := ben.(string); s != "" {
+							m["benNid"] = ben
+							continue
+						}
+					}
+				}
+				if i < len(srvItems) {
+					if sm, ok := srvItems[i].(map[string]any); ok {
+						if ben, ok := sm["benNid"]; ok {
+							if s, _ := ben.(string); s != "" {
+								m["benNid"] = ben
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	b, err := json.Marshal(inMap)
+	if err != nil {
+		return incoming
+	}
+	return json.RawMessage(b)
+}
+
 // mergeStatePostForView rewrites a whole-state POST body from a filtered
 // client so saving it cannot delete data the client never received.
 // Call after the baseVersion check, before the body is applied. No-op
@@ -1078,6 +1240,19 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	if !v.nationalID {
 		req.Users = reinjectNationalIDs(req.Users, s.state.Users)
 		req.Deliveries = reinjectNationalIDs(req.Deliveries, s.state.Deliveries)
+		// v2.13-SERVER-FIRST (U26/G13): reinjectNationalIDs only restores
+		// NIDs for records the server already has — a NEW delivery from a
+		// non-supervisor client has a blank NID and no server copy, so
+		// resolve it from the custodianId instead.
+		byDelivID := map[string]bool{}
+		for _, raw := range s.state.Deliveries {
+			byDelivID[recordIDOf(raw)] = true
+		}
+		for i, raw := range req.Deliveries {
+			if !byDelivID[recordIDOf(raw)] {
+				req.Deliveries[i] = resolveDeliveryNID(raw, s.state.Users)
+			}
+		}
 	}
 	if req.Cleared != nil {
 		if !v.trash {
