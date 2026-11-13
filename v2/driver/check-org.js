@@ -44,8 +44,15 @@ async function loginAs(user, pw, level) {
   await sleep(800);
   return await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
 }
-function srvCall(path, body) {
-  return new Promise((resolve) => {
+/* v2.13-ORG-RETRY: retry on 429 (the auth rate limiter, CC6.8 — 10 verify
+   calls per minute per IP). The v212 driver fires 8-10 verify calls in one
+   minute, so the org driver right after it hits the limiter and S1 flakes
+   (7/7 when run alone). A 429 means the request was refused, never
+   executed, so retrying is safe. Delays 15/20/25s cover the 1-minute
+   window; the server and the limiter are untouched (deliberate, security). */
+async function srvCall(path, body, attempt) {
+  attempt = attempt || 0;
+  const res = await new Promise((resolve) => {
     const u = new URL(SRV + path);
     const data = body ? JSON.stringify(body) : null;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' } }, (res) => {
@@ -57,6 +64,11 @@ function srvCall(path, body) {
     if (data) req.write(data);
     req.end();
   });
+  if (res.status === 429 && attempt < 3) {
+    await sleep([15000, 20000, 25000][attempt]);
+    return srvCall(path, body, attempt + 1);
+  }
+  return res;
 }
 
 async function run() {

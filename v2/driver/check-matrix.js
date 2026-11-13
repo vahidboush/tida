@@ -9,6 +9,9 @@ const H = parseInt(process.env.H || '768', 10);
 const SIZE = W + 'x' + H;
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver/matrix';
 const HTML = process.env.HTML || ('file:///home/hatch/workspace/kb-app/v2/work/built-v2.html');
+// v2.13-SERVER-FIRST: the app works server-only now — connect before the
+// supervisor login (the matrix measures the full views, which need a session).
+const SRV = process.env.SRV || 'http://127.0.0.1:3323';
 const PROFILE = process.env.PROFILE || (OUT + '/profile-' + SIZE);
 const SHOTS = OUT + '/shots/' + SIZE;
 const LOG = OUT + '/console-' + SIZE + '.log';
@@ -53,6 +56,10 @@ async function loginAs(user, pw, level) {
 
 async function run() {
   await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; return 'ok'; })()`);
+  // v2.13-SERVER-FIRST: connect to the server before the login.
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  await sleep(500);
+  check('matrix: connected to the server before login', await ev(`(function(){ return store.online ? 'online' : 'offline'; })()`) === 'online', SRV);
   await sleep(400);
   const sup = await loginAs('supervisor', '1234', 'sup');
   check('matrix: supervisor login for full views', sup.level === 'sup', JSON.stringify(sup));
