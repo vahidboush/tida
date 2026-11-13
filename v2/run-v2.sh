@@ -45,7 +45,11 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
 print('server state written')
 PY
-  (cd "$SRV_DIR" && exec ./kb-server -port 3323 > server.log 2>&1 &)
+  # v2.15: Windows auto-login test KDC (idempotent) + the test server with
+  # the Kerberos keytab. Harmless for the other drivers: the negotiate
+  # endpoint just exists; nothing else changes behaviour.
+  bash "$U/staging/krb5-test/ensure-kdc.sh" || echo "WARNING: test KDC setup failed (v215 needs it)"
+  (cd "$SRV_DIR" && exec ./kb-server -port 3323 -kerberos-keytab "$U/staging/krb5-test/kb.keytab" -kerberos-realm KB.TEST > server.log 2>&1 &)
   for i in $(seq 1 20); do
     sleep 0.5
     curl -s --max-time 2 http://127.0.0.1:3323/api/health >/dev/null 2>&1 && break
@@ -111,15 +115,31 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ] || [ "$WHAT" = org ] || [ "$WHAT" = sca
 fi
 
 if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
-  run_driver unified check-unified.js "$DRIVER/profile-v2"
-  run_driver regression check-regression.js "$DRIVER/profile-regression"
+  # v2.13-SERVER-FIRST: every driver now logs in against the server and its
+  # saves land on the server, so each driver gets a fresh server — the old
+  # shared server (unified/regression/v2/v244/v25 ran offline in v2.12 and
+  # never touched it) would corrupt the next driver's pilot baseline.
+  # Same precedent as the fresh server before visual-v25 below.
+  kill_server
+  setup_server
+  run_driver unified check-unified.js "$DRIVER/profile-v2" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  kill_server
+  setup_server
+  run_driver regression check-regression.js "$DRIVER/profile-regression" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  kill_server
+  setup_server
   run_driver v2 check-v2.js "$DRIVER/profile-v2tests" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  kill_server
+  setup_server
   run_driver v244 check-v244.js "$DRIVER/profile-v244" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
   # v2.5: AI driver needs the mock Ollama on 11434 (mock started/stopped
   # here so the other drivers never see it; PID file, not pkill).
   MOCK_PID="$U/staging/mock-ollama.pid"
   (python3 "$WORK/mock_ollama.py" --port 11434 > "$DRIVER/mock-ollama.log" 2>&1 & echo $! > "$MOCK_PID")
   for i in $(seq 1 20); do sleep 0.5; curl -s --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1 && break; done
+  # v2.13-SERVER-FIRST: fresh server before v25 too (v2/v244 saved to the server now).
+  kill_server
+  setup_server
   run_driver v25 check-v25.js "$DRIVER/profile-v25" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
   # Fresh server before visual-v25: check-v25 leaves AI enabled and
   # dismisses the only alert, which would corrupt visual-v25's "AI off"
@@ -141,6 +161,42 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v27 check-v27.js "$DRIVER/profile-v27" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.9: ابلاغ با زبان طبیعی + org.chart/org.coverage + مسیریابی تریاژ.
+  # Fresh server: the v27 driver leaves ablagh tickets behind. (Binary
+  # already built; mock Ollama restarted here.)
+  kill_server
+  setup_server
+  MOCK_PID="$U/staging/mock-ollama.pid"
+  (python3 "$WORK/mock_ollama.py" --port 11434 > "$DRIVER/mock-ollama.log" 2>&1 & echo $! > "$MOCK_PID")
+  for i in $(seq 1 20); do sleep 0.5; curl -s --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1 && break; done
+  TIMEOUT=1500 run_driver v29 check-v29.js "$DRIVER/profile-v29" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.10: ورودی صوتی + RAG کتاب و تیکت‌ها. Fresh server: the v29 driver
+  # leaves ablagh tickets behind; mock Ollama stays up (killed after v210).
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v210 check-v210.js "$DRIVER/profile-v210" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.11: فرم ابلاغ + ادغام کد ملی + نوع استخدام + ظاهر + میزکار + آمار پرسنل.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v211 check-v211.js "$DRIVER/profile-v211" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.12: roster-sync warnings (local-only add/remove/edit) + «فقط محلی» badge + precise login message.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v212 check-v212.js "$DRIVER/profile-v212" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.13: server-only (no offline mode) + AD roster pick + seeded test operator.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v213 check-v213.js "$DRIVER/profile-v213" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.14: scope picker — separate window with search + region grouping.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v214 check-v214.js "$DRIVER/profile-v214" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.15: Windows auto-login (Kerberos/SPNEGO) + manual box kept.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v215 check-v215.js "$DRIVER/profile-v215" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  [ -f "$MOCK_PID" ] && kill "$(cat "$MOCK_PID")" 2>/dev/null || true
+  rm -f "$MOCK_PID"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # S1 creates uid=new.employee in the test slapd; a previous run leaves it
@@ -155,12 +211,20 @@ if [ "$WHAT" = all ] || [ "$WHAT" = scale ]; then
   run_driver scale check-scale.js "$DRIVER/profile-scale"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = matrix ]; then
+  # v2.13-SERVER-FIRST: the matrix logs in now — give it a pristine server
+  # (the org scenarios mutated the roster/state before it).
+  kill_server
+  setup_server
   bash "$DRIVER/run-matrix.sh"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = visual ]; then
   echo "===== visual QA ====="
+  # v2.13-SERVER-FIRST: visual-qa logs in now and its mizito-board check
+  # counts pilot tasks — a fresh server keeps the pilot baseline pristine.
+  kill_server
+  setup_server
   rm -rf "$DRIVER/profile-visual"
-  W=1914 H=1020 PROFILE="$DRIVER/profile-visual" HTML="$HTML" OUT="$DRIVER/visual" \
+  W=1914 H=1020 PROFILE="$DRIVER/profile-visual" HTML="$HTML" OUT="$DRIVER/visual" SRV=http://127.0.0.1:3323 \
     timeout 300 "$ELECTRON" "$DRIVER/visual-qa.js" --no-sandbox > "$DRIVER/run-visual.log" 2>&1
   echo "   electron exit=$?"
   tail -8 "$DRIVER/run-visual.log"

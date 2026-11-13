@@ -67,7 +67,7 @@ def main():
     """ساخت built-v2.html از قالب + دیتای پایلوت و node --check روی هر ۳ بلاک اسکریپت. / Builds built-v2.html from the template + pilot data and node --checks all 3 script blocks."""
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.7 • شبکه‌ای' in tpl  # v2.7-ABLIGH
+    assert 'v2.15 • شبکه‌ای' in tpl  # v2.15
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
