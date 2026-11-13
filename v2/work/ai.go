@@ -21,6 +21,38 @@ package main
 // سرور Go مستقیم به Ollama روی localhost:11434 وصل می‌شود (بدون Bridge).
 // مدل پیش‌فرض qwen3.5:4b؛ آدرس و مدل در تنظیمات قابل‌تغییرند.
 //
+// v2.9 — ابزار ابلاغ + چارت/پوشش سازمان + رفع شکاف تریاژ (§۲۲):
+//   - ابزار نوشتنی «ablagh.create»: جمله زبان طبیعی ابلاغ را می‌گیرد
+//     (نام کامل شخص، شماره و تاریخ ابلاغ، نقش تازه، واحد) و با همان
+//     الگوی نوشتنی‌ها (پیش‌نمایش + confirmId) موتور ابلاغ v2.7 را
+//     صدا می‌زند؛ کد ملی هرگز به مدل نمی‌رسد — سرور شخص را از روی
+//     نام پیدا می‌کند. فقط سرپرست (view.full).
+//   - دو ابزار خواندنی «org.chart» و «org.coverage» از دیتابیس زنده.
+//   - تریاژ: assigneeHint به راهبر همان محل حل می‌شود (پوشش roster)،
+//     اسنپ‌شات فشرده زنده در پرامپت می‌آید و توضیح دسته‌ها در
+//     ticket.create از aiCategoryNames() زنده ساخته می‌شود.
+//   - انسان در حلقه می‌ماند: شروع و پایان هر گردش‌کار با انسان —
+//     پیش‌نمایش و تأیید/رد + توضیحات؛ هیچ اجرای خودکار بدون تأیید.
+//
+// v2.10 — فاز ۲ ورودی صوتی + فاز ۳ RAG (مورد ۴ هوشمندسازی، §۲۷):
+//   - ورودی صوتی: POST /api/ai/voice-intake (multipart audio) -> رونویسی
+//     با faster-whisper از راه دستور قابل‌تنظیم (ai_settings.whisperCmd،
+//     پیش‌فرض خالی = پیکربندی‌نشده) -> همان مسیر دستیار فرمان با
+//     پیش‌نمایش و تأیید؛ هیچ اجرای خودکار بدون تأیید. اسکریپت واقعی
+//     whisper_transcribe.py (کنار سرور در زیپ تحویلی) و موک قطعی
+//     work/mock_whisper.py (فقط تست).
+//   - RAG: تکه‌های کتاب (work/book-chunks.json — ساخته build_v2.py از
+//     book-data.json، embed در باینری) + تیکت‌های زنده؛ embedding با
+//     مدل bge-m3 از راه /api/embeddings؛ اگر Ollama در دسترس نباشد،
+//     بازیابی قطعی کلیدواژه‌ای جایگزین می‌شود (بدون خطا). دستیار
+//     فرمان پیش از هر فراخوانی چت، top-k را به پرامپت اضافه می‌کند و
+//     منابع (فصل/چک‌لیست/شماره تیکت) را در جواب برمی‌گرداند؛ ابزارها
+//     بدون تغییر می‌مانند. اندپوینت POST /api/ai/index ایندکس را
+//     از نو می‌سازد (فقط سرپرست).
+//   - پذیرش با مدل واقعی (تریاژ ≥۸۰٪ روی ۲۰ تیکت قدیمی، پیش‌نویس
+//     ≥۸۰٪) به بعد از رسیدن لپ‌تاپ (اولاما + مدل واقعی) موکول شد؛
+//     ساخت و تست این نسخه فقط با موک انجام شده است.
+//
 // اصول ثابت (نقض‌ناپذیر):
 //   - انسان در حلقه: هیچ تغییری بدون تأیید صریح اجرا نمی‌شود. ابزارهای
 //     خواندنی مستقیم اجرا می‌شوند؛ ابزارهای نوشتنی اول پیش‌نمایش
@@ -59,12 +91,14 @@ type aiSettings struct {
 	OllamaURL  string `json:"ollamaUrl"`
 	Model      string `json:"model"`
 	TimeoutSec int    `json:"timeoutSec"`
+	EmbedModel string `json:"embedModel"`
+	WhisperCmd string `json:"whisperCmd"`
 }
 
 // تنظیمات پیش‌فرض AI: خاموش، localhost:11434، مدل qwen3.5:4b، تایم‌اوت ۱۲۰ ثانیه.
 // Default AI settings: off, localhost:11434, model qwen3.5:4b, 120s timeout.
 func aiDefaultSettings() aiSettings {
-	return aiSettings{Enabled: false, OllamaURL: "http://localhost:11434", Model: "qwen3.5:4b", TimeoutSec: 120}
+	return aiSettings{Enabled: false, OllamaURL: "http://localhost:11434", Model: "qwen3.5:4b", TimeoutSec: 120, EmbedModel: "bge-m3", WhisperCmd: ""}
 }
 
 const aiSettingsKey = "ai_settings"
@@ -93,6 +127,12 @@ func (s *server) loadAISettings() aiSettings {
 	}
 	if saved.TimeoutSec >= 5 && saved.TimeoutSec <= 300 {
 		cfg.TimeoutSec = saved.TimeoutSec
+	}
+	if strings.TrimSpace(saved.EmbedModel) != "" {
+		cfg.EmbedModel = strings.TrimSpace(saved.EmbedModel)
+	}
+	if saved.WhisperCmd != "" {
+		cfg.WhisperCmd = strings.TrimSpace(saved.WhisperCmd)
 	}
 	cfg.Enabled = saved.Enabled
 	return cfg
@@ -177,9 +217,9 @@ func aiSanitizeJSON(raw json.RawMessage) json.RawMessage {
 // ---------------------------------------------------------------- Ollama client
 
 type ollamaMsg struct {
-	Role      string             `json:"role"`
-	Content   string             `json:"content"`
-	ToolCalls []ollamaToolCall   `json:"tool_calls,omitempty"`
+	Role      string           `json:"role"`
+	Content   string           `json:"content"`
+	ToolCalls []ollamaToolCall `json:"tool_calls,omitempty"`
 }
 
 type ollamaToolCall struct {
@@ -218,7 +258,9 @@ func aiToolDef(name, desc string, props map[string]any, required []string) ollam
 
 // ویژگی رشته‌ای برای اسکیمای ابزار.
 // A string property for a tool schema.
-func strProp(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
+func strProp(desc string) map[string]any {
+	return map[string]any{"type": "string", "description": desc}
+}
 
 // aiOllamaChat calls POST {url}/api/chat with stream:false. tools may be
 // nil; formatJSON requests a JSON object reply. The caller sets the
@@ -271,6 +313,49 @@ func aiOllamaTags(ctx context.Context, cfg aiSettings) (int, error) {
 	}
 	defer resp.Body.Close()
 	return resp.StatusCode, nil
+}
+
+// aiOllamaEmbed calls POST {url}/api/embeddings for one text and returns
+// the vector. The model is cfg.EmbedModel (default bge-m3). Any error
+// (unreachable, bad status, bad body) is returned so the caller can fall
+// back to deterministic keyword retrieval.
+// SEAM-AUTO (rag-embed): embeddings come from Ollama /api/embeddings — a
+// future local vector store or a different embedding service replaces this
+// function; callers keep the keyword-overlap fallback when no vector exists.
+// درز خودکارسازی (امبدینگ RAG): وکتورها از Ollama می‌آیند — جایگزین آینده یک
+// وکتوراستور داخلی یا سرویس امبدینگ دیگر است؛ fallback کلیدواژه‌ای می‌ماند.
+func aiOllamaEmbed(ctx context.Context, cfg aiSettings, text string) ([]float64, error) {
+	model := strings.TrimSpace(cfg.EmbedModel)
+	if model == "" {
+		model = "bge-m3"
+	}
+	raw, err := json.Marshal(map[string]any{"model": model, "prompt": text})
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(cfg.OllamaURL, "/")+"/api/embeddings", bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("ollama unreachable: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("ollama status %d", resp.StatusCode)
+	}
+	var out struct {
+		Embedding []float64 `json:"embedding"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, fmt.Errorf("ollama bad response: %w", err)
+	}
+	if len(out.Embedding) == 0 {
+		return nil, fmt.Errorf("ollama empty embedding")
+	}
+	return out.Embedding, nil
 }
 
 // aiToolArgs decodes tool arguments, accepting both an object and a
@@ -450,7 +535,9 @@ func (s *server) aiApplyRecord(view roleView, coll, id string, m map[string]any)
 	if !s.recordWriteAllowed(rec, view, idx) {
 		return fmt.Errorf("forbidden")
 	}
-	s.applyRecordToState(rec, idx)
+	if !s.applyRecordToState(rec, idx) {
+		return fmt.Errorf("duplicate-national-id")
+	}
 	s.state.Version++
 	if s.recVer == nil {
 		s.recVer = map[string]int{}
@@ -534,7 +621,7 @@ func (s *server) handleAISettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		cfg := s.loadAISettings()
-		writeJSON(w, http.StatusOK, map[string]any{"enabled": cfg.Enabled, "ollamaUrl": cfg.OllamaURL, "model": cfg.Model, "timeoutSec": cfg.TimeoutSec})
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": cfg.Enabled, "ollamaUrl": cfg.OllamaURL, "model": cfg.Model, "timeoutSec": cfg.TimeoutSec, "embedModel": cfg.EmbedModel, "whisperCmd": cfg.WhisperCmd})
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -547,6 +634,8 @@ func (s *server) handleAISettings(w http.ResponseWriter, r *http.Request) {
 		OllamaURL  string `json:"ollamaUrl"`
 		Model      string `json:"model"`
 		TimeoutSec int    `json:"timeoutSec"`
+		EmbedModel string `json:"embedModel"`
+		WhisperCmd string `json:"whisperCmd"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad json"})
@@ -576,13 +665,26 @@ func (s *server) handleAISettings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad timeoutSec"})
 		return
 	}
-	cfg := aiSettings{Enabled: req.Enabled, OllamaURL: strings.TrimSpace(req.OllamaURL), Model: model, TimeoutSec: timeout}
+	embedModel := strings.TrimSpace(req.EmbedModel)
+	if embedModel == "" {
+		embedModel = "bge-m3"
+	}
+	if len(embedModel) > 100 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad embedModel"})
+		return
+	}
+	whisperCmd := strings.TrimSpace(req.WhisperCmd)
+	if len(whisperCmd) > 500 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad whisperCmd"})
+		return
+	}
+	cfg := aiSettings{Enabled: req.Enabled, OllamaURL: strings.TrimSpace(req.OllamaURL), Model: model, TimeoutSec: timeout, EmbedModel: embedModel, WhisperCmd: whisperCmd}
 	if err := s.saveAISettings(cfg); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "save failed"})
 		return
 	}
-	s.audit("sup", "ai.settings", fmt.Sprintf("enabled=%v model=%s url=%s", cfg.Enabled, cfg.Model, cfg.OllamaURL))
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "enabled": cfg.Enabled, "ollamaUrl": cfg.OllamaURL, "model": cfg.Model, "timeoutSec": cfg.TimeoutSec})
+	s.audit("sup", "ai.settings", fmt.Sprintf("enabled=%v model=%s url=%s embed=%s whisper=%v", cfg.Enabled, cfg.Model, cfg.OllamaURL, cfg.EmbedModel, cfg.WhisperCmd != ""))
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "enabled": cfg.Enabled, "ollamaUrl": cfg.OllamaURL, "model": cfg.Model, "timeoutSec": cfg.TimeoutSec, "embedModel": cfg.EmbedModel, "whisperCmd": cfg.WhisperCmd})
 }
 
 // هندلر سلامت AI (آیا Ollama در دسترس است).
@@ -666,6 +768,9 @@ func (s *server) handleAITriage(w http.ResponseWriter, r *http.Request) {
 	title, desc := aiStr(t, "title"), aiStr(t, "desc")
 	code := aiStr(t, "code")
 	catNames := s.aiCategoryNames()
+	triageUnit := s.aiTriageUnit(aiStr(t, "requesterId"))
+	triageUnits := s.aiOrgUnitsLocked()
+	triageAssets := len(s.state.Deliveries) + len(s.state.NetEquip)
 	s.mu.RUnlock()
 
 	names := make([]string, 0, len(catNames))
@@ -676,8 +781,11 @@ func (s *server) handleAITriage(w http.ResponseWriter, r *http.Request) {
 	sys := "تو دستیار پشتیبانی شهرداری اراک هستی. تیکت را دسته‌بندی و تریاژ کن و فقط یک شی JSON بده."
 	user := "عنوان: " + aiSanitizeText(title) + "\nشرح: " + aiSanitizeText(desc) +
 		"\nدسته‌های موجود: " + strings.Join(names, "، ") +
+		"\nواحد گزارش‌دهنده: " + firstNonEmpty(triageUnit, "—") +
+		"\nواحدها: " + strings.Join(triageUnits, "، ") +
+		"\nتجهیزات ثبت‌شده: " + strconv.Itoa(triageAssets) + " رکورد" +
 		"\nاولویت‌ها: low, medium, high, urgent" +
-		"\nخروجی JSON: {\"category\": \"نام دسته\", \"priority\": \"...\", \"assigneeHint\": \"نام راهبر پیشنهادی یا خالی\", \"summary\": \"خلاصه یک‌خطی\", \"confidence\": 0.0 تا 1.0}"
+		"\nخروجی JSON: {\"category\": \"نام دسته\", \"priority\": \"...\", \"assigneeHint\": \"نام راهبر واحد گزارش‌دهنده یا خالی\", \"summary\": \"خلاصه یک‌خطی\", \"confidence\": 0.0 تا 1.0}"
 	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(cfg.TimeoutSec)*time.Second)
 	defer cancel()
 	resp, err := aiOllamaChat(ctx, cfg, []ollamaMsg{{Role: "system", Content: sys}, {Role: "user", Content: user}}, nil, true)
@@ -721,6 +829,11 @@ func (s *server) handleAITriage(w http.ResponseWriter, r *http.Request) {
 	if len(sug.Summary) > 300 {
 		sug.Summary = sug.Summary[:300]
 	}
+	// v2.9 (§۲۲الف): assigneeHint را به راهبر همان محل حل می‌کنیم
+	// (پوشش roster)؛ اگر راهبر پیشنهادی مدل آن واحد را پوشش ندهد،
+	// راهبر همان واحد جایگزین می‌شود. سرور تصمیم نهایی را می‌گیرد، نه مدل.
+	assigneeName, assigneeID := s.aiResolveTriageAssignee(sug.AssigneeHint, triageUnit)
+	sug.AssigneeHint = assigneeName
 	catID := ""
 	for id, n := range catNames {
 		if n == sug.Category {
@@ -731,7 +844,7 @@ func (s *server) handleAITriage(w http.ResponseWriter, r *http.Request) {
 	s.audit(actor, "ai.triage", fmt.Sprintf("ticket %s -> %s/%s conf %.2f", code, sug.Category, sug.Priority, sug.Confidence))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ticketId": req.TicketID, "category": sug.Category, "categoryId": catID,
-		"priority": sug.Priority, "assigneeHint": sug.AssigneeHint,
+		"priority": sug.Priority, "assigneeHint": sug.AssigneeHint, "assigneeId": assigneeID,
 		"summary": sug.Summary, "confidence": sug.Confidence,
 	})
 }
@@ -821,28 +934,34 @@ func (s *server) handleAIDraft(w http.ResponseWriter, r *http.Request) {
 
 // ---------------------------------------------------------------- command: tool calling
 //
-// ۱۰ ابزار مجاز (allow-list سختگیرانه). خواندنی‌ها مستقیم اجرا می‌شوند؛
+// ۱۳ ابزار مجاز (allow-list سختگیرانه). خواندنی‌ها مستقیم اجرا می‌شوند؛
 // نوشتنی‌ها فقط پیش‌نمایش + confirmId می‌گیرند و در
 // POST /api/ai/command/confirm بعد از تأیید صریح کاربر اجرا می‌شوند.
 
 var aiReadTools = map[string]bool{
 	"ticket.search": true, "asset.search": true,
 	"ticket.weekly_report": true, "server.status": true,
+	"org.chart": true, "org.coverage": true, /*v2.9-AI-ABLIGH*/
 }
 
 var aiWriteTools = map[string]bool{
 	"ticket.create": true, "ticket.assign": true, "ticket.set_status": true,
 	"task.create": true, "ticket.add_note": true, "ticket.resolve": true,
+	"ablagh.create": true, /*v2.9-AI-ABLIGH*/
 }
 
-// فهرست ۱۰ ابزار فرمان دستیار (ticket.create و...).
-// The 10 command-assistant tools (ticket.create, ...).
-func aiCommandTools() []ollamaToolDef {
+// فهرست ۱۳ ابزار فرمان دستیار (ticket.create و...).
+// The 13 command-assistant tools (ticket.create, ...).
+// v2.9: متد است تا توضیح دسته‌ها را زنده بسازد (نه هاردکد، §۲۲ج).
+func (s *server) aiCommandTools() []ollamaToolDef {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	catDesc := "شناسه دسته: " + s.aiCategoryDesc()
 	return []ollamaToolDef{
 		aiToolDef("ticket.create", "ثبت تیکت تازه", map[string]any{
 			"title":      strProp("عنوان تیکت (الزامی)"),
 			"desc":       strProp("شرح مشکل"),
-			"categoryId": strProp("شناسه دسته: tc-hw سخت‌افزار، tc-sw نرم‌افزار، tc-net شبکه، tc-sys سامانه‌های شهرداری، tc-acc دسترسی، tc-sec امنیت"),
+			"categoryId": strProp(catDesc),
 			"priority":   strProp("اولویت: low, medium, high, urgent"),
 		}, []string{"title"}),
 		aiToolDef("ticket.assign", "ارجاع تیکت به یک راهبر", map[string]any{
@@ -878,6 +997,24 @@ func aiCommandTools() []ollamaToolDef {
 			"ticketRef": strProp("کد تیکت یا شناسه آن (الزامی)"),
 			"solution":  strProp("راه‌حل نهایی (الزامی)"),
 		}, []string{"ticketRef", "solution"}),
+		aiToolDef("org.chart", "چارت سازمان: واحدها، محل‌ها و نقش‌های سازمانی با تعداد نفرات (خواندنی)", map[string]any{
+			"query": strProp("عبارت فیلتر روی نام واحد/محل/نقش یا نام شخص (اختیاری؛ خالی = همه)"),
+		}, []string{}),
+		aiToolDef("org.coverage", "پوشش راهبر و کارشناس: راهبر هر واحد و کارشناس مسئول هر سامانه (خواندنی)", map[string]any{
+			"unit":      strProp("نام واحد/محل (اختیاری؛ خالی = همه واحدها)"),
+			"accessKey": strProp("کلید دسترسی مثل a05 یا a10 (اختیاری؛ خالی = همه سامانه‌ها)"),
+		}, []string{}),
+		aiToolDef("ablagh.create", "ثبت ابلاغ تازه و ساخت تیکت‌های خودکار برای کارشناس‌های مسئول (فقط سرپرست؛ نوشتنی — پیش‌نمایش و تأیید لازم است)", map[string]any{
+			"person":   strProp("نام کامل شخص (نام + نام خانوادگی، الزامی) — کد ملی را نده؛ سرور از روی نام پیدا می‌کند"),
+			"number":   strProp("شماره ابلاغ (الزامی)"),
+			"date":     strProp("تاریخ ابلاغ به جلالی YYYY/MM/DD (الزامی)"),
+			"newPost":  strProp("نقش سازمانی تازه — نام یا شناسه نقش (الزامی)"),
+			"unit":     strProp("واحد/محل تازه (الزامی)"),
+			"office":   strProp("محل/ساختمان تازه (اختیاری)"),
+			"ou":       strProp("OU تازه (اختیاری)"),
+			"action":   strProp("اقدام: update (به‌روزرسانی دسترسی‌ها) یا block (مسدود کردن همه دسترسی‌ها)؛ پیش‌فرض update"),
+			"accesses": strProp("کلیدهای دسترسی a01 تا a17 با کاما جدا (اختیاری؛ خالی = بدون تغییر دسترسی)"),
+		}, []string{"person", "number", "date", "newPost", "unit"}),
 	}
 }
 
@@ -942,6 +1079,8 @@ func aiPendingTakeFor(id, token string) (aiPendingCmd, string) {
 
 // هندلر اجرای فرمان زبان طبیعی (خواندنی مستقیم، نوشتنی با پیش‌نمایش + تأیید).
 // Handler: run a natural-language command (reads run directly, writes need preview + confirm).
+// هندلر فرمان با زبان طبیعی (دستیار فرمان).
+// Handler: natural-language command (command assistant).
 func (s *server) handleAICommand(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"error": "method not allowed"})
@@ -969,29 +1108,53 @@ func (s *server) handleAICommand(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad text"})
 		return
 	}
-	sys := "تو دستیار فرمان فارسی سامانه پشتیبانی شهرداری اراک هستی. کاربر یک جمله فارسی می‌گوید؛ اگر یک اقدام مشخص است، دقیقاً یک ابزار را صدا بزن. اگر جمله مبهم است، ابزار صدا نزن و یک سؤال کوتاه بپرس. شناسه یا کد تیکت را حدس نزن؛ اگر کد را نمی‌دانی، بپرس. فقط ابزارهای داده‌شده مجازند."
-	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(cfg.TimeoutSec)*time.Second)
-	defer cancel()
-	resp, err := aiOllamaChat(ctx, cfg, []ollamaMsg{{Role: "system", Content: sys}, {Role: "user", Content: aiSanitizeText(text)}}, aiCommandTools(), false)
-	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "ollama unreachable"})
-		return
-	}
 	view := s.requestView(req.Token, s.clientIP(r))
+	body, status := s.aiCommandExecute(r.Context(), cfg, view, actor, req.Token, text)
+	writeJSON(w, status, body)
+}
+
+// aiCommandExecute runs one command-assistant turn: RAG retrieval first
+// (book + visible tickets as context, with sources), then one Ollama chat
+// call with the 13 tools. Read tools execute at once; write tools return
+// a preview + one-shot confirmId; plain text becomes an answer (with the
+// RAG sources attached). Shared by /api/ai/command (typed text) and
+// /api/ai/voice-intake (transcribed speech) — one path, one behaviour.
+// v2.10.
+func (s *server) aiCommandExecute(ctx context.Context, cfg aiSettings, view roleView, actor, token, text string) (map[string]any, int) {
+	ragCtx, sources := s.ragContext(ctx, cfg, view, text)
+	sys := "تو دستیار فرمان فارسی سامانه پشتیبانی شهرداری اراک هستی. کاربر یک جمله فارسی می‌گوید؛ اگر یک اقدام مشخص است، دقیقاً یک ابزار را صدا بزن. اگر جمله مبهم است، ابزار صدا نزن و یک سؤال کوتاه بپرس. شناسه یا کد تیکت را حدس نزن؛ اگر کد را نمی‌دانی، بپرس. فقط ابزارهای داده‌شده مجازند." + s.aiCommandLiveHints() + ragCtx
+	cctx, cancel := context.WithTimeout(ctx, time.Duration(cfg.TimeoutSec)*time.Second)
+	defer cancel()
+	resp, err := aiOllamaChat(cctx, cfg, []ollamaMsg{{Role: "system", Content: sys}, {Role: "user", Content: aiSanitizeText(text)}}, s.aiCommandTools(), false)
+	if err != nil {
+		return map[string]any{"error": "ollama unreachable"}, http.StatusServiceUnavailable
+	}
+	withSources := func(out map[string]any) map[string]any {
+		if len(sources) > 0 {
+			out["sources"] = sources
+		}
+		return out
+	}
 	if len(resp.Message.ToolCalls) > 0 {
 		call := resp.Message.ToolCalls[0]
 		name := call.Function.Name
 		args, err := aiToolArgs(call.Function.Arguments)
 		if err != nil || (!aiReadTools[name] && !aiWriteTools[name]) {
-			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "bad tool call"})
-			return
+			return map[string]any{"error": "bad tool call"}, http.StatusBadGateway
 		}
 		s.mu.RLock()
 		preview, verr := s.aiValidateToolCall(view, name, args)
+		storeArgs := args
+		if verr == nil && name == "ablagh.create" {
+			if ra, _, rerr := s.aiResolveAblaghArgs(view, args); rerr == nil {
+				storeArgs = ra
+			} else {
+				verr = rerr
+			}
+		}
 		s.mu.RUnlock()
 		if verr != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": verr.Error()})
-			return
+			return map[string]any{"error": verr.Error()}, http.StatusBadRequest
 		}
 		sanitizedQ := aiSanitizeText(text)
 		if len(sanitizedQ) > 120 {
@@ -1003,15 +1166,12 @@ func (s *server) handleAICommand(w http.ResponseWriter, r *http.Request) {
 			result, rerr := s.aiExecRead(view, name, args)
 			s.mu.RUnlock()
 			if rerr != nil {
-				writeJSON(w, http.StatusBadRequest, map[string]any{"error": rerr.Error()})
-				return
+				return map[string]any{"error": rerr.Error()}, http.StatusBadRequest
 			}
-			writeJSON(w, http.StatusOK, map[string]any{"kind": "result", "tool": name, "result": result})
-			return
+			return withSources(map[string]any{"kind": "result", "tool": name, "result": result}), http.StatusOK
 		}
-		id := aiPendingStore(aiPendingCmd{Tool: name, Args: args, Token: req.Token, Actor: actor, Preview: preview})
-		writeJSON(w, http.StatusOK, map[string]any{"kind": "confirm", "tool": name, "preview": preview, "confirmId": id})
-		return
+		id := aiPendingStore(aiPendingCmd{Tool: name, Args: storeArgs, Token: token, Actor: actor, Preview: preview})
+		return withSources(map[string]any{"kind": "confirm", "tool": name, "preview": preview, "confirmId": id}), http.StatusOK
 	}
 	content := strings.TrimSpace(resp.Message.Content)
 	sanitizedQ := aiSanitizeText(text)
@@ -1020,14 +1180,12 @@ func (s *server) handleAICommand(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(actor, "ai.command", fmt.Sprintf("q: %s -> text reply", sanitizedQ))
 	if content == "" {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"error": "bad model reply"})
-		return
+		return map[string]any{"error": "bad model reply"}, http.StatusBadGateway
 	}
 	if strings.HasSuffix(content, "؟") || strings.HasSuffix(content, "?") || strings.Contains(content, "کدام") {
-		writeJSON(w, http.StatusOK, map[string]any{"kind": "question", "question": aiSanitizeText(content)})
-		return
+		return withSources(map[string]any{"kind": "question", "question": aiSanitizeText(content)}), http.StatusOK
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"kind": "answer", "answer": aiSanitizeText(content)})
+	return withSources(map[string]any{"kind": "answer", "answer": aiSanitizeText(content)}), http.StatusOK
 }
 
 // هندلر تأیید فرمان در انتظار (یک‌بارمصرف، ۱۰ دقیقه).
@@ -1070,6 +1228,16 @@ func (s *server) handleAICommandConfirm(w http.ResponseWriter, r *http.Request) 
 		s.mu.Unlock()
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": verr.Error()})
 		return
+	}
+	// v2.9: اگر بین پیش‌نمایش و تأیید چیزی عوض شده باشد (دسترسی‌ها،
+	// کارشناس مسئول)، پیش‌نمایش تازه با پیش‌نمایش تأییدشده فرق می‌کند
+	// و تأیید رد می‌شود — کاربر باید فرمان را دوباره بگوید.
+	if cmd.Tool == "ablagh.create" {
+		if _, np, nerr := s.aiResolveAblaghArgs(view, cmd.Args); nerr != nil || np != cmd.Preview {
+			s.mu.Unlock()
+			writeJSON(w, http.StatusConflict, map[string]any{"error": "preview changed — please re-run the command"})
+			return
+		}
 	}
 	result, err := s.aiExecWrite(view, actor, cmd.Tool, cmd.Args)
 	s.mu.Unlock()
@@ -1179,6 +1347,30 @@ func (s *server) aiValidateToolCall(view roleView, name string, args map[string]
 			return "", fmt.Errorf("bad status")
 		}
 		return fmt.Sprintf("تغییر وضعیت تیکت %s به «%s»", aiStr(t, "code"), aiStatusFA[st]), nil
+	case "org.chart":
+		if len(aiArgStr(args, "query")) > 200 {
+			return "", fmt.Errorf("bad query")
+		}
+		return "", nil
+	case "org.coverage":
+		if len(aiArgStr(args, "unit")) > 200 {
+			return "", fmt.Errorf("bad unit")
+		}
+		if k := aiArgStr(args, "accessKey"); k != "" && !ablaghValidKey(k) {
+			return "", fmt.Errorf("bad accessKey")
+		}
+		return "", nil
+	case "ablagh.create":
+		// فقط سرپرست ابلاغ ثبت می‌کند (فرم دستی هم همین‌طور است).
+		// Only the supervisor files an ابلاغ (same as the manual form).
+		if !view.full {
+			return "", fmt.Errorf("forbidden")
+		}
+		_, preview, err := s.aiResolveAblaghArgs(view, args)
+		if err != nil {
+			return "", err
+		}
+		return preview, nil
 	case "ticket.search":
 		if len(aiArgStr(args, "query")) < 1 || len(aiArgStr(args, "query")) > 200 {
 			return "", fmt.Errorf("bad query")
@@ -1371,6 +1563,39 @@ func (s *server) aiExecWrite(view roleView, actor, name string, args map[string]
 			return nil, err
 		}
 		return map[string]any{"ticketId": id, "code": t["code"], "title": title}, nil
+	case "ablagh.create":
+		// موتور ابلاغ v2.7 را صدا می‌زند (همان workflow فرم دستی)؛
+		// کد ملی و مشخصات شخص از رکورد سرور می‌آیند، نه از مدل.
+		ra, _, err := s.aiResolveAblaghArgs(view, args)
+		if err != nil {
+			return nil, err
+		}
+		req := ablaghCreateRequest{
+			Number: aiArgStr(ra, "number"), Date: aiArgStr(ra, "date"),
+			NationalID: aiArgStr(ra, "nationalId"),
+			FirstName:  aiArgStr(ra, "firstName"), LastName: aiArgStr(ra, "lastName"),
+			NewPost: aiArgStr(ra, "newPost"), NewPostName: aiArgStr(ra, "newPostName"),
+			Unit: aiArgStr(ra, "unit"), Office: aiArgStr(ra, "office"), OU: aiArgStr(ra, "ou"),
+			Action: aiArgStr(ra, "action"),
+		}
+		if acc, ok := ra["accesses"]; ok {
+			if list, ok := acc.([]string); ok {
+				req.Accesses = list
+			}
+		}
+		res, err := s.ablaghCreateLocked(req, true)
+		if err != nil {
+			return nil, err
+		}
+		ids := []string{}
+		codes := []string{}
+		for _, tk := range res.Tickets {
+			ids = append(ids, aiStr(tk, "id"))
+			codes = append(codes, aiStr(tk, "code"))
+		}
+		return map[string]any{"ablaghId": aiStr(res.Ablagh, "id"), "number": aiStr(res.Ablagh, "number"),
+			"ticketIds": ids, "ticketCodes": codes, "personId": res.PersonID,
+			"createdUser": res.CreatedUser, "reassigned": res.Reassigned}, nil
 	case "ticket.assign":
 		t := s.aiTicketByRef(aiArgStr(args, "ticketRef"))
 		if t == nil {
@@ -1540,6 +1765,10 @@ func (s *server) aiExecRead(view roleView, name string, args map[string]any) (ma
 			}
 		}
 		return map[string]any{"assets": out, "count": len(out)}, nil
+	case "org.chart":
+		return s.aiOrgChart(aiArgStr(args, "query")), nil
+	case "org.coverage":
+		return s.aiOrgCoverage(aiArgStr(args, "unit"), aiArgStr(args, "accessKey")), nil
 	case "ticket.weekly_report":
 		now := time.Now()
 		weekAgo := now.Add(-7 * 24 * time.Hour)
@@ -1587,6 +1816,510 @@ func (s *server) aiExecRead(view roleView, name string, args map[string]any) (ma
 		return map[string]any{"servers": out, "count": len(out)}, nil
 	}
 	return nil, fmt.Errorf("unknown tool")
+}
+
+// ---------------------------------------------------------------- v2.9: ابلاغ با زبان طبیعی + چارت/پوشش سازمان
+// v2.9: natural-language ابلاغ + org chart/coverage (all live, no hardcode).
+// Callers hold s.mu unless noted.
+
+var aiRoleFA = map[string]string{
+	"role-op": "راهبر", "role-net": "کارشناس شبکه و سخت‌افزار",
+	"role-sw": "کارشناس نرم‌افزار", "role-guest": "مهمان",
+	"role-sup": "سرپرست", "role-admin": "مدیر",
+}
+
+// aiRoleName turns a roster role id into its Persian display name.
+func aiRoleName(id string) string {
+	if n, ok := aiRoleFA[id]; ok {
+		return n
+	}
+	return id
+}
+
+// aiFaDigitsToEn converts Persian/Arabic-Indic digits to ASCII digits.
+// ارقام فارسی/عربی را به انگلیسی برمی‌گرداند (برای تاریخ ابلاغ).
+func aiFaDigitsToEn(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r >= '۰' && r <= '۹':
+			b.WriteRune('0' + (r - '۰'))
+		case r >= '٠' && r <= '٩':
+			b.WriteRune('0' + (r - '٠'))
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// aiAccessTitle resolves an access key to its live title (state
+// AccessTypes first, engine catalog fallback — titles come from the
+// live catalog, so the v2.8 a10 rename is picked up automatically).
+func (s *server) aiAccessTitle(key string) string {
+	for _, raw := range s.state.AccessTypes {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) != nil {
+			continue
+		}
+		k := aiStr(m, "key")
+		if k == "" {
+			k = aiStr(m, "id")
+		}
+		if k == key {
+			if t := aiStr(m, "title"); t != "" {
+				return t
+			}
+			if n := aiStr(m, "name"); n != "" {
+				return n
+			}
+		}
+	}
+	return ablaghAccessTitle(key)
+}
+
+// aiCategoryDesc builds the live "id=name" list for the ticket.create
+// tool description (v2.9 §22c — no hardcoded category ids).
+func (s *server) aiCategoryDesc() string {
+	names := s.aiCategoryNames()
+	ids := make([]string, 0, len(names))
+	for id := range names {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	parts := make([]string, 0, len(ids))
+	for _, id := range ids {
+		parts = append(parts, id+"="+names[id])
+	}
+	return strings.Join(parts, "، ")
+}
+
+// aiCommandLiveHints builds the live suffix of the command system prompt:
+// category names, access keys+titles, and the ابلاغ/org usage rules.
+// Takes RLock itself (called without a lock from handleAICommand).
+func (s *server) aiCommandLiveHints() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var b strings.Builder
+	b.WriteString("\nدسته‌های تیکت: " + s.aiCategoryDesc() + ".")
+	b.WriteString("\nدسترسی‌ها (کلید=عنوان): ")
+	keys := make([]string, 0, len(ablaghAccessCatalog))
+	for _, c := range ablaghAccessCatalog {
+		keys = append(keys, c.Key+"="+s.aiAccessTitle(c.Key))
+	}
+	b.WriteString(strings.Join(keys, "، ") + ".")
+	b.WriteString("\nابلاغ: برای «ابلاغ فلان شخص به فلان واحد/نقش» ابزار ablagh.create را با نام کامل شخص، شماره و تاریخ ابلاغ، نقش سازمانی تازه و واحد صدا بزن؛ کد ملی را حدس نزن و نپرس — سرور شخص را از روی نام پیدا می‌کند؛ اگر نام شخص مبهم بود یا پیدا نشد، ابزار صدا نزن و بپرس؛ اگر دسترسی‌ها گفته نشد، accesses را خالی بگذار (بدون تغییر دسترسی). برای دانستن چارت سازمان org.chart و برای راهبر/کارشناس مسئول org.coverage را صدا بزن.")
+	return b.String()
+}
+
+// aiOrgUnitsLocked returns distinct user units, most people first (cap 12).
+// Units come from live user records, never a hardcoded list.
+func (s *server) aiOrgUnitsLocked() []string {
+	counts := map[string]int{}
+	for _, raw := range s.state.Users {
+		var u map[string]any
+		if json.Unmarshal(raw, &u) == nil {
+			if n := strings.TrimSpace(aiStr(u, "unit")); n != "" {
+				counts[n]++
+			}
+		}
+	}
+	names := make([]string, 0, len(counts))
+	for n := range counts {
+		names = append(names, n)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		if counts[names[i]] != counts[names[j]] {
+			return counts[names[i]] > counts[names[j]]
+		}
+		return names[i] < names[j]
+	})
+	if len(names) > 12 {
+		names = names[:12]
+	}
+	return names
+}
+
+// aiTriageUnit returns the reporting user's unit for a ticket.
+func (s *server) aiTriageUnit(requesterID string) string {
+	if requesterID == "" {
+		return ""
+	}
+	for _, raw := range s.state.Users {
+		var u map[string]any
+		if json.Unmarshal(raw, &u) == nil && aiStr(u, "id") == requesterID {
+			return strings.TrimSpace(aiStr(u, "unit"))
+		}
+	}
+	return ""
+}
+
+// aiRosterName resolves a roster id to a display name ("" when unknown).
+func (s *server) aiRosterName(id string) string {
+	for _, e := range s.admin.Roster {
+		if e.ID == id {
+			return e.Name
+		}
+	}
+	return ""
+}
+
+// aiResolveTriageAssignee resolves the model's assigneeHint to the راهبر
+// of the ticket's unit (v2.9 §22a). Takes RLock itself.
+func (s *server) aiResolveTriageAssignee(hint, unit string) (string, string) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	hint = strings.TrimSpace(hint)
+	if hint != "" {
+		for _, e := range s.admin.Roster {
+			if e.RoleID == "role-op" && e.Name == hint {
+				if len(e.Scopes) == 0 || unit == "" || scopeContains(e.Scopes, unit) {
+					return e.Name, e.ID
+				}
+				break
+			}
+		}
+	}
+	if rr := s.ablaghRRPick(unit); rr != nil {
+		return rr.Name, rr.ID
+	}
+	return hint, ""
+}
+
+// aiOrgChart builds the live org chart: units, offices and posts with
+// headcounts, plus people matching the query (names only — never
+// national IDs or phones, which must not reach the model).
+func (s *server) aiOrgChart(query string) map[string]any {
+	q := strings.TrimSpace(query)
+	unitC, offC, postC := map[string]int{}, map[string]int{}, map[string]int{}
+	people := []map[string]any{}
+	for _, raw := range s.state.Users {
+		var u map[string]any
+		if json.Unmarshal(raw, &u) != nil {
+			continue
+		}
+		if n := strings.TrimSpace(aiStr(u, "unit")); n != "" {
+			unitC[n]++
+		}
+		if n := strings.TrimSpace(aiStr(u, "office")); n != "" {
+			offC[n]++
+		}
+		if n := strings.TrimSpace(aiStr(u, "post")); n != "" {
+			postC[n]++
+		}
+		if q != "" && len(people) < 10 {
+			full := strings.Join(strings.Fields(strings.TrimSpace(aiStr(u, "firstName")+" "+aiStr(u, "lastName"))), " ")
+			if full == "" {
+				full = strings.TrimSpace(aiStr(u, "name"))
+			}
+			if strings.Contains(full, q) || strings.Contains(aiStr(u, "unit"), q) || strings.Contains(aiStr(u, "post"), q) {
+				people = append(people, map[string]any{"name": full, "unit": aiStr(u, "unit"), "office": aiStr(u, "office"), "post": aiStr(u, "post")})
+			}
+		}
+	}
+	// Posts defined in the posts collection (no users yet) count as 0.
+	for _, raw := range s.state.Posts {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) == nil {
+			if n := strings.TrimSpace(aiStr(m, "name")); n != "" {
+				if _, ok := postC[n]; !ok {
+					postC[n] = 0
+				}
+			}
+		}
+	}
+	mk := func(c map[string]int, capN int) []map[string]any {
+		names := make([]string, 0, len(c))
+		for n := range c {
+			names = append(names, n)
+		}
+		sort.Slice(names, func(i, j int) bool {
+			if c[names[i]] != c[names[j]] {
+				return c[names[i]] > c[names[j]]
+			}
+			return names[i] < names[j]
+		})
+		if len(names) > capN {
+			names = names[:capN]
+		}
+		out := []map[string]any{}
+		for _, n := range names {
+			out = append(out, map[string]any{"name": n, "count": c[n]})
+		}
+		return out
+	}
+	return map[string]any{"units": mk(unitC, 50), "offices": mk(offC, 50), "posts": mk(postC, 50), "people": people}
+}
+
+// aiOrgCoverage answers who covers a unit and who owns each system
+// (v2.9): راهبران with their scopes, experts with their live
+// responsibilities. Never returns hashes, salts or tokens.
+func (s *server) aiOrgCoverage(unit, accessKey string) map[string]any {
+	unit = strings.TrimSpace(unit)
+	accessKey = strings.TrimSpace(accessKey)
+	rahebaran := []map[string]any{}
+	experts := []map[string]any{}
+	for _, e := range s.admin.Roster {
+		switch e.RoleID {
+		case "role-op":
+			if unit != "" && len(e.Scopes) > 0 && !scopeContains(e.Scopes, unit) {
+				continue
+			}
+			scopes := e.Scopes
+			if scopes == nil {
+				scopes = []string{}
+			}
+			rahebaran = append(rahebaran, map[string]any{"id": e.ID, "name": e.Name, "role": aiRoleName(e.RoleID), "scopes": scopes})
+		case "role-sw", "role-net":
+			if accessKey != "" {
+				found := false
+				for _, k := range e.Responsibilities {
+					if k == accessKey {
+						found = true
+						break
+					}
+				}
+				if !found {
+					continue
+				}
+			}
+			resp := []map[string]any{}
+			for _, k := range e.Responsibilities {
+				resp = append(resp, map[string]any{"key": k, "title": s.aiAccessTitle(k)})
+			}
+			experts = append(experts, map[string]any{"id": e.ID, "name": e.Name, "role": aiRoleName(e.RoleID), "responsibilities": resp})
+		}
+	}
+	return map[string]any{"unit": unit, "accessKey": accessKey, "rahebaran": rahebaran, "experts": experts}
+}
+
+// aiFindPersonByName resolves a full name to a user record (exact
+// full-name match first, then a unique last-name match). National IDs
+// never leave the server: the model only ever sends names.
+func (s *server) aiFindPersonByName(name string) (map[string]any, error) {
+	name = strings.Join(strings.Fields(name), " ")
+	if name == "" {
+		return nil, fmt.Errorf("person required")
+	}
+	var lastMatches []map[string]any
+	for _, raw := range s.state.Users {
+		var u map[string]any
+		if json.Unmarshal(raw, &u) != nil {
+			continue
+		}
+		full := strings.Join(strings.Fields(strings.TrimSpace(aiStr(u, "firstName")+" "+aiStr(u, "lastName"))), " ")
+		if full == "" {
+			full = strings.Join(strings.Fields(aiStr(u, "name")), " ")
+		}
+		if full == name {
+			return u, nil
+		}
+		if aiStr(u, "lastName") != "" && aiStr(u, "lastName") == name {
+			lastMatches = append(lastMatches, u)
+		}
+	}
+	if len(lastMatches) == 1 {
+		return lastMatches[0], nil
+	}
+	if len(lastMatches) > 1 {
+		return nil, fmt.Errorf("ambiguous person")
+	}
+	return nil, fmt.Errorf("person not found")
+}
+
+// aiResolvePost resolves a post name or id to (id, display name) from
+// the live posts collection, falling back to user records.
+func (s *server) aiResolvePost(nameOrID string) (string, string) {
+	nameOrID = strings.TrimSpace(nameOrID)
+	for _, raw := range s.state.Posts {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) == nil {
+			if aiStr(m, "id") == nameOrID {
+				return aiStr(m, "id"), firstNonEmpty(aiStr(m, "name"), nameOrID)
+			}
+			if aiStr(m, "name") == nameOrID {
+				return aiStr(m, "id"), aiStr(m, "name")
+			}
+		}
+	}
+	for _, raw := range s.state.Users {
+		var u map[string]any
+		if json.Unmarshal(raw, &u) == nil && aiStr(u, "post") == nameOrID {
+			return nameOrID, nameOrID
+		}
+	}
+	return nameOrID, nameOrID
+}
+
+// aiArgStringList reads a string-list argument (comma/space-separated
+// string or JSON array) as a []string.
+func aiArgStringList(args map[string]any, key string) []string {
+	switch v := args[key].(type) {
+	case string:
+		parts := strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == '،' || r == ' ' })
+		out := []string{}
+		for _, p := range parts {
+			if p = strings.TrimSpace(p); p != "" {
+				out = append(out, p)
+			}
+		}
+		return out
+	case []any:
+		out := []string{}
+		for _, it := range v {
+			if s, ok := it.(string); ok && strings.TrimSpace(s) != "" {
+				out = append(out, strings.TrimSpace(s))
+			}
+		}
+		return out
+	case []string:
+		// v2.9: normalized ablagh args carry accesses as []string — the
+		// resolver must be idempotent on its own output (else confirm
+		// re-resolves to curChecked and the preview guard 409s).
+		out := make([]string, 0, len(v))
+		for _, s := range v {
+			if s = strings.TrimSpace(s); s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
+// aiResolveAblaghArgs validates an ablagh.create call against live state
+// and returns the normalized args (person resolved server-side, defaults
+// filled) plus the Persian preview the user confirms. It writes nothing.
+// The resolver is idempotent: normalized args resolve to themselves.
+func (s *server) aiResolveAblaghArgs(view roleView, args map[string]any) (map[string]any, string, error) {
+	if !view.full {
+		return nil, "", fmt.Errorf("forbidden")
+	}
+	person, err := s.aiFindPersonByName(aiArgStr(args, "person"))
+	if err != nil {
+		return nil, "", err
+	}
+	number := strings.TrimSpace(aiArgStr(args, "number"))
+	if number == "" || len(number) > 100 {
+		return nil, "", fmt.Errorf("bad number")
+	}
+	dateRaw := strings.TrimSpace(aiArgStr(args, "date"))
+	if !aiJalaliDateRe.MatchString(aiFaDigitsToEn(dateRaw)) {
+		return nil, "", fmt.Errorf("bad date (YYYY/MM/DD)")
+	}
+	postID, postName := s.aiResolvePost(aiArgStr(args, "newPost"))
+	if postID == "" {
+		return nil, "", fmt.Errorf("bad newPost")
+	}
+	unit := strings.TrimSpace(aiArgStr(args, "unit"))
+	if unit == "" {
+		unit = strings.TrimSpace(aiStr(person, "unit"))
+	}
+	if unit == "" {
+		return nil, "", fmt.Errorf("bad unit")
+	}
+	office := strings.TrimSpace(aiArgStr(args, "office"))
+	if office == "" {
+		office = strings.TrimSpace(aiStr(person, "office"))
+	}
+	ou := strings.TrimSpace(aiArgStr(args, "ou"))
+	if ou == "" {
+		ou = strings.TrimSpace(aiStr(person, "ou"))
+	}
+	action := strings.TrimSpace(aiArgStr(args, "action"))
+	if action == "" {
+		action = "update"
+	}
+	if action != "update" && action != "block" {
+		return nil, "", fmt.Errorf("bad action")
+	}
+	// Current accesses of the person (checked keys).
+	current := ablaghUserAccesses(person)
+	curChecked := []string{}
+	for _, c := range ablaghAccessCatalog {
+		if m, ok := current[c.Key]; ok {
+			if b, ok := m["checked"].(bool); ok && b {
+				curChecked = append(curChecked, c.Key)
+			}
+		}
+	}
+	accesses := aiArgStringList(args, "accesses")
+	if len(accesses) == 0 {
+		accesses = curChecked
+	}
+	desired := map[string]bool{}
+	for _, k := range accesses {
+		if !ablaghValidKey(k) {
+			return nil, "", fmt.Errorf("unknown access key: %s", k)
+		}
+		desired[k] = true
+	}
+	// Changed keys, mirroring the v2.7 engine (block => all checked).
+	changed := []string{}
+	if action == "block" {
+		changed = curChecked
+	} else {
+		for _, c := range ablaghAccessCatalog {
+			cur := false
+			if m, ok := current[c.Key]; ok {
+				if b, ok := m["checked"].(bool); ok {
+					cur = b
+				}
+			}
+			if desired[c.Key] != cur {
+				changed = append(changed, c.Key)
+			}
+		}
+	}
+	fullName := strings.Join(strings.Fields(strings.TrimSpace(aiStr(person, "firstName")+" "+aiStr(person, "lastName"))), " ")
+	if fullName == "" {
+		fullName = strings.TrimSpace(aiStr(person, "name"))
+	}
+	lines := []string{fmt.Sprintf("ابلاغ %s (%s) — %s → نقش «%s» در «%s»", number, dateRaw, fullName, postName, unit)}
+	if len(changed) == 0 {
+		lines = append(lines, "دسترسی‌ها: بدون تغییر (تیکتی ساخته نمی‌شود).")
+	} else {
+		lines = append(lines, fmt.Sprintf("دسترسی‌ها: %s تیکت ساخته می‌شود:", fmt.Sprint(len(changed))))
+		for _, key := range changed {
+			verb := "اضافه شود"
+			if action == "block" {
+				verb = "مسدود شود"
+			} else if !desired[key] {
+				verb = "کم شود"
+			}
+			assigneeID, ccIDs := s.ablaghRoute(key, unit, aiStr(person, "unit"))
+			assignee := s.aiRosterName(assigneeID)
+			if assignee == "" {
+				assignee = "مسئول مشخص نشده — صف سرپرست"
+			}
+			cc := ""
+			if len(ccIDs) > 0 {
+				// v2.9: every CC'd راهبر is named (source + destination).
+				names := []string{}
+				for _, id := range ccIDs {
+					if n := s.aiRosterName(id); n != "" {
+						names = append(names, n)
+					}
+				}
+				if len(names) > 0 {
+					cc = " (کپی: " + strings.Join(names, "، ") + ")"
+				}
+			}
+			lines = append(lines, fmt.Sprintf("• %s %s — %s → %s%s", key, s.aiAccessTitle(key), verb, assignee, cc))
+		}
+	}
+	lines = append(lines, "با تأیید، واحد/نقش شخص به‌روز و تیکت‌ها ساخته می‌شوند؛ تیک دسترسی فقط با تأیید کارشناس در تیکت عوض می‌شود.")
+	// Normalized args: everything explicit, so confirm executes exactly
+	// what was previewed. The national ID comes from the server record.
+	ra := map[string]any{
+		"person": fullName, "number": number, "date": dateRaw,
+		"nationalId": aiStr(person, "nationalId"),
+		"firstName":  aiStr(person, "firstName"), "lastName": aiStr(person, "lastName"),
+		"newPost": postID, "newPostName": postName,
+		"unit": unit, "office": office, "ou": ou, "action": action,
+		"accesses": accesses,
+	}
+	return ra, strings.Join(lines, "\n"), nil
 }
 
 // ---------------------------------------------------------------- alerts (§3.2)
@@ -1669,11 +2402,11 @@ func (s *server) aiComputeAlerts(view roleView) []aiAlert {
 		if !answered {
 			if c, err := time.Parse(time.RFC3339Nano, aiStr(t, "createdAt")); err == nil && now.Sub(c) > 24*time.Hour {
 				out = append(out, aiAlert{
-					ID: aiAlertID("unanswered", aiStr(t, "id")),
-					Kind: "unanswered",
-					Title: fmt.Sprintf("تیکت %s بیش از ۲۴ ساعت بی‌پاسخ مانده", aiStr(t, "code")),
+					ID:     aiAlertID("unanswered", aiStr(t, "id")),
+					Kind:   "unanswered",
+					Title:  fmt.Sprintf("تیکت %s بیش از ۲۴ ساعت بی‌پاسخ مانده", aiStr(t, "code")),
 					Detail: aiStr(t, "title"),
-					RefID: aiStr(t, "id"), RefURL: "#tickets",
+					RefID:  aiStr(t, "id"), RefURL: "#tickets",
 				})
 			}
 		}
@@ -1684,11 +2417,11 @@ func (s *server) aiComputeAlerts(view roleView) []aiAlert {
 				sol = sol[:120] + "…"
 			}
 			out = append(out, aiAlert{
-				ID: aiAlertID("duplicate", aiStr(t, "id")),
-				Kind: "duplicate",
-				Title: fmt.Sprintf("تیکت %s شبیه تیکت حل‌شده %s است", aiStr(t, "code"), aiStr(prev, "code")),
+				ID:     aiAlertID("duplicate", aiStr(t, "id")),
+				Kind:   "duplicate",
+				Title:  fmt.Sprintf("تیکت %s شبیه تیکت حل‌شده %s است", aiStr(t, "code"), aiStr(prev, "code")),
 				Detail: "راه‌حل قبلی: " + sol,
-				RefID: aiStr(t, "id"), RefURL: "#tickets",
+				RefID:  aiStr(t, "id"), RefURL: "#tickets",
 			})
 		}
 	}
@@ -1709,11 +2442,11 @@ func (s *server) aiComputeAlerts(view roleView) []aiAlert {
 			continue
 		}
 		out = append(out, aiAlert{
-			ID: aiAlertID("overdue-task", aiStr(task, "id")),
-			Kind: "overdue-task",
-			Title: fmt.Sprintf("وظیفه «%s» از مهلت گذشت", aiStr(task, "title")),
+			ID:     aiAlertID("overdue-task", aiStr(task, "id")),
+			Kind:   "overdue-task",
+			Title:  fmt.Sprintf("وظیفه «%s» از مهلت گذشت", aiStr(task, "title")),
 			Detail: "مهلت: " + due,
-			RefID: aiStr(task, "id"), RefURL: "#mizito",
+			RefID:  aiStr(task, "id"), RefURL: "#mizito",
 		})
 	}
 	// Warranty expiring within 30 days (field warrantyUntil / warranty).
@@ -1747,11 +2480,11 @@ func (s *server) aiComputeAlerts(view roleView) []aiAlert {
 				continue
 			}
 			out = append(out, aiAlert{
-				ID: aiAlertID("warranty", aiStr(m, "serial")+aiStr(d, "id")),
-				Kind: "warranty",
-				Title: fmt.Sprintf("گارانتی «%s» تا ۳۰ روز دیگر تمام می‌شود", aiStr(m, "item")),
+				ID:     aiAlertID("warranty", aiStr(m, "serial")+aiStr(d, "id")),
+				Kind:   "warranty",
+				Title:  fmt.Sprintf("گارانتی «%s» تا ۳۰ روز دیگر تمام می‌شود", aiStr(m, "item")),
 				Detail: "سریال: " + aiStr(m, "serial"),
-				RefID: aiStr(d, "id"), RefURL: "#delivery",
+				RefID:  aiStr(d, "id"), RefURL: "#delivery",
 			})
 		}
 	}

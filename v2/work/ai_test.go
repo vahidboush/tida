@@ -39,15 +39,25 @@ func TestMain(m *testing.M) {
 	aiTestMockCmd = cmd
 	// Wait for the mock to answer /api/tags.
 	deadline := time.Now().Add(10 * time.Second)
+	ready := false
 	for time.Now().Before(deadline) {
 		resp, err := http.Get(aiTestMockURL + "/api/tags")
 		if err == nil {
 			_ = resp.Body.Close()
 			if resp.StatusCode == 200 {
+				ready = true
 				break
 			}
 		}
 		time.Sleep(200 * time.Millisecond)
+	}
+	if !ready {
+		// Fail loudly: a stale mock holding the port (or a bind
+		// failure) must never turn into confusing 503s in the tests.
+		fmt.Fprintf(os.Stderr, "mock ollama did not answer %s in 10s (stale mock on port %d? pkill -f mock_ollama.py)\n", aiTestMockURL, aiTestMockPort)
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		os.Exit(2)
 	}
 	// NB: os.Exit bypasses defers, so kill the mock explicitly.
 	code := m.Run()

@@ -11,7 +11,9 @@
 #   POST /api/generate-> same content logic as /api/chat, wrapped in
 #                          {"response": ...}
 #   Header X-Mock-Delay-ms: sleep that many ms before answering (timeout
-#   tests). Header X-Mock-Fail: "1" -> HTTP 500 (down-simulation).
+#   Header X-Mock-Fail: "1" -> HTTP 500 (down-simulation).
+#   POST /api/embeddings -> deterministic word-hash vector (v2.10 RAG).
+#   RAG context (system mentions «زمینه بازیابی‌شده») -> plain text answer.
 #
 # /api/chat routing (last user message wins):
 #   * tools present  -> Persian command matching; a match returns one
@@ -35,7 +37,9 @@
 # Ticket refs are matched as T-1405-0001 style codes (T-\d+-\d+) or plain ids.
 """Usage: python3 mock_ollama.py [--port 11434] [--host 127.0.0.1]"""
 import argparse
+import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -109,11 +113,59 @@ def tool_call(name, args, model=None):
     }
 
 
+
+
+def embed_vector(text):
+    """Deterministic 64-dim word-hash histogram (L2-normalized).
+
+    Keyword-sensitive (chunks sharing words score higher), so retrieval
+    ranking is deterministic and meaningful in tests. sha1, not hash():
+    Python's hash() is salted per process and would change every restart.
+    """
+    vec = [0.0] * 64
+    for w in re.findall(r"\w+", text or ""):
+        d = int.from_bytes(hashlib.sha1(w.encode("utf-8")).digest()[:4], "little") % 64
+        vec[d] += 1.0
+    n = math.sqrt(sum(v * v for v in vec))
+    if n == 0:
+        return vec
+    return [v / n for v in vec]
+
 def match_command(text):
     """Return (tool_name, args) or None. Deterministic keyword rules."""
     t = (text or "").strip()
     code_m = CODE_RE.search(t)
     code = code_m.group(0) if code_m else ""
+    if "ابلاغ" in t:
+        # v2.9: «ابلاغ <نام> به <واحد> با نقش <نقش>» -> ablagh.create.
+        person = ""
+        m = re.search(r"ابلاغ\s+(.+?)\s+به\s+", t)
+        if m:
+            person = m.group(1).strip(" :،-")
+        unit = ""
+        m = re.search(r"\sبه\s+(.+?)(?:\s+با\s+نقش\s+|$)", t)
+        if m:
+            unit = m.group(1).strip(" :،-")
+        post = ""
+        m = re.search(r"نقش\s+(.+)$", t)
+        if m:
+            post = m.group(1).strip(" :،-")
+        if not person:
+            return None
+        return ("ablagh.create", {
+            "person": person, "number": "۱۴۰۵-۹۹۹", "date": "۱۴۰۵/۰۸/۲۱",
+            "newPost": post or "کارشناس فناوری اطلاعات",
+            "unit": unit or "منطقه ۱",
+            "accesses": "a01,a03,a04,a05,a10"})
+    if "چارت" in t:
+        q = t.replace("چارت", "").replace("سازمان", "").strip(" :،-")
+        return ("org.chart", {"query": q})
+    if "پوشش" in t:
+        unit = ""
+        m = re.search(r"پوشش\s+(.+)$", t)
+        if m:
+            unit = m.group(1).strip(" :،-")
+        return ("org.coverage", {"unit": unit})
     if any(k in t for k in ("ثبت تیکت", "تیکت تازه", "تیکت جدید", "تیکت بساز")):
         title = t
         for k in ("ثبت تیکت", "تیکت تازه", "تیکت جدید", "تیکت بساز"):
@@ -190,16 +242,27 @@ def chat_response(body):
         m = match_command(user)
         if m:
             return tool_call(m[0], m[1], model)
+        if "زمینه بازیابی‌شده" in syst:
+            # v2.10 RAG: a knowledge question with retrieved context —
+            # answer from the context (the Go server attaches the sources).
+            return {"message": {"role": "assistant",
+                                "content": "بر اساس کتاب «راهبر سیستم» و تیکت‌های ثبت‌شده، پاسخ در منابع پیوست آمده است."},
+                    "done": True, "model": model}
         return {"message": {"role": "assistant",
                             "content": "کدام تیکت را می‌گویی؟ کد تیکت (مثل T-1405-0001) را هم بگو."},
                 "done": True, "model": model}
     if body.get("format") == "json":
         if "دسته‌بندی" in syst or "تریاژ" in syst:
             text = user
+            hint = ""
+            for nm in ("وحید اصفهانی", "سارا محمدی", "علی رضایی"):
+                if nm.split()[0] in text:
+                    hint = nm
+                    break
             return {"message": {"role": "assistant", "content": json.dumps({
                 "category": triage_category(text),
                 "priority": triage_priority(text),
-                "assigneeHint": "",
+                "assigneeHint": hint,
                 "summary": text[:80],
                 "confidence": 0.9}, ensure_ascii=False)},
                 "done": True, "model": model}
@@ -274,6 +337,10 @@ class Handler(BaseHTTPRequestHandler):
                             "parameter_size": "8B",
                             "quantization_level": "Q4_K_M"},
                 "capabilities": ["completion", "tools"]})
+        if self.path == "/api/embeddings":
+            # v2.10 RAG: deterministic word-hash vector.
+            return self._send(200, {"embedding": embed_vector(
+                body.get("prompt") or ""), "model": body.get("model") or MODEL})
         if self.path == "/api/chat":
             return self._send(200, chat_response(body))
         if self.path == "/api/generate":
