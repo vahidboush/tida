@@ -14,7 +14,7 @@ for SIZE in $SIZES; do
   W="${SIZE%x*}"; H="${SIZE#*x}"
   echo "== size $SIZE =="
   rm -rf "$MATRIX/profile-$SIZE"
-  W="$W" H="$H" PROFILE="$MATRIX/profile-$SIZE" HTML="$HTML" OUT="$MATRIX" \
+  W="$W" H="$H" PROFILE="$MATRIX/profile-$SIZE" HTML="$HTML" OUT="$MATRIX" SRV=http://127.0.0.1:3323 \
     timeout 170 "$ELECTRON" "$DRIVER/check-matrix.js" --no-sandbox \
     > "$MATRIX/run-$SIZE.stdout.log" 2>&1
   echo "   electron exit=$?"

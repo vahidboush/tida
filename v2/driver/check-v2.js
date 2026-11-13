@@ -48,10 +48,35 @@ async function waitFor(fn, timeoutMs, label) {
   return false;
 }
 
+// v2.13: CC6.8 auth rate limiter (10 verify/min per IP, fixed window).
+// setup_server already spends 2 auth calls (setup + verify-for-token), and
+// this driver logs in ~20 times — the V5→V10 burst alone is 4 verifies in
+// ~16s, so the 11th call in the window gets a 429 and the login fails with
+// «به علت چند بار رمز اشتباه، ۶۰ ثانیه صبر کنید» (proven by the
+// ratelimit.block audit row, 13:45:49). Space submits ≥8s apart so at most
+// 9 auth calls land in any 60s window, and retry ONCE after the 60s
+// lockout when the limiter still trips (same pattern as check-org.js).
+let lastAuthAt = 0;
+async function throttleAuth() {
+  const now = Date.now();
+  const gap = now - lastAuthAt;
+  if (gap < 8000) await sleep(8000 - gap);
+  lastAuthAt = Date.now();
+}
+async function submitLogin(user, pw) {
+  await throttleAuth();
+  return await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+}
 async function loginAs(user, pw, level) {
   await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
-  await sleep(500);
-  const dlg = await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+  // v2.13: requireAdmin awaits syncWithServer() first, so the dialog can
+  // take seconds to open — a fixed 500ms sleep races it (the submit never
+  // happens because the dialog is not open yet). Wait for it.
+  await waitFor(async () => {
+    const st = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open)}); })()`);
+    return st.open === true;
+  }, 15000, 'loginAs dialog opens for ' + user);
+  let dlg = await submitLogin(user, pw);
   // v2.4.3b: wait for the PENDING ACTION too, not just the level — the
   // level flips at unlock(), but the submit (unlockCache + init) still runs
   // after it; reading state before runPending gives stale/seed data
@@ -60,12 +85,31 @@ async function loginAs(user, pw, level) {
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
     return st.level === (level || 'op') && st.ran === true;
   }, 20000, 'loginAs ' + user);
-  return await evj(`(function(){ return JSON.stringify({dlg: '${dlg}', level: admin.level, roleId: admin.roleId||'', username: admin.username||'', err: (document.getElementById('adminErr')||{}).textContent||'', ran: !!window.__loginRan}); })()`);
+  let st = await evj(`(function(){ return JSON.stringify({dlg: '${dlg}', level: admin.level, roleId: admin.roleId||'', username: admin.username||'', err: (document.getElementById('adminErr')||{}).textContent||'', ran: !!window.__loginRan}); })()`);
+  if (st.level !== (level || 'op') && /صبر کنید/.test(st.err || '')) {
+    // Rate limiter tripped despite the throttle (unlucky window
+    // alignment) — wait out the 60s lockout, then submit once more.
+    log('loginAs ' + user + ' hit the auth rate limiter, waiting 62s and retrying');
+    await sleep(62000);
+    dlg = await submitLogin(user, pw);
+    await waitFor(async () => {
+      const s2 = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+      return s2.level === (level || 'op') && s2.ran === true;
+    }, 20000, 'loginAs ' + user + ' retry');
+    st = await evj(`(function(){ return JSON.stringify({dlg: '${dlg}', level: admin.level, roleId: admin.roleId||'', username: admin.username||'', err: (document.getElementById('adminErr')||{}).textContent||'', ran: !!window.__loginRan}); })()`);
+  }
+  return st;
 }
 async function lockOut() { await ev(`(function(){ admin.lock(); return 'ok'; })()`); await sleep(300); }
 
 // Node-side HTTP helper (main process talks to the test server directly).
-function srvCall(path, body, token) {
+async function srvCall(path, body, token) {
+  // v2.13: auth endpoints share the CC6.8 10/min/IP budget with the UI
+  // logins — throttle them through the same gate as loginAs, or the
+  // portal/AD calls land in a burst and get a 429 (V20).
+  if (path.startsWith('/api/admin/verify') || path.startsWith('/api/admin/recover') || path.startsWith('/api/portal/login') || path.startsWith('/api/admin/setup')) {
+    await throttleAuth();
+  }
   return new Promise((resolve) => {
     const u = new URL(SRV + path);
     const data = body ? JSON.stringify(body) : null;
@@ -89,6 +133,18 @@ async function run() {
     window.print = function(){};
     return 'ok'; })()`);
   await sleep(600);
+
+  // v2.13-SERVER-FIRST: the app no longer logs in offline — connect to the
+  // test server first. The boot gate only opens the login dialog when the
+  // server is up; without this, V26 would see the server-down dialog
+  // instead of the login gate. run-v2.sh gives this driver a fresh server.
+  if (!SRV) note('v2.13: SRV not set — login checks need the test server');
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return 'ok'; })()`);
+  await ev(`(async function(){ await store.init(); return 'ok'; })()`);
+  await ev(`(function(){ store.closeServerDown(); window.v2BootGate(); return 'ok'; })()`);
+  await sleep(600);
+  const online0 = await evj(`(function(){ return JSON.stringify({online: store.online, url: store.serverUrl}); })()`);
+  check('V26a connected to the test server before the boot gate', online0.online === true && online0.url === SRV, JSON.stringify(online0));
 
   // ================= Gate: login gate at boot (v2) =================
   const gate0 = await evj(`(function(){ var cw = document.querySelector('.content-wrapper'); return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), cwDisplay: cw ? getComputedStyle(cw).display : '', level: admin.level}); })()`);
@@ -281,11 +337,19 @@ async function run() {
   await ev(`(function(){
     var rq = users[0].id;
     for (var i = 1; i <= 45; i++) {
-      tickets.push(normalizeTicket({ code: 'T-V2-' + i, title: 'تیکت v2 ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-sw', priority: 'medium', requesterId: rq, status: 'open', createdAt: new Date().toISOString() }));
+      // v2.9 (V4): explicit unique ids — normalizeTicket's generated id is
+      // 'T' + ms + random(0..999); 45 tickets created in one millisecond
+      // collide with ~63% probability, and V4 checks archiving by id, so a
+      // twin with the same id made the archived ticket look still visible.
+      tickets.push(normalizeTicket({ id: 'T-V2-' + i, code: 'T-V2-' + i, title: 'تیکت v2 ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-sw', priority: 'medium', requesterId: rq, status: 'open', createdAt: new Date().toISOString() }));
     }
     showView('tickets');
     return 'ok';
   })()`);
+  await sleep(500);
+  // v2.8: tickets open in chat mode by default — switch to the table view first,
+  // or the table/pager are never rendered and pagination reads 0 rows.
+  await ev(`(function(){ var b=document.getElementById('ticketViewTableBtn'); if (b) b.click(); return 'ok'; })()`);
   await sleep(500);
   const pg = await evj(`(function(){
     var rows = document.querySelectorAll('#ticketList tbody > tr').length;
@@ -659,17 +723,35 @@ async function run() {
       var supDisabled = inp.disabled;
       inp.value = 'مدیر اجرایی';
       document.getElementById('userSaveBtn').click();
-      setTimeout(function(){
+      // v2.13: the save goes through requireAdmin, which awaits a roster
+      // sync first (seconds when a push is pending) — poll for the save
+      // instead of a fixed 900ms read.
+      var t0 = Date.now();
+      (function poll(){
         var u = users.find(function(x){ return x.id === 'U-P046'; });
-        openUserDetail('U-P046');
-        setTimeout(function(){
-          var info = (document.getElementById('udPane-info') || {}).textContent || '';
-          res(JSON.stringify({saved: u ? (u.orgTitle || '') : '', shown: info.indexOf('مدیر اجرایی') >= 0, supDisabled: supDisabled}));
-        }, 400);
-      }, 900);
+        if ((u && u.orgTitle === 'مدیر اجرایی') || Date.now() - t0 > 10000) {
+          openUserDetail('U-P046');
+          setTimeout(function(){
+            var info = (document.getElementById('udPane-info') || {}).textContent || '';
+            res(JSON.stringify({saved: u ? (u.orgTitle || '') : '', shown: info.indexOf('مدیر اجرایی') >= 0, supDisabled: supDisabled}));
+          }, 400);
+        } else setTimeout(poll, 300);
+      })();
     }, 400); });
   })()`);
   check('MZ17b supervisor writes the org title in the drawer; it is saved and shown in user detail', mz17w.saved === 'مدیر اجرایی' && mz17w.shown && mz17w.supDisabled === false, JSON.stringify(mz17w));
+  // v2.13: the save's server sync is async and the op login below pulls
+  // state from the server — if the pull lands before the save syncs, the
+  // op sees the old (empty) value. Wait until the server has the title.
+  const tok17 = await ev(`(function(){ return admin.token || ''; })()`);
+  await waitFor(async () => {
+    const rec = await srvCall('/api/records?since=0&token=' + encodeURIComponent(tok17));
+    const uRec = (rec.body.records || []).find(function (r) { return r.collection === 'users' && r.id === 'U-P046'; });
+    if (!uRec) return false;
+    let d = uRec.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return false; } }
+    return d && d.orgTitle === 'مدیر اجرایی';
+  }, 20000, 'server has the org title before the op re-login');
   const op17 = await loginAs('وحید اصفهانی', '1234', 'op');
   const mz17op = await evj(`(function(){
     editUser('U-P046');
@@ -744,9 +826,12 @@ async function run() {
       }, 400); });
     })()`);
     await sleep(3500);
+    // v2.13: scalar collections (userStatuses) carry bare-string data
+    // («مأموریت») — an unconditional JSON.parse throws and kills the
+    // driver. Parse defensively; a scalar record simply never matches.
     const mz9rec = await srvCall('/api/records?since=0&token=' + encodeURIComponent(tok));
-    const mz9p = (mz9rec.body.records || []).find(function (r) { var d = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) || {}; return r.collection === 'projects' && d.code === mz9.project; });
-    const mz9t = (mz9rec.body.records || []).find(function (r) { var d = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) || {}; return r.collection === 'tasks' && d.code === mz9.task; });
+    const mz9p = (mz9rec.body.records || []).find(function (r) { var d = {}; try { d = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) || {}; } catch (e) { d = {}; } return r.collection === 'projects' && d.code === mz9.project; });
+    const mz9t = (mz9rec.body.records || []).find(function (r) { var d = {}; try { d = (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) || {}; } catch (e) { d = {}; } return r.collection === 'tasks' && d.code === mz9.task; });
     check('MZ9 mizito record sync: UI-created project + task reach the server', !!mz9.project && !!mz9.task && !!mz9p && !!mz9t, JSON.stringify({ project: mz9.project, task: mz9.task, p: !!mz9p, t: !!mz9t }));
 
     // V13: conflict — force a server change, then edit locally and save

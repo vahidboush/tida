@@ -10,6 +10,7 @@ const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + '/home/hatch/workspace/kb-app/v2/work/built-v2.html');
+const SRV = process.env.SRV || 'http://127.0.0.1:3323'; // v2.13-SERVER-FIRST: the app no longer logs in offline — the driver must connect first (same pattern as check-v2.js Part B).
 const PROFILE = process.env.PROFILE || (OUT + '/profile-regression');
 const LOG = OUT + '/regression-console.log';
 const JSON_OUT = OUT + '/regression-results.json';
@@ -25,6 +26,15 @@ const check = (name, ok, extra) => {
   if (ok) passes++; else failures++;
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, timeoutMs, label) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try { if (await fn()) return true; } catch (e) {}
+    await sleep(400);
+  }
+  log('waitFor timed out: ' + label);
+  return false;
+}
 app.commandLine.appendSwitch('no-sandbox');
 app.setPath('userData', PROFILE);
 let win;
@@ -49,14 +59,30 @@ async function run() {
     return 'ok'; })()`);
   await sleep(600);
 
+  // v2.13-SERVER-FIRST: the app no longer logs in offline — connect to the
+  // test server first (same pattern as check-v2.js Part B). run-v2.sh gives
+  // this driver a fresh server, so the baseline below still sees pilot data.
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return 'ok'; })()`);
+  await ev(`(async function(){ await store.init(); return 'ok'; })()`);
+  const online0 = await evj(`(function(){ return JSON.stringify({online: store.online, url: store.serverUrl}); })()`);
+  check('R0a connected to the test server before login', online0.online === true && online0.url === SRV, JSON.stringify(online0));
+
   // R0 baseline
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: QUIZ_BANK.length, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, posts: posts.length, roles: roles.length}); })()`);
   check('R0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq', b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24, JSON.stringify(b));
 
   // R7 import gate (locked out): import button must open the login dialog, not the picker
-  const gate = await evj(`(function(){ admin.lock(); document.getElementById('importBtn').click(); return JSON.stringify({dlgOpen: !!document.getElementById('adminDlg').open, level: admin.level}); })()`);
-  await sleep(400);
-  check('R7 import behind supervisor gate: locked out -> login dialog opens', gate.dlgOpen === true && gate.level === 'none', JSON.stringify(gate));
+  // v2.13: requireAdmin awaits syncWithServer() first, so the dialog opens
+  // async — a synchronous read right after the click always sees it closed
+  // (in v2.12 the driver had not connected yet, so the sync was skipped and
+  // the dialog opened synchronously). Poll for the dialog instead.
+  await ev(`(function(){ admin.lock(); document.getElementById('importBtn').click(); return 'ok'; })()`);
+  const gateOpen = await waitFor(async () => {
+    const s = await evj(`(function(){ return JSON.stringify({dlgOpen: !!document.getElementById('adminDlg').open, level: admin.level}); })()`);
+    return s.dlgOpen === true && s.level === 'none';
+  }, 10000, 'R7 login dialog opens');
+  const gate = await evj(`(function(){ return JSON.stringify({dlgOpen: !!document.getElementById('adminDlg').open, level: admin.level}); })()`);
+  check('R7 import behind supervisor gate: locked out -> login dialog opens', gateOpen && gate.dlgOpen === true && gate.level === 'none', JSON.stringify(gate));
   await ev(`(function(){ document.getElementById('adminCancel').click(); return 'ok'; })()`);
   await sleep(300);
 

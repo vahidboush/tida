@@ -64,6 +64,19 @@ async function run() {
   await sleep(400);
 
   // 1. fresh-machine login dialog (boot gate, no cache yet)
+  // v2.13: without a server the app shows the «server down» dialog, not
+  // the login dialog — connect to the test server FIRST, then the boot gate
+  // is the login dialog. A driver-side store.init() does NOT run the boot
+  // chain (the gate is called from the page-load chain), so invoke the
+  // gate explicitly once init has completed, then wait for the dialog.
+  if (SRV) {
+    await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+    await ev(`(function(){ if (window.v2BootGate) window.v2BootGate(); return 'ok'; })()`);
+    await waitFor(async () => {
+      const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open)}); })()`);
+      return s.open === true;
+    }, 15000, 'boot gate login dialog opens');
+  }
   const gate = await evj(`(function(){
     var dlg = document.getElementById('adminDlg');
     return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: !!(dlg && dlg.open), hasUser: !!document.getElementById('adminUser'), level: admin.level});
@@ -72,10 +85,6 @@ async function run() {
   await shot('27-v244-login-fresh.png');
 
   // 2. supervisor login (against the test server when SRV is set)
-  if (SRV) {
-    await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
-    await sleep(1200);
-  }
   const sup = await loginAs('supervisor', '1234', 'sup');
   check('visual-v244: supervisor login', sup.level === 'sup', JSON.stringify(sup));
   await sleep(600);
@@ -89,8 +98,8 @@ async function run() {
     var ver = (document.querySelector('.side-ver') || {}).textContent || '';
     return JSON.stringify({title: document.title, logo: logo.trim(), foot: foot.trim(), ver: ver.trim()});
   })()`);
-  check('visual-v244: side version is v2.7', hd.ver.indexOf('v2.7') >= 0, hd.ver);
-  check('visual-v244: footer has new name + v2.7', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.7') >= 0, hd.foot.slice(0, 120));
+  check('visual-v244: side version is v2.15', hd.ver.indexOf('v2.15') >= 0, hd.ver);
+  check('visual-v244: footer has new name + v2.15', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.15') >= 0, hd.foot.slice(0, 120));
   check('visual-v244: document.title has the official name', hd.title.indexOf('سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای') >= 0, hd.title);
   await shot('28-v244-dashboard.png');
 

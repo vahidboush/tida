@@ -13,6 +13,9 @@ const PROFILE = process.env.PROFILE || (OUT + '/profile-visual');
 const SHOTS = OUT + '/1914x1020';
 const LOG = OUT + '/visual-console.log';
 const JSON_OUT = OUT + '/visual-results.json';
+// v2.13-SERVER-FIRST: the app works server-only now — connect before the
+// logins (operator login and the mizito board need a server session).
+const SRV = process.env.SRV || 'http://127.0.0.1:3323';
 fs.mkdirSync(SHOTS, { recursive: true });
 fs.mkdirSync(PROFILE, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -48,7 +51,10 @@ async function loginAs(user, pw, level) {
 }
 async function run() {
   await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; window.print = function(){ window.__printed++; }; return 'ok'; })()`);
-  // dark theme (the app's own mechanism: kb-theme-v3 + data-theme attr)
+  // v2.13-SERVER-FIRST: connect to the server before the login.
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  await sleep(500);
+  check('visual: connected to the server before login', await ev(`(function(){ return store.online ? 'online' : 'offline'; })()`) === 'online', SRV);
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   const sup = await loginAs('supervisor', '1234', 'sup');

@@ -10,6 +10,7 @@ const H = parseInt(process.env.H || '1020', 10);
 const SIZE = W + 'x' + H;
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + '/home/hatch/workspace/kb-app/v2/work/built-v2.html');
+const SRV = process.env.SRV || 'http://127.0.0.1:3323'; // v2.13-SERVER-FIRST: the app no longer logs in offline — the driver must connect first (same pattern as check-v2.js Part B).
 const PROFILE = process.env.PROFILE || (OUT + '/profile-v2');
 const LOG = OUT + '/unified-console.log';
 const JSON_OUT = OUT + '/unified-results.json';
@@ -37,12 +38,59 @@ const J = o => JSON.stringify(o);
 let probePort = 0;
 const probeServer = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); });
 
-async function loginAs(user, pw, level) {
-  await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
-  await sleep(500);
-  const dlg = await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
-  await sleep(800);
+async function waitFor(fn, timeoutMs, label) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try { if (await fn()) return true; } catch (e) {}
+    await sleep(400);
+  }
+  log('waitFor timed out: ' + label);
+  return false;
+}
+async function submitLogin(user, pw) {
+  // Clear any stale error from the previous attempt (e.g. U4's wrong-password
+  // message) — otherwise the waitFor below reads it as this attempt's
+  // fast failure and returns before the submit completes.
+  return await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; var e=document.getElementById('adminErr'); if(e) e.textContent=''; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+}
+async function readLoginState(dlg) {
   return await evj(`(function(){ return JSON.stringify({dlg: '${dlg}', level: admin.level, roleId: admin.roleId||'', username: admin.username||'', err: (document.getElementById('adminErr')||{}).textContent||'', ran: !!window.__loginRan, logLen: loginLog.length}); })()`);
+}
+async function loginAs(user, pw, level) {
+  // v2.13: the first roster push after login takes ~4s (bcrypt on the
+  // server), and store.init() syncs fire-and-forget — a fixed 800ms read
+  // sees level 'none' and reports a login that succeeds seconds later.
+  // Wait for level+ran (v2.4.3b pattern), and retry ONCE when the submit
+  // fails transiently ('noadmin' — the roster push has not landed yet, or
+  // 'serverdown'); a wrong password is never retried.
+  await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
+  // v2.13: requireAdmin awaits syncWithServer() first, so the dialog can
+  // take seconds to open — a fixed 500ms sleep races it (U4: the submit
+  // never happened because the dialog was not open yet). Wait for it.
+  await waitFor(async () => {
+    const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open)}); })()`);
+    return s.open === true;
+  }, 15000, 'loginAs dialog opens for ' + user);
+  let dlg = await submitLogin(user, pw);
+  const target = level || 'op';
+  await waitFor(async () => {
+    const st = await readLoginState(dlg);
+    if (st.level === target && st.ran === true) return true;
+    if (st.level === 'none' && st.err) return true; // failed fast — stop polling
+    return false;
+  }, 20000, 'loginAs ' + user);
+  let st = await readLoginState(dlg);
+  if (st.level !== target && /چنین نام کاربری|سرور در دسترس نیست/.test(st.err || '')) {
+    log('loginAs ' + user + ' transient failure, retrying after the roster push: ' + st.err);
+    await sleep(3000);
+    dlg = await submitLogin(user, pw);
+    await waitFor(async () => {
+      const s2 = await readLoginState(dlg);
+      return s2.level === target && s2.ran === true;
+    }, 20000, 'loginAs ' + user + ' retry');
+    st = await readLoginState(dlg);
+  }
+  return st;
 }
 async function lockOut() { await ev(`(function(){ admin.lock(); return 'ok'; })()`); await sleep(300); }
 
@@ -54,6 +102,14 @@ async function run() {
     window.print = function(){ window.__printed++; };
     return 'ok'; })()`);
   await sleep(600);
+
+  // v2.13-SERVER-FIRST: the app no longer logs in offline — connect to the
+  // test server first (same pattern as check-v2.js Part B). run-v2.sh gives
+  // this driver a fresh server, so the baseline below still sees pilot data.
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return 'ok'; })()`);
+  await ev(`(async function(){ await store.init(); return 'ok'; })()`);
+  const online0 = await evj(`(function(){ return JSON.stringify({online: store.online, url: store.serverUrl}); })()`);
+  check('U0a connected to the test server before login', online0.online === true && online0.url === SRV, JSON.stringify(online0));
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
@@ -76,7 +132,14 @@ async function run() {
   // ================= 3. login: operator + cap gate =================
   const op = await loginAs('وحید اصفهانی', '1234', 'op');
   check('U5 operator login via UI -> level op, role-op, username kept', op.level === 'op' && op.roleId === 'role-op' && op.username === 'وحید اصفهانی', JSON.stringify(op));
-  const gate = await evj(`(function(){ window.__ran2=false; requireAdmin('حذف تستی', function(){ window.__ran2=true; }, 'op', 'delete'); return JSON.stringify({ran: !!window.__ran2, dlgOpen: !!document.getElementById('adminDlg').open}); })()`);
+  // v2.13: requireAdmin awaits syncWithServer() first, so the escalation
+  // dialog opens async — poll for it instead of reading synchronously.
+  await ev(`(function(){ window.__ran2=false; requireAdmin('حذف تستی', function(){ window.__ran2=true; }, 'op', 'delete'); return 'ok'; })()`);
+  await waitFor(async () => {
+    const s = await evj(`(function(){ return JSON.stringify({dlgOpen: !!document.getElementById('adminDlg').open}); })()`);
+    return s.dlgOpen === true;
+  }, 15000, 'U6 escalation dialog opens');
+  const gate = await evj(`(function(){ return JSON.stringify({ran: !!window.__ran2, dlgOpen: !!document.getElementById('adminDlg').open}); })()`);
   check('U6 cap gate: op without delete cap gets the escalation login, action does not run', gate.ran === false && gate.dlgOpen === true, JSON.stringify(gate));
   await ev(`(function(){ document.getElementById('adminCancel').click(); return 'ok'; })()`);
   await sleep(300);
@@ -254,15 +317,25 @@ async function run() {
       document.getElementById('delivAddBtn').click();
       setTimeout(() => {
         const sel = document.getElementById('dCustodian');
+        // v2.13 (U26/G13): the first option may be a user whose nationalId
+        // is stripped for this operator's view — the save no longer blocks
+        // on that (the server resolves the NID from the custodianId), so
+        // any option works; keep the original first-option pick.
         const opt = [...sel.options].find(o => o.value);
         sel.value = opt.value; sel.dispatchEvent(new Event('change'));
         const row = document.querySelector('#delivItems .drow-dyn');
         if (row) { row.querySelector('.ditem').value = 'لپ‌تاپ'; row.querySelector('.ditem').dispatchEvent(new Event('change')); row.querySelector('.dserial').value = 'U-TEST-001'; row.querySelector('.dasset').value = '991001'; }
         document.getElementById('delivSaveBtn').click();
-        setTimeout(() => {
-          const d = deliveries.find(x => (x.items||[]).some(i => i.serial === 'U-TEST-001'));
-          res(JSON.stringify(d ? {custId: d.custodianId, name: delivFullName(d), ben: (d.items.find(i => i.serial === 'U-TEST-001')||{}).benFirst, benAuto: (d.items.find(i => i.serial === 'U-TEST-001')||{}).benAuto} : null));
-        }, 800);
+        // v2.13: the save goes through requireAdmin, which awaits a roster
+        // sync first (seconds when a push is pending) — poll for the
+        // delivery instead of a fixed 800ms read.
+        var t0 = Date.now();
+        (function poll(){
+          var d = deliveries.find(function(x){ return (x.items||[]).some(function(i){ return i.serial === 'U-TEST-001'; }); });
+          if (d || Date.now() - t0 > 10000) {
+            res(JSON.stringify(d ? {custId: d.custodianId, name: delivFullName(d), ben: (d.items.find(i => i.serial === 'U-TEST-001')||{}).benFirst, benAuto: (d.items.find(i => i.serial === 'U-TEST-001')||{}).benAuto} : null));
+          } else setTimeout(poll, 300);
+        })();
       }, 500);
     }, 400));
   })()`);

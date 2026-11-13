@@ -36,9 +36,24 @@ const ev = code => win.webContents.executeJavaScript(code);
 const evj = async code => JSON.parse(await ev(code));
 const J = o => JSON.stringify(o);
 async function shot(name) {
-  const img = await win.webContents.capturePage();
+  // v2.13: capturePage right after a login/navigation can catch the page
+  // before its first paint (a blank dark 7,765-byte shot). Wait for two
+  // animation frames + a beat, like visual-v244 does — and use the
+  // window-level capturePage (visual-v244's shots pass with it, the
+  // webContents one hands back a stale blank frame for an idle window).
+  // If the frame is still blank, retry a few times and keep the largest.
+  await ev(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+  await sleep(250);
+  let img = await win.capturePage();
+  let buf = img.toPNG();
+  for (let i = 0; i < 3 && buf.length < 30000; i++) {
+    await sleep(500);
+    const img2 = await win.capturePage();
+    const buf2 = img2.toPNG();
+    if (buf2.length > buf.length) { img = img2; buf = buf2; }
+  }
   const p = OUT + '/shots/' + name;
-  fs.writeFileSync(p, img.toPNG());
+  fs.writeFileSync(p, buf);
   const sz = fs.statSync(p).size;
   results.shots.push({ name: name, bytes: sz });
   return sz;
@@ -178,8 +193,8 @@ async function run() {
   // the page's local state is stale until aiPullNow runs).
   await refreshAgents();
   const menu = await evj(`(function(){ var b=document.querySelector('button[data-view="agents"]'); var g=document.getElementById('agentsBadge'); return JSON.stringify({ menu: !!b, label: b ? b.textContent.trim() : '', badgeDisp: (g||{style:{}}).style.display, badgeTxt: (g||{textContent:''}).textContent.trim(), ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v26-7 menu «اینونتری کلاینت‌ها» + badge visible (1 pending)', menu.menu && menu.label.indexOf('اینونتری کلاینت‌ها') >= 0 && menu.badgeDisp !== 'none' && menu.badgeTxt !== '', JSON.stringify(menu));
-  check('v26-8 footer version v2.7', menu.ver.indexOf('v2.7') >= 0, menu.ver);
+  check('v26-7 menu «موجودی سیستم‌ها» + badge visible (1 pending)', menu.menu && menu.label.indexOf('موجودی سیستم‌ها') >= 0 && menu.badgeDisp !== 'none' && menu.badgeTxt !== '', JSON.stringify(menu));
+  check('v26-8 footer version v2.15', menu.ver.indexOf('v2.15') >= 0, menu.ver);
   const rows = await readAgentsTable();
   const byPc = {};
   rows.forEach(r => { byPc[r.pc] = r; });

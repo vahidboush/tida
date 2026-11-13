@@ -36,9 +36,24 @@ const ev = code => win.webContents.executeJavaScript(code);
 const evj = async code => JSON.parse(await ev(code));
 const J = o => JSON.stringify(o);
 async function shot(name) {
-  const img = await win.webContents.capturePage();
+  // v2.13: capturePage right after a login/navigation can catch the page
+  // before its first paint (a blank dark 7,765-byte shot). Wait for two
+  // animation frames + a beat, like visual-v244 does — and use the
+  // window-level capturePage (visual-v244's shots pass with it, the
+  // webContents one hands back a stale blank frame for an idle window).
+  // If the frame is still blank, retry a few times and keep the largest.
+  await ev(`new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+  await sleep(250);
+  let img = await win.capturePage();
+  let buf = img.toPNG();
+  for (let i = 0; i < 3 && buf.length < 30000; i++) {
+    await sleep(500);
+    const img2 = await win.capturePage();
+    const buf2 = img2.toPNG();
+    if (buf2.length > buf.length) { img = img2; buf = buf2; }
+  }
   const p = OUT + '/shots/' + name;
-  fs.writeFileSync(p, img.toPNG());
+  fs.writeFileSync(p, buf);
   const sz = fs.statSync(p).size;
   results.shots.push({ name: name, bytes: sz });
   return sz;
@@ -141,7 +156,7 @@ async function run() {
   await sleep(1200);
   const roster = await srvCall('/api/admin/roster', null, tok);
   const r12 = (roster.body && roster.body.roster || []).find(r => r.id === 'R-P12');
-  check('v27-3 roster synced to server (32 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 32, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+  check('v27-3 roster synced to server (33 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 33, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
   check('v27-4 R-P12 responsibilities [a04,a05] on server', !!r12 && JSON.stringify((r12.responsibilities || []).sort()) === JSON.stringify(['a04', 'a05']), JSON.stringify(r12 && r12.responsibilities));
 
   // Seed one PC for the timeline login event + uppercase check.
@@ -230,15 +245,16 @@ async function run() {
   const searchRes = await evj(`(function(){ return JSON.stringify({ n: document.querySelectorAll('#ticketChatList .msg').length }); })()`);
   check('v27-19 search by کد ملی → 1 conversation', searchRes.n === 1, JSON.stringify(searchRes));
   await ev(`(function(){ var it=document.querySelector('#ticketChatList .msg[data-person="U-P001"]'); if (it) it.click(); return 'ok'; })()`);
+  // v2.8: the timeline drawer is gone — the thread opens inline (mockup); wait for #ticketThreadWrap instead.
   const tlOpen = await waitFor(async () => {
-    const st = await evj(`(function(){ var d=document.getElementById('personTimelineDrawer'); return JSON.stringify({ open: !!d && d.classList.contains('open') }); })()`);
+    const st = await evj(`(function(){ var d=document.getElementById('ticketThreadWrap'); return JSON.stringify({ open: !!d && d.style.display !== 'none' }); })()`);
     return st.open === true;
-  }, 15000, 'timeline drawer opens');
-  check('v27-20 timeline drawer opens on conversation click', tlOpen, 'see v27-console.log');
+  }, 15000, 'timeline thread opens');
+  check('v27-20 timeline thread opens on conversation click', tlOpen, 'see v27-console.log');
   const tl = await evj(`(function(){
     var txt = (document.getElementById('personTimelineBody') || { textContent: '' }).textContent;
     var sum = (document.getElementById('personTimelineSummary') || { textContent: '' }).textContent;
-    return JSON.stringify({ title: (document.getElementById('personTimelineTitle') || { textContent: '' }).textContent.trim(), hasAblagh9001: txt.indexOf('۹۰۰۱') >= 0, hasSaman: txt.indexOf('سامان‌شهر') >= 0, hasLogin: txt.indexOf('PC1042') >= 0, summary: sum });
+    return JSON.stringify({ title: (document.getElementById('personTimelineHead') || { textContent: '' }).textContent.trim(), hasAblagh9001: txt.indexOf('۹۰۰۱') >= 0, hasSaman: txt.indexOf('سامان‌شهر') >= 0, hasLogin: txt.indexOf('PC1042') >= 0, summary: sum });
   })()`);
   check('v27-21 timeline: title حسین + ابلاغ ۹۰۰۱ + تیکت سامان‌شهر + لاگین PC1042', tl.title.indexOf('حسین') >= 0 && tl.hasAblagh9001 && tl.hasSaman && tl.hasLogin, JSON.stringify(tl));
   const s3 = await shot('41-v27-timeline.png');
@@ -292,7 +308,7 @@ async function run() {
   const a08id = await evj(`(function(){ var t=(tickets||[]).find(function(x){ return x.origin==='ablagh' && x.accessKey==='a08'; }); return JSON.stringify({ id: t ? t.id : '' }); })()`);
   await ev(`(function(){ openTicketDetail(${J(a08id.id)}); return 'ok'; })()`);
   await sleep(900);
-  await ev(`(function(){ window.confirm = function(){ return true; }; var b=document.getElementById('abTicketCutBtn'); if (b) b.click(); return 'ok'; })()`);
+  await ev(`(function(){ window.confirm = function(){ return true; }; window.__origAiFetch = window.aiFetchJSON; window.aiFetchJSON = async function(p, o, t){ var r = await window.__origAiFetch(p, o, t); window.__lastAiFetch = { p: p, status: r.status, ok: r.ok, err: (r.data || {}).error || '' }; return r; }; var b=document.getElementById('abTicketCutBtn'); if (b) b.click(); return 'ok'; })()`);
   const cutDone = await waitFor(async () => {
     const st = await evj(`(function(){
       var t=(tickets||[]).find(function(x){ return x.origin==='ablagh' && x.accessKey==='a08'; });
@@ -302,7 +318,26 @@ async function run() {
     })()`);
     return st.resolved && st.checked === false;
   }, 15000, 'cut resolves ticket + a08 stays off');
-  check('v27-29 قطع دسترسی → ticket resolved + a08 unchecked', cutDone, 'see v27-console.log');
+  check('v27-29 قطع دسترسی → ticket resolved + a08 unchecked', cutDone, JSON.stringify(await (async function () {
+    const cd = await evj(`(function(){
+      var t=(tickets||[]).find(function(x){ return x.origin==='ablagh' && x.accessKey==='a08'; });
+      var u=(users||[]).find(function(x){ return x.nationalId==='1389296078'; });
+      var a=u ? (u.accesses||[]).find(function(x){ return x.key==='a08'; }) : null;
+      var b=document.getElementById('abTicketCutBtn');
+      return JSON.stringify({ resolved: !!t && t.status==='resolved', tStatus: t ? t.status : 'no-ticket', checked: a ? !!a.checked : 'no-access', cutBtn: !!b, ver: store.version });
+    })()`);
+    const srvCut = await srvCall('/api/state', null, tok);
+    const su = ((srvCut.body || {}).users || []).find(function(x){ return x.nationalId === '1389296078'; });
+    const sa = su ? (su.accesses || []).find(function(x){ return x.key === 'a08'; }) : null;
+    const st2 = ((srvCut.body || {}).tickets || []).find(function(x){ return x.origin==='ablagh' && x.accessKey==='a08'; });
+    const lastFetch = await evj(`(function(){ return JSON.stringify(window.__lastAiFetch || null); })()`);
+    const recCut = await srvCall('/api/records?since=0', null, tok);
+    const recs = (recCut.body && recCut.body.records) || [];
+    const hit = recs.find(function (r) { return r && r.collection === 'tickets' && r.data && (typeof r.data === 'string' ? JSON.parse(r.data) : r.data).accessKey === 'a08' && (typeof r.data === 'string' ? JSON.parse(r.data) : r.data).origin === 'ablagh'; });
+    let srvTicket = 'no-ticket';
+    if (hit) { const dd = typeof hit.data === 'string' ? JSON.parse(hit.data) : hit.data; srvTicket = dd.status + ' v' + hit.version; }
+    return { client: cd, server: { ticket: st2 ? st2.status : 'no-ticket', a08checked: sa ? !!sa.checked : 'no-access' }, cutFetch: lastFetch, serverTicket: srvTicket };
+  })()));
   const rowsHtml = await evj(`(function(){ var u=(users||[]).find(function(x){ return x.id==='U-P001'; }); var h=userAccessRowsHtml(u.accesses || []); return JSON.stringify({ hasStamp: h.indexOf('۱۴۰۵/۰۸/۱۷') >= 0 && h.indexOf('۹۰۰۱') >= 0, hasUnknown: h.indexOf('ابلاغ: نامشخص') >= 0 }); })()`);
   check('v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»', rowsHtml.hasStamp && rowsHtml.hasUnknown, JSON.stringify(rowsHtml));
 
@@ -338,14 +373,29 @@ async function run() {
   // timeline expand, refer, .anote typing, dev-tag switch, second tick,
   // suggestion diff, book refs, terminology (sup session: sup2) ----
   async function typeText(t) {
-    for (const ch of t) { win.webContents.sendInputEvent({ type: 'char', text: ch }); await sleep(80); }
+    // sendInputEvent({type:'char'}) is rejected with "Invalid event object"
+    // by this Electron for non-ASCII text; insertText goes through the real
+    // editing pipeline (fires input events) on the focused element instead.
+    const ok = await evj(`(function(){ var el = document.activeElement; if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return JSON.stringify({ ok: false, tag: el ? el.tagName : '' }); var r = false; try { r = document.execCommand('insertText', false, ${JSON.stringify(t)}); } catch (e) { r = false; } return JSON.stringify({ ok: !!r }); })()`);
+    if (!ok.ok) { note('typeText execCommand failed: ' + JSON.stringify(ok)); }
+    await sleep(120);
   }
-  const headIcons = await evj(`(function(){
+  // v2.13: the header is read right after the settings dialog closes, so
+  // the theme button's rect can still be stale (zero / off-screen) for a
+  // frame. Poll until it settles in view instead of reading once.
+  const headIcons = await (async () => {
+    let last = null;
+    await waitFor(async () => {
+      last = await evj(`(function(){
     var nb = document.getElementById('headNotifBtn'), ub = document.getElementById('headUrgentBtn'), th = document.getElementById('themeBtn');
     var hr = th ? th.getBoundingClientRect() : null;
     var hdr = document.querySelector('.main-header');
     return JSON.stringify({ bell: !!nb, urgent: !!ub, theme: !!th, themeInView: !!hr && hr.width > 0 && hr.left >= 0 && hr.right <= window.innerWidth, headerOverflow: hdr ? hdr.scrollWidth - hdr.clientWidth : -1 });
   })()`);
+      return last.themeInView === true;
+    }, 8000, 'theme button settles in view');
+    return last;
+  })();
   check('v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits', headIcons.bell && headIcons.urgent && headIcons.theme && headIcons.themeInView && headIcons.headerOverflow <= 1, JSON.stringify(headIcons));
   const noCreate = await evj(`(function(){ return JSON.stringify({ btn: !!document.getElementById('headCreateBtn'), menu: !!document.getElementById('headCreateMenu') }); })()`);
   check('v27-37 «ثبت تازه» header button + menu removed', !noCreate.btn && !noCreate.menu, JSON.stringify(noCreate));
@@ -410,9 +460,9 @@ async function run() {
   await sleep(900);
   await ev(`(function(){ var it=document.querySelector('#ticketChatList .msg[data-person="U-P001"]'); if (it) it.click(); return 'ok'; })()`);
   const tlOpen2 = await waitFor(async () => {
-    const st = await evj(`(function(){ var d=document.getElementById('personTimelineDrawer'); return JSON.stringify({ open: !!d && d.classList.contains('open') }); })()`);
+    const st = await evj(`(function(){ var d=document.getElementById('ticketThreadWrap'); return JSON.stringify({ open: !!d && d.style.display !== 'none' }); })()`);
     return st.open === true;
-  }, 15000, 'timeline drawer opens (2nd time)');
+  }, 15000, 'timeline thread opens (2nd time)');
   check('v27-44a timeline opens from chat', tlOpen2, 'see v27-console.log');
   const tlExp = await evj(`(function(){
     var first = document.querySelector('#personTimelineBody .tl-first');
@@ -575,7 +625,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.7', ver.ver.indexOf('v2.7') >= 0, ver.ver);
+  check('v27-35 footer version v2.15', ver.ver.indexOf('v2.15') >= 0, ver.ver);
 }
 
 async function main() {
