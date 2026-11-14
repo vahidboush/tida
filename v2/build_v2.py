@@ -67,7 +67,8 @@ def main():
     """ساخت built-v2.html از قالب + دیتای پایلوت و node --check روی هر ۳ بلاک اسکریپت. / Builds built-v2.html from the template + pilot data and node --checks all 3 script blocks."""
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.15 • شبکه‌ای' in tpl  # v2.15
+    assert 'v2.22 • شبکه‌ای' in tpl  # v2.22
+    assert "const APP_VERSION = '2.22';" in tpl  # v2.22 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
