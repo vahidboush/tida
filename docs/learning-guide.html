@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>داکیومنت یادگیری پروژه‌محور — اپ پایگاه دانش راهبر سیستم</title>
+<style>
+@font-face { font-family: 'B Nazanin'; src: url('file:///home/hatch/workspace/fonts/BNazanin.ttf'); }
+@font-face { font-family: 'B Nazanin'; font-weight: bold; src: url('file:///home/hatch/workspace/fonts/BNazaninBold.ttf'); }
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; @bottom-center { content: "صفحه " counter(page); font-family: 'B Nazanin'; font-size: 10pt; color: #666; } }
+@page :first { @bottom-center { content: ""; } }
+body { font-family: 'B Nazanin'; direction: rtl; font-size: 12.5pt; line-height: 1.75; color: #1a1a1a; }
+h1 { font-size: 20pt; color: #123a5c; border-bottom: 2px solid #123a5c; padding-bottom: 6px; page-break-before: always; margin-top: 0; }
+h1.nobreak { page-break-before: avoid; }
+h2 { font-size: 15pt; color: #1d5c8a; margin-top: 18px; page-break-after: avoid; }
+h3 { font-size: 13.5pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+p { margin: 6px 0; text-align: justify; }
+ul, ol { margin: 4px 0; padding-right: 22px; }
+li { margin: 3px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 10px 0; page-break-inside: auto; }
+th, td { border: 1px solid #b9c6d0; padding: 5px 7px; text-align: right; vertical-align: top; }
+th { background: #e8f0f6; color: #123a5c; }
+tr { page-break-inside: avoid; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9.5pt; direction: ltr; unicode-bidi: embed; background: #f0f0f0; padding: 0 3px; border-radius: 3px; }
+pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; direction: ltr; text-align: left; background: #f4f6f8; border: 1px solid #d5dde3; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+pre b { color: #123a5c; }
+.note { background: #fff8e1; border-right: 4px solid #e8a020; padding: 8px 12px; margin: 10px 0; }
+.warn { background: #fdecea; border-right: 4px solid #c0392b; padding: 8px 12px; margin: 10px 0; }
+.ok { background: #eaf7ea; border-right: 4px solid #2e7d32; padding: 8px 12px; margin: 10px 0; }
+.cover { text-align: center; padding-top: 90px; page-break-after: always; }
+.cover h1 { border: none; font-size: 30pt; line-height: 1.4; page-break-before: avoid; }
+.cover .sub { font-size: 16pt; color: #444; margin-top: 10px; }
+.cover .meta { margin-top: 60px; font-size: 12.5pt; color: #333; }
+.cover .meta table { width: 80%; margin: 0 auto; }
+.toc { page-break-after: always; }
+.toc h1 { page-break-before: avoid; }
+.toc li { margin: 7px 0; font-size: 13pt; }
+.small { font-size: 10.5pt; color: #555; }
+.checklist li { list-style: none; }
+.checklist li:before { content: "☐ "; }
+.kbd { background: #e8e8e8; border: 1px solid #bbb; border-radius: 3px; padding: 0 5px; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+<h1>داکیومنت یادگیری پروژه‌محور<br>اپ «پایگاه دانش راهبر سیستم»</h1>
+<div class="sub">از صفر تا صد، روی کد واقعی نسخه v2.1<br>فرانت‌اند ← اسکریپت‌های بیلد ← سرور Go</div>
+<div class="meta">
+<table>
+<tr><th>نسخه اپ</th><td>v2.1 (تحویل ۱۰ نوامبر ۲۰۲۶)</td></tr>
+<tr><th>مخاطب</th><td>وحید بوش — کارشناس شبکه و سخت‌افزار، سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</td></tr>
+<tr><th>هدف سند</th><td>یادگیری کار روی کد همین اپ، قدم‌به‌قدم، با تمرین‌های واقعی</td></tr>
+<tr><th>زیپ تحویلی v2.1</th><td><code>5994020376a4c211a3a95afe3ea92b77</code> (md5)</td></tr>
+<tr><th>تاریخ سند</th><td>۱۱ نوامبر ۲۰۲۶</td></tr>
+</table>
+</div>
+<p class="small">همه شماره خط‌ها، شمارش خط فایل‌ها و عددهای این سند در ۱۰ نوامبر ۲۰۲۶ از روی سورس واقعی خوانده شده‌اند؛ هیچ عددی حدس زده نشده است. جایی که چیزی راستی‌آزمایی نشده، صریح نوشته شده است.</p>
+</div>
+
+<div class="toc">
+<h1>فهرست</h1>
+<ol>
+<li>اپ چیست و برای کیست — معماری سه‌تیکه</li>
+<li>نقشه کد — همه فایل‌ها و جریان داده</li>
+<li>فرانت‌اند، قدم‌به‌قدم — قالب تک‌فایل <code>template-v2.html</code></li>
+<li>اسکریپت‌های بیلد پایتون — از قالب تا زیپ</li>
+<li>سرور Go، قدم‌به‌قدم — <code>main &rarr; security</code></li>
+<li>دیتا و سید — مدل داده، مهاجرت، اصل ماندگاری</li>
+<li>نقش‌ها و امنیت — ماتریس کامل و وضعیت ممیزی ۲۲ یافته</li>
+<li>تست‌ها — باتری‌ها، عددها، قانون «تست سبز»</li>
+<li>تمرین‌های قدم‌به‌قدم — از تغییر یک برچسب تا قابلیت کامل</li>
+<li>تحویل و نگهداری — بیلد، زیپ، درایو، گیت‌هاب، بکاپ</li>
+</ol>
+<p>پیوست الف — جدول اندپوینت‌های سرور &nbsp;•&nbsp; پیوست ب — کلیدهای ذخیره‌سازی &nbsp;•&nbsp; پیوست ج — شناسه‌های تحویل v2.1</p>
+<div class="note"><b>چطور از این سند استفاده کنی:</b> فصل‌ها به ترتیب مسیر یادگیری توافق‌شده‌اند: اول فرانت‌اند (فصل ۳)، بعد بیلد پایتون (فصل ۴)، آخر سرور Go (فصل ۵). فصل ۲ نقشه راه است — هر وقت گم شدی برگرد به آن. فصل ۹ را فقط با تمرین عملی بخوان: هر تمرین را روی یک کپی از کد انجام بده، تستش را بگیر، بعد برو تمرین بعد.</div>
+<div class="warn"><b>سه قانون پروژه (قبل از هر تغییر):</b> (۱) فایل نهایی ساخته‌شده (<code>built-v2.html</code>) مستقیم ویرایش نمی‌شود؛ قالب ویرایش و بازسازی می‌شود. (۲) پچ‌ها لنگرمحورند — هر جایگذاری باید دقیقاً یک بار تطابق داشته باشد، وگرنه اسکریپت با خطا می‌ایستد. (۳) تست‌ها همیشه سبز می‌مانند — بعد از هر تغییر، باتری مربوط را اجرا کن.</div>
+</div>
+
+<h1>فصل ۱ — اپ چیست و برای کیست</h1>
+
+<p><b>اپ «پایگاه دانش راهبر سیستم»</b> ابزار داخلی سازمان فناوری اطلاعات و ارتباطات شهرداری اراک است؛ جایی که راهبرهای هلپ‌دسک (۱۰ راهبر) تیکت‌های کاربران را می‌گیرند، تجهیزات را تحویل می‌دهند، سرورها و سامانه‌ها را می‌بینند، و جواب پرسش‌های تکراری را در پایگاه دانش پیدا می‌کنند. نام رسمی اپ همین است و روی سربرگ آن نوشته می‌شود.</p>
+
+<h2>۱٫۱ — سه تیکه معماری</h2>
+<p>اپ سه تیکه دارد که هر کدام جدا قابل فهم است:</p>
+<table>
+<tr><th>تیکه</th><th>چیست</th><th>فایل اصلی</th><th>کجا اجرا می‌شود</th></tr>
+<tr><td><b>فرانت‌اند</b></td><td>یک فایل HTML تکی که همه ظاهر و منطق کلاینت در آن است</td><td><code>work/template-v2.html</code> (۱۲٬۶۸۶ خط) → <code>built-v2.html</code></td><td>مرورگر، یا پوسته Electron</td></tr>
+<tr><td><b>سرور</b></td><td>سرور Go با SQLite داخلی؛ همگام‌سازی، نقش‌ها، AD، پورتال</td><td><code>work/main.go</code> و فایل‌های کنارش</td><td>یک کامپیوتر ویندوزی در LAN، پورت ۳۰۰۰</td></tr>
+<tr><td><b>پوسته دسکتاپ</b></td><td>Electron که همان HTML را در پنجره دسکتاپ نشان می‌دهد</td><td><code>electron/main.js</code> (۱۶۴ خط)</td><td>ویندوز سازمان</td></tr>
+</table>
+<p>به‌علاوه دو همراه جدا: <b>پورتال وب کارمندان</b> (<code>portal.go</code> + <code>portal.html</code>) که کارمند با کد ملی + تلفن داخلی وارد می‌شود و فقط تیکت‌های خودش را می‌بیند؛ و <b>دفترچه تلفن</b> (<code>phonebook/</code>) که مینی‌اپ جدا و فقط‌خواندنی است.</p>
+
+<h2>۱٫۲ — دو حالت: آفلاین و شبکه‌ای</h2>
+<p>اپ از اول آفلاین ساخته شد (فایل HTML را باز کن، کار می‌کند؛ دیتا در IndexedDB و localStorage مرورگر می‌ماند). در v2 حالت شبکه‌ای اضافه شد: همان HTML به سرور Go وصل می‌شود و دیتا بین همه راهبرها همگام می‌شود. حالت را آبجکت <code>store</code> نگه می‌دارد: <code>store.mode</code> برابر <code>'offline'</code> یا <code>'online'</code> است (فصل ۳، خط ۲۸۳۲).</p>
+<p>در حالت شبکه‌ای، هر ذخیره اول رکوردی می‌رود (<code>POST /api/records</code>) و اگر نشد، به POST کامل state می‌افتد (<code>POST /api/state</code>). این «افتادن به عقب» عمدی است و در فصل ۵ کامل توضیح داده شده.</p>
+
+<h2>۱٫۳ — چه چیزی در اپ هست (۱۴ نما)</h2>
+<p>منوی اپ ۱۴ نماست (مقدارهای <code>data-view</code> در قالب): خانه، تیکت‌ها، سرورها، دارایی (تحویل‌ها)، کاربران، تجهیزات شبکه، کارهای من، عیب‌یاب، پرسش‌های متداول، آموزش‌ها، آزمون، کتاب، تاریخچه، سطل بازیافت. داشبورد «نمای زنده یکپارچه» ۴ کارت عملیاتی دارد: تیکت‌های باز (با نقض SLA)، سرورهای قطع، سامانه‌های مشکل‌دار، تیکت‌های بدون مسئول — هر کارت کلیک‌خوردنی است و به همان فیلتر می‌رود.</p>
+
+<h2>۱٫۴ — مقیاس سازمان</h2>
+<p>سازمان حدود ۱٬۵۰۰ کارمند دارد (سقف طراحی ۱۰٬۰۰۰ نفر) و حدود ۶۰ کاربر فناوری (مدیر، سرپرست، راهبر، کارشناس). دیتای پایلوت v2 کوچک است (۱۰۰ کاربر، ۱۵ تیکت، ۲۰ سرور — فصل ۶) ولی تست مقیاس با ۱۰٬۰۰۰ کاربر انجام شده و سبز است (فصل ۸).</p>
+
+<h1>فصل ۲ — نقشه کد</h1>
+
+<h2>۲٫۱ — جدول فایل‌های واقعی v2</h2>
+<p>ریشه پروژه: <code>~/workspace/kb-app/v2/</code>. همه شمارش‌ها با <code>wc -l</code> از روی سورس واقعی گرفته شده‌اند.</p>
+<table>
+<tr><th>فایل</th><th>خط</th><th>نقش</th></tr>
+<tr><td><code>work/template-v2.html</code></td><td>۱۲٬۶۸۶</td><td>قالب فرانت‌اند — همه ظاهر و منطق کلاینت (تک‌فایل). <b>این فایلی است که ویرایش می‌کنی.</b></td></tr>
+<tr><td><code>work/built-v2.html</code></td><td>۱۵٬۳۶۶</td><td>خروجی بیلد — قالب + دیتای تزریق‌شده. <b>هرگز مستقیم ویرایش نمی‌شود.</b></td></tr>
+<tr><td><code>work/v2-client.js</code></td><td>۷۶۰</td><td>منطق سمت کلاینت v2 — همگام‌سازی رکوردی، IndexedDB، صفحه‌بندی، جست‌وجوی سروری، آرشیو، SSO، مدیریت AD. پیش از اسکریپت اصلی تزریق می‌شود.</td></tr>
+<tr><td><code>work/main.go</code></td><td>۲٬۱۹۷</td><td>سرور Go — نقطه ورود، روت‌ها، state، تاریخچه</td></tr>
+<tr><td><code>work/store.go</code></td><td>۶۶۰</td><td>ذخیره‌سازی SQLite + بکاپ رمزنگاری‌شده</td></tr>
+<tr><td><code>work/records.go</code></td><td>۴۸۶</td><td>همگام‌سازی رکوردی + دایرکتوری فقط‌خواندنی دفترچه تلفن</td></tr>
+<tr><td><code>work/roles.go</code></td><td>۶۷۷</td><td>فیلتر نقش سمت سرور (ماتریس نقش×نما) + merge-on-write</td></tr>
+<tr><td><code>work/portal.go</code></td><td>۵۱۷</td><td>پورتال وب کارمندان</td></tr>
+<tr><td><code>work/ad.go</code></td><td>۸۴۳</td><td>اتصال AD/LDAP (خواندن + نوشتن)</td></tr>
+<tr><td><code>work/ad_mgmt.go</code></td><td>۹۰۱</td><td>مدیریت AD — بازبینی دسترسی، SSO، لاگ حسابرسی AD</td></tr>
+<tr><td><code>work/security.go</code></td><td>۳۶۳</td><td>امنیت سرور — bcrypt، rate limit، لاگ حسابرسی زنجیره‌ای، متریک</td></tr>
+<tr><td><code>work/ops.go</code></td><td>۵۶۳</td><td>عملیات — SSO، بازبینی دسترسی، سیاست نگهداری، جست‌وجوی سروری</td></tr>
+<tr><td><code>work/portal.html</code></td><td>۱۸۸</td><td>صفحه پورتال کارمندان</td></tr>
+<tr><td><code>build_v2.py</code></td><td>۹۳</td><td>بیلد HTML از قالب + دیتای پایلوت و مرجع</td></tr>
+<tr><td><code>apply_patch_v2.py</code></td><td>۲۴۵</td><td>پچ لنگرمحور: UNIFIED-v1 ← template-v2.html</td></tr>
+<tr><td><code>package_v21.py</code></td><td>۹۳</td><td>بسته‌بندی زیپ تحویلی v2.1 (هرگز روی زیپ موجود نمی‌نویسد)</td></tr>
+<tr><td><code>apply_patch.py</code></td><td>۱٬۳۳۲</td><td>اسکریپت پچ‌های پاس چشمی v2.1 (لنگرمحور، با assert)</td></tr>
+<tr><td><code>build_test.py</code></td><td>۹۲</td><td>بیلد تستی</td></tr>
+<tr><td><code>driver/</code></td><td>—</td><td>باتری تست‌ها: <code>check-matrix.js</code>، <code>check-scale.js</code>، <code>check-regression.js</code>، <code>check-unified.js</code>، <code>check-v2.js</code>، <code>check-org.js</code>، <code>layouts-verify.js</code>، <code>scope-verify.js</code>، <code>final-interactive*.js</code>، <code>run-net-u.sh</code>، <code>run-ad.sh</code></td></tr>
+<tr><td><code>pilot-data/</code></td><td>—</td><td>۷ فایل JSON: users، roster، tickets، servers، deliveries، netequip، sup + <code>gen_pilot.py</code> (۴۵۱ خط)</td></tr>
+<tr><td><code>phonebook/</code></td><td>—</td><td>دفترچه تلفن — <code>phonebook.html</code> (۷۸۸ خط)، <code>main.js</code> (۱۶ خط)</td></tr>
+<tr><td><code>electron/</code></td><td>—</td><td>پوسته دسکتاپ — <code>main.js</code> (۱۶۴ خط)، <code>preload.js</code> (۱۳ خط)</td></tr>
+<tr><td><code>server/</code></td><td>—</td><td>فایل‌های استقرار سرور + <code>HA-README-fa.txt</code> (راهنمای بازیابی سریع)</td></tr>
+<tr><td><code>staging/</code></td><td>—</td><td>باینری‌های سرور و سرورهای تستی (لینوکس/ویندوز)</td></tr>
+</table>
+<div class="note"><b>تمایز مهم:</b> کیت <code>source-kit-v2</code> نسخه <b>v3</b> است (<code>template-v3.html</code> با ۵٬۵۴۲ خط و <code>server/main.go</code> با ۱٬۲۹۱ خط)؛ سورس زنده v2 همین پوشه <code>v2/work/</code> است. سند تحویل توسعه‌دهنده آن کیت (۲۶۶ خط) برای روال بیلد/تست/انتشار خواندنی است، ولی شماره خط‌هایش مال قالب v3 است، نه v2 — در این سند فقط شماره خط‌های قالب v2 آمده است.</div>
+
+<h2>۲٫۲ — جریان داده (یک ذخیره، از کلیک تا سرور)</h2>
+<ol>
+<li>کاربر در فرم چیزی عوض می‌کند → تابع رندر همان نما دوباره اجرا می‌شود (نما = تابع <code>view-*</code>).</li>
+<li><code>store._persistLocal()</code> دیتا را در IndexedDB (اصلی) و localStorage (پشتیبان/سید) می‌نویسد.</li>
+<li>در حالت شبکه‌ای، <code>_saveOnce</code> اول diff رکوردی می‌سازد و <code>POST /api/records</code> می‌فرستد؛ اگر سرور 403 بدهد (رکورد خارج از نقش) یا تعارض غیرقابل‌ادغام باشد، به <code>POST /api/state</code> کامل می‌افتد.</li>
+<li>سرور رکوردها را در جدول <code>records</code> دیتابیس SQLite می‌نویسد (هر رکورد نسخه خودش را دارد) و نسخه سراسری را بالا می‌برد.</li>
+<li>کلاینت‌های دیگر در pull بعدی (<code>GET /api/records?since=N</code>) فقط رکوردهای عوض‌شده را می‌گیرند.</li>
+<li>تاریخچه (change log) جدا می‌رود: <code>POST /api/history</code> — چون تاریخچه جزو مجموعه‌های رکوردی نیست (فصل ۵).</li>
+</ol>
+
+<h2>۲٫۳ — کجا چی را عوض کنی (قاعده انگشتی)</h2>
+<table>
+<tr><th>می‌خواهی…</th><th>برو سراغ…</th></tr>
+<tr><td>متن، برچسب، رنگ، چیدمان</td><td><code>template-v2.html</code> (CSS بالای فایل، HTML بدنه، JS انتها)</td></tr>
+<tr><td>منطق همگام‌سازی، صفحه‌بندی، جست‌وجوی سروری</td><td><code>v2-client.js</code> — بعد بیلد دوباره (فصل ۴)</td></tr>
+<tr><td>رفتار سرور، اندپوینت تازه، فیلتر نقش</td><td><code>work/*.go</code> — بعد <code>go build</code> و تست Go</td></tr>
+<tr><td>دیتای پایلوت (کاربر/تیکت/سرور نمایشی)</td><td><code>pilot-data/*.json</code> + <code>gen_pilot.py</code> — بعد بیلد دوباره</td></tr>
+<tr><td>متن کتاب، درس‌ها، پرسش‌ها</td><td>فایل‌های مرجع در <code>~/workspace/your_files/payegeh-danesh-app/</code> — نه داخل قالب؛ در بیلد تزریق می‌شوند</td></tr>
+</table>
+
+<h1>فصل ۳ — فرانت‌اند، قدم‌به‌قدم</h1>
+
+<p>فرانت‌اند یعنی یک فایل: <code>work/template-v2.html</code> با ۱۲٬۶۸۶ خط (شمارش ۱۰ نوامبر ۲۰۲۶؛ در اسکلت ۲۱:۳۸ همان روز ۱۲٬۶۸۵ بود — یک خط در پچ‌های آخر اضافه شد). سه بخش دارد: CSS در بالا، HTML بدنه در وسط، دو بلاک <code>&lt;script&gt;</code> در انتها. فونت اپ <b>صمیم</b> است (نه بی‌نازنین — بی‌نازنین فونت فایل‌های متنی کاربر است؛ فونت اپ را عوض نکن).</p>
+
+<h2>۳٫۱ — آناتومی فایل (شماره خط‌های واقعی)</h2>
+<table>
+<tr><th>بازه خط</th><th>چیست</th></tr>
+<tr><td>۱–۷</td><td>اسکریپت کوچک تم تاریک در <code>&lt;head&gt;</code> (خواندن <code>kb-theme-v3</code> از localStorage پیش از رندر)</td></tr>
+<tr><td>~۸–۱۸۹۰</td><td>CSS کامل اپ + HTML بدنه (هدر، سایدبار، نماها، کشوها، دیالوگ‌ها)</td></tr>
+<tr><td>۸۰۳–۸۱۳</td><td>استایل کارت‌های زنده داشبورد (<code>.live-card</code> — فونت ارثی، عدد ۲۶px، خط دوم قرمز برای نقض)</td></tr>
+<tr><td>۸۸۰</td><td>قانون گیت ورود: <code>body.v2-locked … { display: none }</code> — تا ورود، پوسته دیده نمی‌شود</td></tr>
+<tr><td>۹۲۸</td><td><code>&lt;body class="v2-locked"&gt;</code> — گیت از همان لحظه اول روی تگ body است (رفع باگ چشمک داشبورد)</td></tr>
+<tr><td>۱۲۳۴–۱۲۶۶</td><td>HTML نمای تیکت‌ها: دکمه «تیکت تازه»، سوییچ منطقه/سازمان، خلاصه وضعیت، فیلترها، صف‌ها</td></tr>
+<tr><td>۱۸۹۲–~۲۶۶۹</td><td>بلاک اسکریپت اول — <code>v2-client.js</code> تزریق‌شده (همگام‌سازی رکوردی، IndexedDB، صفحه‌بندی…)</td></tr>
+<tr><td>۲۶۷۰–۱۲٬۶۸۶</td><td>بلاک اسکریپت اصلی — منطق قدیمی اپ (store، رندر نماها، فرم‌ها، گزارش‌ها)</td></tr>
+</table>
+
+<h2>۳٫۲ — آبجکت <code>store</code> (قلب اپ، خط ۲۸۳۲)</h2>
+<p>همه دیتای اپ از راه یک آبجکت به نام <code>store</code> خوانده و نوشته می‌شود. مهم‌ترین متدهایش:</p>
+<pre>const store = {           // خط 2832
+  mode: 'offline',        // 'offline' | 'online'
+  online: false,
+  serverUrl: null,
+  version: 0,
+  _loadArr(key, base) { … }   // خواندن آرایه از localStorage، وگرنه سید پایه
+  _loadObj(key) { … }         // خواندن آبجکت
+  loadEntries()  { … }        // ورودی‌های پایگاه دانش
+  loadLessons()  { … }        // درس‌ها
+  loadDeliveries() { … }      // تحویل‌ها
+  loadUsers()    { … }        // کاربران
+  loadHistory()  { … }        // تاریخچه (سقف 300)
+  _persistLocal() { … }       // نوشتن در IndexedDB + localStorage
+  …</pre>
+<p>نکته مهم برای یادگیری: دیتای واقعی در متغیرهای سراسری <code>entries</code>، <code>lessons</code>، <code>deliveries</code>، <code>users</code>، <code>tickets</code>، <code>servers</code>، <code>netEquip</code> زندگی می‌کند؛ <code>store</code> فقط لایه بارگذاری/ذخیره است. <code>v2-client.js</code> با closure به همین متغیرها دسترسی دارد (چون <code>let</code> سراسری روی <code>window</code> دیده نمی‌شود — کامنت بالای فایل همین را می‌گوید).</p>
+
+<h2>۳٫۳ — ارقام فارسی: تابع <code>faNum</code> (خط ۲۶۸۲)</h2>
+<pre>function faNum(n) { return String(n).split('').map(c =&gt; /[0-9]/.test(c) ? FA_D[+c] : c).join(''); }</pre>
+<p>همه عددهای نمایشی باید از <code>faNum</code> بگذرند. در پاس چشمی v2.1، ۳۰ مورد نمایشی دیگر (کد ملی، تلفن داخلی، شماره اموال، نام تجهیز، محل/منطقه) به <code>faNum</code> برده شدند. استثناهای عمدی که لاتین می‌مانند: کد تیکت (<code>T-1405-0001</code>)، کد پرسش (<code>KB-HW-01</code>)، IPها، سریال‌ها، کد نوع دسترسی (<code>a01</code> تا <code>a17</code>)، و توکن کامل آدرس هاست:پورت (چون ادمین آن را کپی/پیست می‌کند).</p>
+
+<h2>۳٫۴ — داشبورد: کارت‌های زنده (خط ۵۶۴۱–۵۶۵۲)</h2>
+<p>داشبورد «نمای زنده یکپارچه» در تابع رندر خانه ساخته می‌شود. ردیف دوم فقط ۴ کارت عملیاتی دارد؛ هر کارت یک <code>&lt;button class="live-card"&gt;</code> است:</p>
+<pre>&lt;button class="live-card" data-live="tickets-open"&gt;… تیکت‌های باز …&lt;/button&gt;
+&lt;button class="live-card" data-live="servers-down"&gt;… سرورهای قطع …&lt;/button&gt;
+&lt;button class="live-card" data-live="systems-problem"&gt;… سامانه‌های مشکل‌دار …&lt;/button&gt;
+&lt;button class="live-card" data-live="tickets-unassigned"&gt;… تیکت‌های بدون مسئول …&lt;/button&gt;</pre>
+<p>دو درس از پاس چشمی: (۱) عدد کارت «تیکت‌های باز» وسط پرانتز می‌شکست، چون عدد و «n نقض SLA» در یک خط بودند — حالا عدد تنها در خط اول است و نقض SLA خط دوم با کلاس <code>.lc-s.bad</code> است. (۲) عددها با فونت پیش‌فرض دکمه مرورگر رندر می‌شدند، چون <code>&lt;button&gt;</code> فونت را ارث نمی‌برد — <code>font-family: inherit</code> به <code>.live-card</code> اضافه شد.</p>
+<p>نوار «نیازمند توجه» بالای همین بخش است و ۱۰ مورد را می‌شمارد: ۱ نقض SLA + ۸ سرور قطع + ۱ بدون مسئول. اگر روزی عددش با فهرست نخواند، اول همین سه جزء را بشمار — هر سه در متن نوار نام برده شده‌اند.</p>
+
+<h2>۳٫۵ — نمای تیکت‌ها و کشوی جزئیات</h2>
+<p>HTML نما در خط ۱۲۳۴–۱۲۶۶ است: سوییچ «نما: منطقه | سازمان» با ۷ کارت منطقه (منطقه ۱ تا ۶ + شهرداری مرکز) و ۲۲ کارت سازمان؛ خلاصه وضعیت لینک‌دار (برچسب‌های وضعیت در خط ۳۹۴۷ قالب: جدید، باز، در انتظار کاربر، حل‌شده، بسته)؛ در فایل پایلوت ۱۵ تیکت است: جدید ۱، باز ۵، در انتظار کاربر ۲، حل‌شده ۳، بسته ۴. جدول فشرده با ستون واحد/منطقه و تایمر SLA («X ساعت مانده»؛ نقض‌شده بج می‌گیرد؛ حل‌شده/بسته «—» می‌گیرند). «در حال انجام» در نما یک صف است (تیکت‌های با وضعیت باز)، نه یک وضعیت جدا.</p>
+<p>کشوی جزئیات تیکت (<code>openTicketDetail</code>) فقط وضعیت + مسئول + راه‌حل را عوض می‌کند — <b>ویرایش کامل تیکت در اپ وجود ندارد</b> و این عمدی است (وضعیت و اولویت تیکت چرخه کاری و منطق SLA دارند؛ مداد برایشان ممنوع است — فصل ۷).</p>
+<p>نکته «شهرداری مرکز ساختمان است، نه واحد»: فیلد «محل استقرار/ساختمان» (<code>b</code>) به واحد اضافه شد و نگاشت منطقه‌ای بر اساس آن است (<code>regionOfUnit</code>: ساختمان واحد، وگرنه نام واحد). در دیتای پایلوت کارت شهرداری مرکز ۰ تیکت نشان می‌دهد، چون هیچ تیکت بازی از معاونت‌ها/حراست نیست — درست است، نه باگ.</p>
+
+<h2>۳٫۶ — «من کجام» و نقطه قیف فیلترها</h2>
+<p>انتخاب محل در هدر («من کجام») همه نماها را فیلتر می‌کند. نقطه مرکزی این کار تابع <code>inScopeVals</code> است (خط ۳۴۶۳) و برای سرورها <code>inScopeServer</code> (خط ۳۴۷۲) و <code>inServerScope</code> (خط ۳۴۸۹):</p>
+<pre>function inScopeVals(vals) { … }        // خط 3463 — فیلتر واحدی عمومی
+function inScopeServer(s) {              // خط 3472
+  if (admin.roleId === 'role-sw') return true;  // دامنه سرور کارشناس نرم‌افزار فقط serverScope است
+  return inScopeVals([s.unit]);
+}
+function serverScopeIds() { … }         // خط 3482 — خواندن serverScope از رکورد roster خودم
+function inServerScope(s) { … }         // خط 3489 — سرور در serverScope هست؟</pre>
+<p>کلید localStorage «من کجام» به‌ازای هر شخص است: <code>KEY_MU + ':' + actor</code> (تعریف کلید خط ۹۶۷۰: <code>'kb-my-unit-v3'</code>). این عمدی است: فیلتر یک ورود به ورود بعدی نشت نمی‌کند. برچسب پیش‌فرض «همه تحت پوشش» است.</p>
+
+<h2>۳٫۷ — گیت ورود پیش از first paint (خط ۸۸۰، ۹۲۸، ۲۵۷۴–۲۵۸۹)</h2>
+<p>باگ «چشمک داشبورد» این بود: تگ <code>&lt;body&gt;</code> هیچ کلاسی نداشت و کلاس <code>v2-locked</code> تازه در JS اضافه می‌شد؛ فایل ۳٫۹ مگابایتی پیش از رسیدن به اسکریپت‌های ته body یک فریم پوسته را نقاشی می‌کرد و کاربر «یه لحظه کل داشبورد رو» می‌دید. اصلاح در v2.1: کلاس مستقیم روی تگ <code>&lt;body&gt;</code> نوشته شد (خط ۹۲۸) و CSS پنهان‌سازی در <code>&lt;head&gt;</code> است (خط ۸۸۰). حالا تا ورود تأیید نشده، فقط صفحه لاگین دیده می‌شود. درس عمومی: هر چیزی که «قبل از JS» باید پنهان باشد، باید در HTML/CSS اولیه باشد، نه در JS.</p>
+
+<h2>۳٫۸ — انتخاب‌گر جستجویی (<code>attachPersonPicker</code>، خط ۳۸۱۲)</h2>
+<p>هلپر سراسری <code>attachPersonPicker</code> سلکت موجود را progressive enhancement می‌کند: اینپوت جست‌وجو + فهرست نتایج، debounce ‏۱۵۰ میلی‌ثانیه، تطبیق با <code>norm()</code> روی نام/نام خانوادگی/کد ملی (جست‌وجوی کد ملی با ارقام فارسی هم کار می‌کند)، حداکثر ۸ نتیجه، فیلتر روی داده کامل درون‌حافظه‌ای (بدون نیاز به سرور — در حالت file:// هم کار می‌کند). جستجویی شدند: پرسنل، واحدها (۲۸ واحد)، سرورها/دارایی‌ها در فرم‌ها، فیلترهای بلند. کشویی ماندند: وضعیت‌ها، اولویت‌ها، نوع‌ها، دسته‌ها، نوع دسترسی (۱۷ مورد ثابت)، پست‌ها (۸ مورد)، گروه واحد (۵ مورد).</p>
+
+<h2>۳٫۹ — ذخیره‌سازی سمت کلاینت: IndexedDB اول، localStorage دوم</h2>
+<p>در v2، مخزن اصلی کلاینت IndexedDB است (<code>v2IdbSaveSoon</code> و <code>v2ApplyIdbData</code> در <code>v2-client.js</code>)؛ localStorage برای سید اولیه و چند کلید کوچک می‌ماند. نکته ظریف که در کد کامنت شده: هنگام بوت، تا وقتی restore از IndexedDB تمام نشده، <code>_persistLocal</code> نباید در localStorage بنویسد، وگرنه restore فکر می‌کند localStorage مالک کالکشن است و restore را رد می‌کند. اگر روزی دیتا بعد از ریلود برنگشت، اول همین پرچم‌ها (<code>__v2IdbOn</code> / <code>__v2IdbReady</code>) را چک کن.</p>
+
+<h2>۳٫۱۰ — تاریخچه و <code>_postHistory</code> (خط ۳۰۶۵)</h2>
+<p>باگ ماندگاری «آخرین فعالیت»: بعد از ثبت فعالیت و ریلود، باکس دوباره خالی می‌شد. علت ریشه‌ای دو تا بود: (۱) <code>history</code> جزو مجموعه‌های رکوردی نیست و <code>_saveOnce</code> وقتی record-save موفق باشد اصلاً به POST کامل <code>/api/state</code> نمی‌رسد؛ (۲) <code>persistStateLocked</code> سمت سرور اصلاً <code>state.History</code> را ذخیره نمی‌کرد. اصلاح دو بخشی: endpoint تازه <code>POST /api/history</code> سمت سرور + <code>_postHistory</code> در <code>_saveOnce</code> سمت کلاینت (fire-and-forget، فقط وقتی تاریخچه عوض شده باشد). قرارداد endpoint در فصل ۵ آمده است.</p>
+
+<h1>فصل ۴ — اسکریپت‌های بیلد پایتون</h1>
+
+<p>بیلد یعنی: قالب + دیتا = فایل نهایی. سه اسکریپت درگیرند و قانون طلایی این است: <b>هر جایگذاری باید دقیقاً یک بار تطابق داشته باشد، وگرنه بیلد با خطا می‌ایستد</b> (fail-loud). این قانون جلوی بیلد نصفه‌نیمه را می‌گیرد.</p>
+
+<h2>۴٫۱ — <code>build_v2.py</code> (۹۳ خط): قالب + دیتا = <code>built-v2.html</code></h2>
+<p>ورودی: <code>work/template-v2.html</code>. خروجی: <code>work/built-v2.html</code> (۳٬۹۲۲٬۳۴۲ بایت، md5 ‏<code>5d6047563e3a31033b0ec4e9b9c8915d</code>‏). کارش دو مرحله است:</p>
+<p><b>مرحله ۱ — جایگذاری جای‌نگهدارها:</b> ده جای‌نگهدار با محتوای واقعی عوض می‌شوند؛ هر کدام با assert بررسی می‌شود که در قالب هست و بعد از جایگذاری چیزی از آن نمانده:</p>
+<table>
+<tr><th>جای‌نگهدار</th><th>منبع</th></tr>
+<tr><td><code>__KB_DATA__</code></td><td><code>payegeh-danesh-app/kb-data.json</code> — ۳۳ ورودی پایگاه دانش</td></tr>
+<tr><td><code>__LESSONS_DATA__</code></td><td><code>lessons-data.json</code> — ۲۸ درس</td></tr>
+<tr><td><code>__BOOK_DATA__</code></td><td><code>book-data.json</code> — کتاب (۳۱ وظیفه، ۱۴ چک‌لیست، ۱۸۷ مورد)</td></tr>
+<tr><td><code>__QUIZ_DATA__</code></td><td><code>quiz-data.json</code> — آزمون ۵۶ سؤالی</td></tr>
+<tr><td><code>__DELIVERIES_DATA__</code>، <code>__TICKETS_DATA__</code>، <code>__SERVERS_DATA__</code>، <code>__NETEQ_DATA__</code></td><td><code>pilot-data/*.json</code> — دیتای پایلوت (فصل ۶)</td></tr>
+<tr><td><code>__FONT_REG__</code>، <code>__FONT_BOLD__</code></td><td>فونت صمیم به‌صورت base64 (از <code>~/workspace/fonts/Samim*.ttf</code>)</td></tr>
+</table>
+<p>یک assert مهم: هیچ مقداری نباید <code>&lt;/script&gt;</code> داشته باشد (وگرنه بلاک اسکریپت می‌شکند) و قالب نباید <code>DEFAULT_OP_PASSWORD</code> داشته باشد (رمز پیش‌فرض مشترک حذف شده؛ رمز موقت تصادفی ۱۲ نویسه‌ای جای آن است).</p>
+<p><b>مرحله ۲ — سید پایلوت:</b> سه لنگر لفظی در قالب با دیتای پایلوت عوض می‌شوند: <code>USERS_BASE</code> (۱۰۰ کاربر)، <code>sup</code> (سرپرست پایلوت، رمز ۱۲۳۴)، <code>roster</code> (۳۱ راهبر، رمز ۱۲۳۴) و <code>rosterVersion</code> از ۰ به ۱. در پایان، بلاک اسکریپت آخر استخراج و با <code>node --check</code> چک نحوی می‌شود — اگر خطای نحوی باشد، بیلد می‌ایستد.</p>
+<p>اجرا:</p>
+<pre>cd ~/workspace/kb-app/v2 && python3 build_v2.py
+# خروجی: built work/built-v2.html bytes=3922342 md5=5d6047563e3a31033b0ec4e9b9c8915d
+#         node --check OK</pre>
+
+<h2>۴٫۲ — <code>apply_patch_v2.py</code> (۲۴۵ خط): پچ لنگرمحور</h2>
+<p>این اسکریپت UNIFIED-v1 را به template-v2 تبدیل می‌کند: <code>template-patched.html</code> (پایه) ← <code>template-v2.html</code>. الگویش تابع <code>rep(old, new, n=1)</code> است:</p>
+<pre>def rep(old, new, n=1):
+    c = s.count(old)
+    assert c == n, f"anchor count {c} (want {n}): {old[:110]!r}"
+    s = s.replace(old, new)</pre>
+<p>یعنی: لنگر باید <b>دقیقاً یک بار</b> در فایل باشد؛ نه صفر (یعنی قالب عوض شده و لنگر نیست) و نه دو بار (یعنی جایگذاری مبهم است). در هر دو حالت اسکریپت می‌ایستد و چیزی نمی‌نویسد. همین الگو در <code>apply_patch.py</code> (۱٬۳۳۲ خط) برای پچ‌های پاس چشمی v2.1 هم استفاده شد — همه پچ‌ها با assert تعداد وقوع، بدون نوشتن در صورت عدم تطابق.</p>
+<p>اولین کاری که <code>apply_patch_v2.py</code> می‌کند: خواندن کلیدهای localStorage از روی قالب (<code>KEY_E</code> و…) و تزریق آن‌ها به <code>v2-client.js</code>؛ بعد تزریق خود <code>v2-client.js</code> <b>پیش از</b> آخرین تگ <code>&lt;script&gt;</code> (یعنی پیش از اسکریپت اصلی)؛ بعد برچسب نسخه (<code>UNIFIED-v1</code> ← <code>v2</code>) و چند اصلاح کوچک (تعریف KPI «حجم (۷ روز)» با title، جلوگیری از شکست برچسب «راه‌حل» در کشوی تیکت).</p>
+<div class="note"><b>چرا لنگرمحور؟</b> چون قالب ۱۲٬۶۸۶ خط است و جایگذاری با شماره خط شکننده است — یک خط اضافه شود، همه شماره‌ها جابه‌جا می‌شوند. لنگر متنی (یک رشته یکتا از کد اطراف) با اضافه‌شدن خط جای دیگر نمی‌شکند. هر وقت خواستی پچ تازه بنویسی، لنگری انتخاب کن که در کل فایل یکتاست (با <code>grep -c</code> چک کن).</div>
+
+<h2>۴٫۳ — <code>package_v21.py</code> (۹۳ خط): زیپ تحویلی</h2>
+<p>محتویات زیپ v2.1 (از روی کد اسکریپت):</p>
+<table>
+<tr><th>در زیپ</th><th>منبع</th></tr>
+<tr><td><code>server/kb-server.exe</code></td><td>سرور ویندوزی (<code>staging/bin/kb-v2-win.exe</code> — باید PE32+ باشد، چک می‌شود)</td></tr>
+<tr><td><code>server/app.html</code> و <code>built-v2.html</code></td><td>همان <code>work/built-v2.html</code> (دو نسخه، یکی برای سرو سرور و یکی مستقل)</td></tr>
+<tr><td><code>server/desktop.zip</code></td><td>بسته دسکتاپ الکترون، برای دانلود از وب سرور (<code>/download/desktop</code>)</td></tr>
+<tr><td><code>server/HA-README-fa.txt</code></td><td>راهنمای بازیابی سریع (standby)</td></tr>
+<tr><td><code>KBHelpdesk-win32-x64/</code></td><td>اپ دسکتاپ الکترون</td></tr>
+<tr><td><code>KBPhonebook-win32-x64/</code></td><td>دفترچه تلفن (مینی‌اپ جدا)</td></tr>
+<tr><td><code>REPORT-fa.md</code></td><td>گزارش کامل نسخه</td></tr>
+</table>
+<p>دو قانون اسکریپت: (۱) اگر زیپ با همان نام موجود باشد، <b>نمی‌نویسد و با خطا می‌ایستد</b> (<code>REFUSE: … already exists</code>) — زیپ تازه همیشه با نام تازه است. (۲) قبل از زیپ، همه ورودی‌ها چک می‌شوند (فایل موجود است؟ exe واقعاً PE ویندوزی است؟ HTML همان بیلد جاری است؟). در پایان md5 زیپ چاپ می‌شود و باید با md5 درایو یکی باشد.</p>
+<p>نکته عملی: <code>/tmp</code> فقط ۵۱۲ مگابایت است و زیپ ۳۶۳ مگابایتی است — staging همیشه زیر <code>~/workspace</code> است، نه <code>/tmp</code>.</p>
+
+<h1>فصل ۵ — سرور Go، قدم‌به‌قدم</h1>
+
+<p>سرور Go یک باینری تکی است (<code>kb-server</code> در لینوکس، <code>kb-server.exe</code> در ویندوز) که با <b>فقط کتابخانه استاندارد Go</b> به‌علاوه دو وابستگی نوشته شده: <code>go-ldap/ldap/v3</code> برای AD و <code>modernc.org/sqlite</code> برای SQLite (پیاده‌سازی خالص Go، بدون نیاز به CGO). ماژول <code>kb-server</code>، نسخه Go ‏۱٫۲۶٫۰‏ است (<code>work/go.mod</code>).</p>
+<p>سرور روی پورت ۳۰۰۰ گوش می‌دهد و دیتا را در فایل <code>kb-data.db</code> کنار exe نگه می‌دارد. کامنت بالای <code>main.go</code> صریح می‌گوید: «Trusted LAN only, do NOT expose this to the internet» — سرور برای LAN داخلی ساخته شده، نه اینترنت.</p>
+
+<h2>۵٫۱ — <code>main.go</code> (۲٬۱۹۷ خط): نقطه ورود و روت‌ها</h2>
+<p>ساختار فایل (از روی کامنت‌ها و تعریف‌ها):</p>
+<ul>
+<li><b>خط ۱–۶۰:</b> کامنت معماری + <code>State</code> (کل دیتاست مشترک) و <code>stateRequest</code> (بدنه POST کلاینت).</li>
+<li><b>خط ۱۳۵–۲۸۵:</b> <code>emptyState()</code>، <code>load()</code>، <code>normalize()</code>، <code>saveLocked()</code> (ذخیره diffed رکوردی)، <code>backup()</code> (بکاپ رمزنگاری‌شده).</li>
+<li><b>خط ۲۸۶–۳۵۲:</b> <code>writeJSON</code> و <code>withCORS</code> — CORS فقط برای originهای مجاز (خالی، <code>null</code> برای file:// الکترون، <code>localhost</code> و <code>127.0.0.1</code>) + rate limiting.</li>
+<li><b>خط ۳۵۳–۴۸۳:</b> هندلرهای <code>handleHealth</code>، <code>handleState</code>، <code>handleStatePost</code>.</li>
+<li><b>خط ۴۸۵–۵۱۰:</b> <code>handleHistory</code> — کامنت کامل قرارداد در خود کد است (فصل ۳٫۱۰).</li>
+<li><b>خط ۲۱۲۳–۲۱۴۹:</b> ثبت همه روت‌ها روی mux (پیوست الف جدول کامل را دارد).</li>
+</ul>
+<p>مهم‌ترین روت‌ها:</p>
+<table>
+<tr><th>روت</th><th>کار</th></tr>
+<tr><td><code>GET /api/health</code></td><td>سلامتی: <code>{"ok":true,"version":N}</code></td></tr>
+<tr><td><code>GET /api/state</code> / <code>POST /api/state</code></td><td>خواندن/نوشتن کل state (با <code>baseVersion</code>؛ ناهمخوانی → 409)</td></tr>
+<tr><td><code>GET /api/records?since=N</code> / <code>POST /api/records</code></td><td>همگام‌سازی رکوردی (فصل ۵٫۳)</td></tr>
+<tr><td><code>POST /api/history</code></td><td>ادغام ردیف‌های تاریخچه بر اساس <code>id</code> (سقف ۳۰۰، بدون بالا بردن نسخه سراسری)</td></tr>
+<tr><td><code>GET /api/directory</code></td><td>دایرکتوری فقط‌خواندنی دفترچه تلفن (نام، واحد، تلفن داخلی، سمت، محل — بدون کد ملی)</td></tr>
+<tr><td><code>POST /api/servers/check</code></td><td>پروب TCP سرور (پایش زنده)</td></tr>
+<tr><td><code>GET /api/search</code></td><td>جست‌وجوی سروری (LIKE روی جدول records)</td></tr>
+<tr><td><code>/api/admin/*</code></td><td>وضعیت، salt، setup، verify، verify-operator، change، change-operator، recover، roster/add، roster/remove، roster/reset، roster/sync، metrics، audit</td></tr>
+<tr><td><code>/api/ad/*</code></td><td>وضعیت AD، تست اتصال، تنظیمات، ریست رمز کاربر، SSO</td></tr>
+<tr><td><code>/api/portal/*</code></td><td>ورود و تیکت کارمندان (فصل ۵٫۵)</td></tr>
+<tr><td><code>GET /api/export/deliveries.xlsx</code> / <code>.csv</code></td><td>خروجی تحویل‌ها (فقط با توکن سرپرست)</td></tr>
+</table>
+
+<h2>۵٫۲ — <code>store.go</code> (۶۶۰ خط): SQLite و بکاپ</h2>
+<p>در v1 کل دیتاست یک فایل <code>kb-data.json</code> بود و هر ذخیره کل state را می‌فرستاد. در v2 همان <code>State</code> در حافظه می‌ماند، ولی ذخیره در SQLite است (<code>kb-data.db</code>، یک فایل کنار exe، حالت 0600) با سه جدول:</p>
+<pre>records(collection, id, data, version, deleted, updated_at)  -- یک ردیف به‌ازای هر رکورد
+meta(key, value)        -- نسخه سراسری، نسخه اسکیما
+ad_audit(...)           -- ردپای حسابرسی AD</pre>
+<p>نسخه رکوردی همان چیزی است که همگام‌سازی رکوردی را ممکن می‌کند: کلاینت فقط رکوردهای عوض‌شده را می‌فرستد و تعارض فقط همان رکورد است (409 روی همان رکورد)، نه کل state.</p>
+<p><b>مهاجرت:</b> در اولین بوت با سرور تازه، اگر <code>kb-data.json</code> قدیمی باشد، رکوردبه‌رکورد ایمپورت و بعد به <code>kb-data.json.migrated-v2</code> تغییر نام می‌دهد (نگه داشته می‌شود، هرگز حذف نمی‌شود). اگر db نباشد ولی بکاپ رمزنگاری‌شده باشد و رمز سرپرست معلوم باشد، تازه‌ترین بکاپ بازیابی می‌شود. اگر هیچ‌کدام نباشد، سرور خالی بالا می‌آید.</p>
+<p><b>بکاپ:</b> بکاپ‌ها با AES-256-GCM رمز می‌شوند (کلید = <code>SHA-256(supHash + ":kb-backup-v2")</code>) هر وقت رمز سرپرست وجود داشته باشد؛ فقط سرور اولین‌اجرا بدون سرپرست بکاپ بدون رمز می‌نویسد و هشدار لاگ می‌کند. رمز، هش، نمک یا رمز موقت هرگز در دیتابیس یا لاگ نوشته نمی‌شود.</p>
+
+<h2>۵٫۳ — <code>records.go</code> (۴۸۶ خط): همگام‌سازی رکوردی</h2>
+<p>قرارداد (از روی کامنت بالای فایل):</p>
+<pre>GET  /api/records?since=N   -&gt; {version, records:[{collection,id,data,version,deleted}]}
+POST /api/records           -&gt; {token, records:[{collection,id,data,baseVersion,deleted}]}
+                            -&gt; {ok, version, applied:[...],
+                                conflicts:[{collection,id,serverVersion,serverData}]}</pre>
+<p>تعارض رکوردی است: رکورد کهنه با نسخه جاری سرور رد می‌شود، ولی بقیه رکوردهای همان batch اعمال می‌شوند. کلاینت POST کامل state را به‌عنوان fallback نگه می‌دارد (سرور قدیمی، یا batchی که تعارض غیرقابل‌ادغام دارد). <code>GET /api/state</code> و <code>POST /api/state</code> دقیقاً مثل v1 کار می‌کنند و روی همان SQLite سوارند.</p>
+<p>نکته امنیتی: <code>POST /api/records</code> مثل <code>POST /api/state</code> توکن معتبر sup/op می‌خواهد (به‌جز بوت‌استرپ اولین‌اجرا). نام کالکشن و شناسه رکورد سمت سرور اعتبارسنجی می‌شوند؛ کالکشن ناشناخته رد می‌شود.</p>
+
+<h2>۵٫۴ — <code>roles.go</code> (۶۷۷ خط): فیلتر نقش سمت سرور</h2>
+<p>این فایل در v2.1 اعمال شد (SEC-v2). کامنت بالای فایل ماتریس را کامل می‌گوید (فصل ۷ جدول کامل را دارد). خلاصه منطق:</p>
+<ul>
+<li><code>sup / role-sup / role-admin</code>: همه‌چیز، دقیقاً مثل قبل.</li>
+<li><code>role-op</code> (راهبر): همه‌چیز جز سطل بازیافت و تاریخچه.</li>
+<li><code>role-net</code> (کارشناس شبکه): مثل راهبر، ولی تیکت‌ها فقط ارجاع‌شده به خودش (<code>assigneeId == شناسه خودش</code>).</li>
+<li><code>role-sw</code> (کارشناس نرم‌افزار): فقط سرورها + تیکت‌های خودش + حداقل داده مرجع لازم (کاربران بدون کد ملی، دسته تیکت، نقش‌ها، نوع دسترسی، وضعیت کاربر، پاسخ‌های آماده، ورودی‌ها، درس‌ها، آمار، نتایج آزمون). سرورها فقط در <code>serverScope</code> خودش.</li>
+<li>بدون RoleID (رکوردهای قدیمی): مثل role-op. RoleID ناشناخته: محدودترین نما (role-sw).</li>
+<li>کد ملی فقط سرپرست است، در همه خواندن‌ها (کد ملی کاربران و <code>benNid</code> اقلام تحویل برای غیرسرپرست strip می‌شود).</li>
+</ul>
+<p><b>merge-on-write:</b> چون کلاینت فیلترشده کالکشن‌های ممنوعه و کد ملی‌ها را ندارد، POST کامل naive آن‌ها را پاک می‌کرد. پس <code>POST /api/state</code> برای غیرسرپرست merge می‌کند: کالکشن‌های ممنوعه از سرور گرفته می‌شوند (trash/history بر اساس id union می‌شوند تا ردیف‌های تازه خود کلاینت بمانند)، تیکت‌ها به‌ازای assignee merge می‌شوند، سرورها به‌ازای اسکوپ، کد ملی‌های موجود از سرور دوباره تزریق می‌شوند. <code>POST /api/records</code> بچ شامل کالکشن ممنوعه یا رکورد خارج از نما را با 403 کل بچ رد می‌کند؛ کلاینت روی <code>!r.ok</code> به POST کامل می‌افتد و merge داده را نگه می‌دارد.</p>
+<p>دو باگ واقعی که تست نشت پیدا کرد: (۱) strip کد ملی بعد از خالی‌کردن <code>deliveries</code> می‌آمد و آن را با لیست کامل بازنویسی می‌کرد (کارشناس نرم‌افزار تحویل‌ها را می‌دید)؛ (۲) چک نسخه سروری در <code>recordWriteAllowed</code> اصلاً اجرا نمی‌شد و سرور خارج از اسکوپ ۲۰۰ می‌گرفت. هر دو در v2.1 اصلاح شدند.</p>
+
+<h2>۵٫۵ — <code>portal.go</code> (۵۱۷ خط): پورتال وب کارمندان</h2>
+<p>کارمندها به اپ راهبرها دسترسی ندارند. در مرورگر <code>http://SERVER:3000/portal</code> را باز می‌کنند، با <b>کد ملی + تلفن داخلی</b> وارد می‌شوند (هر دو از قبل در رکورد کاربر هست — هیچ رمز تازه‌ای توزیع نمی‌شود)، تیکت ثبت می‌کنند و فقط وضعیت تیکت‌های خودشان را می‌بینند.</p>
+<ul>
+<li>توکن پورتال: مقدار تصادفی ۳۲ بایتی، اعتبار ۸ ساعت، سمت سرور در <code>portal_sessions</code> نگه داشته می‌شود (فایل DB با حالت 0600)؛ هرگز لاگ نمی‌شود و فقط به همان مرورگری می‌رسد که احراز هویت کرده (sessionStorage، نه localStorage).</li>
+<li>توکن پورتال فقط می‌تواند تیکت‌های همان <code>userId</code> را بخواند/بسازد. سرور <code>requesterId</code> را از نشست تحمیل می‌کند؛ <code>requesterId</code> جعلی در بدنه نادیده گرفته می‌شود. کد ملی، دیتای کاربران دیگر و هیچ اندپوینت ادمین/راهبر با توکن پورتال در دسترس نیست.</li>
+<li>ورود پورتال rate-limit دارد (۱۰ در دقیقه به‌ازای هر IP، مثل بقیه اندپوینت‌های احراز هویت) و ورودهای ناموفق حسابرسی می‌شوند.</li>
+</ul>
+
+<h2>۵٫۶ — <code>ad.go</code> (۸۴۳ خط) و <code>ad_mgmt.go</code> (۹۰۱ خط): اتصال AD</h2>
+<p>فقط سرور Go با LDAP حرف می‌زند؛ مرورگر نمی‌تواند. دو عملیات نوشتن راهبرها (هر دو با گیت توکن نشست):</p>
+<ol>
+<li><b>تغییر Office و OU بعد از ابلاغ:</b> نوشتن <code>physicalDeliveryOfficeName</code> و جابه‌جایی آبجکت بین OUها (<code>ModifyDN</code> با <code>newSuperior</code>). ارجاع ابلاغ الزامی است و در لاگ ثبت می‌شود.</li>
+<li><b>ریست رمز کارمند:</b> ست‌کردن رمز موقت و اجبار تغییر در ورود بعد (<code>pwdLastSet=0</code>). فقط روی کانال امن (LDAPS یا StartTLS) چون AD نوشتن <code>unicodePwd</code> را فقط روی کانال امن می‌پذیرد.</li>
+</ol>
+<p>رمز حساب سرویس AD با AES-256-GCM در <code>admin.json</code> رمز می‌شود (کلید = <code>SHA-256(supervisor password hash + salt)</code>)؛ تغییر رمز سرپرست آن را دوباره رمز می‌کند. متن رمز هرگز از سرور بیرون نمی‌رود و <code>/api/ad/status</code> هیچ سکرتی برنمی‌گرداند. لهجه LDAP: AD از <code>unicodePwd</code> (UTF-16LE نقل‌قول‌دار) استفاده می‌کند؛ سرورهای LDAP عمومی (مثل OpenLDAP تستی) آن ویژگی را ندارند، پس روی خطای ۱۷ یا ۵۳ کد به Password Modify extended operation (RFC 3062) می‌افتد و در پاسخ می‌گوید کدام روش استفاده شد.</p>
+<div class="warn"><b>راستی‌آزمایی‌نشده:</b> تست نهایی با AD واقعی سازمان هنوز انجام نشده (از اینجا به DC دسترسی نیست)؛ تست‌های سیمی روی OpenLDAP محلی (<code>ldap-test/</code>) به‌علاوه تست‌های واحد برای کدگذاری‌های AD انجام شده‌اند. ممیزی کارشناس AD هم مانده است.</div>
+
+<h2>۵٫۷ — <code>security.go</code> (۳۶۳ خط): بستن شکاف‌های SOC 2</h2>
+<p>این فایل پنج بستن شکاف را پیاده می‌کند (ارجاع‌ها به <code>soc2-readiness-fa.md</code> §۷):</p>
+<ol>
+<li><b>CC6.1/CC6.6:</b> خواندن‌ها وقتی رمز سرپرست وجود دارد توکن نشست می‌خواهند (<code>GET /api/state</code>، <code>/api/records</code>، <code>/api/search</code>). بوت‌استرپ اولین‌اجرا (هنوز سرپرست نیست) باز می‌ماند تا سرور تازه سید شود. <code>/api/directory</code> عمداً باز است (فقط نام/واحد/تلفن داخلی/سمت/محل — دایرکتوری تلفن چاپی). توکن‌های نشست به IP ورود بسته‌اند.</li>
+<li><b>CC6.4:</b> هش رمزهای ذخیره‌شده از SHA-256 تک‌مرحله‌ای به bcrypt (cost ‏۱۰) مهاجرت می‌کنند. کلاینت همان hex ‏SHA-256‏ همیشگی را می‌فرستد؛ سرور پیش از ذخیره آن را bcrypt می‌کند و هش‌های قدیمی را در ورود موفق بعدی شفاف ارتقا می‌دهد. متن رمز هرگز روی سیم نمی‌رود.</li>
+<li><b>CC7.2/CC1.5:</b> لاگ حسابرسی append-only سمت سرور (<code>server_audit</code>) با زنجیره هش SHA-256 (ضد دستکاری). <code>GET /api/admin/audit</code> (فقط سرپرست) زنجیره را راستی‌آزمایی می‌کند.</li>
+<li><b>CC6.8:</b> rate limiting به‌ازای هر IP: اندپوینت‌های احراز هویت ۱۰ در دقیقه، API عمومی ۳۰۰ در دقیقه، 429 + <code>Retry-After</code>. ورودهای ناموفق حسابرسی می‌شوند.</li>
+<li><b>CC7.5/A1.2:</b> اندپوینت متریک برای پنل مانیتورینگ: <code>GET /api/admin/metrics</code> (فقط سرپرست): uptime، شمارش درخواست/خطا، درخواست‌های کند، اندازه DB، شمارش رکورد، آخرین بکاپ.</li>
+</ol>
+<p>به‌علاوه: <b>حداقل طول رمز ۱۰ نویسه سمت سرور</b> (SEC-v2، در v2.1): در همه مسیرهای ست/تغییر/ریست رمز؛ رمز کوتاه‌تر با 400 رد می‌شود (تست curl: ‏<code>pwLen=5</code> ← 400، رمز فارسی ۸ رونه‌ای ← 400، رمز فارسی دقیقاً ۱۰ رونه‌ای ← 200 و لاگین با آن کار می‌کند). محدودیت شناخته‌شده: سرور فقط هش SHA-256 را می‌بیند و طول از روی هش قابل‌تشخیص نیست؛ چک فقط وقتی گاز می‌گیرد که درخواست فیلد <code>password</code> یا <code>pwLen</code> داشته باشد؛ درخواست فقط-هش (کلاینت فعلی) برای سازگاری پذیرفته می‌شود. کلاینت حالا در همه ست/تغییر رمزها <code>pwLen</code> می‌فرستد و رمز موقت تولیدی دقیقاً ۱۲ نویسه است.</p>
+
+<h2>۵٫۸ — <code>ops.go</code> (۵۶۳ خط): عملیات</h2>
+<ul>
+<li><b>SSO (CC6.2):</b> <code>POST /api/admin/verify-ad</code> با LDAP bind به‌عنوان خود کاربر. رمز AD در بدنه می‌رود، پس SSO روی HTTP ساده هشدار در لاگ سرور می‌دهد و پاسخ <code>insecureTransport:true</code> دارد — در استقرار واقعی سرور با <code>-tls-cert/-tls-key</code> اجرا شود. اگر AD در دسترس نباشد، کلاینت به رمز محلی می‌افتد (verify-operator)؛ سرور بی‌صدا downgrade نمی‌کند: کد <code>ad_unavailable</code> برمی‌گردد و کلاینت تصمیم می‌گیرد. حساب AD غیرفعال (بیت ۲ <code>userAccountControl</code>) نمی‌تواند وارد شود.</li>
+<li><b>بازبینی دسترسی (CC6.2/CC6.3):</b> رکورد roster که حساب AD آن غیرفعال/پیدا‌نشده باشد، در بازبینی دسترسی (<code>POST /api/ad/access-review</code>، فقط سرپرست) می‌آید — همان hook ورود/جابه‌جایی/خروج که SOC 2 می‌خواهد.</li>
+<li><b>سیاست نگهداری (P4.2/C1.2):</b> <code>GET/POST /api/admin/retention</code> (فقط سرپرست) سه عدد را در جدول meta نگه می‌دارد: <code>archiveAfterDays</code> (پیش‌فرض ۱۸۰)، <code>purgeTrashAfterDays</code> (پیش‌فرض ۳۰)، <code>backupKeep</code> (پیش‌فرض ۳۰). <code>retentionSweep</code> (استارت‌آپ + روزانه) تیکت‌های بسته قدیمی‌تر از آستانه را آرشیو و سطل قدیمی‌تر از آستانه را hard-purge می‌کند؛ sweep از همان مسیر persist همه نوشتن‌ها می‌گذرد، پس نسخه رکوردها حرکت می‌کند و کلاینت‌های دیگر در pull بعدی می‌فهمند.</li>
+<li><b>جست‌وجوی سروری (مقیاس):</b> <code>GET /api/search?q=&amp;type=&amp;limit=</code> با LIKE روی جدول records اجرا می‌شود — کلاینت دیگر برای جست‌وجو کل state را دانلود نمی‌کند. وقتی سرپرست وجود دارد، توکن نشست می‌خواهد.</li>
+</ul>
+
+<h2>۵٫۹ — چرخه عمر یک درخواست (خلاصه برای دیباگ)</h2>
+<p>هر درخواست <code>/api/*</code> اول از <code>withCORS</code> می‌گذرد (CORS + rate limit + متریک)، بعد هندلر مربوط. اگر 401 گرفتی: توکن نیست یا IP عوض شده (توکن به IP بسته است). اگر 403 <code>forbidden-record</code> گرفتی: رکورد خارج از نقش توست — کلاینت به POST کامل می‌افتد و merge می‌کند؛ این خطا دیدنی نیست و همگراست. اگر 409 گرفتی: <code>baseVersion</code> کهنه است — state تازه را بگیر و دوباره تلاش کن. اگر 429 گرفتی: rate limit — <code>Retry-After</code> را بخوان و صبر کن.</p>
+
+<h1>فصل ۶ — دیتا و سید</h1>
+
+<h2>۶٫۱ — مجموعه‌های state (از <code>GET /api/state</code>)</h2>
+<p>state سرور این مجموعه‌ها را دارد: <code>version</code>، <code>entries</code>، <code>lessons</code>، <code>deliveries</code>، <code>users</code>، <code>tickets</code>، <code>servers</code>، <code>netEquip</code>، <code>posts</code>، <code>roles</code>، <code>ticketCategories</code>، <code>accessTypes</code>، <code>userStatuses</code>، <code>cannedReplies</code>، <code>trash</code>، <code>stats</code>، <code>history</code>، <code>quizResults</code>، <code>bookOverrides</code>. قانون اضافه‌کردن کالکشن تازه (از سند تحویل): باید به هر سه جا اضافه شود — <code>State</code>، <code>stateRequest</code>، <code>emptyState()</code> + ‏<code>normalize()</code> در <code>main.go</code> — و <code>kb-server.exe</code> دوباره بیلد شود؛ وگرنه سرور فیلد ناشناخته را بی‌صدا دور می‌اندازد.</p>
+
+<h2>۶٫۲ — دیتای پایلوت v2 (عددهای واقعی)</h2>
+<table>
+<tr><th>فایل</th><th>تعداد</th><th>نکته</th></tr>
+<tr><td><code>pilot-data/users.json</code></td><td>۱۰۰ کاربر</td><td>ساختگی ولی واقع‌نما؛ کد ملی‌ها ساختگی‌اند</td></tr>
+<tr><td><code>pilot-data/roster.json</code></td><td>۳۱ راهبر</td><td>۱۰ راهبر + ۱۰ کارشناس نرم‌افزار + ۱۰ کارشناس سخت‌افزار + سرپرست؛ رمز همه ۱۲۳۴</td></tr>
+<tr><td><code>pilot-data/tickets.json</code></td><td>۱۵ تیکت</td><td>وضعیت‌ها در فایل: جدید ۱، باز ۵، در انتظار کاربر ۲، حل‌شده ۳، بسته ۴؛ نقض SLA بج محاسباتی است (از <code>slaResolveDue</code>)، نه وضعیت. ۱۴ تیکت مسئول دارند، ۱ تیکت بدون مسئول است</td></tr>
+<tr><td><code>pilot-data/servers.json</code></td><td>۲۰ (۱۲ سرور + ۸ سامانه)</td><td>هر کارشناس نرم‌افزار ۱ تیکت دارد؛ <code>serverScope</code> نمونه: R-P12 فقط SV-P01 و SV-P02 را می‌بیند</td></tr>
+<tr><td><code>pilot-data/deliveries.json</code></td><td>۳۰ تحویل / ۱۳۳ قلم</td><td>۱۲۴ قلم تحویل‌شده، ۹ قلم تحویل‌نشده؛ بهره‌بردار همه خالی است (۰ مورد)</td></tr>
+<tr><td><code>pilot-data/netequip.json</code></td><td>۲۴ قلم</td><td>سوییچ ۸، رادیو ۴، رک ۳، سرور ۲، هاب ۲، روتر ۲، اکسس‌پوینت ۲، فایروال ۱</td></tr>
+<tr><td><code>pilot-data/sup.json</code></td><td>۱ سرپرست</td><td>رمز ۱۲۳۴ (فقط پایلوت — پیش از ارائه عوض شود)</td></tr>
+</table>
+<p>فایل <code>kb-data.json</code> در ریشه <code>v2/</code> وضعیت نمونه پایلوت است (نسخه ۷؛ همان عددهای بالا)؛ مخزن زنده سرور <code>kb-data.db</code> است. ورودی‌های پایگاه دانش (۳۳ مورد)، درس‌ها (۲۸)، کتاب و آزمون (۵۶ سؤال) از فایل‌های مرجع <code>payegeh-danesh-app/</code> در زمان بیلد تزریق می‌شوند، نه از pilot-data.</p>
+
+<h2>۶٫۳ — محتوای مرجع (کتاب، درس‌ها، پرسش‌ها)</h2>
+<table>
+<tr><th>منبع</th><th>محتوا (شمارش واقعی از فایل)</th></tr>
+<tr><td><code>kb-data.json</code></td><td>۳۳ ورودی: <code>KB-HW-01..10</code>، <code>KB-SW-01..09</code>، <code>KB-NET-01..06</code>، <code>KB-SYS-01..04</code>، <code>KB-SEC-01..04</code></td></tr>
+<tr><td><code>lessons-data.json</code></td><td>۲۸ درس آموزشی</td></tr>
+<tr><td><code>book-data.json</code></td><td>۷ فصل (<code>chapters</code>)، ۶ گروه وظیفه، ۳۱ وظیفه، ۱۴ چک‌لیست / ۱۸۷ مورد، واژه‌نامه ۵۶ اصطلاح (۶ دسته)، ۱۳ فلوچارت، ۷ بخش متن کامل</td></tr>
+<tr><td><code>quiz-data.json</code></td><td>آزمون ۵۶ سؤالی</td></tr>
+</table>
+<p>ویرایش کتاب و آموزش‌ها فقط سرپرست است («قانون کتاب باشه» — فصل ۷). ویرایش‌ها روی <code>book-data.json</code> انجام نمی‌شود؛ با overrides و tombstone در <code>bookOverrides</code> ذخیره می‌شود و فایل مرجع هرگز دست نمی‌خورد.</p>
+
+<h2>۶٫۴ — اصل ماندگاری</h2>
+<p>«هیچ دیتا، دارایی و سروری هرگز حذف نمی‌شود؛ به‌جای حذف، وضعیت نهایی می‌گیرد. تنها استثنا رکورد اشتباه واردشده است.» اعمال در ۵ نما:</p>
+<table>
+<tr><th>نما</th><th>به‌جای حذف</th></tr>
+<tr><td>تیکت</td><td>«بستن تیکت (حذف نمی‌شود)» — وضعیت ← بسته + ثبت در تاریخچه</td></tr>
+<tr><td>کاربر</td><td>«بازنشسته» — دسترسی‌ها دست نمی‌خورند (عمدی؛ همان چیزی که کارت «دسترسی فعال افراد غیرفعال» نشان می‌دهد)</td></tr>
+<tr><td>سرور/سامانه</td><td>«خارج از سرویس» / «بازگرداندن به سرویس» (فیلد <code>retired</code>؛ پایش سرور خارج از سرویس را چک نمی‌کند؛ داشبورد retiredها را در «قطع» نمی‌شمارد)</td></tr>
+<tr><td>تجهیزات شبکه</td><td>«اسقاط»</td></tr>
+<tr><td>تحویل</td><td>«بازگرداندن به انبار» (اقلام قابل‌جابه‌جایی به انبار برمی‌گردند؛ رکورد تحویل به‌عنوان تاریخچه امانت می‌ماند) + فیلتر وضعیت تحویل</td></tr>
+</table>
+<p>«حذف رکورد اشتباه» در هر ۵ کشوی جزئیات هست — فقط سرپرست، با تأیید صریح و لاگ حسابرسی، و رفتن به سطل بازیافت (قابل بازیابی)؛ پاکسازی خودکار ۳۰ روزه فقط همین رکوردهای اشتباه را می‌بیند. ورودی/درس (پرسش/آموزش) و roster دست نخوردند (خارج از ۵ نمای صریح دستور؛ هنوز به سطل می‌روند و قابل برگرداندن‌اند).</p>
+
+<h2>۶٫۵ — بکاپ و نگهداری</h2>
+<ul>
+<li><b>بکاپ روزانه:</b> رمز پشتیبان جدا از رمز سرپرست است و در تنظیمات ست می‌شود؛ تا ست نشده، بکاپ خودکار ساخته نمی‌شود. فقط جدیدترین ۳۰ زیپ نگه داشته می‌شود. در Electron، رمز در <code>backup-pw.bin</code> زیر <code>userData</code> است (OS keystore با DPAPI در ویندوز؛ fallback با AES-256-GCM و کلید محلی 0600) و رندرر هرگز آن را ندارد.</li>
+<li><b>سیاست نگهداری (سرور):</b> آرشیو تیکت‌های بسته بعد از ۱۸۰ روز، پاکسازی سطل بعد از ۳۰ روز، نگه‌داشتن ۳۰ بکاپ — همه از <code>GET/POST /api/admin/retention</code> قابل تنظیم‌اند.</li>
+<li><b>بازیابی سریع (HA):</b> failover خودکار ساخته نشده؛ فقط بازیابی سریع از بکاپ (RTO اندازه‌گیری‌شده ~۵۱۹ میلی‌ثانیه). راهنما در <code>server/HA-README-fa.txt</code> است.</li>
+</ul>
+
+<h1>فصل ۷ — نقش‌ها و امنیت</h1>
+
+<h2>۷٫۱ — ماتریس نقش‌ها (تعریف‌شده توسط تو، ۱۰ نوامبر ۲۰۲۶)</h2>
+<p>این ماتریس جایگزین همه حدس‌های قبلی است و هم در منوی نقش‌محور کلاینت و هم در فیلتر سمت سرور (§۱۳٫۷ گزارش v2) پیاده شده:</p>
+<table>
+<tr><th>نما</th><th>سرپرست / مدیر</th><th>راهبر</th><th>کارشناس شبکه و سخت‌افزار</th><th>کارشناس نرم‌افزار</th></tr>
+<tr><td>خانه، سرورها، تیکت‌ها، کارهای من</td><td>باز</td><td>باز</td><td>باز</td><td>باز</td></tr>
+<tr><td>دارایی، کاربران، جزئیات تحویل/کاربر، تجهیزات شبکه، عیب‌یاب، FAQ، آموزش‌ها، آزمون، کتاب، تاریخچه</td><td>باز</td><td>باز</td><td>باز</td><td><b>پنهان + دسترسی مستقیم رد</b></td></tr>
+<tr><td>سطل بازیافت، لاگ سرپرست</td><td>باز</td><td>پنهان + رد</td><td>پنهان + رد</td><td>پنهان + رد</td></tr>
+</table>
+<p>فرود بعد از ورود: سرپرست/مدیر ← خانه؛ راهبر/کارشناس‌ها ← «کارهای من». دکمه تنظیمات (<code>#serverBtn</code>) فقط سرپرست است. جست‌وجوی سایدبار (<code>#navSearch</code>) برای همه به‌جز کارشناس نرم‌افزار است. کارمند در اپ نیست، فقط پورتال.</p>
+<p><b>تفاوت‌های فیلتر رکوردی (نقطه قیف واحد):</b> تیکت برای کارشناس شبکه و نرم‌افزار <b>فقط ارجاع‌شده به خودش</b> است (<code>assigneeId === شناسه خودش</code>، بدون چک واحد درخواست‌کننده — تیکت ارجاع‌شده حتی اگر درخواست‌کننده بیرون محل انتخاب‌شده باشد دیده می‌شود؛ تیکت بدون مسئول برای آن‌ها نامرئی است)؛ برای راهبر اسکوپ واحدی است. سرور برای کارشناس نرم‌افزار فقط <code>serverScope</code> است، نه اسکوپ واحدی. در دیتای پایلوت: هیچ تیکت به کارشناس شبکه ارجاع نشده → ۰ تیکت می‌بیند (درست است، نه باگ)؛ هر کارشناس نرم‌افزار ۱ تیکت دارد.</p>
+<p><b><code>serverScope</code>:</b> فیلد تازه در رکورد roster (آرایه شناسه سرورها؛ خالی = همه سرورها). سرپرست در ویرایشگر رکورد roster (تنظیمات ← راهبرها و نقش‌ها) با چک‌باکس‌های «سرورهای قابل‌مشاهده» — فقط وقتی نقش رکورد <code>role-sw</code> است — آن را ست می‌کند. سمت سرور هم در استراکت Go ذخیره می‌شود (<code>roster/add</code> و <code>roster/sync</code> هر دو نگهش می‌دارند).</p>
+<p><b>گزارش‌گیری بر اساس نقش</b> (جایگزین قانون قدیمی «فقط سرپرست»): سرپرست، مدیر و کارشناس سخت‌افزار همه‌جا؛ کارشناس نرم‌افزار فقط بخش‌های خودش (سرورها/سامانه‌هایی که می‌بیند + تیکت‌های خودش)؛ راهبر فقط بخش‌های خودش (محل‌های تحت پوشش خودش). همه خروجی‌ها ممیزی و اسکوپ شدند: اکسپورت تیکت CSV (سرپرست ۱۵، راهبر ۵، کارشناس نرم‌افزار ۱)، سرور (سرپرست ۲۰، راهبر ۱۴، کارشناس نرم‌افزار فقط <code>serverScope</code>)، کاربر (سرپرست ۱٬۷۰۰ ردیف دسترسی، راهبر ۲۵۵، کارشناس نرم‌افزار رد می‌شود — ۰ دانلود)، تحویل (سرپرست ۱۲۴، راهبر ۱۶، کارشناس نرم‌افزار رد می‌شود)، گزارش یکپارچه + XLSX + JSON + چاپ (سرپرست کامل ۹ شیت؛ راهبر اسکوپ واحدی؛ کارشناس نرم‌افزار فقط سرور/تیکت خودش، ۵ شیت).</p>
+
+<h2>۷٫۲ — «قانون کتاب باشه»</h2>
+<p>ویرایش کتاب و آموزش‌ها فقط سرپرست است. نقضش در تست پیدا شد: تابع <code>bookIsOperator</code> فلگ <code>kb-operator-v3</code> را می‌خواند که برای همه راهبرها ست می‌شد. اصلاح: <code>bookIsOperator</code> فقط فلگ سرپرست را برمی‌گرداند؛ گیت مستقیم در <code>openBookDlg</code> / <code>bookDlgSave</code> / <code>openEntryDlg</code> / <code>openLessonDlg</code> / <code>saveBtn</code>؛ دکمه‌های ویرایش/افزودن برای غیرسرپرست رندر نمی‌شوند (سرپرست در کتاب ۶۳/۲۹/۱۱۳ دکمه ویرایش می‌بیند؛ راهبر/کارشناس شبکه در هر ۵ تب کتاب و FAQ/آموزش‌ها ۰ دکمه). قانون قدیمی «ویرایش محتوای مرجع برای راهبر آزاد با دو هشدار» فقط برای فهرست‌های مرجع تنظیمات است، نه کتاب/آموزش‌ها.</p>
+
+<h2>۷٫۳ — ممیزی امنیتی تهاجمی v2: ۲۲ یافته</h2>
+<p>در ۱۰ نوامبر ۲۰۲۶، ممیزی تهاجمی (هم کلاه سفید، هم تیم قرمز) روی کپی تستی جدا با دیتای تستی انجام شد؛ گزارش کامل در <code>~/workspace/kb-app/v2/SECURITY-AUDIT-fa.md</code> است. ۲۲ یافته: <b>۴ بحرانی، ۵ بالا، ۱۳ متوسط/کم</b>. ممیزی علیه زیپ تحویلی v2 (قبل از پچ‌های v2.1) درست بود.</p>
+
+<h3>بحرانی‌ها (۴)</h3>
+<table>
+<tr><th>یافته</th><th>شرح کوتاه</th><th>وضعیت در v2.1</th></tr>
+<tr><td><b>C1</b> — نبود فیلتر نقش سمت سرور</td><td>هر توکن معتبر کل دیتا (شامل کد ملی ۹۹ کاربر) را می‌خواند</td><td class="ok"><b>بسته شد</b> — فیلتر نقش سمت سرور (<code>roles.go</code>)؛ تست نشت SEC-v2 ‏۶۱/۶۱ و SEC-v2b ‏۶۷/۶۷ سبز</td></tr>
+<tr><td><b>C2</b> — نوشتن کامل با توکن راهبر</td><td>بازنویسی نقش‌ها، حذف هر رکورد، بازنویسی کل state</td><td class="ok"><b>بسته شد</b> — چک نوشتن بر اساس نقش + 403 <code>forbidden-record</code> + merge-on-write</td></tr>
+<tr><td><b>C3</b> — ریست رمز AD با توکن راهبر</td><td>ریست رمز کاربر AD با توکن راهبر ممکن بود</td><td class="warn"><b>باز است</b> — در کد خوانده شد: <code>handleADUserResetPassword</code> در <code>ad.go:759</code> هنوز <code>checkAllowed</code> است (هر توکن معتبر راهبر/سرپرست)، نه فقط سرپرست</td></tr>
+<tr><td><b>C4</b> — SSO با AD</td><td>هر کاربر دامنه توکن راهبر می‌گیرد</td><td class="warn"><b>باز است</b> — در فهرست موج ۱ ممیزی (§۷ گزارش ممیزی)؛ اصلاحش در v2.1 ثبت نشده</td></tr>
+</table>
+
+<h3>بالاها (۵) و متوسط/کم‌ها (۱۳) — خلاصه وضعیت</h3>
+<table>
+<tr><th>یافته</th><th>شرح کوتاه</th><th>وضعیت در v2.1</th></tr>
+<tr><td><b>H1</b> — XSS ذخیره‌شده از راه متن درس‌ها</td><td>یک سینک خام <code>innerHTML</code> در رندر درس‌ها (خط ۶۸۴۹ قالب در زمان ممیزی)؛ اجرا در نشست سرپرست = تصاحب سرپرست</td><td>باز — موج ۲ ممیزی (سالم‌سازی با allowlist)</td></tr>
+<tr><td><b>H2</b> — Pass-the-hash روی HTTP ساده</td><td>هش شنودشده معادل رمز است و قابل بازپخش است (توکن به IP بسته است، ولی روی همان IP بازپخش می‌شود)</td><td>باز — راه‌حل TLS در استقرار واقعی</td></tr>
+<tr><td><b>H3</b> — اوراکل اسکن پورت / SSRF در <code>/api/servers/check</code></td><td>پروب TCP دلخواه</td><td>باز — موج ۲ (محدود به سرورهای ثبت‌شده)</td></tr>
+<tr><td><b>H4</b> — کلید بکاپ از روی هش قابل محاسبه + تغییر رمز سرپرست بکاپ‌های قدیمی را یتیم می‌کند</td><td>کلید بکاپ = تابع هش ذخیره‌شده</td><td>باز — موج ۲ (کلید جدا و تصادفی)</td></tr>
+<tr><td><b>H5</b> — نشست‌ها با تغییر رمز باطل نمی‌شوند</td><td>توکن قدیمی بعد از تغییر رمز هنوز کار می‌کند</td><td>باز — موج ۱ (با M5: لاگ همه نوشتن‌های موفق)</td></tr>
+<tr><td><b>M1</b> — توکن پورتال به IP بسته نیست</td><td></td><td>باز — موج ۲</td></tr>
+<tr><td><b>M2</b> — شمارش کاربر در SSO</td><td></td><td>باز — موج ۳</td></tr>
+<tr><td><b>M3</b> — زنجیره لاگ حسابرسی پنجره‌ای و بدون لنگر</td><td></td><td>باز — موج ۲ (HMAC + لنگر دم)</td></tr>
+<tr><td><b>M4</b> — پنجره بوت‌استرپ: سرور تازه خواندن را باز می‌گذارد + مسابقه اولین‌نفر</td><td></td><td>باز — موج ۳ (بوت‌استرپ فقط localhost)</td></tr>
+<tr><td><b>M5</b> — نبود لاگ برای نوشتن‌های موفق</td><td></td><td>باز — موج ۱ (با H5)</td></tr>
+<tr><td><b>M6</b> — احراز هویت پورتال تک‌عاملی، بدون قفل</td><td></td><td>باز — موج ۳</td></tr>
+<tr><td><b>M7</b> — توکن در URL</td><td></td><td>باز — موج ۳ (توکن در هدر)</td></tr>
+<tr><td><b>M8</b> — رمز حساب سرویس AD با کلیدی در همان فایل</td><td></td><td>باز</td></tr>
+<tr><td><b>M9</b> — طول رمز فقط سمت کلاینت</td><td>در نسخه تحویلی چک طول فقط کلاینت بود</td><td class="ok"><b>بسته شد</b> — حداقل ۱۰ نویسه سمت سرور (فصل ۵٫۷)</td></tr>
+<tr><td><b>L1</b> — شمارش راهبرها از <code>/api/admin/status</code></td><td></td><td>باز — موج ۳</td></tr>
+<tr><td><b>L2</b> — پیام‌های خام LDAP به کلاینت</td><td></td><td>باز — موج ۳</td></tr>
+<tr><td><b>L3</b> — محدودیت نرخ و قفل: درست ولی محدود</td><td>بیشتر تأییدیه است تا یافته</td><td>—</td></tr>
+<tr><td><b>L4</b> — دیتا روی ماشین راهبر به‌صورت متن ساده کش می‌شود</td><td>طراحی (IndexedDB محلی)</td><td>—</td></tr>
+</table>
+<p>جمع‌بندی صادقانه: <b>۱۱ پچ از فهرست اولویت‌بندی‌شده ممیزی هنوز اعمال نشده‌اند.</b> در v2.1 سه یافته بسته شدند (C1، C2، M9) به‌علاوه گیت ورود پیش از first paint و اصلاح <code>mergeRoster</code>. بقیه — از جمله C3 و C4 — بازند و در فصل ۱۰ (نگهداری) به‌عنوان کار آینده ثبت شده‌اند. اگر خواستی روی امنیت کار کنی، از موج ۱ ممیزی شروع کن: C3 (فقط سرپرست برای ریست رمز AD)، بعد H5+M5 (باطل‌کردن نشست‌ها + لاگ نوشتن‌ها).</p>
+
+<h2>۷٫۴ — دو کاری که فقط تو باید بکنی (پیش از ارائه)</h2>
+<div class="warn"><b>۱) رمزهای پایلوت هنوز <code>1234</code> هستند.</b> با supervisor/1234 وارد شو، اول رمز سرپرست را عوض کن (حداقل ۱۰ نویسه)، بعد برای هر راهبر «بازنشانی رمز» بزن (رمز موقت ۱۲ نویسه‌ای فقط یک بار نشان داده می‌شود). تا این کار انجام نشده، هر کسی که زیپ را دارد با رمز ۱۲۳۴ وارد می‌شود.<br><b>۲) TLS نیست و سرور روی <code>0.0.0.0:3000</code> با HTTP ساده است.</b> ارائه فقط روی LAN داخلی؛ پورت ۳۰۰۰ در فایروال فقط برای بازه IP سازمان فناوری باز باشد. سرور تازه تا وقتی رمز سرپرست ست نشده باشد، دیتا را بدون احراز هویت باز می‌گذارد — پس رمز سرپرست را همان اول ست کن.</div>
+
+<h2>۷٫۵ — SOC 2: وضعیت صادقانه</h2>
+<p>اپ گواهی SOC 2 ندارد — گواهی ممیز خارجی + دوره مشاهده ۳ تا ۱۲ ماهه می‌خواهد. ارزیابی داخلی: از ۶۱ معیار، کامل ۱، جزئی ۳۸، ندارد ۲۲. فایل‌های <code>soc2-readiness-fa.md</code> و <code>soc2-test-checklist.md</code> کنار زیپ در درایو هستند. برای ابزار داخلی LAN، مسیر کنترل‌های داخلی درست‌تر است (نظر ممیزی). تست نهایی با AD واقعی + ممیزی کارشناس AD هم مانده است.</p>
+
+<h2>۷٫۶ — چهار مشاهده تو که در v2.1 حل شدند</h2>
+<table>
+<tr><th>مشاهده</th><th>علت</th><th>اصلاح در v2.1</th></tr>
+<tr><td>(الف) برچسب «سرپرست — قفل»</td><td>مبهم بود («قفل‌شده» خوانده می‌شد در حالی که نشست فعال بود) و برای مدیر هم «سرپرست» می‌نوشت</td><td><b>حل شد</b> — با باکس هدر §۱۴ حذف شد؛ حالا نام واقعی + نقش واقعی + دکمه «خروج» است</td></tr>
+<tr><td>(ب) «تجهیزات ۱۲۴» در برابر «اقلام ۱۳۳»</td><td>هر دو درست می‌شمردند — ۱۲۴ = اقلام تحویل‌شده، ۱۳۳ = کل اقلام (تفاوت ۹ قلم تحویل‌نشده)؛ فقط برچسب گمراه‌کننده بود</td><td><b>حل شد</b> — برچسب «تجهیزات تحویل‌شده» شد</td></tr>
+<tr><td>(ج) لیست خالی سرورها</td><td>اسکرین‌شات لحظه لود بود (HTML ایستا بالا آمده، JS هنوز اجرا نشده)، نه باگ رندر</td><td><b>حل شد</b> — جای‌نگهدار «در حال بارگذاری…» در ۶ باکس ایستا اضافه شد</td></tr>
+<tr><td>(د) نوار «نیازمند توجه» ۱۰ مورد</td><td>شمارش درست بود: ۱۰ = ۱ نقض SLA + ۸ سرور قطع + ۱ بدون مسئول؛ هر سه جزء نام برده شده بودند (۸ مورد «دیگر» همان ۸ سرور قطع‌اند)</td><td><b>حل شد (توضیحی)</b> — عدد درست بود؛ حالا هر سه جزء در متن نوار نام برده می‌شوند</td></tr>
+</table>
+
+<h1>فصل ۸ — تست‌ها</h1>
+
+<h2>۸٫۱ — نتایج نهایی روی بیلد v2.1</h2>
+<p>بیلد <code>5d6047563e3a31033b0ec4e9b9c8915d</code> (۳٬۹۲۲٬۳۴۲ بایت). همه باتری‌ها سبز، خطای کنسول ۰:</p>
+<table>
+<tr><th>باتری</th><th>نتیجه</th></tr>
+<tr><td>کارکردی (unified)</td><td>۵۵/۵۵</td></tr>
+<tr><td>رگرسیون</td><td>۱۴/۱۴</td></tr>
+<tr><td>ویژگی‌های v2 (V0 تا V28)</td><td>۳۵/۳۵ (V12 پاس، V10/V15/V16/V23 پاس)</td></tr>
+<tr><td>درون‌سازمانی (۷ سناریو)</td><td>۷/۷ — شامل ۶۰ کاربر هم‌زمان ۶۰/۶۰، RTO ‏۵۲۲ms</td></tr>
+<tr><td>ماتریس نقش‌ها (۵ نقش)</td><td>۱۲۲/۱۲۲ (سرپرست ۱۹/۱۹، مدیر ۱۷/۱۷، راهبر ۲۴/۲۴، کارشناس نرم‌افزار ۳۷/۳۷، کارشناس شبکه ۲۵/۲۵)</td></tr>
+<tr><td>مدادها (ویرایش درجا)</td><td>۳۰/۳۰</td></tr>
+<tr><td>چیدمان‌ها (layouts-verify)</td><td>۳۴/۳۴</td></tr>
+<tr><td>اسکوپ «من کجام»</td><td>۲۸/۲۸</td></tr>
+<tr><td>نشت سرور SEC-v2</td><td>۶۱/۶۱ (curl)</td></tr>
+<tr><td>نشت سرور SEC-v2b</td><td>۶۷/۶۷ (curl)</td></tr>
+<tr><td>باتری Go</td><td>سبز (<code>ok kb-server</code>)</td></tr>
+<tr><td>ماتریس واکنش‌گرا</td><td>۶۰/۶۰ (۶ اندازه × ۱۰)</td></tr>
+<tr><td>بازبینی چشمی (تم تاریک، ۱۹۱۴×۱۰۲۰)</td><td>۵/۵ + شات‌های KPI/چیدمان/اسکوپ با چشم خوانده شدند</td></tr>
+</table>
+
+<h2>۸٫۲ — ویژگی‌های v2 (V0 تا V28) — چه چیزی تست می‌شود</h2>
+<p>باتری <code>check-v2.js</code> بیست‌ونه ویژگی v2 را چک می‌کند؛ مهم‌ترین‌ها برای یادگیری: V3 صفحه‌بندی تیکت (۲۵ در صفحه)، V4 آرشیو، V5 ‏IndexedDB‏ + بقا پس از ریلود، V6 رمز موقت تصادفی ۱۲ نویسه‌ای، V7 سیاست رمز ۱۰ نویسه‌ای، V8 فرم AD فقط LDAPS/StartTLS، V9 دکمه SSO، V12 همگام‌سازی رکوردی، V13 تعارض (سرور برنده، نوار برگردانی)، V14 جست‌وجوی سروری، V15 ‏SSO‏، V17 دفترچه تلفن ۱۰۰ ورودی بدون کد ملی، V18 بکاپ رمزنگاری‌شده، V19 سرو <code>/portal</code>، V20 ورود پورتال (تلفن اشتباه 401)، V21 فقط تیکت‌های خود، V23 دانلود دسکتاپ، V26 گیت ورود در بوت، V27 رمز اشتباه ← همچنان قفل، V28 ورود سرپرست ← باز شدن گیت.</p>
+
+<h2>۸٫۳ — تست درون‌سازمانی: ۷ سناریو یک روز کاری</h2>
+<table>
+<tr><th>سناریو</th><th>چه شد</th></tr>
+<tr><td>S1 ورود کارمند تازه با ابلاغ</td><td>ساخت در AD، ورود SSO با رمز موقت، کاربر KB با ۳ دسترسی قالب، تغییر OU به Region1، ریست رمز (رمز تازه کار می‌کند، قبلی رد می‌شود)</td></tr>
+<tr><td>S2 ثبت تیکت توسط کارمند</td><td>تیکت به راهبر R-P07 تخصیص خورد (چرخشی)، پیام ثبت شد، حل شد، خودکار بسته شد</td></tr>
+<tr><td>S3 قطع یک سرور</td><td>سرور «اتوماسیون اداری» down شد؛ تیکت خودکار + اعلان ساخته شد</td></tr>
+<tr><td>S4 تغییر پست/واحد کارمند</td><td>بازبینی ساخته شد، وضعیت نهایی <code>decided</code>، تصمیم «keep» ماندگار شد (یک باگ تعارض کاذب پیدا و اصلاح شد)</td></tr>
+<tr><td>S5 تحویل تجهیز + رسید چاپی</td><td>چاپ ۱ بار، تأیید دریافت ثبت شد</td></tr>
+<tr><td>S6 بکاپ روزانه + بازیابی</td><td>۲ بکاپ رمزنگاری‌شده؛ بازیابی روی «ماشین دوم» ۳۵۳ رکورد را برگرداند؛ RTO ‏۵۱۹ms</td></tr>
+<tr><td>S7 شصت کاربر هم‌زمان</td><td>۶۰/۶۰ فراخوانی موفق، همه رکوردها سر جایشان</td></tr>
+</table>
+<p>توجه: تست واقعی داخل شبکه سازمان با AD واقعی با خود توست؛ این باتری شبیه‌سازی آن اینجاست (روی سرور تست + slapd محلی).</p>
+
+<h2>۸٫۴ — سقف مقیاس (عددهای اندازه‌گیری‌شده)</h2>
+<table>
+<tr><th>مرحله</th><th>رندر</th><th>فیلتر</th><th>جست‌وجو</th><th>ذخیره</th></tr>
+<tr><td>۱۰۰ کاربر (پایلوت)</td><td>۱۹ms</td><td>0ms</td><td>۶ms</td><td>0ms</td></tr>
+<tr><td>۱٬۵۰۰ کاربر (اندازه واقعی سازمان)</td><td>۱۴ms</td><td>0ms</td><td>۱۶ms</td><td>0ms</td></tr>
+<tr><td>۱۰٬۰۰۰ کاربر (سقف)</td><td>۱۸ms</td><td>۲ms</td><td>۷۷ms</td><td>0ms</td></tr>
+<tr><td>۱٬۰۰۰ تیکت</td><td>۱۰ms</td><td>۲ms</td><td>—</td><td>—</td></tr>
+</table>
+<p>بقای ۱۰٬۰۰۰ کاربر پس از ریلود تأیید شد (IndexedDB؛ ۱۰٬۰۰۰ رکورد پس از ریلود سالم برگشت). صفحه‌بندی: در همه مراحل فقط ۲۵ ردیف در DOM است.</p>
+
+<h2>۸٫۵ — چطور تست بگیری (دستورهای واقعی)</h2>
+<pre>cd ~/workspace/kb-app/v2
+bash run-v2.sh all            # همه باتری‌ها (Go با slapd محلی؛ درایورها زیر Xvfb :99، الکترون 1914×1020)
+# تست Go به‌تنهایی:
+cd work && AD_TEST_LDAP=1 go test -mod=vendor ./...    # + go vet
+# چک نحوی بلاک اسکریپت بعد از هر تغییر قالب:
+node --check work/built-test-script.js</pre>
+<p>فایل‌های نتایج در <code>driver/</code> هستند (<code>unified-results.json</code>، <code>regression-results.json</code>، <code>v2-results.json</code>، <code>org-results.json</code>، <code>scale-results.json</code>).</p>
+<div class="note"><b>درس از تست تعاملی نهایی:</b> سه FAIL اول درایور، هر سه باگ درایور بودند نه اپ: (۱) کلیک بر اساس <code>textContent</code> روی دکمه‌های آیکن‌محور تیکت/کاربر (برچسب در <code>title</code> است) — اصلاح: کلیک بر اساس <code>title</code> / <code>data-*</code> و در نهایت <code>data-id</code> ردیف؛ (۲) استاب <code>window.confirm</code> بعد از ریلود از بین می‌رفت و confirm بومی رندرر را قفل می‌کرد — اصلاح: استاب دوباره بعد از هر <code>loadURL</code>؛ (۳) ورود راهبر با <code>#adminWho</code> (سلکت) در حالی که دیالوگ ورود <code>#adminUser</code> (تکست یوزرنیم) دارد. وقتی تست قرمز شد، اول درایور را متهم کن، بعد اپ را — ولی با مدرک، نه با حدس. و یک باگ واقعی که همان تست لو داد: <code>mergeRoster</code> اسکوپ سرور را می‌انداخت (فصل ۵٫۴).</div>
+<div class="note"><b>آرتیفکت هارنس هدلس (نه باگ اپ):</b> در پنجره مخفی الکترون (<code>show:false</code>) ترانزیشن CSS و رندر سنگین تا وقتی <code>capturePage</code> فریم را وادار نکند پیش نمی‌روند؛ چند شات «خالی/کشوی بازنشده» در ران‌های طولانی همین بود، نه باگ اپ. برای سنجش قطعی، وضعیت DOM با polling سنجیده شد، نه با شات تنها.</div>
+
+<h1>فصل ۹ — تمرین‌های قدم‌به‌قدم</h1>
+
+<p>قانون همه تمرین‌ها: اول از فایل‌هایی که عوض می‌کنی کپی پشتیبان بگیر (یک پوشه <code>bak-YYYY-MM-DD</code> زیر <code>~/workspace/kb-app/</code>)؛ تغییر را با پچ لنگرمحور یا ویرایش مستقیم قالب انجام بده؛ بیلد بگیر؛ تست مربوط را بگیر؛ بعد برو تمرین بعد. اگر تستی قرمز شد، اول فصل ۸٫۵ را بخوان.</p>
+
+<h2>تمرین ۱ — تغییر یک برچسب (۱۵ دقیقه)</h2>
+<p><b>هدف:</b> متن راهنمای زیر کارت‌های منطقه در نمای تیکت‌ها را عوض کن (خط ۱۲۳۹ قالب: «کلیک روی کارت، تیکت‌ها را به همان منطقه/سازمان فیلتر می‌کند…»).</p>
+<ol>
+<li>در <code>template-v2.html</code> جمله را پیدا کن (<code>grep -n "کلیک روی کارت" work/template-v2.html</code>).</li>
+<li>فقط همان جمله را عوض کن؛ به تگ‌های دورش دست نزن.</li>
+<li><code>python3 build_v2.py</code> — باید <code>node --check OK</code> بدهد.</li>
+<li>فایل ساخته‌شده را در الکترون/مرورگر باز کن و نما را ببین.</li>
+</ol>
+<ul class="checklist"><li>بیلد سبز و md5 تازه چاپ شد</li><li>متن تازه در نمای تیکت‌ها دیده می‌شود</li><li>هیچ خطای کنسولی نیست</li></ul>
+
+<h2>تمرین ۲ — افزودن tooltip به یک KPI (۳۰ دقیقه)</h2>
+<p><b>هدف:</b> به KPI «حجم (۷ روز)» در نمای تیکت‌ها یک <code>title</code> توضیحی بده — دقیقاً همان کاری که پچ v2 برای V1 کرد: <code>title="تیکت‌های ساخته‌شده در ۷ روز گذشته"</code>.</p>
+<ol>
+<li>تابع رندر KPI تیکت را پیدا کن (<code>grep -n "حجم (۷ روز)" work/template-v2.html</code>).</li>
+<li>ویژگی <code>title</code> را به div کارت اضافه کن.</li>
+<li>بیلد + <code>node --check</code> + بازبینی چشمی (ماوس روی KPI).</li>
+</ol>
+<ul class="checklist"><li>title در DOM هست</li><li>بقیه KPIها دست نخورده‌اند</li></ul>
+
+<h2>تمرین ۳ — تغییر فیلتر واحد در نمای سرورها (۴۵ دقیقه)</h2>
+<p><b>هدف:</b> بفهمی فیلتر واحد سرورها گزینه‌هایش را از کجا می‌سازد و چرا واحد تازه تا وقتی سروری با آن ثبت نشود در فیلتر دیده نمی‌شود (تصمیم باز §۱۳٫۱۴). بعد منبع را به <code>allUnits()</code> عوض کن — ولی اول با خودت (و سرپرست) چک کن، چون رفتار فیلتر عوض می‌شود.</p>
+<ol>
+<li>تابع ساخت گزینه‌های فیلتر واحد در نمای سرورها را پیدا کن و بخوان.</li>
+<li>روی کپی تستی، منبع را به <code>allUnits()</code> عوض کن؛ بیلد بگیر.</li>
+<li>با دیتای پایلوت چک کن: واحد بدون سرور حالا در فیلتر هست؟ سرورها درست فیلتر می‌شوند؟</li>
+</ol>
+<ul class="checklist"><li>واحد بدون سرور در فیلتر دیده می‌شود</li><li>فیلتر با واحد دارای سرور همان نتیجه قبل را می‌دهد</li><li>باتری layouts-verify سبز است</li></ul>
+
+<h2>تمرین ۴ — افزودن یک فیلد به فرم تیکت (۱ ساعت)</h2>
+<p><b>هدف:</b> یک فیلد «منبع گزارش» (تلفن / حضوری / ایمیل) به فرم تیکت تازه اضافه کن. نکته آموزشی: تیکت‌ها در سرور به‌صورت JSON خام نگه داشته می‌شوند (<code>records.go</code>: رکوردها raw JSON هستند و سرور هرگز دیتای کلاینت را بازنویسی نمی‌کند)، پس فیلد تازه بدون تغییر سرور همگام می‌شود — فقط کلاینت باید آن را بخواند، نشان بدهد و ذخیره کند.</p>
+<ol>
+<li>فرم تیکت تازه را در قالب پیدا کن و یک <code>&lt;select&gt;</code> به آن اضافه کن.</li>
+<li>در ساخت آبجکت تیکت، مقدار فیلد را بگیر و ذخیره کن.</li>
+<li>در کشوی جزئیات تیکت، فیلد را نشان بده.</li>
+<li>بیلد + تست دستی: تیکت تازه بساز، ریلود کن، فیلد مانده است؟ در حالت شبکه‌ای به سرور دیگر برسد؟</li>
+</ol>
+<ul class="checklist"><li>فیلد در فرم، کشو و بعد از ریلود هست</li><li>تیکت‌های قدیمی بدون فیلد خراب نمی‌شوند (مقدار خالی قابل قبول است)</li><li>باتری unified سبز است</li></ul>
+
+<h2>تمرین ۵ — افزودن یک دسته تیکت تازه (۳۰ دقیقه، بدون کدنویسی)</h2>
+<p><b>هدف:</b> یاد بگیری خیلی کارها کد نمی‌خواهند. دسته‌های تیکت یک کالکشن در state هستند و سرپرست از داخل اپ (مداد کنار فیلتر دسته، فصل ۷) آن‌ها را ویرایش می‌کند — با SLA و مسئول پیش‌فرض.</p>
+<ol>
+<li>با حساب سرپرست وارد شو؛ در نمای تیکت‌ها روی مداد دسته کلیک کن.</li>
+<li>دسته تازه بساز؛ SLA و مسئول پیش‌فرض بده؛ ذخیره کن.</li>
+<li>تیکت تازه با دسته تازه بساز؛ در فیلتر دسته پیدایش کن.</li>
+</ol>
+<ul class="checklist"><li>دسته در فیلتر و فرم هست</li><li>بعد از ریلود و در کلاینت دوم هم هست (همگام شده)</li></ul>
+
+<h2>تمرین ۶ — افزودن یک کارت KPI تازه به داشبورد (۱٫۵ ساعت)</h2>
+<p><b>هدف:</b> یک کارت «سرورهای خارج از سرویس» به ردیف کارت‌های عملیاتی داشبورد اضافه کن — با همان الگوی ۴ کارت موجود (خط ۵۶۴۸–۵۶۵۲): یک <code>&lt;button class="live-card" data-live="…"&gt;</code> با عدد <code>faNum(...)</code> و برچسب؛ کلیک → فیلتر همان مورد.</p>
+<ol>
+<li>شمارش را از آرایه <code>servers</code> بگیر (فیلد <code>retired</code>).</li>
+<li>کارت را کنار ۴ کارت موجود اضافه کن؛ handler کلیک را به فیلتر «خارج از سرویس» وصل کن.</li>
+<li>بیلد + بازبینی چشمی در ۱۹۱۴×۱۰۲۰ و ۱۳۶۶×۷۶۸ (گرید ۶ ستونه شد؟ کارت‌ها جا می‌شوند؟).</li>
+</ol>
+<ul class="checklist"><li>عدد کارت با شمارش مستقل از <code>servers.json</code> می‌خواند</li><li>کلیک → فیلتر درست</li><li>در دو اندازه صفحه سرریز نیست</li></ul>
+
+<h2>تمرین ۷ — افزودن یک ستون به جدول سرورها (۱ ساعت)</h2>
+<p><b>هدف:</b> در جدول فشرده سرورها ستون «وضعیت» را طوری نشان بده که سرور «خارج از سرویس» بج خاکستری بگیرد (نه قرمز «قطع»).</p>
+<ol>
+<li>تابع رندر جدول سرورها را پیدا کن؛ ببین وضعیت حالا چطور رندر می‌شود.</li>
+<li>شاخه <code>retired</code> را اضافه کن (بج خاکستری + متن «خارج از سرویس»).</li>
+<li>بیلد + چک: سرور عادی، سرور قطع، سرور خارج از سرویس — هر سه درست نشان داده می‌شوند؟</li>
+</ol>
+<ul class="checklist"><li>هر سه حالت درست رندر می‌شوند</li><li>خلاصه لینک‌دار «خارج از سرویس» (KPI پنجم) همان تعداد را می‌دهد</li></ul>
+
+<h2>تمرین ۸ — قابلیت کامل: خروجی CSV تیکت‌های بدون مسئول (۲–۳ ساعت)</h2>
+<p><b>هدف:</b> یک دکمه «خروجی تیکت‌های بدون مسئول (CSV)» به نمای تیکت‌ها اضافه کن — با اسکوپ نقش (فصل ۷): سرپرست همه، راهبر فقط محل‌های خودش، کارشناس نرم‌افزار فقط تیکت‌های خودش (که بدون مسئول ندارند → خروجی خالی).</p>
+<ol>
+<li>لیست تیکت‌های بدون مسئول را از همان تابعی بگیر که کارت داشبورد می‌شمارد (<code>data-live="tickets-unassigned"</code>).</li>
+<li>فیلتر نقش را اعمال کن (از <code>inScopeVals</code> و نقش جاری استفاده کن؛ برای کارشناس نرم‌افزار فقط تیکت‌های ارجاع‌شده به خودش).</li>
+<li>CSV بساز (ستون‌ها: کد، عنوان، واحد، منطقه، اولویت، تاریخ ساخت) و با همان مکانیزم دانلود موجود (الکترون <code>kb:saveJson</code> یا دانلود مرورگر) ذخیره کن.</li>
+<li>بیلد + تست با سه نقش (سرپرست، راهبر، کارشناس نرم‌افزار) + چک CSV در اکسل.</li>
+</ol>
+<ul class="checklist"><li>هر نقش فقط تیکت‌های خودش را در CSV می‌بیند</li><li>CSV در اکسل درست باز می‌شود (فارسی به‌هم‌ریخته نیست — UTF-8 با BOM)</li><li>باتری ماتریس نقش‌ها سبز است</li><li>مستندسازی: یک پاراگراف به REPORT اضافه کن (نسخه، تاریخ، چه شد)</li></ul>
+
+<h1>فصل ۱۰ — تحویل و نگهداری</h1>
+
+<h2>۱۰٫۱ — چرخه انتشار یک نسخه (قدم‌به‌قدم)</h2>
+<pre>cd ~/workspace/kb-app/v2
+# ۱) بیلد HTML
+python3 build_v2.py            # باید node --check OK بدهد؛ md5 را یادداشت کن
+# ۲) تست‌ها (فصل ۸٫۵)
+bash run-v2.sh all
+# ۳) بیلد سرور ویندوزی (از سورس Go؛ PE32+)
+#    (دستور بیلد در سند تحویل توسعه‌دهنده §۸ است)
+# ۴) بسته‌بندی زیپ تازه (نام تازه — هرگز روی زیپ موجود ننویس)
+python3 package_v21.py         # md5 زیپ را یادداشت کن
+# ۵) آپلود درایو (پوشه CashPrime) + راستی‌آزمایی md5
+/opt/hatch/bin/hatch_gws_cli drive +upload ABS_PATH --parent 1T_mbIKzq3XslQEEgxRLa1m6l7kicX2OF --name "نام فارسی با فاصله.zip"
+/opt/hatch/bin/hatch_gws_cli drive files get --params '{"fileId":"...","fields":"size,md5Checksum"}'
+# ۶) جاروب سکرت + ثبت md5 در REPORT-fa.md §۱۴</pre>
+<p>نام فایل زیپ بدون نیم‌فاصله است (فاصله به‌جای خط تیره) تا در ویندوز درست باز شود. قبل از زیپ تازه، فایل موجود حذف شود (zip روی فایل موجود ورودی تکراری می‌سازد) — ولی زیپ تحویلی قبلی در درایو دست نخورده می‌ماند (پشتوانه).</p>
+
+<h2>۱۰٫۲ — گیت‌هاب (فقط با تأیید صریح تو)</h2>
+<p>ریپوی خصوصی <code>vahidboush/payegeh-danesh</code> هست. قانون تو (۱۰ نوامبر): درخواست گیت‌هاب فرستاده نشود و کنار گذاشته شود؛ پیش از شروع آن باید از خود تو پرسیده شود (نه از رییس). پس پوش فقط وقتی که خودت گفتی. رکورد همگام‌سازی بعد از پوش موفق به‌روز می‌شود.</p>
+
+<h2>۱۰٫۳ — کارهای مانده (backlog ثبت‌شده، نه پنهان‌شده)</h2>
+<ul>
+<li><b>امنیت — موج ۱ ممیزی:</b> C3 (ریست رمز AD فقط سرپرست)، C4 (SSO فقط اعضای roster)، H5+M5 (باطل‌کردن نشست‌ها با تغییر رمز + لاگ همه نوشتن‌های موفق). بعد موج ۲ (H1 سالم‌سازی درس‌ها، H3 محدودکردن servers/check، H4 کلید بکاپ جدا، H2 اجبار TLS، M3 زنجیره لاگ با HMAC، M1 بستن توکن پورتال به IP) و موج ۳.</li>
+<li><b>تصمیم‌های باز §۱۳٫۱۴:</b> منبع فیلتر واحد سرورها/تجهیزات (تمرین ۳)؛ حذف مجموعه‌های ممنوعه از diff رکوردی <code>v2RecDiff</code> (هزینه پذیرفته‌شده: هر save اول یک 403 می‌خورد و بعد به POST کامل می‌افتد)؛ اعلان‌های «کارهای امروز من» فیلتر نقش ندارند؛ بازکردن مستقیم جزئیات با شناسه گیت نقش/اسکوپ ندارد؛ هش <code>#users</code> در <code>route()</code> شاخه ندارد.</li>
+<li><b>سازمان:</b> تست نهایی با AD واقعی + ممیزی کارشناس AD؛ ورود AD برای کارمندان پورتال اضافه نشد؛ failover خودکار HA ساخته نشد (فقط بازیابی سریع از بکاپ).</li>
+<li><b>بهره‌بردار جلوی هر قلم</b> (نسخه بعد)؛ NID-EDIT-v1 اعمال شده (ویرایش با کد ملی خالی ذخیره می‌شود، غیرخالی دقیقاً ۱۰ رقم).</li>
+</ul>
+
+<h2>۱۰٫۴ — چک‌لیست پیش از هر ارائه</h2>
+<ul class="checklist"><li>رمز سرپرست ست شده و رمزهای پایلوت ۱۲۳۴ عوض شده‌اند</li><li>سرور فقط روی LAN داخلی است؛ پورت ۳۰۰۰ در فایروال محدود است</li><li>بکاپ تازه گرفته شده و بازیابی آن تست شده</li><li>زیپ تحویلی با md5 درایو می‌خواند</li><li>دیتای پایلوت چند تیکت «نقض SLA» نشان می‌دهد — رفتار درست سیستم است، نه باگ (دیتا ۱۰ نوامبر ساخته شده)</li><li>UNIFIED-v1 دست‌نخورده به‌عنوان پشتوانه مانده است</li></ul>
+
+<h2>۱۰٫۵ — اگر چیزی خراب شد</h2>
+<ul>
+<li><b>دیتا بعد از ریلود برنگشت:</b> اول IndexedDB و پرچم‌های <code>__v2IdbOn</code> / <code>__v2IdbReady</code> را چک کن (فصل ۳٫۹)؛ بعد بکاپ‌های کنار exe را.</li>
+<li><b>409 پشت سر هم:</b> <code>baseVersion</code> کهنه است — state تازه را بگیر؛ اگر ادامه داشت، لاگ سرور و نسخه سراسری را چک کن.</li>
+<li><b>403 <code>forbidden-record</code>:</b> طبیعی است (فصل ۵٫۹) — کلاینت به POST کامل می‌افتد؛ اگر در چرخه افتاد، diff رکوردی را چک کن.</li>
+<li><b>سرور بالا نمی‌آید:</b> پورت ۳۰۰۰ اشغال است؟ <code>kb-data.db</code> قفل است؟ لاگ سرور را بخوان؛ سرور تازه بدون رمز سرپرست دیتا را باز می‌گذارد — رمز را همان اول ست کن.</li>
+<li><b>بیلد قرمز شد:</b> پیام assert را کامل بخوان — لنگر چند بار تطابق داشته یا صفر بار؛ با <code>grep -c</code> لنگر را در قالب چک کن.</li>
+</ul>
+
+<h1>پیوست الف — جدول اندپوینت‌های سرور</h1>
+<p>از روی ثبت روت‌ها در <code>main.go:2123–2149</code> و کامنت بالای فایل (خط ۱۱–۳۷).</p>
+<table>
+<tr><th>متد + مسیر</th><th>کار</th></tr>
+<tr><td><code>GET /api/health</code></td><td>سلامتی</td></tr>
+<tr><td><code>GET /api/state</code></td><td>خواندن کل state (فیلتر نقش در v2.1؛ توکن لازم وقتی سرپرست هست)</td></tr>
+<tr><td><code>POST /api/state</code></td><td>نوشتن کل state (baseVersion؛ 409 در ناهمخوانی؛ merge-on-write برای غیرسرپرست)</td></tr>
+<tr><td><code>GET /api/records?since=N</code></td><td>pull رکوردی</td></tr>
+<tr><td><code>POST /api/records</code></td><td>push رکوردی (403 برای بچ ممنوعه)</td></tr>
+<tr><td><code>POST /api/history</code></td><td>ادغام تاریخچه (سقف ۳۰۰؛ بدون بالا بردن نسخه)</td></tr>
+<tr><td><code>GET /api/directory</code></td><td>دایرکتوری فقط‌خواندنی دفترچه تلفن (بدون کد ملی)</td></tr>
+<tr><td><code>GET /api/search</code></td><td>جست‌وجوی سروری</td></tr>
+<tr><td><code>POST /api/servers/check</code></td><td>پروب TCP سرور</td></tr>
+<tr><td><code>GET /api/export/deliveries.xlsx</code> / <code>.csv</code></td><td>خروجی تحویل‌ها (فقط سرپرست)</td></tr>
+<tr><td><code>GET /api/admin/status</code></td><td>وضعیت ادمین (فقط hasSup/hasRecovery/roster/rosterVersion — بدون هش/نمک)</td></tr>
+<tr><td><code>POST /api/admin/salt</code></td><td>نمک عمومی (بدون احراز هویت)</td></tr>
+<tr><td><code>POST /api/admin/setup</code></td><td>ثبت رمز سرپرست (فقط وقتی ست نشده)</td></tr>
+<tr><td><code>POST /api/admin/verify</code></td><td>ورود سرپرست (توکن + level)</td></tr>
+<tr><td><code>POST /api/admin/verify-operator</code></td><td>ورود راهبر (توکن + mustChange)</td></tr>
+<tr><td><code>POST /api/admin/change</code> / <code>change-operator</code></td><td>تغییر رمز سرپرست / راهبر</td></tr>
+<tr><td><code>POST /api/admin/recover</code></td><td>بازیابی با کد (۱۰ دقیقه، یک بار)</td></tr>
+<tr><td><code>POST /api/admin/roster/add</code> / <code>remove</code> / <code>reset</code> / <code>sync</code></td><td>مدیریت roster (فقط سرپرست)</td></tr>
+<tr><td><code>GET /api/admin/metrics</code> / <code>/api/admin/audit</code></td><td>متریک و راستی‌آزمایی زنجیره لاگ (فقط سرپرست)</td></tr>
+<tr><td><code>POST /api/admin/retention</code></td><td>سیاست نگهداری (فقط سرپرست)</td></tr>
+<tr><td><code>/api/ad/status</code> / <code>/api/ad/test</code> / <code>/api/ad/settings</code></td><td>وضعیت، تست و تنظیمات AD (بدون سکرت در پاسخ)</td></tr>
+<tr><td><code>POST /api/admin/verify-ad</code></td><td>SSO با LDAP bind</td></tr>
+<tr><td><code>POST /api/ad/access-review</code></td><td>بازبینی دسترسی (فقط سرپرست)</td></tr>
+<tr><td><code>/api/portal/*</code></td><td>ورود و تیکت کارمندان (توکن ۸ ساعته، sessionStorage)</td></tr>
+</table>
+
+<h1>پیوست ب — کلیدهای ذخیره‌سازی</h1>
+<p>کلیدها با grep از روی <code>template-v2.html</code> راستی‌آزمایی شدند (معناها از سند تحویل توسعه‌دهنده §۳ که از روی قالب واقعی خوانده شده).</p>
+<table>
+<tr><th>کلید</th><th>محتوا</th></tr>
+<tr><td><code>kb-helpdesk-v3</code></td><td>ورودی‌های پایگاه دانش (۳۳ مورد پایه)</td></tr>
+<tr><td><code>kb-lessons-v3</code></td><td>آموزش‌ها (۲۸ درس پایه)</td></tr>
+<tr><td><code>kb-deliveries-v3</code></td><td>تحویل‌های تجهیزات</td></tr>
+<tr><td><code>kb-users-v3</code></td><td>کاربران و دسترسی‌ها (بدون سید؛ خالی شروع می‌شود)</td></tr>
+<tr><td><code>kb-tickets-v3</code> / <code>kb-servers-v3</code> / <code>kb-netequip-v3</code></td><td>تیکت‌ها / سرورها / تجهیزات شبکه (کلیدهای نقشه IDB)</td></tr>
+<tr><td><code>kb-stats-v3</code></td><td>آمار + فهرست مرجع واحدها (۲۸ واحد در ۵ گروه)</td></tr>
+<tr><td><code>kb-history-v3</code></td><td>تاریخچه تغییرات (سقف ۳۰۰ رکورد)</td></tr>
+<tr><td><code>kb-quiz-results-v3</code></td><td>نتایج آزمون‌ها</td></tr>
+<tr><td><code>kb-book-overrides-v3</code></td><td>ویرایش‌های کتاب + tombstone حذف‌ها</td></tr>
+<tr><td><code>kb-bookticks-v3</code></td><td>تیک‌های چک‌لیست کتاب — فقط محلی، همگام نمی‌شود</td></tr>
+<tr><td><code>kb-server-url-v3</code></td><td>آدرس سرور</td></tr>
+<tr><td><code>kb-theme-v3</code></td><td>تم تاریک/روشن</td></tr>
+<tr><td><code>kb-actor-v3</code></td><td>نام راهبر جاری</td></tr>
+<tr><td><code>kb-units-v3</code></td><td>آینه فهرست واحدها</td></tr>
+<tr><td><code>kb-my-unit-v3</code></td><td>واحد «من کجام» — فقط همین دستگاه، هرگز همگام نمی‌شود (کلید به‌ازای هر شخص)</td></tr>
+<tr><td><code>kb-admin-v3</code></td><td>هش سرپرست + لیست راهبرها + <code>lockoutUntil</code> (کش محلی؛ منبع اصلی سرور است)</td></tr>
+<tr><td><code>kb-conflicts-v2</code></td><td>تعارض‌های رکوردی برای نوار برگردانی</td></tr>
+<tr><td><code>kb-synced-lens-v3</code></td><td>لنز همگام‌سازی</td></tr>
+<tr><td><code>kb-trash-v3</code> / <code>kb-ticket-cats-v3</code> / <code>kb-user-statuses-v3</code></td><td>سطل / دسته تیکت / وضعیت‌های کاربر</td></tr>
+<tr><td><code>kb-supervisor-v3</code> / <code>kb-operator-v3</code> (sessionStorage)</td><td>فلگ نشست جاری سرپرست / راهبر — با بستن اپ یا ۳۰ دقیقه بی‌فعالیتی می‌رود؛ ورود با بستن و بازکردن اپ نمی‌ماند</td></tr>
+</table>
+
+<h1>پیوست ج — شناسه‌های تحویل v2.1</h1>
+<table>
+<tr><th>مورد</th><th>مقدار</th></tr>
+<tr><td>زیپ تحویلی v2.1 (درایو، پوشه CashPrime)</td><td>«پایگاه دانش راهبر سیستم شهرداری اراک - v2.1.zip» — شناسه <code>1kAvE0C_aewNsmKz8icGGpl19XKuWXRcx</code> — ۳۶۳٬۵۷۳٬۹۹۰ بایت — md5 ‏<code>5994020376a4c211a3a95afe3ea92b77</code>‏ (با drive files get راستی‌آزمایی شد؛ با md5 محلی یکی است)</td></tr>
+<tr><td>HTML تحویلی <code>built-v2.html</code></td><td>md5 ‏<code>5d6047563e3a31033b0ec4e9b9c8915d</code>‏ — ۳٬۹۲۲٬۳۴۲ بایت — ۱۵٬۳۶۶ خط</td></tr>
+<tr><td>قالب <code>template-v2.html</code></td><td>۱۲٬۶۸۶ خط (۱۰ نوامبر ۲۰۲۶)</td></tr>
+<tr><td>سرور لینوکس <code>staging/bin/kb-v2-linux</code></td><td>md5 ‏<code>8c4a38d67694f743be68343759195068</code>‏</td></tr>
+<tr><td>سرور ویندوز <code>staging/bin/kb-v2-win.exe</code></td><td>md5 ‏<code>dd5271f71caa3b4c5768a48c353e0cc8</code>‏ (PE32+)</td></tr>
+<tr><td>زیپ v2 قبلی (دست‌نخورده)</td><td>شناسه <code>1jJG1GpSB_MsP25vq4OEHxPYRrOXZ7IDt</code></td></tr>
+<tr><td>UNIFIED-v1 (پشتوانه، دست‌نخورده)</td><td>شناسه <code>1qbLOEZEsqnBmVKDD8UpoPEuUcvzahTsB</code></td></tr>
+</table>
+
+<p class="small">منابع این سند: اسکلت <code>learning-doc-OUTLINE-fa.md</code> (۱۰ نوامبر ۲۰۲۶، ۲۱:۳۸ UTC)؛ گزارش <code>v2/REPORT-fa.md</code> (§۱ تا §۱۴)؛ ممیزی <code>v2/SECURITY-AUDIT-fa.md</code>؛ سند تحویل توسعه‌دهنده <code>source-kit-v2/سند-تحویل-توسعه‌دهنده.md</code>؛ سورس واقعی <code>v2/work/</code>، <code>v2/build_v2.py</code>، <code>v2/package_v21.py</code>، <code>v2/pilot-data/</code> و فایل‌های مرجع <code>payegeh-danesh-app/</code>. همه شماره خط‌ها و شمارش‌ها در ۱۰–۱۱ نوامبر ۲۰۲۶ از روی فایل‌های واقعی خوانده شده‌اند.</p>
+<p class="small">توجه: شماره خط‌های قالب به بیلد v2.1 (۱۰ نوامبر ۲۰۲۶) برمی‌گردند؛ با پچ بعدی ممکن است چند خط جابه‌جا شوند — اگر لنگری پیدا نشد، با <code>grep</code> نام تابع را جست‌وجو کن، نه شماره خط را.</p>
+
+</body>
+</html>
