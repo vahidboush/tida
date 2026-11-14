@@ -615,14 +615,19 @@ func TestC2RolesWriteAndUserDeleteBlockedForOp(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), "forbidden-record") {
 		t.Fatalf("op user delete: wrong error: %s", rec.Body.String())
 	}
-	// 3. op edits the user (matrix-allowed) -> 200.
+	// 3. op edits the user (matrix-allowed) -> 200. v2.17-KEY-LOCK:
+	// lastName is a key field, so the ungranted op's name change is
+	// restored server-side; a non-key edit in the same record applies.
 	rec = postJSON(t, s, s.handleRecordsPost, map[string]any{
 		"token": "test-op-token",
 		"records": []map[string]any{{"collection": "users", "id": "U-1",
-			"data": json.RawMessage(`{"id":"U-1","firstName":"علی","lastName":"کریمی"}`), "baseVersion": 1}},
+			"data": json.RawMessage(`{"id":"U-1","firstName":"علی","lastName":"کریمی","internalPhone":"09120000000"}`), "baseVersion": 1}},
 	})
 	if rec.Code != 200 {
 		t.Fatalf("op user edit: status %d, want 200 (%s)", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(string(s.state.Users[0]), "رضایی") || !strings.Contains(string(s.state.Users[0]), "09120000000") {
+		t.Fatalf("op user edit: key-lock must restore lastName رضایی and keep the non-key edit: %s", string(s.state.Users[0]))
 	}
 	// 4. op whole-state POST omitting the user + injecting a role ->
 	// 200, but the user is kept and the role is not injected.
@@ -637,7 +642,7 @@ func TestC2RolesWriteAndUserDeleteBlockedForOp(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("op whole-state POST: status %d, want 200 (%s)", rec.Code, rec.Body.String())
 	}
-	if len(s.state.Users) != 1 || !strings.Contains(string(s.state.Users[0]), "کریمی") {
+	if len(s.state.Users) != 1 || !strings.Contains(string(s.state.Users[0]), "رضایی") {
 		t.Fatalf("op whole-state POST deleted the user: %v", s.state.Users)
 	}
 	if len(s.state.Roles) != 1 || strings.Contains(string(s.state.Roles[0]), "role-evil") {

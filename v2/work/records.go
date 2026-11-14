@@ -246,6 +246,8 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.TaskTemplates = set("taskTemplates", s.state.TaskTemplates, rec.Data, rec.Deleted, rec.ID)
 	case "ablaghs": /*v2.7: ابلاغ records*/
 		s.state.Ablaghs = set("ablaghs", s.state.Ablaghs, rec.Data, rec.Deleted, rec.ID)
+	case "departments": /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
+		s.state.Departments = set("departments", s.state.Departments, rec.Data, rec.Deleted, rec.ID)
 	case "singletons":
 		switch rec.ID {
 		case "stats":
@@ -622,6 +624,12 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if srv, _ := s.findRecordInState(rec.Collection, rec.ID, idx); len(srv) > 0 {
+			// v2.17-KEY-LOCK: without the grant, key identity/ابلاغ fields
+			// on an existing user keep the server copy (the whole-state
+			// POST enforces the same in mergeStatePostForView).
+			if rec.Collection == "users" && !view.full && !view.allowKeyEdit {
+				rec.Data = reinjectKeyFieldsOne(rec.Data, srv)
+			}
 			rec.Data = reinjectNationalIDsIfBlank(rec.Data, srv)
 		} else if rec.Collection == "deliveries" {
 			// v2.13-SERVER-FIRST (U26/G13): a NEW delivery from a

@@ -237,11 +237,14 @@ func TestRecordsPostKeepsNationalID(t *testing.T) {
 		t.Fatalf("U-1 missing from op records get: %s", w.Body.String())
 	}
 	// The operator's client saves the ID-less copy (with a legitimate
-	// edit: lastName changed) — the record must apply AND keep the ID.
+	// edit: a non-key field changed) — the record must apply AND keep
+	// the ID. v2.17-KEY-LOCK: lastName is a key field, so an operator
+	// without the supervisor's grant cannot change it — the server
+	// restores the stored value instead of applying the edit.
 	rec2 := postJSON(t, s, s.handleRecordsPost, map[string]any{
 		"token": "test-op-1",
 		"records": []map[string]any{{"collection": "users", "id": "U-1",
-			"data":        json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی‌نژاد"}`),
+			"data":        json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی‌نژاد","internalPhone":"09120000000"}`),
 			"baseVersion": bv}},
 	})
 	if rec2.Code != 200 {
@@ -256,14 +259,16 @@ func TestRecordsPostKeepsNationalID(t *testing.T) {
 	if len(post.Applied) != 1 || post.Applied[0] != "users:U-1" {
 		t.Fatalf("applied = %v, want [users:U-1] body %s", post.Applied, rec2.Body.String())
 	}
-	// The server's copy must still carry the national ID, and the
-	// operator's legitimate edit must have applied.
+	// The server's copy must still carry the national ID, the
+	// operator's legitimate (non-key) edit must have applied, and the
+	// key-field edit must have been restored by the key-lock.
 	if len(s.state.Users) != 1 {
 		t.Fatalf("server users = %d, want 1", len(s.state.Users))
 	}
 	var u struct {
-		NationalID string `json:"nationalId"`
-		LastName   string `json:"lastName"`
+		NationalID    string `json:"nationalId"`
+		LastName      string `json:"lastName"`
+		InternalPhone string `json:"internalPhone"`
 	}
 	if err := json.Unmarshal(s.state.Users[0], &u); err != nil {
 		t.Fatalf("server user decode: %v", err)
@@ -271,8 +276,11 @@ func TestRecordsPostKeepsNationalID(t *testing.T) {
 	if u.NationalID != "1389296078" {
 		t.Fatalf("nationalId = %q, want 1389296078 (wiped by the record post)", u.NationalID)
 	}
-	if u.LastName != "همدانی‌نژاد" {
-		t.Fatalf("lastName = %q, want همدانی‌نژاد (legitimate edit lost)", u.LastName)
+	if u.LastName != "همدانی" {
+		t.Fatalf("lastName = %q, want همدانی (key-lock must restore it for an ungranted operator)", u.LastName)
+	}
+	if u.InternalPhone != "09120000000" {
+		t.Fatalf("internalPhone = %q, want 09120000000 (legitimate non-key edit lost)", u.InternalPhone)
 	}
 	// Straddle case: a save chain started under the operator session
 	// fires after a supervisor re-login, so it reaches here with a

@@ -61,6 +61,7 @@ var recordCollections = []string{
 	"userStatuses", "cannedReplies", "loginLog", "accessReviews", "trash",
 	"projects", "tasks", "taskTemplates", /*v2.4: Mizito — task templates*/
 	"ablaghs",                  /*v2.7: ابلاغ records*/
+	"departments",              /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -611,8 +612,9 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"userStatuses": st.UserStatuses, "cannedReplies": st.CannedReplies,
 		"loginLog": st.LoginLog, "accessReviews": st.AccessReviews, "trash": st.Trash,
 		"projects": st.Projects, "tasks": st.Tasks, "taskTemplates": st.TaskTemplates, /*v2.4: Mizito — task templates*/
-		"ablaghs":   st.Ablaghs,                                  /*v2.7: ابلاغ records*/
-		"msgSpaces": st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
+		"ablaghs":     st.Ablaghs,                                  /*v2.7: ابلاغ records*/
+		"departments": st.Departments,                              /*v2.20-DEPT */
+		"msgSpaces":   st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
 
@@ -639,6 +641,7 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.Tasks = lists["tasks"]                 /*v2.3: Mizito*/
 	st.TaskTemplates = lists["taskTemplates"] /*v2.4: Mizito — task templates*/
 	st.Ablaghs = lists["ablaghs"]             /*v2.7: ابلاغ records*/
+	st.Departments = lists["departments"]     /*v2.20-DEPT */
 	st.MsgSpaces = lists["msgSpaces"]         /*v2.7-MSG: پیام‌رسان — فضاها*/
 	st.MsgMessages = lists["msgMessages"]     /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }

@@ -352,6 +352,25 @@ type ablaghCreateRequest struct {
 // handleAblaghCreate registers an ابلاغ (supervisor only) and runs
 // the whole workflow: person lookup/creation, OU/Office auto-update,
 // one ticket per changed system, ticket reassignment to the new راهبر.
+// v2.19-ABLGH-GATE: registering an ابلاغ needs the supervisor session, or
+// an operator session whose roster entry carries the supervisor-granted
+// allowAblagh permission. The token's OperatorID resolves the roster
+// entry, so password, AD and Kerberos logins are all covered the same way.
+// (Called with s.mu held by handleAblaghCreate, like supTokenValid was.)
+func (s *server) ablaghCreateAllowed(tok, ip string) bool {
+	if s.supTokenValid(tok, ip) {
+		return true
+	}
+	if t, ok := s.adminTokenValid(tok, "session", ip); ok && t.Level == "op" {
+		for _, e := range s.admin.Roster {
+			if e.ID == t.OperatorID {
+				return e.AllowAblagh
+			}
+		}
+	}
+	return false
+}
+
 func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -375,7 +394,7 @@ func (s *server) handleAblaghCreate(w http.ResponseWriter, r *http.Request) {
 	if tok == "" {
 		tok = req.Token
 	}
-	if !s.supTokenValid(tok, ip) {
+	if !s.ablaghCreateAllowed(tok, ip) {
 		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 		return
 	}

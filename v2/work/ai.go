@@ -1361,9 +1361,11 @@ func (s *server) aiValidateToolCall(view roleView, name string, args map[string]
 		}
 		return "", nil
 	case "ablagh.create":
-		// فقط سرپرست ابلاغ ثبت می‌کند (فرم دستی هم همین‌طور است).
-		// Only the supervisor files an ابلاغ (same as the manual form).
-		if !view.full {
+		// فقط سرپرست (یا کسی که مجوز «ثبت ابلاغ» گرفته) ابلاغ ثبت می‌کند
+		// (فرم دستی هم همین‌طور است). — v2.19-ABLGH-GATE
+		// Only the supervisor (or a granted operator) files an ابلاغ
+		// (same as the manual form).
+		if !view.full && !view.allowAblagh {
 			return "", fmt.Errorf("forbidden")
 		}
 		_, preview, err := s.aiResolveAblaghArgs(view, args)
@@ -1566,6 +1568,12 @@ func (s *server) aiExecWrite(view roleView, actor, name string, args map[string]
 	case "ablagh.create":
 		// موتور ابلاغ v2.7 را صدا می‌زند (همان workflow فرم دستی)؛
 		// کد ملی و مشخصات شخص از رکورد سرور می‌آیند، نه از مدل.
+		// v2.19-ABLGH-GATE: re-check here too — the confirm step runs
+		// after the preview, and a grant revoked in between must not
+		// let the exec through.
+		if !view.full && !view.allowAblagh {
+			return nil, fmt.Errorf("forbidden")
+		}
 		ra, _, err := s.aiResolveAblaghArgs(view, args)
 		if err != nil {
 			return nil, err
@@ -2192,7 +2200,7 @@ func aiArgStringList(args map[string]any, key string) []string {
 // filled) plus the Persian preview the user confirms. It writes nothing.
 // The resolver is idempotent: normalized args resolve to themselves.
 func (s *server) aiResolveAblaghArgs(view roleView, args map[string]any) (map[string]any, string, error) {
-	if !view.full {
+	if !view.full && !view.allowAblagh { /* v2.19-ABLGH-GATE: a granted operator resolves ablagh args too */
 		return nil, "", fmt.Errorf("forbidden")
 	}
 	person, err := s.aiFindPersonByName(aiArgStr(args, "person"))

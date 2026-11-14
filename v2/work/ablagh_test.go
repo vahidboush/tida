@@ -495,6 +495,64 @@ func ablaghTestAction(t *testing.T, s *server, ticketID, mode, token, note strin
 	return rec
 }
 
+// v2.19-ABLGH-GATE: POST /api/ablagh needs the supervisor, or an
+// operator whose roster entry carries the supervisor-granted allowAblagh.
+func TestAblaghCreateAblaghGate(t *testing.T) {
+	s := newStoreServer(t)
+	ablaghTestSeed(t, s)
+	body := map[string]any{
+		"number": "۹۰۲۰", "date": "۱۴۰۵/۰۸/۱۷", "nationalId": "1389296078",
+		"firstName": "حسین", "lastName": "همدانی", "newPost": "post-6",
+		"newPostName": "کارشناس فناوری اطلاعات", "unit": "مالی و اقتصادی",
+		"office": "ساختمان منطقه ۲", "ou": "مالی و اقتصادی",
+		"action": "update", "accesses": []string{"a04"},
+	}
+	mk := func(token string) *httptest.ResponseRecorder {
+		b, _ := json.Marshal(body)
+		req := httptest.NewRequest(http.MethodPost, "/api/ablagh", bytes.NewReader(b))
+		req.Header.Set("X-KB-Token", token)
+		req.RemoteAddr = "127.0.0.1:1234"
+		rec := httptest.NewRecorder()
+		s.handleAblaghCreate(rec, req)
+		return rec
+	}
+	// Operator without the grant: refused.
+	if rec := mk("test-op-sw1"); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("ungranted operator: status %d, want 401 (%s)", rec.Code, rec.Body.String())
+	}
+	// Supervisor grants it on the roster entry: accepted.
+	for i := range s.admin.Roster {
+		if s.admin.Roster[i].ID == "R-SW1" {
+			s.admin.Roster[i].AllowAblagh = true
+		}
+	}
+	if rec := mk("test-op-sw1"); rec.Code != http.StatusOK {
+		t.Fatalf("granted operator: status %d, want 200 (%s)", rec.Code, rec.Body.String())
+	}
+	// Grant revoked: refused again.
+	for i := range s.admin.Roster {
+		if s.admin.Roster[i].ID == "R-SW1" {
+			s.admin.Roster[i].AllowAblagh = false
+		}
+	}
+	if rec := mk("test-op-sw1"); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("revoked operator: status %d, want 401 (%s)", rec.Code, rec.Body.String())
+	}
+	// The view carries the grant too (AI ablagh.create gate).
+	v := s.requestView("test-op-sw1", "127.0.0.1")
+	if v.allowAblagh {
+		t.Fatalf("requestView: allowAblagh true before grant")
+	}
+	for i := range s.admin.Roster {
+		if s.admin.Roster[i].ID == "R-SW1" {
+			s.admin.Roster[i].AllowAblagh = true
+		}
+	}
+	if v := s.requestView("test-op-sw1", "127.0.0.1"); !v.allowAblagh {
+		t.Fatalf("requestView: allowAblagh false after grant")
+	}
+}
+
 // تست تأیید ابلاغ: تیک دوم زده می‌شود.
 // Test: confirming an ablagh applies the second tick.
 func TestAblaghConfirmAppliesTick(t *testing.T) {

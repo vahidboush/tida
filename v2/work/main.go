@@ -89,6 +89,7 @@ type State struct {
 	NetEquip         []json.RawMessage `json:"netEquip"` /*UNIFIED-v1 item 11: network equipment*/
 	Posts            []json.RawMessage `json:"posts"`
 	Roles            []json.RawMessage `json:"roles"`
+	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
@@ -121,6 +122,7 @@ type stateRequest struct {
 	NetEquip         []json.RawMessage `json:"netEquip"` /*UNIFIED-v1 item 11: network equipment*/
 	Posts            []json.RawMessage `json:"posts"`
 	Roles            []json.RawMessage `json:"roles"`
+	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
@@ -500,7 +502,7 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if s.metrics != nil {
 		uptime = int(time.Since(s.metrics.startedAt).Seconds())
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "appVersion": appVersion, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled}) /* v2.21-LIVE: appVersion for the client update banner */
 }
 
 // هندلر خواندن وضعیت کامل (GET /api/state؛ با توکن وقتی رمز سرپرست هست).
@@ -589,6 +591,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.Projects = orEmpty(req.Projects)           /*v2.3: Mizito*/
 	req.Tasks = orEmpty(req.Tasks)                 /*v2.3: Mizito*/
 	req.TaskTemplates = orEmpty(req.TaskTemplates) /*v2.4: Mizito — task templates*/
+	req.Departments = orEmpty(req.Departments)     /*v2.20-DEPT*/
 	s.state.Entries = req.Entries
 	s.state.Lessons = req.Lessons
 	s.state.Deliveries = req.Deliveries
@@ -612,6 +615,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.Projects = req.Projects           /*v2.3: Mizito*/
 	s.state.Tasks = req.Tasks                 /*v2.3: Mizito*/
 	s.state.TaskTemplates = req.TaskTemplates /*v2.4: Mizito — task templates*/
+	s.state.Departments = req.Departments     /*v2.20-DEPT*/
 	cleared := map[string]string{}
 	for k, v := range req.Cleared {
 		cleared[k] = v
@@ -1238,6 +1242,11 @@ func (s *server) handleRoot(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = p
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	/* v2.21-LIVE (item 16): the app page is always fresh — never cache it,
+	   so no one ever needs to clear the browser cache after an update. */
+	w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
+	w.Header().Set("Pragma", "no-cache")
+	w.Header().Set("Expires", "0")
 	_, _ = w.Write(data)
 }
 
@@ -1281,6 +1290,11 @@ type adminRosterEntry struct {
 	AdLinked         bool     `json:"adLinked"`         /*v2.13-AD-ROSTER: login via AD/SSO only; the stored hash is a random unusable value, never a password.*/
 	Disabled         bool     `json:"disabled"`         /*v2.13-TEST-OP: the supervisor can deactivate an operator without deleting it; verify refuses disabled accounts.*/
 	Test             bool     `json:"test"`             /*v2.13-TEST-OP: seeded test operator; server-pinned (roster/sync cannot wipe it).*/
+	AllowKeyEdit     bool     `json:"allowKeyEdit"`     /*v2.17-KEY-LOCK: supervisor-granted permission to change key identity/ابلاغ fields (nationalId, firstName, lastName, post, unit, ou, office) on existing user records; default false. Only the supervisor sets it (roster/sync is sup-only).*/
+	AllowAblagh      bool     `json:"allowAblagh"`      /*v2.19-ABLGH-GATE: supervisor-granted permission to register an ابلاغ (manual form + POST /api/ablagh + AI ablagh.create); default false. Only the supervisor sets it (roster/sync is sup-only).*/
+	DepartmentID     string   `json:"departmentId"`     /*v2.20-DEPT: اداره زیرمجموعه سازمان فناوری اطلاعات که این راهبر/کارشناس در آن کار می‌کند؛ خالی = بدون اداره. Only the supervisor sets it (roster/sync is sup-only).*/
+	PermGrant        []string `json:"permGrant"`        /*v2.20-DEPT-PERMS: fine-grained permissions granted to this operator beyond the role default (e.g. projects.create for a role-sw); empty = none. Only the supervisor sets it.*/
+	PermDeny         []string `json:"permDeny"`         /*v2.20-DEPT-PERMS: fine-grained permissions denied for this operator despite the role default (e.g. servers.manage); deny wins. Only the supervisor sets it.*/
 }
 
 type adminCreds struct {
@@ -1319,6 +1333,11 @@ const (
 	adminMaxFails    = 5
 	adminLockoutSecs = 60
 )
+
+// v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
+// کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
+// این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
+const appVersion = "2.22"
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1372,6 +1391,22 @@ func validRosterEntry(e adminRosterEntry) bool {
 	}
 	for _, sv := range e.ServerScope {
 		if len(sv) > 100 {
+			return false
+		}
+	}
+	if len(e.DepartmentID) > 64 { /*v2.20-DEPT*/
+		return false
+	}
+	if len(e.PermGrant) > 8 || len(e.PermDeny) > 8 { /*v2.20-DEPT-PERMS*/
+		return false
+	}
+	for _, k := range e.PermGrant {
+		if !validPermKey(k) {
+			return false
+		}
+	}
+	for _, k := range e.PermDeny {
+		if !validPermKey(k) {
 			return false
 		}
 	}
@@ -1618,6 +1653,11 @@ type rosterPublic struct {
 	AdLinked         bool     `json:"adLinked"`
 	Disabled         bool     `json:"disabled"`
 	Test             bool     `json:"test"`
+	AllowKeyEdit     bool     `json:"allowKeyEdit"` /*v2.17-KEY-LOCK: round-trips in roster/sync like ServerScope*/
+	AllowAblagh      bool     `json:"allowAblagh"`  /*v2.19-ABLGH-GATE: round-trips in roster/sync like AllowKeyEdit*/
+	DepartmentID     string   `json:"departmentId"` /*v2.20-DEPT: round-trips in roster/sync like ServerScope*/
+	PermGrant        []string `json:"permGrant"`    /*v2.20-DEPT-PERMS: round-trips in roster/sync like AllowKeyEdit*/
+	PermDeny         []string `json:"permDeny"`     /*v2.20-DEPT-PERMS: round-trips in roster/sync like AllowKeyEdit*/
 } // v2.7-ABLIGH
 
 // هندلر وضعیت مدیریت (بدون افشای roster — L1).
@@ -1658,7 +1698,7 @@ func (s *server) handleAdminRoster(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.RUnlock()
 	roster := make([]rosterPublic, 0, len(s.admin.Roster))
 	for _, e := range s.admin.Roster {
-		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange, Username: e.Username, RoleID: e.RoleID, Scopes: e.Scopes, ServerScope: e.ServerScope, Responsibilities: e.Responsibilities, AdLinked: e.AdLinked, Disabled: e.Disabled, Test: e.Test})
+		roster = append(roster, rosterPublic{ID: e.ID, Name: e.Name, MustChange: e.MustChange, Username: e.Username, RoleID: e.RoleID, Scopes: e.Scopes, ServerScope: e.ServerScope, Responsibilities: e.Responsibilities, AdLinked: e.AdLinked, Disabled: e.Disabled, Test: e.Test, AllowKeyEdit: e.AllowKeyEdit, AllowAblagh: e.AllowAblagh, DepartmentID: e.DepartmentID, PermGrant: e.PermGrant, PermDeny: e.PermDeny}) /* v2.17-KEY-LOCK: the public roster must carry the grant or a fresh client loses it on sync — v2.19-ABLGH-GATE: same for allowAblagh — v2.20-DEPT: same for departmentId/permGrant/permDeny */
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
@@ -1898,7 +1938,7 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 	w.Header().Set("Content-Type", "application/json")
 	// L1-v2.4.3: the session identity rides along so a fresh client can
 	// unlock (role/scopes/serverScope) without a local roster entry.
-	json.NewEncoder(w).Encode(map[string]any{"ok": true, "level": "op", "name": entry.Name, "mustChange": entry.MustChange, "token": tok, "roleId": entry.RoleID, "scopes": entry.Scopes, "serverScope": entry.ServerScope, "accountId": entry.ID})
+	json.NewEncoder(w).Encode(map[string]any{"ok": true, "level": "op", "name": entry.Name, "mustChange": entry.MustChange, "token": tok, "roleId": entry.RoleID, "scopes": entry.Scopes, "serverScope": entry.ServerScope, "accountId": entry.ID, "allowKeyEdit": entry.AllowKeyEdit, "allowAblagh": entry.AllowAblagh, "departmentId": entry.DepartmentID, "permGrant": entry.PermGrant, "permDeny": entry.PermDeny}) /* v2.19-ABLGH-GATE: fresh clients learn the grant at login, like allowKeyEdit — v2.20-DEPT: same for departmentId/permGrant/permDeny */
 }
 
 // هندلر تغییر رمز سرپرست.
@@ -2524,7 +2564,7 @@ func main() {
 	tlsCert := flag.String("tls-cert", "", "TLS certificate file (enables HTTPS)")
 	tlsKey := flag.String("tls-key", "", "TLS key file (enables HTTPS)")
 	krbKeytabPath := flag.String("kerberos-keytab", "", "Kerberos keytab file for Windows auto-login (SPNEGO); empty = auto-login disabled") /*v2.15*/
-	krbRealm := flag.String("kerberos-realm", "", "expected Kerberos realm for Windows auto-login (empty = any realm)")                       /*v2.15*/
+	krbRealm := flag.String("kerberos-realm", "", "expected Kerberos realm for Windows auto-login (empty = any realm)")                      /*v2.15*/
 	flag.Parse()
 	if flag.NArg() > 0 && (flag.Arg(0) == "-h" || flag.Arg(0) == "--help" || flag.Arg(0) == "help") {
 		fmt.Println("kb-server: shared-data server for the help-desk knowledge-base app")
@@ -2644,12 +2684,12 @@ func main() {
 	mux.HandleFunc("/api/ad/audit", s.withCORS(s.handleADAudit))                                                                                 /*v2: AD audit trail*/
 	mux.HandleFunc("/api/ad/access-review", s.withCORS(s.handleADAccessReview))                                                                  /*v2: roster vs AD status (CC6.2)*/
 	mux.HandleFunc("/api/admin/verify-ad", s.withCORS(s.handleAdminVerifyAD))
-	mux.HandleFunc("/api/admin/verify-negotiate", s.withCORS(s.kerberosNegotiateHandler())) /*v2.15: Windows auto-login (Kerberos/SPNEGO) */                                                                    /*v2: SSO via AD (LDAP bind)*/
-	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                                                                           /*v2: server audit log (CC7.2)*/
-	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                                                                       /*v2: monitoring*/
-	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                                                                        /*v2: retention policy*/
-	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                                                                      /*v2: manual encrypted backup*/
-	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                                                                                    /*v2: server-side search*/
+	mux.HandleFunc("/api/admin/verify-negotiate", s.withCORS(s.kerberosNegotiateHandler())) /*v2.15: Windows auto-login (Kerberos/SPNEGO) */ /*v2: SSO via AD (LDAP bind)*/
+	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                      /*v2: server audit log (CC7.2)*/
+	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                  /*v2: monitoring*/
+	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                   /*v2: retention policy*/
+	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                 /*v2: manual encrypted backup*/
+	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                               /*v2: server-side search*/
 	/* v2.5: AI (optional, unified) — switch in settings (default off);
 	   when off or Ollama-down, all but settings/health answer 503 and the
 	   app behaves exactly like classic (v2.4.4). Model is configurable in

@@ -65,6 +65,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"sort"
 	"strings"
@@ -103,17 +104,34 @@ type roleView struct {
 	// is visible when its units intersect operatorScopes.
 	projectsScoped  bool
 	projectsByUnits bool
-	// operatorScopes: covered unit names from the caller's roster entry
-	// (empty = all units). operatorName: the roster name, used to resolve
-	// the caller's user record for Mizito membership/assignment.
+	// operatorScopes: covered unit names from the caller's roster entry.
+	// v2.17-COVERAGE-SCOPE: empty means no coverage for the client-side
+	// unit lists; the server-side Mizito project rule still treats empty
+	// as all (unchanged — projects are membership-gated, not unit-gated).
+	// operatorName: the roster name, used to resolve the caller's user
+	// record for Mizito membership/assignment.
 	operatorScopes []string
 	operatorName   string
+	// allowKeyEdit (v2.17-KEY-LOCK): the supervisor granted this operator
+	// permission to change key identity/ابلاغ fields on existing users.
+	allowKeyEdit bool
+	// allowAblagh (v2.19-ABLGH-GATE): the supervisor granted this operator
+	// permission to register an ابلاغ (AI ablagh.create + POST /api/ablagh).
+	allowAblagh bool
+	// permServersManage / permTicketsManage / permProjectsCreate
+	// (v2.20-DEPT-PERMS): fine-grained per-person permissions from the
+	// roster entry (PermGrant/PermDeny). servers/tickets manage default
+	// to true for operator roles (a deny removes them); projects.create
+	// defaults to the role rule (op/net yes, sw no) and a grant adds it.
+	permServersManage  bool
+	permTicketsManage  bool
+	permProjectsCreate bool
 }
 
 // نمای کامل (سرپرست/مدیر: همه‌چیز).
 // Full view (supervisor/manager: everything).
 func fullView() roleView {
-	return roleView{full: true, trash: true, history: true, netEquip: true, bookOverrides: true, nationalID: true}
+	return roleView{full: true, trash: true, history: true, netEquip: true, bookOverrides: true, nationalID: true, permServersManage: true, permTicketsManage: true, permProjectsCreate: true} /* v2.20-DEPT-PERMS */
 }
 
 // swView is the most restrictive view (role-sw and unknown roles).
@@ -179,6 +197,11 @@ func (s *server) requestView(tok, ip string) roleView {
 			for _, e := range s.admin.Roster { /*v2.3: Mizito scopes + name*/
 				if e.ID == t.OperatorID {
 					v.operatorScopes = e.Scopes
+					v.allowKeyEdit = e.AllowKeyEdit
+					v.allowAblagh = e.AllowAblagh                                    /* v2.19-ABLGH-GATE */
+					v.permServersManage = !hasPermKey(e.PermDeny, permServersManage) /* v2.20-DEPT-PERMS */
+					v.permTicketsManage = !hasPermKey(e.PermDeny, permTicketsManage)
+					v.permProjectsCreate = (v.projectsByUnits && !hasPermKey(e.PermDeny, permProjectsCreate)) || hasPermKey(e.PermGrant, permProjectsCreate)
 					v.operatorName = e.Name
 					break
 				}
@@ -187,6 +210,39 @@ func (s *server) requestView(tok, ip string) roleView {
 		}
 	}
 	return fullView()
+}
+
+// v2.20-DEPT-PERMS: the fine-grained per-person permission catalog.
+// servers.manage / tickets.manage default to allowed for operator roles
+// (a deny removes them); projects.create defaults to the role rule
+// (op/net yes, sw no) and a grant adds it. ablagh.create / key.edit
+// stay separate booleans (allowAblagh / allowKeyEdit) and are NOT in
+// this list — one source of truth per capability.
+const (
+	permServersManage  = "servers.manage"
+	permTicketsManage  = "tickets.manage"
+	permProjectsCreate = "projects.create"
+)
+
+func validPermKey(k string) bool {
+	return k == permServersManage || k == permTicketsManage || k == permProjectsCreate
+}
+
+func hasPermKey(list []string, key string) bool {
+	for _, k := range list {
+		if k == key {
+			return true
+		}
+	}
+	return false
+}
+
+// supOnlyCollection reports whether a reference collection is readable
+// by every role but writable only by the supervisor (roles,
+// departments). v2.20-DEPT: departments join roles here — one shared
+// rule, not a second inline special case (integration review, item 12).
+func supOnlyCollection(coll string) bool {
+	return coll == "roles" || coll == "departments"
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -202,7 +258,7 @@ func recordWriteCollectionAllowed(coll, id string, v roleView) bool {
 		// می‌کند؛ نقش‌ها طبق قانون C2 فقط سرپرست می‌نویسد.
 		return coll == "tasks"
 	}
-	if coll == "roles" {
+	if supOnlyCollection(coll) { /* v2.20-DEPT: roles + departments */
 		return v.full
 	}
 	return recordCollectionAllowed(coll, id, v)
@@ -259,19 +315,19 @@ func recordCollectionAllowed(coll, id string, v roleView) bool {
 	}
 	if v.guest {
 		// مهمان (B7) فقط این‌ها را می‌خواند: پروژه‌ها، وظیفه‌ها،
-		// الگوهای وظیفه، کاربران، نقش‌ها و singletonها جز
+		// الگوهای وظیفه، کاربران، نقش‌ها، اداره‌ها و singletonها جز
 		// bookOverrides (stats و quizResults) + نشانگر cleared
 		// متناظرشان؛ بقیه — تیکت، سرور، تجهیز، تحویل، ورودی، درس،
 		// پست، دسته‌بندی، نوع دسترسی، وضعیت کاربر، پاسخ آماده،
 		// سابقه ورود، بازبینی دسترسی، سطل و bookOverrides — بسته‌اند.
 		switch coll {
-		case "projects", "tasks", "taskTemplates", "users", "roles":
+		case "projects", "tasks", "taskTemplates", "users", "roles", "departments": /*v2.20-DEPT: guests read departments like roles (GET /api/state already passes them through) */
 			return true
 		case "singletons":
 			return id != "bookOverrides"
 		case "cleared":
 			switch id {
-			case "projects", "tasks", "taskTemplates", "users", "roles":
+			case "projects", "tasks", "taskTemplates", "users", "roles", "departments": /*v2.20-DEPT: cleared marker parity with the read case above */
 				return true
 			}
 			return false
@@ -341,6 +397,8 @@ type mizitoProject struct {
 	ID        string   `json:"id"`
 	Units     []string `json:"units"`
 	MemberIDs []string `json:"memberIds"`
+	Kind      string   `json:"kind"` /* v2.21-SETUP: "general" or "setup" (server/system rollout) */
+	CreatedBy string   `json:"createdBy"` /* v2.21-SETUP: creator roster name — the merge keeps a project the caller just created even when no matching user record exists */
 }
 
 type mizitoTask struct {
@@ -355,6 +413,32 @@ func parseMizitoProject(raw json.RawMessage) mizitoProject {
 	var p mizitoProject
 	_ = json.Unmarshal(raw, &p)
 	return p
+}
+
+// v2.21-RESREQ: a routed ticket is filed by one expert for another
+// (resource-increase request → hardware expert, setup project → hardware
+// expert). Its origin marks it, so the ticket gates below can tell it
+// apart from an ordinary ticket assigned to someone else.
+func routedTicketOrigin(raw json.RawMessage) bool {
+	var m struct {
+		Origin string `json:"origin"`
+	}
+	_ = json.Unmarshal(raw, &m)
+	return m.Origin == "resreq" || m.Origin == "setup"
+}
+
+// forceProjectKind rewrites the kind field of a raw project record.
+func forceProjectKind(raw json.RawMessage, kind string) json.RawMessage {
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return raw
+	}
+	m["kind"] = kind
+	out, err := json.Marshal(m)
+	if err != nil {
+		return raw
+	}
+	return out
 }
 
 // تبدیل JSON خام به وظیفه میزکار.
@@ -546,7 +630,7 @@ func mergeTicketsForView(serverRows, clientRows []json.RawMessage, v roleView) [
 	}
 	for _, raw := range clientRows {
 		a := recordAssigneeID(raw)
-		if a != "" && a != v.operatorID {
+		if a != "" && a != v.operatorID && !routedTicketOrigin(raw) { /* v2.21-RESREQ: a routed ticket may be filed for another expert */
 			continue
 		}
 		if srv, ok := serverByID[recordIDOf(raw)]; ok && recordAssigneeID(srv) != v.operatorID {
@@ -635,8 +719,16 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		}
 		return true
 	case "tickets":
+		if !v.permTicketsManage { /* v2.20-DEPT-PERMS: supervisor-denied ticket management */
+			return false
+		}
 		if !v.ticketsMineOnly {
 			return true
+		}
+		if routedTicketOrigin(rec.Data) { /* v2.21-RESREQ: a NEW routed ticket may name a foreign assignee (the receiving expert); edits still follow the assignee rule below */
+			if srv, _ := s.findRecordInState("tickets", rec.ID, idx); srv == nil {
+				return true
+			}
 		}
 		if !rec.Deleted && len(rec.Data) > 0 {
 			if a := recordAssigneeID(rec.Data); a != "" && a != v.operatorID {
@@ -650,6 +742,9 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		}
 		return true
 	case "servers":
+		if !v.permServersManage { /* v2.20-DEPT-PERMS: supervisor-denied server/system management */
+			return false
+		}
 		if !v.serversScoped || len(v.serverScope) == 0 {
 			return true
 		}
@@ -664,11 +759,28 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		}
 		if srv, _ := s.findRecordInState("projects", rec.ID, idx); srv != nil {
 			// Editing an existing project requires it to be visible.
-			return mizitoProjectVisible(parseMizitoProject(srv), s.state.Tasks, v, mizitoUserID(s.state.Users, v.operatorName))
+			if !mizitoProjectVisible(parseMizitoProject(srv), s.state.Tasks, v, mizitoUserID(s.state.Users, v.operatorName)) {
+				return false
+			}
+			// v2.21-SETUP: a setup project must stay a setup project for a
+			// caller without the create permission — otherwise a role-sw
+			// could create a setup project and flip it to a general one.
+			if len(rec.Data) > 0 && parseMizitoProject(srv).Kind == "setup" && parseMizitoProject(rec.Data).Kind != "setup" && !v.permProjectsCreate {
+				return false
+			}
+			return true
 		}
-		// Creating a project: role-sw cannot (it only sees projects it
-		// is a member of); role-op/role-net can, like servers.
-		return v.projectsByUnits
+		// Creating a project: role-sw cannot by default (it only sees
+		// projects it is a member of); role-op/role-net can, like servers.
+		// v2.20-DEPT-PERMS: the permission is grantable per person, so a
+		// role-sw with a projects.create grant may create one, and a denied
+		// role-op/role-net may not.
+		// v2.21-SETUP: a setup project (server/system rollout) may be
+		// created by a role-sw without the grant — the kind is the gate.
+		if len(rec.Data) > 0 && parseMizitoProject(rec.Data).Kind == "setup" {
+			return true
+		}
+		return v.permProjectsCreate
 	case "tasks": /*v2.3: Mizito*/
 		if rec.Deleted {
 			return false
@@ -982,6 +1094,156 @@ func reinjectNationalIDs(incoming, serverRows []json.RawMessage) []json.RawMessa
 
 // برگرداندن کد ملی سرور به رکورد ورودی کلاینت (کلاینت آن را ندارد).
 // Re-injects the server's national ID into an incoming client record (the client never has it).
+// userKeyFields are the identity/ابلاغ fields only the supervisor (or an
+// operator the supervisor granted) may change on an existing user record.
+// v2.17-KEY-LOCK.
+var userKeyFields = []string{"nationalId", "firstName", "lastName", "post", "unit", "ou", "office"}
+
+// reinjectKeyFields restores the server copy of the key fields on every
+// incoming user row the server already has; new users pass through
+// untouched. Mirrors reinjectNationalIDs.
+func reinjectKeyFields(incoming, serverRows []json.RawMessage) []json.RawMessage {
+	byID := map[string]json.RawMessage{}
+	for _, raw := range serverRows {
+		byID[recordIDOf(raw)] = raw
+	}
+	out := make([]json.RawMessage, 0, len(incoming))
+	for _, raw := range incoming {
+		srv, ok := byID[recordIDOf(raw)]
+		if !ok {
+			out = append(out, raw)
+			continue
+		}
+		out = append(out, reinjectKeyFieldsOne(raw, srv))
+	}
+	return out
+}
+
+// reinjectKeyFieldsOne restores the server copy of the key fields on one
+// user record. It preserves the incoming JSON key order and the exact
+// bytes of every untouched value: Go's map marshal would sort the keys
+// (canonical form), and persistStateLocked treats a byte-identical
+// record as unchanged and keeps its recVer — so a canonicalised record
+// stored by a record save would not get its recVer bumped by a later
+// whole-state save, and a delete carrying the state version would
+// conflict instead of applying (the same trap the v2.9 (C2) note on
+// reinjectNationalIDsIfBlank warns about). A field whose value already
+// matches the server copy is left alone, so a no-op restore returns the
+// incoming bytes untouched.
+func reinjectKeyFieldsOne(incoming, serverRaw json.RawMessage) json.RawMessage {
+	var srvMap map[string]any
+	if err := json.Unmarshal(serverRaw, &srvMap); err != nil {
+		return incoming
+	}
+	// Server key-field values, looked up case-insensitively.
+	srvVals := map[string]string{}
+	srvHas := map[string]bool{}
+	for _, f := range userKeyFields {
+		for sk, sv := range srvMap {
+			if strings.EqualFold(sk, f) {
+				if s, ok := sv.(string); ok {
+					srvVals[f] = s
+					srvHas[f] = true
+				}
+				break
+			}
+		}
+	}
+	var inMap map[string]any
+	if err := json.Unmarshal(incoming, &inMap); err != nil {
+		return incoming
+	}
+	replace := map[string]string{} // incoming key spelling -> server value
+	remove := map[string]bool{}    // incoming key spelling to drop
+	seen := map[string]bool{}      // key fields present in the incoming row
+	for k, v := range inMap {
+		for _, f := range userKeyFields {
+			if !strings.EqualFold(k, f) {
+				continue
+			}
+			seen[f] = true
+			if !srvHas[f] {
+				remove[k] = true
+				break
+			}
+			iv, _ := v.(string)
+			if iv != srvVals[f] {
+				replace[k] = srvVals[f]
+			}
+			break
+		}
+	}
+	// A key field the server has but the incoming row lacks is appended
+	// (in userKeyFields order, so the result is deterministic).
+	var add [][2]string
+	for _, f := range userKeyFields {
+		if !seen[f] && srvHas[f] {
+			add = append(add, [2]string{f, srvVals[f]})
+		}
+	}
+	if len(replace) == 0 && len(remove) == 0 && len(add) == 0 {
+		return incoming
+	}
+	return replaceTopStringFields(incoming, replace, remove, add)
+}
+
+// replaceTopStringFields returns a copy of the JSON object in raw with
+// the given top-level string fields replaced by the given values, the
+// listed keys removed, and the given fields appended at the end —
+// preserving the original key order and the exact bytes of every
+// untouched value. On any parse error it returns raw untouched.
+func replaceTopStringFields(raw json.RawMessage, replace map[string]string, remove map[string]bool, add [][2]string) json.RawMessage {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	t, err := dec.Token()
+	if err != nil {
+		return raw
+	}
+	d, ok := t.(json.Delim)
+	if !ok || d != '{' {
+		return raw
+	}
+	var buf bytes.Buffer
+	buf.WriteByte('{')
+	first := true
+	writeKey := func(key string) {
+		if !first {
+			buf.WriteByte(',')
+		}
+		first = false
+		kb, _ := json.Marshal(key)
+		buf.Write(kb)
+		buf.WriteByte(':')
+	}
+	for dec.More() {
+		kt, err := dec.Token()
+		if err != nil {
+			return raw
+		}
+		key, _ := kt.(string)
+		var val json.RawMessage
+		if err := dec.Decode(&val); err != nil {
+			return raw
+		}
+		if remove[key] {
+			continue
+		}
+		writeKey(key)
+		if nv, ok := replace[key]; ok {
+			vb, _ := json.Marshal(nv)
+			buf.Write(vb)
+		} else {
+			buf.Write(val)
+		}
+	}
+	for _, kv := range add {
+		writeKey(kv[0])
+		vb, _ := json.Marshal(kv[1])
+		buf.Write(vb)
+	}
+	buf.WriteByte('}')
+	return buf.Bytes()
+}
+
 func reinjectNationalIDsOne(incoming, serverRaw json.RawMessage) json.RawMessage {
 	var inMap map[string]any
 	if err := json.Unmarshal(incoming, &inMap); err != nil {
@@ -1211,10 +1473,40 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	if v.serversScoped {
 		req.Servers = mergeServersForView(s.state.Servers, req.Servers, v)
 	}
+	if !v.permTicketsManage { /* v2.20-DEPT-PERMS: denied ticket management — server wins (after the scope merge, so the merge cannot re-apply the client rows) */
+		req.Tickets = s.state.Tickets
+	}
+	if !v.permServersManage { /* v2.20-DEPT-PERMS: denied server/system management — server wins */
+		req.Servers = s.state.Servers
+	}
 	if v.projectsScoped { /*v2.3: Mizito — merge per visibility, never drop */
 		req.Projects = mergeMizitoProjects(s.state.Projects, req.Projects, s.state.Tasks, req.Tasks, v, s.state.Users)
 		req.Tasks = mergeMizitoTasks(s.state.Tasks, req.Tasks, req.Projects, s.state.Projects, v, s.state.Users)
 		req.TaskTemplates = mergeTaskTemplates(s.state.TaskTemplates, req.TaskTemplates, v) /*v2.4: like projects/tasks */
+	}
+	if !v.permProjectsCreate { /* v2.20-DEPT-PERMS: a caller without the create permission cannot smuggle a new project through a whole-state POST either (the /api/records gate alone would leave this hole) */
+		known := map[string]bool{}
+		projKind := map[string]string{}
+		for _, raw := range s.state.Projects {
+			known[recordIDOf(raw)] = true
+			projKind[recordIDOf(raw)] = parseMizitoProject(raw).Kind
+		}
+		kept := make([]json.RawMessage, 0, len(req.Projects))
+		for _, raw := range req.Projects {
+			id := recordIDOf(raw)
+			if known[id] {
+				// v2.21-SETUP: a setup project stays setup — a caller
+				// without the create permission cannot flip its kind.
+				if projKind[id] == "setup" && parseMizitoProject(raw).Kind != "setup" {
+					kept = append(kept, forceProjectKind(raw, "setup"))
+				} else {
+					kept = append(kept, raw)
+				}
+			} else if parseMizitoProject(raw).Kind == "setup" { /* v2.21-SETUP: a NEW setup project may pass without the grant */
+				kept = append(kept, raw)
+			}
+		}
+		req.Projects = kept
 	}
 	if v.guest { /*v2.4: مهمان — در ذخیره کامل فقط وظیفه‌های خودش ادغام می‌شوند؛ بقیه سرور برنده است */
 		req.Projects = s.state.Projects
@@ -1235,7 +1527,16 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		// missing from the client list are kept); client edits to
 		// existing users still apply.
 		req.Roles = s.state.Roles
+		req.Departments = s.state.Departments /*v2.20-DEPT: departments are supervisor-only (supOnlyCollection) — server wins for a non-supervisor save*/
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
+	}
+	// v2.17-KEY-LOCK: without the supervisor-granted key-edit permission,
+	// an operator's whole-state POST cannot change key identity/ابلاغ
+	// fields on existing users — the server copy wins for those fields
+	// (same reinject pattern as national IDs). New users pass through:
+	// creating a user is allowed; the lock is about changing existing ones.
+	if !v.full && !v.allowKeyEdit {
+		req.Users = reinjectKeyFields(req.Users, s.state.Users)
 	}
 	if !v.nationalID {
 		req.Users = reinjectNationalIDs(req.Users, s.state.Users)
@@ -1279,6 +1580,7 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		delete(req.Cleared, "projects")
 		delete(req.Cleared, "tasks")
 		delete(req.Cleared, "taskTemplates") /*v2.4: like projects/tasks */
+		delete(req.Cleared, "departments")   /*v2.20-DEPT: sup-only reference data */
 		// v2.4 (مهمان): مهمان هیچ مجموعه‌ای را خالی نمی‌کند — همه
 		// نشانگرهای cleared او دور ریخته می‌شوند.
 		if v.guest {
@@ -1305,6 +1607,20 @@ func mergeMizitoProjects(serverRows, clientRows, serverTasks, clientTasks []json
 	replaced := map[string]bool{}
 	for _, raw := range clientRows {
 		p := parseMizitoProject(raw)
+		if _, known := serverByID[p.ID]; !known && p.CreatedBy != "" && p.CreatedBy == v.operatorName {
+			/* v2.21-SETUP: the caller just created this project — it is
+			   theirs even when no matching user record exists (myUserId()
+			   cannot resolve placeholder/pilot roster names), so the
+			   member-based visibility would drop it. Only NEW projects:
+			   an existing id keeps the visibility rules, so nobody can
+			   rescue someone else's project by forging createdBy. The
+			   permProjectsCreate gate below still enforces the kind
+			   rules for it (new general by sw without the grant is
+			   dropped, new setup passes). */
+			out = append(out, raw)
+			replaced[p.ID] = true
+			continue
+		}
 		if !mizitoProjectVisible(p, clientTasks, v, uid) {
 			continue
 		}

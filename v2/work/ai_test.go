@@ -502,6 +502,28 @@ func TestAIValidateToolCall(t *testing.T) {
 	}
 }
 
+// v2.19-ABLGH-GATE: the AI ablagh.create tool needs the supervisor, or an
+// operator with the supervisor-granted allowAblagh — same permission as
+// the manual form and POST /api/ablagh.
+func TestAIAblaghCreateGate(t *testing.T) {
+	s := newTestServer()
+	op := opView() // ungranted operator view
+	if _, err := s.aiValidateToolCall(op, "ablagh.create", map[string]any{}); err == nil || err.Error() != "forbidden" {
+		t.Errorf("ungranted operator validate: err = %v, want forbidden", err)
+	}
+	if _, err := s.aiExecWrite(op, "op", "ablagh.create", map[string]any{}); err == nil || err.Error() != "forbidden" {
+		t.Errorf("ungranted operator exec: err = %v, want forbidden", err)
+	}
+	granted := opView()
+	granted.allowAblagh = true
+	if _, err := s.aiValidateToolCall(granted, "ablagh.create", map[string]any{}); err != nil && err.Error() == "forbidden" {
+		t.Errorf("granted operator validate: forbidden, want a resolve error (or nil)")
+	}
+	if _, err := s.aiExecWrite(granted, "op", "ablagh.create", map[string]any{}); err != nil && err.Error() == "forbidden" {
+		t.Errorf("granted operator exec: forbidden, want a resolve error (or nil)")
+	}
+}
+
 // --- alerts: unanswered, overdue task, duplicate; dismiss works ---
 
 func TestAIAlerts(t *testing.T) {
