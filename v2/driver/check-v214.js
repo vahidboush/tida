@@ -174,7 +174,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V214-4 footer shows v2.15', foot.indexOf('v2.15') >= 0, foot.slice(0, 80));
+  check('V214-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
 
   // Test subject: the first plain op-level operator (not test-op, not AD).
   const subj = await evj(`(function(){
@@ -186,10 +186,12 @@ async function run() {
   const origScopes = (subj.scopes || []).slice();
 
   await openRosterSettings();
+  await ev(`(function(){ pickRosterEntry(${J(subj.id)}); return 'ok'; })()`); /* v2.17-ROSTER-DROPDOWN: pick once — the row stays rendered; picking again would wipe the picker's staged checkboxes */
+  await sleep(300);
   const ri0 = await rowInfo(subj.id);
   check('V214-6 row has «انتخاب محدوده» button, no flat scope <details>', ri0.found && ri0.hasPickBtn && !ri0.hasFlatDetails, JSON.stringify(ri0).slice(0, 200));
   const fa = n => String(n).replace(/[0-9]/g, c => '۰۱۲۳۴۵۶۷۸۹'[+c]);
-  const expSummary = origScopes.length ? ('محدوده: ' + fa(origScopes.length) + ' واحد انتخاب شده') : 'محدوده: همه واحدها';
+  const expSummary = origScopes.length ? ('محدوده: ' + fa(origScopes.length) + ' واحد انتخاب شده') : 'محدوده: تعیین نشده'; /* v2.17-COVERAGE-SCOPE: empty scopes no longer mean "all units" */
   check('V214-7 row summary matches the entry scopes', ri0.summary === expSummary, JSON.stringify({ summary: ri0.summary, expected: expSummary }));
 
   // ---- Open the picker ----
@@ -269,11 +271,11 @@ async function run() {
   await ev(`(function(){ document.querySelectorAll('[data-scope-clear]').forEach(function(b){ b.click(); }); return 'ok'; })()`);
   await sleep(500);
   const pF = await pickerState();
-  check('V214-22 clear-all in every group empties the selection', pF.checked.length === 0 && pF.summary.indexOf('۰ از ۲۸') >= 0, JSON.stringify({ checked: pF.checked.length, summary: pF.summary }));
+  check('V214-22 clear-all in every group empties the selection', pF.checked.length === 0 && pF.summary.indexOf('۰ از ۲۸') >= 0 && pF.summary.indexOf('خالی = هیچ واحدی') >= 0, JSON.stringify({ checked: pF.checked.length, summary: pF.summary }));
   await clickPickerBtn('#scopeDlgSave');
   await sleep(400);
   const ri2 = await rowInfo(subj.id);
-  check('V214-23 after clear-all save the row summary is «همه واحدها»', ri2.checked.length === 0 && ri2.summary === 'محدوده: همه واحدها', JSON.stringify({ summary: ri2.summary }));
+  check('V214-23 after clear-all save the row summary is «محدوده: تعیین نشده»', ri2.checked.length === 0 && ri2.summary === 'محدوده: تعیین نشده', JSON.stringify({ summary: ri2.summary }));
   await ev(`(function(){ var row=document.querySelector('[data-roster-row="' + ${J(subj.id)} + '"]'); var b=row ? row.querySelector('[data-roster-save]') : null; if(!b) return 'nobtn'; b.click(); return 'ok'; })()`);
   await sleep(1500);
   const cleared = await waitFor(async () => {

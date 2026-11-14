@@ -303,7 +303,7 @@ async function run() {
 
   // ============ S6: daily backup + restore from backup ============
   try {
-    await ev(`(function(){ document.getElementById('serverDlg').showModal(); refreshAdminSettings(); return 'ok'; })()`);
+    await ev(`(function(){ showView('settings'); refreshAdminSettings(); return 'ok'; })()`);
     await sleep(600);
     await ev(`(function(){ var b = document.getElementById('v2BackupNow'); if (b) b.click(); return 'ok'; })()`);
     await sleep(1500);

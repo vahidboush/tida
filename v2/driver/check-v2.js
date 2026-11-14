@@ -456,7 +456,7 @@ async function run() {
 
   // V10: supervisor panels (status, retention, AD mgmt)
   const sup2 = await loginAs('supervisor', '1234', 'sup');
-  await ev(`(function(){ document.getElementById('serverDlg').showModal(); refreshAdminSettings(); return 'ok'; })()`);
+  await ev(`(function(){ showView('settings'); refreshAdminSettings(); return 'ok'; })()`);
   await sleep(800);
   const panels = await evj(`(function(){ return JSON.stringify({
     /* §20: the old #v2AdminPanels wrapper is removed once its sections move
@@ -893,7 +893,7 @@ async function run() {
     const ssoNoRoster = await srvCall('/api/admin/verify-ad', { username: 'a.tbrizi', password: 'UserPass123!' });
     check('V15b SSO: valid AD user NOT in roster gets no token (SEC-AUDIT-C4)', ssoNoRoster.body.ok === false && !ssoNoRoster.body.token && ssoNoRoster.body.code === 'ad_auth_failed', JSON.stringify(ssoNoRoster.body).slice(0, 200));
     // V16: AD mgmt search from the UI
-    await ev(`(function(){ document.getElementById('serverDlg').showModal(); refreshAdminSettings(); return 'ok'; })()`);
+    await ev(`(function(){ showView('settings'); refreshAdminSettings(); return 'ok'; })()`);
     await sleep(600);
     await ev(`(function(){ document.getElementById('v2AdQ').value = 'مسعود'; document.getElementById('v2AdSearch').click(); return 'ok'; })()`);
     await sleep(2000);

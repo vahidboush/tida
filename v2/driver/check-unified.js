@@ -27,6 +27,24 @@ const check = (name, ok, extra) => {
 };
 const note = s => { results.notes.push(s); log('NOTE ' + s); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function api(path, token, body) {
+  return new Promise((resolve) => {
+    const u = new URL(SRV + path);
+    const data = body ? JSON.stringify(body) : null;
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-KB-Token'] = token;
+    const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
+      let buf = '';
+      res.on('data', c => buf += c);
+      res.on('end', () => {
+        try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
+      });
+    });
+    req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
+    if (data) req.write(data);
+    req.end();
+  });
+}
 app.commandLine.appendSwitch('no-sandbox');
 app.setPath('userData', PROFILE);
 let win;
@@ -67,9 +85,12 @@ async function loginAs(user, pw, level) {
   // v2.13: requireAdmin awaits syncWithServer() first, so the dialog can
   // take seconds to open — a fixed 500ms sleep races it (U4: the submit
   // never happened because the dialog was not open yet). Wait for it.
+  // v2.18: an already-open modal (e.g. the ablagh prompt after a new-user
+  // save) also satisfies «dialog open» but has no #adminUser — wait for
+  // the login form itself, not just the dialog.
   await waitFor(async () => {
-    const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open)}); })()`);
-    return s.open === true;
+    const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open), hasUser: !!document.getElementById('adminUser')}); })()`);
+    return s.open === true && s.hasUser === true;
   }, 15000, 'loginAs dialog opens for ' + user);
   let dlg = await submitLogin(user, pw);
   const target = level || 'op';
@@ -80,8 +101,8 @@ async function loginAs(user, pw, level) {
     return false;
   }, 20000, 'loginAs ' + user);
   let st = await readLoginState(dlg);
-  if (st.level !== target && /چنین نام کاربری|سرور در دسترس نیست/.test(st.err || '')) {
-    log('loginAs ' + user + ' transient failure, retrying after the roster push: ' + st.err);
+  if (st.level !== target && (st.dlg === 'nodlg' || /چنین نام کاربری|سرور در دسترس نیست/.test(st.err || ''))) {
+    log('loginAs ' + user + ' transient failure, retrying after the roster push: ' + (st.dlg === 'nodlg' ? 'nodlg' : st.err));
     await sleep(3000);
     dlg = await submitLogin(user, pw);
     await waitFor(async () => {
@@ -123,6 +144,36 @@ async function run() {
   check('U2 supervisor login via UI (username+password) -> level sup, role-sup', sup.level === 'sup' && sup.roleId === 'role-sup' && sup.ran === true, JSON.stringify(sup));
   const ll = await evj(`(function(){ const l = loginLog[0] || {}; return JSON.stringify({n: loginLog.length, name: l.name, role: l.roleName, caps: (l.caps||[]).length, ts: !!l.ts, mode: l.mode}); })()`);
   check('U3 loginLog records name + role + time + caps snapshot', ll.n >= 1 && ll.name === 'سرپرست' && ll.role === 'سرپرست' && ll.caps === 9 && ll.ts === true, JSON.stringify(ll));
+
+  // v2.17-KEY-LOCK: grant key-edit to the test operator via the settings UI
+  // (same flow as V217-46/47) and verify it ON THE SERVER — a local-only
+  // grant would make the client checks pass while the server still restores
+  // the fields (a direct admin.roster mutation + pushRoster races the
+  // login's background roster sync and comes back stale). The legacy
+  // operator flows below (U11 empty-NID edit, U27/U28 post/unit change)
+  // are only legal with this grant.
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(900);
+  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); return 'ok'; })()`);
+  await sleep(500);
+  await ev(`(function(){ pickRosterEntry('R-P02'); return 'ok'; })()`);
+  await sleep(700);
+  const grantRow = await evj(`(function(){ var row = document.querySelector('[data-roster-row="R-P02"]'); var cb = row ? row.querySelector('.roster-keyedit') : null; return JSON.stringify({ row: !!row, hasKeyEdit: !!cb, checked: cb ? !!cb.checked : null }); })()`);
+  check('U2b roster row R-P02 shows the key-edit checkbox (unchecked)', grantRow.row === true && grantRow.hasKeyEdit === true && grantRow.checked === false, JSON.stringify(grantRow));
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="R-P02"]'); var cb = row ? row.querySelector('.roster-keyedit') : null; if (cb) cb.checked = true; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  const grantOk = await waitFor(async () => {
+    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+    return tx.indexOf('ذخیره شد') >= 0;
+  }, 15000, 'roster grant save toast');
+  check('U2b supervisor grants key-field edit to the test operator (save toast)', grantOk);
+  await sleep(800);
+  const supTok = (await evj(`(function(){ return JSON.stringify({ token: admin.token || '' }); })()`)).token;
+  const rosterSrv = await api('/api/admin/roster', supTok);
+  const grantedEntry = ((rosterSrv.body && rosterSrv.body.roster) || []).find(function(r){ return r.id === 'R-P02'; });
+  check('U2b server roster has allowKeyEdit=true for R-P02', !!grantedEntry && grantedEntry.allowKeyEdit === true, JSON.stringify(grantedEntry));
+  await ev(`(function(){ var d = document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
+  await sleep(400);
+
 
   // ================= 2. login: wrong password =================
   await lockOut();
@@ -169,6 +220,14 @@ async function run() {
     return new Promise(res => setTimeout(() => { const u = users.find(x => x.nationalId === '0491234567'); res(JSON.stringify(u ? {post: u.post, ou: u.ou, office: u.office, phone: u.internalPhone, a02: (u.accesses.find(a=>a.key==='a02')||{}).checked, a01: (u.accesses.find(a=>a.key==='a01')||{}).checked} : null)); }, 700));
   })()`);
   check('U9 new user saves post + OU + Office + internalPhone; manual deviation from template kept', saved && saved.post === 'post-1' && saved.ou && saved.office && saved.phone === '2999' && saved.a02 === true && saved.a01 === true, JSON.stringify(saved));
+  // v2.18-ABLAGH-PROMPT: saving a new user opens the ablagh prompt (a
+  // modal adminDlg). It stays open until answered — a later loginAs would
+  // see «dialog open» but find no #adminUser ('nodlg', U29 in the first
+  // v2.18 battery). Answer «فعلا نه» so the flow can continue.
+  await ev(`(function(){ var b=document.getElementById('v218AblaghLater'); if(b) b.click(); return 'ok'; })()`);
+  await sleep(500);
+  const promptClosed = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: d ? !!d.open : false}); })()`);
+  check('U9b ablagh prompt dismissed after the new-user save (v2.18)', promptClosed.open === false, JSON.stringify(promptClosed));
   const excLog = await evj(`(function(){ const h = (changeLog||[]).find(x => x.kind==='user' && (x.summary||'').indexOf('استثنا از قالب پست')>=0); return JSON.stringify({found: !!h, text: h ? h.summary : ''}); })()`);
   check('U10 deviation from post template logged as an exception', excLog.found === true, JSON.stringify(excLog));
 

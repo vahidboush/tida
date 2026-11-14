@@ -40,7 +40,7 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
  "users": json.loads((P/'users.json').read_text()), "tickets": json.loads((P/'tickets.json').read_text()),
  "servers": json.loads((P/'servers.json').read_text()), "netEquip": json.loads((P/'netequip.json').read_text()),
  "projects": json.loads((P/'projects.json').read_text()), "tasks": json.loads((P/'tasks.json').read_text()), "taskTemplates": json.loads((P/'tasktemplates.json').read_text()),
- "posts": [], "roles": [], "ticketCategories": [], "accessTypes": [], "userStatuses": [], "cannedReplies": [],
+ "posts": [], "roles": [], "departments": [], "ticketCategories": [], "accessTypes": [], "userStatuses": [], "cannedReplies": [],
  "loginLog": [], "accessReviews": [], "trash": [], "history": [], "quizResults": [], "bookOverrides": {}, "stats": {}}
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
 print('server state written')
@@ -195,8 +195,44 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v215 check-v215.js "$DRIVER/profile-v215" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
+  # v2.16: username label, compact scope picker, server button, DN reset,
+  # refer styling + referral verification (op->net->sw->op->sw on T-P07).
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v216 check-v216.js "$DRIVER/profile-v216" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.17: coverage-scoped «من کجام» (no-coverage sees nothing), key-field lock
+  # (UI + server reinjection, grantable by the supervisor), roster/roles
+  # dropdowns in settings.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v217 check-v217.js "$DRIVER/profile-v217" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.18: pilot roster rebuild (14 accounts, usernames like test-op,
+  # password 1234) + ablagh prompt after «کاربر تازه».
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v218 check-v218.js "$DRIVER/profile-v218" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.19: ablagh registration gate — supervisor only, grantable in
+  # settings («ثبت ابلاغ»); the form and POST /api/ablagh check it too.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v219 check-v219.js "$DRIVER/profile-v219" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.20: departments + fine-grained per-person permissions, roster card
+  # rename («کارشناسان و راهبرها»), server/system coordination row.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v220 check-v220.js "$DRIVER/profile-v220" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.21: web servers, SSL + contracts, resource requests, setup projects,
+  # management panel, login busy state, always-live page.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v221 check-v221.js "$DRIVER/profile-v221" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
   [ -f "$MOCK_PID" ] && kill "$(cat "$MOCK_PID")" 2>/dev/null || true
   rm -f "$MOCK_PID"
+  # v2.22: project linking (project = hub), website monitoring + traffic,
+  # global app log + debug toggle, instant report builder, «پنل تنظیمات».
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v222 check-v222.js "$DRIVER/profile-v222" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # S1 creates uid=new.employee in the test slapd; a previous run leaves it

@@ -140,7 +140,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v2.15', foot.indexOf('v2.15') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();
@@ -231,6 +231,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.name === 'راهبر آفلاین'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     var inp = row ? row.querySelector('.roster-username') : null;
     if (!inp) return 'noinput';
@@ -265,6 +266,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.name === 'راهبر آفلاین'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     store.online = false;
     row.querySelector('[data-remove]').click();

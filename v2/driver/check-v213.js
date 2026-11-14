@@ -169,12 +169,13 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V213-4 footer shows v2.15', foot.indexOf('v2.15') >= 0, foot.slice(0, 80));
+  check('V213-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
 
   // ---- Seeded test operator: «تستی» badge in the roster settings ----
   await openRosterSettings();
   const badge = await evj(`(function(){
     var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
+    if (e) pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null;
     return JSON.stringify({ found: !!e, test: e ? !!e.test : false, rowTxt: row ? row.textContent : '', hasBadge: row ? row.textContent.indexOf('تستی') >= 0 : false });
   })()`);
@@ -182,7 +183,7 @@ async function run() {
   // The roster list lives in the "admins" section (the 'security' section
   // shows the supervisor password); switch to it so the row is actually
   // visible, then scroll it into view — the list sits below the fold.
-  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); var e = admin.roster.find(function(r){ return r.username === 'test-op'; }); var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
+  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); var e = admin.roster.find(function(r){ return r.username === 'test-op'; }); if (e) pickRosterEntry(e.id); var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
   await sleep(500);
   await shot('v213-test-op-badge.png');
   await closeSettings();
@@ -199,6 +200,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     var btn = row ? row.querySelector('[data-toggle-disabled]') : null;
     if (!btn) return 'nobtn';
@@ -228,6 +230,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     var btn = row ? row.querySelector('[data-toggle-disabled]') : null;
     if (!btn) return 'nobtn';
@@ -273,6 +276,7 @@ async function run() {
   check('V213-15 AD pick adds the operator (username=SAM, adLinked)', adOk && adSrv && adSrv.adLinked === true, JSON.stringify(adSrv || {}));
   const adBadge = await evj(`(function(){
     var e = admin.roster.find(function(r){ return r.username === 'm.mhmdian'; });
+    if (e) pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null;
     return JSON.stringify({ found: !!e, rowTxt: row ? row.textContent : '', hasBadge: row ? row.textContent.indexOf('AD') >= 0 : false, adLine: row ? row.textContent.indexOf('ورود با رمز AD') >= 0 : false });
   })()`);

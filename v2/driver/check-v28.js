@@ -141,7 +141,7 @@ async function run() {
   await sleep(1200);
   const roster = await srvCall('/api/admin/roster', null, tok);
   const r12 = (roster.body && roster.body.roster || []).find(r => r.id === 'R-P12');
-  check('v27-3 roster synced to server (32 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 32, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+  check('v27-3 roster synced to server (33 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 33, /* v2.13: server seeds test-op, so 32 pilot + 1 = 33 */ 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
   check('v27-4 R-P12 responsibilities [a04,a05] on server', !!r12 && JSON.stringify((r12.responsibilities || []).sort()) === JSON.stringify(['a04', 'a05']), JSON.stringify(r12 && r12.responsibilities));
 
   // Seed one PC for the timeline login event + uppercase check.
@@ -324,6 +324,8 @@ async function run() {
   await sleep(800);
   await ev(`(function(){ showSettingsSection('admins'); return 'ok'; })()`);
   await sleep(700);
+  await ev(`(function(){ pickRosterEntry('R-P12'); return 'ok'; })()`); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
+  await sleep(300);
   const respUI = await evj(`(function(){
     var row = document.querySelector('#adminRosterList [data-roster-row="R-P12"]');
     if (!row) return JSON.stringify({ row: false });
@@ -723,6 +725,8 @@ async function run() {
   await sleep(800);
   await ev(`(function(){ showSettingsSection('admins'); return 'ok'; })()`);
   await sleep(900);
+  await ev(`(function(){ pickRosterEntry('R-P12'); return 'ok'; })()`); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
+  await sleep(300);
   const a10resp = await evj(`(function(){ var cb = document.querySelector('#adminRosterList .roster-resp[value="a10"]'); return JSON.stringify({ has: !!cb, txt: cb && cb.parentElement ? cb.parentElement.textContent : '' }); })()`);
   check('v28-24c responsibilities checkbox a10 shows the new title', a10resp.has && a10resp.txt.indexOf('چهره، اثر انگشت و کارت ساعت') >= 0, JSON.stringify(a10resp));
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
@@ -800,7 +804,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v2.8', ver.ver.indexOf('v2.8') >= 0, ver.ver);
+  check('v28-35 footer version v2.22', ver.ver.indexOf('v2.22') >= 0, ver.ver);
 }
 
 async function main() {

@@ -1,0 +1,399 @@
+// check-v220.js — v2.20: departments (اداره‌ها) + fine-grained per-person
+// permissions (دسترسی‌های ریز) + roster card rename + server/system
+// coordination row (item 1).
+// - Departments: a reference collection (like roles) seeded with the two
+//   defaults («اداره سخت‌افزار و شبکه», «اداره نرم‌افزار»); the supervisor
+//   adds/edits/deletes them from the settings «کارشناسان و راهبرها» card
+//   (manager with edit dialog + sub-department parent; delete refused
+//   while members or sub-departments exist). Supervisor-only write.
+// - Fine-grained perms: three keys (servers.manage, tickets.manage,
+//   projects.create) per roster entry; defaults follow the role (op/net
+//   may manage servers/tickets and create projects, sw/guest may not
+//   create projects); a deny blocks the write server-side (403 on
+//   /api/records, server-wins on whole-state POST), not just the button.
+// - Rename: the «لیست راهبرها» card is now «کارشناسان و راهبرها»
+//   (button «افزودن کارشناس و راهبر»); the role name «راهبر» stays.
+//   Exception (deliberate): the login error string «چنین نام کاربری‌ای
+//   در لیست راهبرها نیست» is unchanged — check-v212 asserts it.
+// - Coordination (item 1): every server/system card shows a «هماهنگی»
+//   row — systems: «مدیریت سامانه: کارشناس نرم‌افزار (…)»; servers:
+//   «هماهنگی مشترک: کارشناس نرم‌افزار (…) + کارشناس سخت‌افزار و شبکه (…)»
+//   (names from the roster, both roles see it).
+// - The pilot roster is rebuilt first (v2.18 flow); the rebuild assigns
+//   net-1/net-2 to dept-hw-net and sw-1/sw-2 to dept-sw.
+const { app, BrowserWindow } = require('electron');
+const fs = require('fs');
+const http = require('http');
+const W = 1914, H = 1020;
+const OUT = '/home/hatch/workspace/kb-app/v2/driver';
+const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
+const BUILT = '/home/hatch/workspace/kb-app/v2/work/built-v2.html';
+const PROFILE = OUT + '/profile-v220';
+const SRV = 'http://127.0.0.1:3323';
+const LOG = OUT + '/v220-console.log';
+fs.mkdirSync(PROFILE, { recursive: true });
+fs.writeFileSync(LOG, '');
+let passes = 0, fails = 0;
+const failedNames = [];
+function check(name, ok, extra) {
+  if (ok) { passes++; console.log('PASS ' + name); }
+  else { fails++; failedNames.push(name); console.log('FAIL ' + name + ' :: ' + (extra || '')); }
+}
+const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+app.commandLine.appendSwitch('no-sandbox');
+app.setPath('userData', PROFILE);
+let win;
+const ev = code => win.webContents.executeJavaScript(code);
+const evj = async code => JSON.parse(await ev(code));
+const J = o => JSON.stringify(o);
+function api(path, token, body) {
+  return new Promise((resolve) => {
+    const u = new URL(SRV + path);
+    const data = body ? JSON.stringify(body) : null;
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-KB-Token'] = token;
+    const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
+      let buf = '';
+      res.on('data', c => buf += c);
+      res.on('end', () => {
+        try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
+      });
+    });
+    req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
+    if (data) req.write(data);
+    req.end();
+  });
+}
+let authReqTimes = [];
+async function paceAuth(n) {
+  // Server allows 10 auth requests / minute / IP (CC6.8); the app makes
+  // ~2 auth calls the driver does not count (an extra supervisor verify
+  // was seen in the server audit), so pace at 8, not 9 — 8 + 2 = 10.
+  n = n || 1;
+  authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  while (authReqTimes.length + n > 8) {
+    const wait = 60000 - (Date.now() - authReqTimes[0]) + 500;
+    if (wait > 0) await sleep(wait);
+    authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  }
+  for (let i = 0; i < n; i++) authReqTimes.push(Date.now());
+}
+async function waitFor(fn, timeoutMs, label) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try { if (await fn()) return true; } catch (e) {}
+    await sleep(400);
+  }
+  log('waitFor timed out: ' + label);
+  return false;
+}
+async function loginAs(user, pw, level) {
+  // A 429 from the server (auth rate limit) sets a 60s CLIENT lockout:
+  // the next logins never even open the dialog (requireAdmin bails on
+  // isLockedOut). If that happens, wait the lockout out and retry once.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await paceAuth();
+    await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
+    await sleep(600);
+    await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+    const ok = await waitFor(async () => {
+      const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+      return st.level === (level || 'op') && st.ran === true;
+    }, 20000, 'loginAs ' + user + ' (attempt ' + attempt + ')');
+    const st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
+    if (ok) return st;
+    if (attempt === 1 && st.locked) {
+      log('loginAs ' + user + ' hit the client lockout; waiting ' + (st.lockLeft + 2) + 's and retrying');
+      await sleep((st.lockLeft + 2) * 1000);
+      continue;
+    }
+    return st;
+  }
+}
+async function shot(name) {
+  const img = await win.webContents.capturePage();
+  fs.writeFileSync(OUT + '/' + name, img.toPNG());
+  log('SHOT ' + name);
+}
+async function openRosterSettings() {
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(900);
+  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); return 'ok'; })()`);
+  await sleep(500);
+}
+async function closeSettings() {
+  await ev(`(function(){ var d = document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
+  await sleep(400);
+}
+async function serverRoster(token) {
+  const r = await api('/api/admin/roster', token);
+  return (r.body && r.body.roster) || [];
+}
+async function serverDepartments(token) {
+  const r = await api('/api/records?since=0', token);
+  const recs = (r.body && r.body.records) || [];
+  return recs.filter(x => x.collection === 'departments').map(x => x.data);
+}
+const PILOT = [
+  { u: 'op-1', role: 'role-op' }, { u: 'op-2', role: 'role-op' },
+  { u: 'op-3', role: 'role-op' }, { u: 'op-4', role: 'role-op' },
+  { u: 'op-5', role: 'role-op' }, { u: 'op-6', role: 'role-op' },
+  { u: 'op-7', role: 'role-op' }, { u: 'op-8', role: 'role-op' },
+  { u: 'net-1', role: 'role-net' }, { u: 'net-2', role: 'role-net' },
+  { u: 'sw-1', role: 'role-sw' }, { u: 'sw-2', role: 'role-sw' },
+  { u: 'mgr-1', role: 'role-admin' }, { u: 'guest-1', role: 'role-guest' },
+];
+async function run() {
+  authReqTimes = [Date.now() - 15000, Date.now() - 15000];
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; window.print = function(){}; try { store.setTheme('dark'); } catch(e){} return 'ok'; })()`);
+  await sleep(400);
+  if (!SRV) { check('V220-0 SRV is set (test server required)', false); return; }
+
+  const built = fs.readFileSync(BUILT, 'utf8');
+  check('V220-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
+  check('V220-2 built HTML has the departments + perms code', built.indexOf('renderDepartmentsMgr') >= 0 && built.indexOf('DEPARTMENT_SEED') >= 0 && built.indexOf('PERM_CATALOG') >= 0 && built.indexOf('canManageServers') >= 0 && built.indexOf('serverCoordinationText') >= 0 && built.indexOf('v2.20-DEPT') >= 0);
+
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  await sleep(1500);
+
+  const sup = await loginAs('supervisor', '1234', 'sup');
+  check('V220-3 supervisor login', sup.level === 'sup', JSON.stringify(sup));
+  const supTok = sup.token || '';
+  check('V220-4 supervisor session token issued', !!supTok);
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  await sleep(1500);
+  await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+  await sleep(1000);
+  const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
+  check('V220-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+
+  // ---- rebuild the pilot roster (v2.18 flow) so op-1/net-1/sw-1 exist ----
+  await openRosterSettings();
+  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
+  const rebuiltToast = await waitFor(async () => {
+    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
+  }, 15000, 'pilot rebuild toast');
+  check('V220-6 pilot roster rebuild completes (toast)', rebuiltToast);
+  await sleep(1000);
+  let roster = await serverRoster(supTok);
+  check('V220-7 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length);
+  const byUser = {};
+  roster.forEach(r => { byUser[r.username || r.id] = r; });
+  check('V220-8 pilot rebuild assigns departments (net→hw-net, sw→sw)', byUser['net-1'] && byUser['net-1'].departmentId === 'dept-hw-net' && byUser['net-2'] && byUser['net-2'].departmentId === 'dept-hw-net' && byUser['sw-1'] && byUser['sw-1'].departmentId === 'dept-sw' && byUser['sw-2'] && byUser['sw-2'].departmentId === 'dept-sw' && (!byUser['op-1'].departmentId), JSON.stringify(roster.map(r => [r.username, r.departmentId || ''])));
+
+  // ---- departments seed (client) ----
+  const seedOk = await waitFor(async () => {
+    const d = await evj(`(function(){ return JSON.stringify({ n: (typeof departments !== 'undefined' ? departments.length : -1), names: (typeof departments !== 'undefined' ? departments.map(x => x.name) : []) }); })()`);
+    return d.n === 2;
+  }, 10000, 'departments seed');
+  const seed = await evj(`(function(){ return JSON.stringify((typeof departments !== 'undefined' ? departments : []).map(x => ({ id: x.id, name: x.name, parentId: x.parentId || '' }))); })()`);
+  check('V220-9 departments seeded with the two defaults', seedOk && seed.length === 2 && seed.some(x => x.id === 'dept-hw-net' && x.name === 'اداره سخت‌افزار و شبکه') && seed.some(x => x.id === 'dept-sw' && x.name === 'اداره نرم‌افزار'), JSON.stringify(seed));
+
+  // ---- rename (items 7/8) + departments manager (item 9) ----
+  const rename = await evj(`(function(){
+    var h4s = Array.from(document.querySelectorAll('#view-settings h4')).map(h => h.textContent);
+    var btn = document.getElementById('adminAddBtn');
+    var ph = document.getElementById('adminNewName');
+    var body = document.body.textContent;
+    return JSON.stringify({ h4: h4s, btn: btn ? btn.textContent : '', ph: ph ? ph.placeholder : '', gridTitle: body.indexOf('کارشناسان، راهبرها و نقش‌ها') >= 0, oldCard: h4s.some(t => t.indexOf('لیست راهبرها') >= 0 && t.indexOf('کارشناسان') < 0) });
+  })()`);
+  check('V220-10 card renamed to «کارشناسان و راهبرها»', rename.h4.some(t => t.indexOf('کارشناسان و راهبرها') >= 0) && rename.oldCard === false, JSON.stringify(rename.h4));
+  check('V220-11 button + placeholder renamed («افزودن کارشناس و راهبر»)', rename.btn.indexOf('افزودن کارشناس و راهبر') >= 0 && rename.ph.indexOf('نام کارشناس یا راهبر تازه') >= 0, JSON.stringify({ btn: rename.btn, ph: rename.ph }));
+  check('V220-12 settings grid card is «کارشناسان، راهبرها و نقش‌ها»', rename.gridTitle === true);
+  const mgr = await evj(`(function(){
+    var el = document.getElementById('departmentsMgr');
+    var rows = el ? el.querySelectorAll('.mgr-row').length : -1;
+    var addBtn = !!document.getElementById('deptAddBtn');
+    return JSON.stringify({ rows: rows, addBtn: addBtn, text: el ? el.textContent : '' });
+  })()`);
+  check('V220-13 departments manager shows the two seed departments', mgr.rows === 2 && mgr.addBtn === true && mgr.text.indexOf('اداره سخت‌افزار و شبکه') >= 0 && mgr.text.indexOf('اداره نرم‌افزار') >= 0, JSON.stringify(mgr));
+
+  // ---- add a sub-department from the UI ----
+  await ev(`(function(){ document.getElementById('deptAddBtn').click(); return 'ok'; })()`);
+  await sleep(700);
+  await ev(`(function(){
+    document.getElementById('deptName').value = 'واحد فیبر نوری';
+    document.getElementById('deptParent').value = 'dept-hw-net';
+    document.getElementById('deptSave').click();
+    return 'ok'; })()`);
+  const deptSaved = await waitFor(async () => {
+    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+    return tx.indexOf('ذخیره شد') >= 0;
+  }, 15000, 'department save toast');
+  check('V220-14 sub-department «واحد فیبر نوری» added (save toast)', deptSaved);
+  await sleep(800);
+  const mgr2 = await evj(`(function(){
+    var el = document.getElementById('departmentsMgr');
+    return JSON.stringify({ rows: el ? el.querySelectorAll('.mgr-row').length : -1, n: departments.length, sub: departments.find(d => d.name === 'واحد فیبر نوری') || null });
+  })()`);
+  check('V220-15 manager now has 3 rows; sub-department has the hw-net parent', mgr2.rows === 3 && mgr2.n === 3 && !!mgr2.sub && mgr2.sub.parentId === 'dept-hw-net', JSON.stringify(mgr2));
+  const srvDepts = await serverDepartments(supTok);
+  check('V220-16 new department reached the server (records pull)', srvDepts.length === 3 && srvDepts.some(d => d.name === 'واحد فیبر نوری' && d.parentId === 'dept-hw-net'), 'n=' + srvDepts.length);
+  win.setSize(1914, 3000);
+  await sleep(900);
+  await shot('v220-departments-mgr.png');
+  win.setSize(W, H);
+  await sleep(500);
+
+  // ---- delete refused while in use ----
+  await ev(`(function(){ var b = document.querySelector('[data-ddel="dept-hw-net"]'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(900);
+  const refuseTx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+  check('V220-17 delete of an in-use department refused (toast, still 3)', refuseTx.indexOf('نمی‌شود حذف کرد') >= 0 && refuseTx.indexOf('اداره سخت‌افزار و شبکه') >= 0, refuseTx);
+  const still3 = await evj(`(function(){ return JSON.stringify({ n: departments.length }); })()`);
+  check('V220-18 refused delete leaves 3 departments', still3.n === 3);
+
+  // ---- roster row: department select + fine-grained perms (sup) ----
+  await ev(`(function(){ pickRosterEntry('sw-1'); return 'ok'; })()`);
+  await sleep(700);
+  const rowSw1 = await evj(`(function(){
+    var row = document.querySelector('[data-roster-row="sw-1"]');
+    if (!row) return JSON.stringify({ hasRow: false });
+    var sel = row.querySelector('.roster-dept');
+    var perms = Array.from(row.querySelectorAll('.roster-perm')).map(c => ({ k: c.value, checked: !!c.checked }));
+    return JSON.stringify({ hasRow: true, deptVal: sel ? sel.value : null, deptOpts: sel ? sel.options.length : 0, perms: perms });
+  })()`);
+  check('V220-19 sw-1 row: department select (dept-sw) + 3 perms checkboxes', rowSw1.hasRow === true && rowSw1.deptVal === 'dept-sw' && rowSw1.deptOpts === 4 && rowSw1.perms.length === 3, JSON.stringify(rowSw1));
+  check('V220-20 sw-1 perms defaults: servers/tickets allowed, projects.create not', rowSw1.perms.some(p => p.k === 'servers.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'tickets.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'projects.create' && !p.checked), JSON.stringify(rowSw1.perms));
+  // Deny servers.manage for sw-1.
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="sw-1"]'); var cb = row ? row.querySelector('.roster-perm[value="servers.manage"]') : null; if (cb) cb.checked = false; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  const denySaved = await waitFor(async () => {
+    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+    return tx.indexOf('ذخیره شد') >= 0;
+  }, 15000, 'sw-1 deny save toast');
+  check('V220-21 supervisor denies servers.manage for sw-1 (save toast)', denySaved);
+  await sleep(800);
+  roster = await serverRoster(supTok);
+  const sw1Entry = roster.find(r => r.username === 'sw-1');
+  check('V220-22 server roster has permDeny=[servers.manage] for sw-1', !!sw1Entry && Array.isArray(sw1Entry.permDeny) && sw1Entry.permDeny.indexOf('servers.manage') >= 0, JSON.stringify(sw1Entry));
+  // Grant projects.create to sw-2.
+  await ev(`(function(){ pickRosterEntry('sw-2'); return 'ok'; })()`);
+  await sleep(700);
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="sw-2"]'); var cb = row ? row.querySelector('.roster-perm[value="projects.create"]') : null; if (cb) cb.checked = true; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  const grantSaved = await waitFor(async () => {
+    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+    return tx.indexOf('ذخیره شد') >= 0;
+  }, 15000, 'sw-2 grant save toast');
+  check('V220-23 supervisor grants projects.create to sw-2 (save toast)', grantSaved);
+  await sleep(800);
+  roster = await serverRoster(supTok);
+  const sw2Entry = roster.find(r => r.username === 'sw-2');
+  check('V220-24 server roster has permGrant=[projects.create] for sw-2', !!sw2Entry && Array.isArray(sw2Entry.permGrant) && sw2Entry.permGrant.indexOf('projects.create') >= 0, JSON.stringify(sw2Entry));
+  win.setSize(1914, 3000);
+  await sleep(900);
+  await shot('v220-roster-perms.png');
+  win.setSize(W, H);
+  await sleep(500);
+  await closeSettings();
+
+  // ---- sw-1 (servers.manage denied): UI gate + raw API 403 + project gate ----
+  const sw1 = await loginAs('sw-1', '1234', 'op');
+  check('V220-25 sw-1 login (denied)', sw1.level === 'op' && sw1.accountId === 'sw-1', JSON.stringify(sw1));
+  const sw1Tok = sw1.token || '';
+  const sw1Gates = await evj(`(function(){ return JSON.stringify({ srv: canManageServers(), tick: canManageTickets(), proj: canCreateProject() }); })()`);
+  check('V220-26 sw-1 mirrors: servers denied, tickets allowed, projects denied', sw1Gates.srv === false && sw1Gates.tick === true && sw1Gates.proj === false, JSON.stringify(sw1Gates));
+  await ev(`(function(){ document.getElementById('serverAddBtn').click(); return 'ok'; })()`);
+  await sleep(900);
+  const denyToast = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
+  check('V220-27 sw-1 «ثبت سرور/سامانه» blocked with a denial toast', denyToast.indexOf('مدیریت سرورها و سامانه‌ها برای شما مجاز نیست') >= 0, denyToast);
+  const srvId = await evj(`(function(){ var s = servers[servers.length - 1]; return JSON.stringify({ id: s ? s.id : '', rec: s || null }); })()`);
+  const rawSrv = await api('/api/records', sw1Tok, { token: sw1Tok, records: [{ collection: 'servers', id: srvId.id, data: Object.assign({}, srvId.rec, { name: (srvId.rec.name || '') + ' (ویرایش)' }), baseVersion: 0 }] });
+  check('V220-28 sw-1 raw API server write rejected (403)', rawSrv.status === 403, 'status=' + rawSrv.status + ' ' + JSON.stringify(rawSrv.body));
+  const rawProjDeny = await api('/api/records', sw1Tok, { token: sw1Tok, records: [{ collection: 'projects', id: 'P-V220-DENIED', data: { id: 'P-V220-DENIED', name: 'پروژه تستی (ردشده)', memberIds: [] }, baseVersion: 0 }] });
+  check('V220-29 sw-1 raw API project create rejected (403)', rawProjDeny.status === 403, 'status=' + rawProjDeny.status + ' ' + JSON.stringify(rawProjDeny.body));
+  await ev(`(function(){ document.getElementById('ticketAddBtn').click(); return 'ok'; })()`);
+  await sleep(900);
+  const tickOpen = await evj(`(function(){ var dr = document.getElementById('ticketDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false }); })()`);
+  check('V220-30 sw-1 ticket creation still allowed (drawer opens)', tickOpen.open === true, JSON.stringify(tickOpen));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(500);
+  // Coordination row is visible to sw-1 too.
+  const coordSw1 = await evj(`(function(){
+    var s = servers.find(x => x.kind === 'server');
+    if (!s) return JSON.stringify({ none: true });
+    openServerDetail(s.id);
+    var body = document.getElementById('serverDetailBody');
+    return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
+  })()`);
+  check('V220-31 sw-1 sees the coordination row on a server card', coordSw1.open === true && coordSw1.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار') >= 0 && coordSw1.text.indexOf('کارشناس سخت‌افزار و شبکه') >= 0, JSON.stringify(coordSw1));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(500);
+
+  // ---- sw-2 (projects.create granted): create allowed, server write allowed ----
+  const sw2 = await loginAs('sw-2', '1234', 'op');
+  check('V220-32 sw-2 login (granted)', sw2.level === 'op' && sw2.accountId === 'sw-2', JSON.stringify(sw2));
+  const sw2Tok = sw2.token || '';
+  const sw2Gates = await evj(`(function(){ return JSON.stringify({ srv: canManageServers(), tick: canManageTickets(), proj: canCreateProject() }); })()`);
+  check('V220-33 sw-2 mirrors: all three allowed', sw2Gates.srv === true && sw2Gates.tick === true && sw2Gates.proj === true, JSON.stringify(sw2Gates));
+  const rawProjOk = await api('/api/records', sw2Tok, { token: sw2Tok, records: [{ collection: 'projects', id: 'P-V220-OK', data: { id: 'P-V220-OK', name: 'پروژه تستی v220', memberIds: [] }, baseVersion: 0 }] });
+  check('V220-34 sw-2 raw API project create accepted (200, applied)', rawProjOk.status === 200 && (rawProjOk.body.applied || []).indexOf('projects:P-V220-OK') >= 0, 'status=' + rawProjOk.status + ' ' + JSON.stringify(rawProjOk.body));
+  const rawSrvOk = await api('/api/records', sw2Tok, { token: sw2Tok, records: [{ collection: 'servers', id: 'SV-V220-NEW', data: { id: 'SV-V220-NEW', kind: 'server', name: 'سرور تستی v220', host: '', port: 0 }, baseVersion: 0 }] });
+  check('V220-35 sw-2 raw API server create accepted (200, applied)', rawSrvOk.status === 200 && (rawSrvOk.body.applied || []).indexOf('servers:SV-V220-NEW') >= 0, 'status=' + rawSrvOk.status + ' ' + JSON.stringify(rawSrvOk.body));
+
+  // ---- coordination row (item 1), as supervisor ----
+  const sup2 = await loginAs('supervisor', '1234', 'sup');
+  check('V220-36 supervisor re-login for coordination', sup2.level === 'sup', JSON.stringify(sup2));
+  const coordSrv = await evj(`(function(){
+    var s = servers.find(x => x.kind === 'server');
+    if (!s) return JSON.stringify({ none: true });
+    openServerDetail(s.id);
+    var body = document.getElementById('serverDetailBody');
+    return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
+  })()`);
+  check('V220-37 server card coordination row (joint, both expert names)', coordSrv.open === true && coordSrv.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار (کارشناس نرم‌افزار ۱، کارشناس نرم‌افزار ۲) + کارشناس سخت‌افزار و شبکه (کارشناس سخت‌افزار و شبکه ۱، کارشناس سخت‌افزار و شبکه ۲)') >= 0, JSON.stringify(coordSrv));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(500);
+  const coordSys = await evj(`(function(){
+    var s = servers.find(x => x.kind === 'system');
+    if (!s) return JSON.stringify({ none: true });
+    openServerDetail(s.id);
+    var body = document.getElementById('serverDetailBody');
+    return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
+  })()`);
+  check('V220-38 system card coordination row (software expert manages)', coordSys.open === true && coordSys.text.indexOf('مدیریت سامانه: کارشناس نرم‌افزار (کارشناس نرم‌افزار ۱، کارشناس نرم‌افزار ۲)') >= 0, JSON.stringify(coordSys));
+  win.setSize(1914, 3000);
+  await sleep(900);
+  await shot('v220-server-coordination.png');
+  win.setSize(W, H);
+  await sleep(500);
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(500);
+
+  // ---- round-trip: server state + fresh page load ----
+  const srvDepts2 = await serverDepartments(supTok);
+  check('V220-39 server still has 3 departments after all the flows', srvDepts2.length === 3, 'n=' + srvDepts2.length);
+  roster = await serverRoster(supTok);
+  const sw1b = roster.find(r => r.username === 'sw-1');
+  const sw2b = roster.find(r => r.username === 'sw-2');
+  check('V220-40 server roster keeps the perms (deny + grant) after all the flows', !!sw1b && (sw1b.permDeny || []).indexOf('servers.manage') >= 0 && !!sw2b && (sw2b.permGrant || []).indexOf('projects.create') >= 0, JSON.stringify([sw1b, sw2b]));
+  await win.loadURL(HTML);
+  await sleep(1500);
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; try { store.setTheme('dark'); } catch(e){} return 'ok'; })()`);
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  await sleep(1500);
+  const sup3 = await loginAs('supervisor', '1234', 'sup');
+  check('V220-41 supervisor login after reload', sup3.level === 'sup', JSON.stringify(sup3));
+  await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+  await sleep(1000);
+  const afterReload = await evj(`(function(){ return JSON.stringify({ n: (typeof departments !== 'undefined' ? departments.length : -1), sub: !!(typeof departments !== 'undefined' && departments.find(d => d.name === 'واحد فیبر نوری')) }); })()`);
+  check('V220-42 fresh load still has 3 departments incl. the sub-department', afterReload.n === 3 && afterReload.sub === true, JSON.stringify(afterReload));
+
+  // ---- deliberate exception: the login error string is unchanged ----
+  check('V220-43 login error string kept («در لیست راهبرها» — check-v212 asserts it)', built.indexOf('چنین نام کاربری‌ای در لیست راهبرها نیست') >= 0);
+
+  log('V220 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));
+  app.quit();
+}
+app.whenReady().then(async () => {
+  win = new BrowserWindow({ width: W, height: H, show: false });
+  win.webContents.on('console-message', (e, level, msg) => { if (level >= 2) { fs.appendFileSync(LOG, 'CONSOLE-ERR: ' + msg + '\n'); } });
+  await win.loadURL(HTML);
+  await sleep(1500);
+  try { await run(); } catch (e) { log('V220 ERROR ' + (e && e.stack || e)); }
+  setTimeout(() => app.quit(), 1000);
+});
+setTimeout(() => { try { app.quit(); } catch (e) {} }, 900000);

@@ -291,6 +291,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.username === '2222222222'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     var btn = row ? row.querySelector('[data-toggle-disabled]') : null;
     if (!btn) return 'nobtn';
@@ -318,6 +319,7 @@ async function run() {
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.username === '2222222222'; });
     if (!e) return 'noentry';
+    pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
     var btn = row ? row.querySelector('[data-toggle-disabled]') : null;
     if (!btn) return 'nobtn';

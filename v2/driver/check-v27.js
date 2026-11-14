@@ -358,6 +358,8 @@ async function run() {
   await sleep(800);
   await ev(`(function(){ showSettingsSection('admins'); return 'ok'; })()`);
   await sleep(700);
+  await ev(`(function(){ pickRosterEntry('R-P12'); return 'ok'; })()`); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
+  await sleep(300);
   const respUI = await evj(`(function(){
     var row = document.querySelector('#adminRosterList [data-roster-row="R-P12"]');
     if (!row) return JSON.stringify({ row: false });
@@ -625,7 +627,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.15', ver.ver.indexOf('v2.15') >= 0, ver.ver);
+  check('v27-35 footer version v2.22', ver.ver.indexOf('v2.22') >= 0, ver.ver);
 }
 
 async function main() {
