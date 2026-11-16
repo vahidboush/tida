@@ -242,8 +242,8 @@ func TestAblaghNonSoftwareRouting(t *testing.T) {
 	if len(cc) != 1 || cc[0] != "R-OP1" {
 		t.Errorf("a09 ccIds = %v, want [R-OP1] (راهبر informed)", cc)
 	}
-	// a10 چهره، اثر انگشت و کارت ساعت -> net expert; v2.9: both راهبران
-	// are CC'd (same unit here, so source == destination == R-OP1).
+	// a10 چهره، اثر انگشت و کارت ساعت -> net expert; the destination
+	// راهبر is CC'd (same unit here, so it is R-OP1).
 	face := byKey["a10"]
 	if aiStr(face, "assigneeId") != "R-NET1" {
 		t.Errorf("a10 assignee = %q, want R-NET1", aiStr(face, "assigneeId"))
@@ -254,10 +254,12 @@ func TestAblaghNonSoftwareRouting(t *testing.T) {
 	}
 }
 
-// تست CC راهبر مبدا و مقصد در تیکت‌های ابلاغ (v2.9).
-// Test: ablagh tickets CC BOTH راهبران — the راهبر of the person's
-// previous unit (source) and the راهبر of the new unit (destination).
-// Same person → one CC; the assignee is never also CC'd.
+// تست CC راهبر مقصد و تیکت اطلاع‌رسانی خروج (v2.28-AD-UPDATE-TICKET).
+// Test: ablagh tickets CC the DESTINATION راهبر only — the source راهبر
+// is no longer CC'd on every access ticket. Instead he gets exactly one
+// departure-notice ticket (origin 'transfer-notice') when the unit moves.
+// Same person → one CC; the assignee is never also CC'd. A repeated
+// transfer with the same ابلاغ ref still notifies only once.
 func TestAblaghCCSourceAndDest(t *testing.T) {
 	// Two scoped راهبران, no catch-all: مالی و اقتصادی -> R-OPA, منطقه ۱ -> R-OPB.
 	roster := []adminRosterEntry{
@@ -288,6 +290,16 @@ func TestAblaghCCSourceAndDest(t *testing.T) {
 		}
 		return out
 	}
+	notices := func(s *server) []map[string]any {
+		out := []map[string]any{}
+		for _, raw := range s.state.Tickets {
+			var m map[string]any
+			if json.Unmarshal(raw, &m) == nil && aiStr(m, "origin") == "transfer-notice" {
+				out = append(out, m)
+			}
+		}
+		return out
+	}
 	create := func(s *server, unit string, accesses []string) map[string]any {
 		rec := ablaghTestCreate(t, s, map[string]any{
 			"number": "99", "date": "۱۴۰۵/۰۸/۲۲", "nationalId": "1389296078",
@@ -300,7 +312,8 @@ func TestAblaghCCSourceAndDest(t *testing.T) {
 		return ablaghTestDecode(t, rec)
 	}
 
-	// Move مالی و اقتصادی -> منطقه ۱, grant a05: CC = both راهبران.
+	// Move مالی و اقتصادی -> منطقه ۱, grant a05: CC = destination راهبر
+	// only; the source راهبر gets exactly one departure-notice ticket.
 	s := newStoreServer(t)
 	ablaghTestSeed(t, s)
 	s.admin.Roster = roster
@@ -313,11 +326,39 @@ func TestAblaghCCSourceAndDest(t *testing.T) {
 		t.Errorf("move a05 assignee = %q, want R-SW1", aiStr(g, "assigneeId"))
 	}
 	cc := ccSet(g)
-	if !cc["R-OPA"] || !cc["R-OPB"] || len(cc) != 2 {
-		t.Errorf("move a05 ccIds = %v, want {R-OPA (source), R-OPB (destination)}", cc)
+	if !cc["R-OPB"] || len(cc) != 1 {
+		t.Errorf("move a05 ccIds = %v, want {R-OPB (destination)} only — the source راهبر is not CC'd (v2.28)", cc)
+	}
+	nt := notices(s)
+	if len(nt) != 1 {
+		t.Fatalf("departure notices = %d, want exactly 1", len(nt))
+	}
+	if aiStr(nt[0], "assigneeId") != "R-OPA" {
+		t.Errorf("notice assignee = %q, want R-OPA (source راهبر)", aiStr(nt[0], "assigneeId"))
+	}
+	if aiStr(nt[0], "desc") != "حسین همدانی از مالی و اقتصادی داره می‌ره به منطقه ۱" {
+		t.Errorf("notice desc = %q, want the departure sentence", aiStr(nt[0], "desc"))
+	}
+	if aiStr(nt[0], "ablaghRef") != "99" || aiStr(nt[0], "requesterId") != "U-1" {
+		t.Errorf("notice refs: ablaghRef=%q requesterId=%q", aiStr(nt[0], "ablaghRef"), aiStr(nt[0], "requesterId"))
 	}
 
-	// Same unit (no move): one CC only.
+	// Same transfer again with the same ابلاغ ref (unit reset so it is a
+	// move again): still exactly one notice — dedupe by person + ref.
+	for i, raw := range s.state.Users {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) == nil && aiStr(m, "id") == "U-1" {
+			m["unit"] = "مالی و اقتصادی"
+			b, _ := json.Marshal(m)
+			s.state.Users[i] = b
+		}
+	}
+	create(s, "منطقه ۱", []string{"a05"})
+	if nt := notices(s); len(nt) != 1 {
+		t.Errorf("departure notices after repeat = %d, want exactly 1 (dedupe by person + ablagh ref)", len(nt))
+	}
+
+	// Same unit (no move): one CC only, no notice.
 	s2 := newStoreServer(t)
 	ablaghTestSeed(t, s2)
 	s2.admin.Roster = roster
@@ -330,9 +371,12 @@ func TestAblaghCCSourceAndDest(t *testing.T) {
 	if !cc2["R-OPA"] || len(cc2) != 1 {
 		t.Errorf("same-unit a05 ccIds = %v, want {R-OPA} only", cc2)
 	}
+	if nt := notices(s2); len(nt) != 0 {
+		t.Errorf("same-unit departure notices = %d, want 0 (no move, no notice)", len(nt))
+	}
 
 	// Move + a08 VPN: assignee is the destination راهبر, so only the
-	// source راهبر (plus the network expert) is CC'd.
+	// network expert is CC'd; the source راهبر gets the notice instead.
 	s3 := newStoreServer(t)
 	ablaghTestSeed(t, s3)
 	s3.admin.Roster = roster
@@ -345,8 +389,12 @@ func TestAblaghCCSourceAndDest(t *testing.T) {
 		t.Errorf("move a08 assignee = %q, want R-OPB (destination راهبر)", aiStr(v, "assigneeId"))
 	}
 	cc3 := ccSet(v)
-	if !cc3["R-OPA"] || !cc3["R-NET1"] || cc3["R-OPB"] || len(cc3) != 2 {
-		t.Errorf("move a08 ccIds = %v, want {R-OPA (source), R-NET1 (expert)}", cc3)
+	if !cc3["R-NET1"] || cc3["R-OPB"] || len(cc3) != 1 {
+		t.Errorf("move a08 ccIds = %v, want {R-NET1 (expert)} only", cc3)
+	}
+	nt3 := notices(s3)
+	if len(nt3) != 1 || aiStr(nt3[0], "assigneeId") != "R-OPA" {
+		t.Errorf("move a08 notices = %d, want 1 to R-OPA", len(nt3))
 	}
 }
 

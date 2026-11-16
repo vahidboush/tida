@@ -5,6 +5,7 @@
 //
 //	POST /api/ad/users/search        -> find users under BaseDN
 //	POST /api/ad/user/create         -> create a user (AD or generic LDAP)
+//	POST /api/ad/user/lookup         -> exact sAMAccountName (= national ID) lookup (sup-only, v2.28-AD-LOOKUP)
 //	POST /api/ad/user/set-enabled    -> enable / disable (AD userAccountControl)
 //	POST /api/ad/user/unlock         -> clear lockout (AD lockoutTime=0)
 //	POST /api/ad/user/groups         -> groups a user belongs to
@@ -285,6 +286,271 @@ func (s *server) handleADUsersSearch(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "users": users, "count": len(users)})
 }
 
+// --- lookup by national ID (v2.28-AD-LOOKUP) ---
+
+// adLookupUser is what /api/ad/user/lookup returns for one person.
+type adLookupUser struct {
+	DN          string `json:"dn"`
+	CN          string `json:"cn"`
+	DisplayName string `json:"displayName"`
+	GivenName   string `json:"givenName"`
+	SN          string `json:"sn"`
+	Department  string `json:"department"`
+	Office      string `json:"office"`
+	Telephone   string `json:"telephoneNumber"`
+	SAM         string `json:"sam"`
+	Mail        string `json:"mail"`
+	OU          string `json:"ou"`
+}
+
+// firstOUOfDN returns the value of the first OU= RDN in a DN ("" when
+// none). Unlike ouOfDN (which returns the whole tail after the first RDN),
+// this is the immediate container — the value the user form's OU select
+// wants.
+func firstOUOfDN(dn string) string {
+	parsed, err := ldap.ParseDN(dn)
+	if err != nil {
+		return ""
+	}
+	for _, rdn := range parsed.RDNs {
+		for _, attr := range rdn.Attributes {
+			if strings.EqualFold(attr.Type, "OU") {
+				return attr.Value
+			}
+		}
+	}
+	return ""
+}
+
+// adNormNationalID normalizes a national ID the way the client does
+// (Persian/Arabic digits -> Latin, everything else dropped).
+func adNormNationalID(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r >= '\u06f0' && r <= '\u06f9':
+			b.WriteRune('0' + (r - '\u06f0'))
+		case r >= '\u0660' && r <= '\u0669':
+			b.WriteRune('0' + (r - '\u0660'))
+		}
+	}
+	return b.String()
+}
+
+// adLookupUserBySAM finds one user by an EXACT sAMAccountName match
+// (in the KB app the sAMAccountName IS the national ID). The requested
+// attributes are the ones the user form fills from AD. "distinguishedName"
+// is listed for fidelity with the AD attribute set, but the DN itself is
+// always taken from the entry (e.DN) — it works on generic LDAP too, where
+// distinguishedName is not a real attribute.
+func adLookupUserBySAM(conn *ldap.Conn, baseDN, sam string) (*adLookupUser, error) {
+	filter := "(sAMAccountName=" + ldap.EscapeFilter(sam) + ")"
+	req := ldap.NewSearchRequest(baseDN, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases,
+		1, 0, false, filter,
+		[]string{"cn", "displayName", "givenName", "sn", "department", "physicalDeliveryOfficeName", "telephoneNumber", "distinguishedName", "sAMAccountName", "mail"},
+		nil)
+	res, err := conn.Search(req)
+	if err != nil {
+		return nil, err
+	}
+	if len(res.Entries) == 0 {
+		return nil, nil
+	}
+	e := res.Entries[0]
+	return &adLookupUser{
+		DN:          e.DN,
+		CN:          e.GetAttributeValue("cn"),
+		DisplayName: e.GetAttributeValue("displayName"),
+		GivenName:   e.GetAttributeValue("givenName"),
+		SN:          e.GetAttributeValue("sn"),
+		Department:  e.GetAttributeValue("department"),
+		Office:      e.GetAttributeValue("physicalDeliveryOfficeName"),
+		Telephone:   e.GetAttributeValue("telephoneNumber"),
+		SAM:         e.GetAttributeValue("sAMAccountName"),
+		Mail:        e.GetAttributeValue("mail"),
+		OU:          firstOUOfDN(e.DN),
+	}, nil
+}
+
+// هندلر واکشی یک کاربر از AD با کد ملی (v2.28-AD-LOOKUP؛ فقط سرپرست).
+// Handler: look up one AD user by national ID (exact sAMAccountName match).
+func (s *server) handleADUserLookup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token      string `json:"token"`
+		NationalID string `json:"nationalId"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	nid := adNormNationalID(req.NationalID)
+	if len(nid) != 10 {
+		writeAdminErr(w, http.StatusBadRequest, "nationalId must be 10 digits")
+		return
+	}
+	s.mu.RLock()
+	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true) // sup-only
+	if !ok {
+		s.mu.RUnlock()
+		return
+	}
+	st := s.admin.AD
+	s.mu.RUnlock()
+	if !st.configured() {
+		code, msg, hint := adErrorFa(fmt.Errorf("AD not configured"))
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	conn, err := s.adDialSecure(st)
+	if err != nil {
+		code, msg, hint := adErrorFa(err)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	defer conn.Close()
+	user, err := adLookupUserBySAM(conn, st.BaseDN, nid)
+	if err != nil {
+		code, msg, hint := adErrorFa(err)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	if user == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "found": false})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "found": true, "user": user})
+}
+
+// --- bulk import list (v2.28-AD-BULK-IMPORT) ---
+
+// adBulkPerson is one row of the bulk-import list.
+type adBulkPerson struct {
+	SAM         string `json:"sam"`
+	DisplayName string `json:"displayName"`
+	FirstName   string `json:"firstName"`
+	LastName    string `json:"lastName"`
+	Department  string `json:"department"`
+	Office      string `json:"office"`
+	Phone       string `json:"phone"`
+	Title       string `json:"title"`
+	DN          string `json:"dn"`
+	OU          string `json:"ou"`
+	Disabled    bool   `json:"disabled"`
+	Locked      bool   `json:"locked"`
+}
+
+// adListAllPersons enumerates every person object under baseDN with LDAP
+// paging (page size 500) — no fixed cap, so it keeps working past 5000
+// (AD MaxPageSize is 1000 per page; the paging control walks all pages).
+// ou is the OU *name* from the DN (firstOUOfDN), matching the lookup
+// endpoint — the full DN is in the dn field.
+func adListAllPersons(conn *ldap.Conn, baseDN string) ([]adBulkPerson, error) {
+	attrs := []string{"cn", "displayName", "givenName", "sn", "sAMAccountName", "uid", "department", "physicalDeliveryOfficeName", "telephoneNumber", "title", "mail", "distinguishedName", "userAccountControl", "lockoutTime"}
+	req := ldap.NewSearchRequest(baseDN, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 0, 0, false, "(objectClass=person)", attrs, nil)
+	res, err := conn.SearchWithPaging(req, 500)
+	if err != nil {
+		return nil, err
+	}
+	out := []adBulkPerson{}
+	for _, e := range res.Entries {
+		sam := e.GetAttributeValue("sAMAccountName")
+		if sam == "" {
+			sam = e.GetAttributeValue("uid")
+		}
+		first := e.GetAttributeValue("givenName")
+		last := e.GetAttributeValue("sn")
+		if first == "" || last == "" {
+			disp := e.GetAttributeValue("displayName")
+			if disp == "" {
+				disp = e.GetAttributeValue("cn")
+			}
+			parts := strings.Fields(disp)
+			if first == "" && len(parts) > 0 {
+				first = parts[0]
+			}
+			if last == "" && len(parts) > 1 {
+				last = strings.Join(parts[1:], " ")
+			}
+		}
+		dn := e.GetAttributeValue("distinguishedName")
+		if dn == "" {
+			dn = e.DN
+		}
+		disabled := false
+		if uac := e.GetAttributeValue("userAccountControl"); uac != "" {
+			var v int
+			if _, err := fmt.Sscanf(uac, "%d", &v); err == nil && v&2 != 0 {
+				disabled = true
+			}
+		}
+		locked := false
+		if lt := e.GetAttributeValue("lockoutTime"); lt != "" && lt != "0" {
+			locked = true
+		}
+		out = append(out, adBulkPerson{
+			SAM: sam, DisplayName: e.GetAttributeValue("displayName"),
+			FirstName: first, LastName: last,
+			Department: e.GetAttributeValue("department"),
+			Office:     e.GetAttributeValue("physicalDeliveryOfficeName"),
+			Phone:      e.GetAttributeValue("telephoneNumber"),
+			Title:      e.GetAttributeValue("title"),
+			DN: dn, OU: firstOUOfDN(dn),
+			Disabled: disabled, Locked: locked,
+		})
+	}
+	return out, nil
+}
+
+// handleADUsersImportList — POST /api/ad/users/import-list (sup-only).
+// Returns every person under BaseDN for the bulk-import dialog.
+// Read-only from AD: the safety lock does NOT gate it.
+func (s *server) handleADUsersImportList(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token string `json:"token"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	s.mu.RLock()
+	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true) // sup-only
+	if !ok {
+		s.mu.RUnlock()
+		return
+	}
+	st := s.admin.AD
+	s.mu.RUnlock()
+	if !st.configured() {
+		code, msg, hint := adErrorFa(fmt.Errorf("AD not configured"))
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	conn, err := s.adDialSecure(st)
+	if err != nil {
+		code, msg, hint := adErrorFa(err)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	defer conn.Close()
+	persons, err := adListAllPersons(conn, st.BaseDN)
+	if err != nil {
+		code, msg, hint := adErrorFa(err)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": code, "messageFa": msg, "hintFa": hint})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "total": len(persons), "users": persons})
+}
+
 // --- create user ---
 
 func (s *server) handleADUserCreate(w http.ResponseWriter, r *http.Request) {
@@ -321,6 +587,10 @@ func (s *server) handleADUserCreate(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
 		return
 	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
+		return
+	}
 	req.CN = strings.TrimSpace(req.CN)
 	req.SN = strings.TrimSpace(req.SN)
 	req.SAM = strings.TrimSpace(req.SAM)
@@ -332,15 +602,19 @@ func (s *server) handleADUserCreate(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "field too long")
 		return
 	}
-	if req.OU != "" {
-		if _, err := ldap.ParseDN(req.OU); err != nil {
-			writeAdminErr(w, http.StatusBadRequest, "bad ou")
-			return
-		}
-	}
+	// v2.28-AD-CREATE-ON-ADD: the caller may pass a plain unit name instead
+	// of an OU DN (the user form only knows unit names). A unit name
+	// resolves through the settings ouMap; an unknown unit falls back to
+	// BaseDN. A real DN is used as-is (the AD section's behaviour).
 	ou := req.OU
 	if ou == "" {
 		ou = st.BaseDN
+	} else if _, err := ldap.ParseDN(ou); err != nil {
+		if mapped, ok := st.OUMap[ou]; ok && mapped != "" {
+			ou = mapped
+		} else {
+			ou = st.BaseDN
+		}
 	}
 	dn := "CN=" + ldap.EscapeFilter(req.CN) + "," + ou
 	// EscapeFilter is for filters; DN escaping needs backslash for , + " \ < > ;
@@ -399,14 +673,32 @@ func (s *server) handleADUserCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := conn.Add(ar); err != nil {
 		if adIsUnsupportedAttr(err) || adIsSchemaError(err) {
+			// v2.28-AD-CREATE-ON-ADD: generic LDAP fallback. First try with
+			// the AD test attributes too (kbAdPerson + sAMAccountName), so a
+			// user the app creates stays findable by national ID on servers
+			// that define them (the KB test slapd); plain generic LDAP falls
+			// through to the shape below.
 			ar2 := ldap.NewAddRequest(dn, nil)
-			ar2.Attribute("objectClass", []string{"top", "person", "organizationalPerson", "inetOrgPerson"})
+			ar2.Attribute("objectClass", []string{"top", "person", "organizationalPerson", "inetOrgPerson", "kbAdPerson"})
+			ar2.Attribute("sAMAccountName", []string{req.SAM})
 			for k, v := range attrs {
 				ar2.Attribute(k, v)
 			}
 			if err2 := conn.Add(ar2); err2 != nil {
-				writeAdminErr(w, http.StatusBadGateway, "create user: "+err2.Error())
-				return
+				if adIsUnsupportedAttr(err2) || adIsSchemaError(err2) {
+					ar3 := ldap.NewAddRequest(dn, nil)
+					ar3.Attribute("objectClass", []string{"top", "person", "organizationalPerson", "inetOrgPerson"})
+					for k, v := range attrs {
+						ar3.Attribute(k, v)
+					}
+					if err3 := conn.Add(ar3); err3 != nil {
+						writeAdminErr(w, http.StatusBadGateway, "create user: "+err3.Error())
+						return
+					}
+				} else {
+					writeAdminErr(w, http.StatusBadGateway, "create user: "+err2.Error())
+					return
+				}
 			}
 		} else {
 			writeAdminErr(w, http.StatusBadGateway, "create user: "+err.Error())
@@ -483,6 +775,10 @@ func (s *server) handleADUserSetEnabled(w http.ResponseWriter, r *http.Request) 
 	s.mu.RUnlock()
 	if !st.configured() {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
+		return
+	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
 		return
 	}
 	if _, err := ldap.ParseDN(req.DN); err != nil {
@@ -576,6 +872,10 @@ func (s *server) handleADUserUnlock(w http.ResponseWriter, r *http.Request) {
 	s.mu.RUnlock()
 	if !st.configured() {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
+		return
+	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
 		return
 	}
 	if _, err := ldap.ParseDN(req.DN); err != nil {
@@ -709,6 +1009,10 @@ func (s *server) handleADGroupChange(w http.ResponseWriter, r *http.Request, add
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
 		return
 	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
+		return
+	}
 	if _, err := ldap.ParseDN(req.DN); err != nil {
 		writeAdminErr(w, http.StatusBadRequest, "bad dn")
 		return
@@ -776,6 +1080,10 @@ func (s *server) handleADUsersBatch(w http.ResponseWriter, r *http.Request) {
 	s.mu.RUnlock()
 	if !st.configured() {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
+		return
+	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
 		return
 	}
 	if len(req.Operations) == 0 || len(req.Operations) > 50 {

@@ -62,6 +62,8 @@ type adSettings struct {
 	EncSalt       string            `json:"encSalt"`
 	OUMap         map[string]string `json:"ouMap"` // app unit name -> OU DN in AD
 	UpdatedAt     string            `json:"updatedAt"`
+	SafetyLock        bool   `json:"safetyLock"`        // v2.28-AD-SAFETY-LOCK: while true, every AD write is refused with 403
+	SafetyLockVersion string `json:"safetyLockVersion"` // app version the lock was last unlocked for
 }
 
 // AD وقتی پیکربندی‌شده حساب می‌شود که فعال باشد و هاست، BindDN و رمز سرویس داشته باشد.
@@ -69,6 +71,15 @@ type adSettings struct {
 func (a adSettings) configured() bool {
 	return a.Enabled && strings.TrimSpace(a.Host) != "" &&
 		strings.TrimSpace(a.BindDN) != "" && a.EncPassword != ""
+}
+
+// قفل ایمنی AD: وقتی روشن است هیچ نوشتن در AD انجام نمی‌شود.
+// The AD safety lock: while ON, every AD write is refused with 403.
+// Default ON: a fresh install (zero settings, version "") and a new app
+// version (version != appVersion) both lock, until the supervisor explicitly
+// unlocks after the acceptance tests.
+func adWritesLocked(st adSettings) bool {
+	return st.SafetyLock || st.SafetyLockVersion != appVersion
 }
 
 // پورت مؤثر: پورت صریح، وگرنه ۶۳۶ برای TLS و ۳۸۹ برای LDAP ساده.
@@ -527,6 +538,7 @@ func (s *server) handleADStatus(w http.ResponseWriter, r *http.Request) {
 		"startTLS": ad.StartTLS, "allowInsecure": ad.AllowInsecure,
 		"baseDN": ad.BaseDN, "bindDN": ad.BindDN, "ouMap": ad.OUMap,
 		"ouMappedUnits": len(ad.OUMap),
+		"safetyLock": adWritesLocked(ad), "safetyLockVersion": ad.SafetyLockVersion,
 	})
 }
 
@@ -581,6 +593,7 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	old := s.admin.AD
 	st.EncPassword, st.EncSalt = old.EncPassword, old.EncSalt
+	st.SafetyLock, st.SafetyLockVersion = old.SafetyLock, old.SafetyLockVersion
 	if req.Password != "" {
 		key, err := s.adSeedKey()
 		if err != nil {
@@ -598,6 +611,22 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "service account password required to enable AD")
 		return
 	}
+// v2.28-AD-SAFETY-LOCK: changing any connection setting invalidates the
+	// unlock — the lock comes back ON until the supervisor re-accepts.
+	ouChanged := len(old.OUMap) != len(st.OUMap)
+	if !ouChanged {
+		for k, v := range st.OUMap {
+			if old.OUMap[k] != v {
+				ouChanged = true
+				break
+			}
+		}
+	}
+	if old.Enabled != st.Enabled || old.Host != st.Host || old.Port != st.Port ||
+		old.UseTLS != st.UseTLS || old.StartTLS != st.StartTLS || old.AllowInsecure != st.AllowInsecure ||
+		old.BaseDN != st.BaseDN || old.BindDN != st.BindDN || req.Password != "" || ouChanged {
+		st.SafetyLock = true
+	}
 	s.admin.AD = st
 	if err := s.saveAdminLocked(); err != nil {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
@@ -605,6 +634,46 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("AD settings saved (enabled=%v host=%s baseDN=%s ouMap=%d)", st.Enabled, st.Host, st.BaseDN, len(st.OUMap))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// هندلر قفل ایمنی AD (فقط سرپرست): روشن/بازکردن قفل یک‌طرفه.
+// Handler: AD safety lock (supervisor only). Locking is one click, any time;
+// unlocking records the current app version, so a version change re-locks.
+func (s *server) handleADSafetyLock(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req struct {
+		Token  string `json:"token"`
+		Locked bool   `json:"locked"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeAdminErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.supTokenValid(req.Token, s.clientIP(r)) {
+		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+		return
+	}
+	st := s.admin.AD
+	st.SafetyLock = req.Locked
+	if !req.Locked {
+		st.SafetyLockVersion = appVersion
+	}
+	s.admin.AD = st
+	if err := s.saveAdminLocked(); err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
+		return
+	}
+	detail := "unlocked"
+	if req.Locked {
+		detail = "locked"
+	}
+	s.audit("sup", "ad-safety-lock", detail)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "safetyLock": adWritesLocked(st)})
 }
 
 // هندلر تست اتصال AD با تنظیمات داده‌شده.
@@ -735,6 +804,10 @@ func (s *server) handleADUserUpdate(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
 		return
 	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
+		return
+	}
 	if _, err := ldap.ParseDN(req.DN); err != nil {
 		writeAdminErr(w, http.StatusBadRequest, "bad dn")
 		return
@@ -815,6 +888,10 @@ func (s *server) handleADUserResetPassword(w http.ResponseWriter, r *http.Reques
 	s.mu.RUnlock()
 	if !st.configured() {
 		writeAdminErr(w, http.StatusBadRequest, "AD not configured")
+		return
+	}
+	if adWritesLocked(st) {
+		writeAdminErr(w, http.StatusForbidden, "AD در حالت فقط‌خواندنی است")
 		return
 	}
 	if _, err := ldap.ParseDN(req.DN); err != nil {

@@ -59,6 +59,19 @@ func adPost(t *testing.T, s *server, h http.HandlerFunc, body any) *httptest.Res
 	return rec
 }
 
+// v2.29-TEST-AD-UNLOCK: the v2.28 safety lock defaults ON — a fresh settings
+// save was never unlocked for this version, so every AD write gets 403
+// ("AD در حالت فقط‌خواندنی است"). That is the product working as designed,
+// not a bug; the wire tests unlock like a supervisor would after the
+// acceptance tests, exactly as run-v2.sh does for the Electron drivers.
+func adUnlockForTest(t *testing.T, s *server) {
+	t.Helper()
+	rec := adPost(t, s, s.handleADSafetyLock, map[string]any{"token": "test-sup-token", "locked": false})
+	if rec.Code != 200 {
+		t.Fatalf("test unlock: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
 // تست سیمی AD با slapd محلی (نیازمند AD_TEST_LDAP=1).
 // Test: AD wire test against a local slapd (needs AD_TEST_LDAP=1).
 func TestADWire(t *testing.T) {
@@ -82,6 +95,7 @@ func TestADWire(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("settings: %d %s", rec.Code, rec.Body.String())
 	}
+	adUnlockForTest(t, s) // v2.29-TEST-AD-UNLOCK: the safety lock defaults ON — unlock before the write steps below.
 	// Settings without a sup token must be refused.
 	rec = adPost(t, s, s.handleADSettings, map[string]any{"token": "nope", "enabled": false, "host": "127.0.0.1", "baseDN": adTestBaseDN, "bindDN": adTestBindDN})
 	if rec.Code != 401 {
@@ -213,6 +227,10 @@ func TestADWire(t *testing.T) {
 	}
 	// (SEC-AUDIT-C3: the reset gate is supervisor-only, so the
 	// plain-channel refusal is probed with the sup token.)
+	// v2.29-TEST-AD-UNLOCK: the reset handler checks the safety lock before
+	// the channel, and s2 was never unlocked for this version — unlock first
+	// so the probe reaches the plain-channel refusal (400), not the lock (403).
+	adUnlockForTest(t, s2)
 	rec = adPost(t, s2, s2.handleADUserResetPassword, map[string]any{"token": "test-sup-token", "dn": movedDN})
 	if rec.Code != 400 {
 		t.Fatalf("plain-channel reset: %d (want 400)", rec.Code)
@@ -238,5 +256,238 @@ func TestADWire(t *testing.T) {
 	}
 	if _, err := conn2.PasswordModify(ldap.NewPasswordModifyRequest(adTestUserDN, "", adTestUserPW)); err != nil {
 		t.Fatalf("cleanup password restore: %v", err)
+	}
+}
+
+// تست واکشی یک کاربر از AD با کد ملی (v2.28-AD-LOOKUP؛ سیمی با slapd محلی).
+// Test: AD user lookup by national ID (exact sAMAccountName match).
+func TestADUserLookup(t *testing.T) {
+	if os.Getenv("AD_TEST_LDAP") != "1" {
+		t.Skip("AD_TEST_LDAP!=1 (needs local slapd, see ldap-test/)")
+	}
+	ldapsURL := os.Getenv("AD_TEST_LDAPS_URL")
+	if ldapsURL == "" {
+		t.Skip("AD_TEST_LDAPS_URL not set")
+	}
+	s := adTestServer(t)
+	rec := adPost(t, s, s.handleADSettings, map[string]any{
+		"token": "test-sup-token", "enabled": true, "host": "127.0.0.1", "port": 1636,
+		"useTLS": true, "allowInsecure": true, "baseDN": adTestBaseDN, "bindDN": adTestBindDN,
+		"password": adTestBindPW,
+	})
+	if rec.Code != 200 {
+		t.Fatalf("settings: %d %s", rec.Code, rec.Body.String())
+	}
+	// 1. The seeded test user (sAMAccountName 0099887721) is found, with the
+	// fields the user form fills from AD.
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "test-sup-token", "nationalId": "0099887721"})
+	if rec.Code != 200 {
+		t.Fatalf("lookup: %d %s", rec.Code, rec.Body.String())
+	}
+	var found map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &found)
+	if found["ok"] != true || found["found"] != true {
+		t.Fatalf("lookup found: %v", found)
+	}
+	u, _ := found["user"].(map[string]any)
+	if u["givenName"] != "تست" || u["sn"] != "ای‌دی" || u["department"] != "منطقه ۱" ||
+		u["office"] != "منطقه ۲" || u["telephoneNumber"] != "2209" ||
+		u["sam"] != "0099887721" || u["ou"] != "People" {
+		t.Fatalf("lookup user fields wrong: %v", u)
+	}
+	if dn, _ := u["dn"].(string); !strings.Contains(strings.ToLower(dn), "ou=people") { // slapd lowercases the attribute types in a DN
+		t.Fatalf("lookup dn wrong: %v", dn)
+	}
+	// 2. Unknown national ID -> found:false (never a hard error).
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "test-sup-token", "nationalId": "0099887799"})
+	var miss map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &miss)
+	if rec.Code != 200 || miss["found"] != false {
+		t.Fatalf("lookup miss: %d %v", rec.Code, miss)
+	}
+	// 3. Bad national ID -> 400.
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "test-sup-token", "nationalId": "123"})
+	if rec.Code != 400 {
+		t.Fatalf("lookup bad nid: %d (want 400)", rec.Code)
+	}
+	// 4. Operator token -> 403 (sup-only); bad token -> 401.
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "test-op-token", "nationalId": "0099887721"})
+	if rec.Code != 403 {
+		t.Fatalf("lookup op token: %d (want 403)", rec.Code)
+	}
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "nope", "nationalId": "0099887721"})
+	if rec.Code != 401 {
+		t.Fatalf("lookup bad token: %d (want 401)", rec.Code)
+	}
+}
+
+// v2.28-AD-CREATE-ON-ADD: POST /api/ad/user/create — a plain unit name
+// resolves through the settings ouMap, an unknown unit falls back to
+// BaseDN, and a user the app creates stays findable by national ID
+// (the generic-LDAP fallback carries sAMAccountName on servers that
+// define it, e.g. the KB test slapd).
+func TestADUserCreate(t *testing.T) {
+	if os.Getenv("AD_TEST_LDAP") != "1" {
+		t.Skip("AD_TEST_LDAP!=1 (needs local slapd, see ldap-test/)")
+	}
+	if os.Getenv("AD_TEST_LDAPS_URL") == "" {
+		t.Skip("AD_TEST_LDAPS_URL not set")
+	}
+	s := adTestServer(t)
+	rec := adPost(t, s, s.handleADSettings, map[string]any{
+		"token": "test-sup-token", "enabled": true, "host": "127.0.0.1", "port": 1636,
+		"useTLS": true, "allowInsecure": true, "baseDN": adTestBaseDN, "bindDN": adTestBindDN,
+		"password": adTestBindPW,
+		"ouMap":    map[string]string{"منطقه ۱": "OU=Region1,DC=shahrdari,DC=local"},
+	})
+	if rec.Code != 200 {
+		t.Fatalf("settings: %d %s", rec.Code, rec.Body.String())
+	}
+	adUnlockForTest(t, s) // v2.29-TEST-AD-UNLOCK: the safety lock defaults ON — unlock before the create steps below.
+	cleanup := func(dn string) {
+		c, err := s.adDialSecure(s.admin.AD)
+		if err != nil {
+			t.Fatalf("cleanup dial: %v", err)
+		}
+		defer c.Close()
+		_ = c.Del(ldap.NewDelRequest(dn, nil)) // best-effort: the DN may never have been created
+	}
+	create := func(body map[string]any) map[string]any {
+		r := adPost(t, s, s.handleADUserCreate, body)
+		var d map[string]any
+		_ = json.Unmarshal(r.Body.Bytes(), &d)
+		d["_http"] = float64(r.Code)
+		return d
+	}
+	// 1. A plain unit name resolves through ouMap.
+	d := create(map[string]any{"token": "test-sup-token", "cn": "تست ساخت", "givenName": "تست", "sn": "ساخت",
+		"samAccountName": "0099887731", "ou": "منطقه ۱", "office": "منطقه ۲", "ablaghRef": "TEST-1"})
+	if d["_http"] != float64(200) || d["ok"] != true {
+		t.Fatalf("create with unit name: %v", d)
+	}
+	dn1, _ := d["dn"].(string)
+	if !strings.Contains(strings.ToLower(dn1), "ou=region1") {
+		t.Fatalf("create dn not under Region1: %v", dn1)
+	}
+	if d["tempPassword"] == nil || d["tempPassword"] == "" {
+		t.Fatalf("create without tempPassword: %v", d)
+	}
+	defer cleanup(dn1)
+	// 2. The created user is findable by national ID (sAMAccountName set).
+	rec = adPost(t, s, s.handleADUserLookup, map[string]any{"token": "test-sup-token", "nationalId": "0099887731"})
+	var found map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &found)
+	if found["found"] != true {
+		t.Fatalf("created user not found by lookup: %v", found)
+	}
+	u, _ := found["user"].(map[string]any)
+	if u["givenName"] != "تست" || u["sn"] != "ساخت" || u["sam"] != "0099887731" {
+		t.Fatalf("created user fields wrong: %v", u)
+	}
+	// 3. An unknown unit name falls back to BaseDN.
+	d = create(map[string]any{"token": "test-sup-token", "cn": "تست دوم", "givenName": "تست", "sn": "دوم",
+		"samAccountName": "0099887732", "ou": "واحد ناشناخته", "ablaghRef": "TEST-2"})
+	if d["_http"] != float64(200) || d["ok"] != true {
+		t.Fatalf("create with unknown unit: %v", d)
+	}
+	dn2, _ := d["dn"].(string)
+	if !strings.HasSuffix(strings.ToLower(dn2), "dc=shahrdari,dc=local") || strings.Contains(strings.ToLower(dn2), "ou=") {
+		t.Fatalf("create dn not under BaseDN: %v", dn2)
+	}
+	defer cleanup(dn2)
+	// 4. A real DN is used as-is.
+	d = create(map[string]any{"token": "test-sup-token", "cn": "تست سوم", "givenName": "تست", "sn": "سوم",
+		"samAccountName": "0099887733", "ou": "OU=People,DC=shahrdari,DC=local", "ablaghRef": "TEST-3"})
+	if d["_http"] != float64(200) || d["ok"] != true {
+		t.Fatalf("create with DN: %v", d)
+	}
+	dn3, _ := d["dn"].(string)
+	if !strings.Contains(strings.ToLower(dn3), "ou=people") {
+		t.Fatalf("create dn not under People: %v", dn3)
+	}
+	defer cleanup(dn3)
+	// 5. Operator token -> 403; missing cn -> 400.
+	d = create(map[string]any{"token": "test-op-token", "cn": "تست چهارم", "givenName": "تست", "sn": "چهارم",
+		"samAccountName": "0099887734", "ablaghRef": "TEST-4"})
+	if d["_http"] != float64(403) {
+		t.Fatalf("create op token: %v (want 403)", d["_http"])
+	}
+	d = create(map[string]any{"token": "test-sup-token", "cn": "", "givenName": "تست", "sn": "پنجم",
+		"samAccountName": "0099887735", "ablaghRef": "TEST-5"})
+	if d["_http"] != float64(400) {
+		t.Fatalf("create missing cn: %v (want 400)", d["_http"])
+	}
+}
+
+// TestADBulkImportList (v2.28-AD-BULK-IMPORT): the import-list endpoint
+// enumerates EVERY person under BaseDN — past the old 50-cap — with the
+// disabled/locked/invalid rows flagged, and refuses non-supervisors.
+func TestADBulkImportList(t *testing.T) {
+	if os.Getenv("AD_TEST_LDAP") != "1" {
+		t.Skip("AD_TEST_LDAP!=1 (needs local slapd, see ldap-test/)")
+	}
+	if os.Getenv("AD_TEST_LDAPS_URL") == "" {
+		t.Skip("AD_TEST_LDAPS_URL not set")
+	}
+	s := adTestServer(t)
+	rec := adPost(t, s, s.handleADSettings, map[string]any{
+		"token": "test-sup-token", "enabled": true, "host": "127.0.0.1", "port": 1636,
+		"useTLS": true, "allowInsecure": true, "baseDN": adTestBaseDN, "bindDN": adTestBindDN,
+		"password": adTestBindPW,
+	})
+	if rec.Code != 200 {
+		t.Fatalf("settings: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = adPost(t, s, s.handleADUsersImportList, map[string]any{"token": "test-sup-token"})
+	if rec.Code != 200 {
+		t.Fatalf("import-list: %d %s", rec.Code, rec.Body.String())
+	}
+	var d struct {
+		OK    bool `json:"ok"`
+		Total int  `json:"total"`
+		Users []struct {
+			SAM       string `json:"sam"`
+			FirstName string `json:"firstName"`
+			LastName  string `json:"lastName"`
+			Disabled  bool   `json:"disabled"`
+			Locked    bool   `json:"locked"`
+		} `json:"users"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &d); err != nil {
+		t.Fatalf("import-list decode: %v (%s)", err, rec.Body.String())
+	}
+	if !d.OK {
+		t.Fatalf("import-list ok=false: %s", rec.Body.String())
+	}
+	// Past the old 50-cap: the seeded bulk users alone are 64.
+	if d.Total <= 50 || len(d.Users) != d.Total {
+		t.Fatalf("total=%d users=%d, want >50 and consistent", d.Total, len(d.Users))
+	}
+	bySAM := map[string]bool{}
+	disabled, locked := []string{}, []string{}
+	for _, u := range d.Users {
+		bySAM[u.SAM] = true
+		if u.Disabled {
+			disabled = append(disabled, u.SAM)
+		}
+		if u.Locked {
+			locked = append(locked, u.SAM)
+		}
+	}
+	for _, sam := range []string{"0099888001", "0099888030", "0099888060", "0099887721", "bulkuser01", "009988801"} {
+		if !bySAM[sam] {
+			t.Fatalf("bulk list missing %s (total %d)", sam, d.Total)
+		}
+	}
+	if len(disabled) != 1 || disabled[0] != "0099888061" {
+		t.Fatalf("disabled=%v, want [0099888061]", disabled)
+	}
+	if len(locked) != 1 || locked[0] != "0099888062" {
+		t.Fatalf("locked=%v, want [0099888062]", locked)
+	}
+	// Non-supervisor -> 403.
+	rec = adPost(t, s, s.handleADUsersImportList, map[string]any{"token": "test-op-token"})
+	if rec.Code != 403 {
+		t.Fatalf("import-list op token: %d (want 403)", rec.Code)
 	}
 }

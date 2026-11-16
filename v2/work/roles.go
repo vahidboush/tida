@@ -740,6 +740,12 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		if rec.Deleted {
 			return false
 		}
+		// v2.28-NEW-USER-SUP-ONLY: creating a user record is
+		// supervisor-only — a non-supervisor may only edit a record
+		// the server already has.
+		if srv, _ := s.findRecordInState("users", rec.ID, idx); srv == nil {
+			return false
+		}
 		return true
 	case "tickets":
 		if !v.permTicketsManage { /* v2.20-DEPT-PERMS: supervisor-denied ticket management */
@@ -955,6 +961,9 @@ func filterStateForView(st State, v roleView) State {
 		out.TicketCategories = []json.RawMessage{}
 		out.AccessTypes = []json.RawMessage{}
 		out.UserStatuses = []json.RawMessage{}
+		out.NetEqTypes = []json.RawMessage{}
+		out.DeliveryGroups = []json.RawMessage{}
+		out.AssetTags = []json.RawMessage{}
 		out.CannedReplies = []json.RawMessage{}
 		// وظیفه فقط وقتی که به خود مهمان ارجاع شده باشد — دیده‌شدن
 		// پروژه به‌تنهایی کافی نیست (برخلاف نقش‌های دیگر که وظیفه‌های
@@ -1565,6 +1574,15 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.UserStatuses) > 0 && !jsonValueEqual(rawListJSON(req.UserStatuses), rawListJSON(st.UserStatuses)) {
 		return "userStatuses"
 	}
+	if len(req.NetEqTypes) > 0 && !jsonValueEqual(rawListJSON(req.NetEqTypes), rawListJSON(st.NetEqTypes)) {
+		return "netEqTypes"
+	}
+	if len(req.DeliveryGroups) > 0 && !jsonValueEqual(rawListJSON(req.DeliveryGroups), rawListJSON(st.DeliveryGroups)) {
+		return "deliveryGroups"
+	}
+	if len(req.AssetTags) > 0 && !jsonValueEqual(rawListJSON(req.AssetTags), rawListJSON(st.AssetTags)) {
+		return "assetTags"
+	}
 	if len(req.CannedReplies) > 0 && !jsonValueEqual(rawListJSON(req.CannedReplies), rawListJSON(st.CannedReplies)) {
 		return "cannedReplies"
 	}
@@ -1666,6 +1684,9 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.TicketCategories = s.state.TicketCategories
 		req.AccessTypes = s.state.AccessTypes
 		req.UserStatuses = s.state.UserStatuses
+		req.NetEqTypes = s.state.NetEqTypes
+		req.DeliveryGroups = s.state.DeliveryGroups
+		req.AssetTags = s.state.AssetTags
 		req.CannedReplies = s.state.CannedReplies
 	}
 	if !v.full {
@@ -1682,9 +1703,38 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.TicketCategories = s.state.TicketCategories
 		req.AccessTypes = s.state.AccessTypes
 		req.UserStatuses = s.state.UserStatuses
+		req.NetEqTypes = s.state.NetEqTypes
+		req.DeliveryGroups = s.state.DeliveryGroups
+		req.AssetTags = s.state.AssetTags
 		req.CannedReplies = s.state.CannedReplies
 		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
+		// v2.28-NEW-USER-SUP-ONLY: a non-supervisor whole-state POST
+		// cannot smuggle a new user in either — rows whose id the
+		// server does not know are dropped (edits to existing users
+		// still apply). Sanitize, not refuse: the first-boot seed
+		// echo must not break (see v2.24-REFGATE).
+		knownUsers := map[string]bool{}
+		for _, raw := range s.state.Users {
+			knownUsers[recordIDOf(raw)] = true
+		}
+		keptUsers := make([]json.RawMessage, 0, len(req.Users))
+		droppedNewUsers := 0
+		for _, raw := range req.Users {
+			if knownUsers[recordIDOf(raw)] {
+				keptUsers = append(keptUsers, raw)
+			} else {
+				droppedNewUsers++
+			}
+		}
+		req.Users = keptUsers
+		if droppedNewUsers > 0 {
+			actor := v.operatorName
+			if actor == "" {
+				actor = "system"
+			}
+			s.audit(actor, "user-create-blocked", "new user(s) dropped from a non-supervisor whole-state POST")
+		}
 	}
 	// v2.24-REFGATE: units live inside stats — reinject the server's
 	// units so a non-supervisor whole-state POST cannot rewrite the
@@ -1696,8 +1746,10 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	// v2.17-KEY-LOCK: without the supervisor-granted key-edit permission,
 	// an operator's whole-state POST cannot change key identity/ابلاغ
 	// fields on existing users — the server copy wins for those fields
-	// (same reinject pattern as national IDs). New users pass through:
-	// creating a user is allowed; the lock is about changing existing ones.
+	// (same reinject pattern as national IDs). v2.28-NEW-USER-SUP-ONLY:
+	// new users no longer pass through — creating a user is
+	// supervisor-only (dropped in the !v.full block above); the lock
+	// is about changing existing ones.
 	if !v.full && !v.allowKeyEdit {
 		req.Users = reinjectKeyFields(req.Users, s.state.Users)
 	}
@@ -1760,6 +1812,17 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 // created in the same save counts); a contested id is server-wins. Unlike
 // tickets, server rows are NEVER dropped by omission — a non-supervisor
 // cannot delete a project, so a missing row is a stale client, not a delete.
+// actorNameOf returns the display-name part of a history actor string:
+// "name \u2022 nationalId" (v2.28-ACTOR-IDENTITY) -> "name"; a plain name
+// stays as-is. Used wherever the server matches a stored actor/creator
+// against the operator's roster name.
+func actorNameOf(s string) string {
+	if i := strings.Index(s, " \u2022 "); i >= 0 {
+		return s[:i]
+	}
+	return s
+}
+
 func mergeMizitoProjects(serverRows, clientRows, serverTasks, clientTasks []json.RawMessage, v roleView, users []json.RawMessage) []json.RawMessage {
 	uid := mizitoUserID(users, v.operatorName)
 	serverByID := map[string]json.RawMessage{}
@@ -1770,11 +1833,15 @@ func mergeMizitoProjects(serverRows, clientRows, serverTasks, clientTasks []json
 	replaced := map[string]bool{}
 	for _, raw := range clientRows {
 		p := parseMizitoProject(raw)
-		if _, known := serverByID[p.ID]; !known && p.CreatedBy != "" && p.CreatedBy == v.operatorName {
+		if _, known := serverByID[p.ID]; !known && p.CreatedBy != "" && actorNameOf(p.CreatedBy) == v.operatorName {
 			/* v2.21-SETUP: the caller just created this project — it is
 			   theirs even when no matching user record exists (myUserId()
 			   cannot resolve placeholder/pilot roster names), so the
-			   member-based visibility would drop it. Only NEW projects:
+			   member-based visibility would drop it. v2.28-ACTOR-IDENTITY:
+			   CreatedBy is now "name \u2022 nationalId", so compare the name
+			   part (actorNameOf), not the whole string — otherwise the
+			   rescue never fires and the project is dropped (V221-32).
+			   Only NEW projects:
 			   an existing id keeps the visibility rules, so nobody can
 			   rescue someone else's project by forging createdBy. The
 			   permProjectsCreate gate below still enforces the kind

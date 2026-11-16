@@ -31,6 +31,7 @@ func adMgmtSetup(t *testing.T) *server {
 	if rec.Code != 200 {
 		t.Fatalf("mgmt settings: %d %s", rec.Code, rec.Body.String())
 	}
+	adUnlockForTest(t, s) // v2.29-TEST-AD-UNLOCK: the safety lock defaults ON — unlock so the mgmt wire tests can write (SSO login is a read path and is unaffected).
 	return s
 }
 

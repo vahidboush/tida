@@ -2232,7 +2232,18 @@ func (s *server) aiResolveAblaghArgs(view roleView, args map[string]any) (map[st
 	}
 	ou := strings.TrimSpace(aiArgStr(args, "ou"))
 	if ou == "" {
-		ou = strings.TrimSpace(aiStr(person, "ou"))
+		// v2.28-ROUTING-GOVERN: when the ablagh moves the person to a
+		// new unit and no OU is given, the OU follows the new unit.
+		// Falling back to the person's OLD ou left unit and ou
+		// disagreeing (unit=منطقه ۱, ou=مالی و اقتصادی after an AI
+		// transfer) so later tickets routed to the OLD operator —
+		// against the governing rule that routing follows the latest
+		// Office/OU. A non-transfer keeps the existing OU.
+		if unit != strings.TrimSpace(aiStr(person, "unit")) {
+			ou = unit
+		} else {
+			ou = strings.TrimSpace(aiStr(person, "ou"))
+		}
 	}
 	action := strings.TrimSpace(aiArgStr(args, "action"))
 	if action == "" {
@@ -2295,14 +2306,16 @@ func (s *server) aiResolveAblaghArgs(view roleView, args map[string]any) (map[st
 			} else if !desired[key] {
 				verb = "کم شود"
 			}
-			assigneeID, ccIDs := s.ablaghRoute(key, unit, aiStr(person, "unit"))
+			assigneeID, ccIDs := s.ablaghRoute(key, unit)
 			assignee := s.aiRosterName(assigneeID)
 			if assignee == "" {
 				assignee = "مسئول مشخص نشده — صف سرپرست"
 			}
 			cc := ""
 			if len(ccIDs) > 0 {
-				// v2.9: every CC'd راهبر is named (source + destination).
+				// v2.28-AD-UPDATE-TICKET: the destination راهبر is CC'd
+				// (the source راهبر gets a single departure-notice
+				// ticket instead).
 				names := []string{}
 				for _, id := range ccIDs {
 					if n := s.aiRosterName(id); n != "" {

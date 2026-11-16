@@ -261,7 +261,9 @@ func TestRefGateRecordsOpWritesStillWork(t *testing.T) {
 	s := newStoreServer(t)
 	seedRefState(t, s)
 	tok := opRefToken(t, s)
-	// A new user record (non-delete) from the operator still applies.
+	// v2.28-NEW-USER-SUP-ONLY: creating a user record is supervisor-only
+	// now — an operator create is refused (403). Editing an existing user
+	// still applies (the role matrix is unchanged for edits).
 	rec := postJSON(t, s, s.handleRecordsPost, map[string]any{
 		"token": tok,
 		"records": []map[string]any{{
@@ -270,8 +272,31 @@ func TestRefGateRecordsOpWritesStillWork(t *testing.T) {
 			"baseVersion": 0,
 		}},
 	})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("op users create: want 403, got %d %s", rec.Code, rec.Body.String())
+	}
+	// The supervisor creates the user; the operator's edit of it applies.
+	rec = postJSON(t, s, s.handleRecordsPost, map[string]any{
+		"token": "test-sup-token",
+		"records": []map[string]any{{
+			"collection": "users", "id": "U-9",
+			"data":        json.RawMessage(`{"id":"U-9","firstName":"تست","lastName":"تستی"}`),
+			"baseVersion": 0,
+		}},
+	})
 	if rec.Code != 200 {
-		t.Fatalf("op users create: want 200, got %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("sup users create: want 200, got %d %s", rec.Code, rec.Body.String())
+	}
+	rec = postJSON(t, s, s.handleRecordsPost, map[string]any{
+		"token": tok,
+		"records": []map[string]any{{
+			"collection": "users", "id": "U-9",
+			"data":        json.RawMessage(`{"id":"U-9","firstName":"تست","lastName":"تستی","internalPhone":"1234"}`),
+			"baseVersion": 1,
+		}},
+	})
+	if rec.Code != 200 {
+		t.Fatalf("op users edit: want 200, got %d %s", rec.Code, rec.Body.String())
 	}
 	// A ticket assigned to the operator still applies.
 	rec = postJSON(t, s, s.handleRecordsPost, map[string]any{

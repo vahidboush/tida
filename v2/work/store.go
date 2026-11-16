@@ -609,7 +609,7 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"users": st.Users, "tickets": st.Tickets, "servers": st.Servers,
 		"netEquip": st.NetEquip, "posts": st.Posts, "roles": st.Roles,
 		"ticketCategories": st.TicketCategories, "accessTypes": st.AccessTypes,
-		"userStatuses": st.UserStatuses, "cannedReplies": st.CannedReplies,
+		"userStatuses": st.UserStatuses, "netEqTypes": st.NetEqTypes, "deliveryGroups": st.DeliveryGroups, "assetTags": st.AssetTags, "cannedReplies": st.CannedReplies,
 		"loginLog": st.LoginLog, "accessReviews": st.AccessReviews, "trash": st.Trash,
 		"projects": st.Projects, "tasks": st.Tasks, "taskTemplates": st.TaskTemplates, /*v2.4: Mizito — task templates*/
 		"ablaghs":     st.Ablaghs,                                  /*v2.7: ابلاغ records*/
@@ -633,6 +633,9 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.TicketCategories = lists["ticketCategories"]
 	st.AccessTypes = lists["accessTypes"]
 	st.UserStatuses = lists["userStatuses"]
+	st.NetEqTypes = lists["netEqTypes"]
+	st.DeliveryGroups = lists["deliveryGroups"]
+	st.AssetTags = lists["assetTags"]
 	st.CannedReplies = lists["cannedReplies"]
 	st.LoginLog = lists["loginLog"]
 	st.AccessReviews = lists["accessReviews"]

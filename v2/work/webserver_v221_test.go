@@ -87,6 +87,29 @@ func TestSetupProjectWholeStatePost(t *testing.T) {
 	}
 }
 
+// v2.28-ACTOR-IDENTITY regression (driver V221-32): since v2.28 the
+// client's createdBy is "name \u2022 nationalId" (historyActor), not the
+// bare roster name. The whole-state merge's creator rescue must match on
+// the name part, or a sw-created setup project is dropped as invisible.
+func TestSetupProjectWholeStatePostActorIdentity(t *testing.T) {
+	s := newStoreServer(t)
+	deptTestRoster(s)
+	s.state.Users = nil
+	s.state.Projects = nil
+	rec := postJSON(t, s, s.handleStatePost, map[string]any{
+		"baseVersion": 0, "token": "test-op-sw1",
+		"projects": []json.RawMessage{
+			json.RawMessage(`{"id":"P-SETUP-ID","name":"راه‌اندازی تازه","kind":"setup","createdBy":"کارشناس نرم‌افزار یک \u2022 ۳۰۳۳۴۱۴۵۴۰"}`),
+		},
+	})
+	if rec.Code != 200 {
+		t.Fatalf("whole-state POST: %d %s", rec.Code, rec.Body.String())
+	}
+	if len(s.state.Projects) != 1 || recordIDOf(s.state.Projects[0]) != "P-SETUP-ID" {
+		t.Fatalf("setup project with 'name \u2022 nid' createdBy dropped by whole-state POST: %v", s.state.Projects)
+	}
+}
+
 // Whole-state POST by role-sw with NO matching user record (the driver
 // v221 39/42 scenario): member-based visibility cannot resolve the caller,
 // so a new setup project whose createdBy is the caller must still survive
@@ -185,8 +208,8 @@ func TestHealthAppVersion(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.AppVersion != "2.27" {
-		t.Fatalf("health appVersion: want 2.27, got %q", got.AppVersion)
+	if got.AppVersion != "2.29" {
+		t.Fatalf("health appVersion: want 2.29, got %q", got.AppVersion)
 	}
 }
 

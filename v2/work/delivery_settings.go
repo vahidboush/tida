@@ -18,7 +18,9 @@ type deliverySettings struct {
 	WarnCorpCustodianText       string `json:"warnCorpCustodianText"`
 	WarnOfficialBeneficiaryText string `json:"warnOfficialBeneficiaryText"`
 	WarnRetiredCustodianText    string `json:"warnRetiredCustodianText"`
-}
+	WarnCorpAblagh              bool   `json:"warnCorpAblagh"`
+	WarnCorpAblaghText          string `json:"warnCorpAblaghText"`
+} /* v2.28-ABLGH-CORP-WARN: server side of the corporate-ابلاغ warning (was client-only: POST dropped the toggle, so OFF never stuck) */
 
 func defaultDeliverySettings() deliverySettings {
 	return deliverySettings{
@@ -29,6 +31,8 @@ func defaultDeliverySettings() deliverySettings {
 		WarnCorpCustodianText:       "تحویل‌گیرنده نیروی شرکتی است؛ ادامه بدهی؟",
 		WarnOfficialBeneficiaryText: "این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟",
 		WarnRetiredCustodianText:    "تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟",
+		WarnCorpAblagh:              true,
+		WarnCorpAblaghText:          "این نیرو شرکتی است و ابلاغ ندارد؛ ادامه بدهی؟",
 	}
 }
 
@@ -50,10 +54,23 @@ func (s *server) loadDeliverySettings() deliverySettings {
 	if err := json.Unmarshal([]byte(raw), &saved); err != nil {
 		return cfg
 	}
+	/* v2.28-ABLGH-CORP-WARN: the new bool defaults true, but a pre-v2.28
+	   saved row has no such key (unmarshals to false) — only override when
+	   the key is actually present, so old installs keep the warning ON. */
+	present := map[string]bool{}
+	var rawMap map[string]json.RawMessage
+	if json.Unmarshal([]byte(raw), &rawMap) == nil {
+		for k := range rawMap {
+			present[k] = true
+		}
+	}
 	cfg.AllowCorpCustodian = saved.AllowCorpCustodian
 	cfg.WarnOfficialBeneficiary = saved.WarnOfficialBeneficiary
 	cfg.BeneficiaryRequired = saved.BeneficiaryRequired
 	cfg.WarnRetiredCustodian = saved.WarnRetiredCustodian
+	if present["warnCorpAblagh"] {
+		cfg.WarnCorpAblagh = saved.WarnCorpAblagh
+	}
 	if strings.TrimSpace(saved.WarnCorpCustodianText) != "" {
 		cfg.WarnCorpCustodianText = strings.TrimSpace(saved.WarnCorpCustodianText)
 	}
@@ -62,6 +79,9 @@ func (s *server) loadDeliverySettings() deliverySettings {
 	}
 	if strings.TrimSpace(saved.WarnRetiredCustodianText) != "" {
 		cfg.WarnRetiredCustodianText = strings.TrimSpace(saved.WarnRetiredCustodianText)
+	}
+	if strings.TrimSpace(saved.WarnCorpAblaghText) != "" {
+		cfg.WarnCorpAblaghText = strings.TrimSpace(saved.WarnCorpAblaghText)
 	}
 	return cfg
 }
@@ -94,6 +114,8 @@ func (s *server) handleDeliverySettings(w http.ResponseWriter, r *http.Request) 
 			"warnCorpCustodianText":       cfg.WarnCorpCustodianText,
 			"warnOfficialBeneficiaryText": cfg.WarnOfficialBeneficiaryText,
 			"warnRetiredCustodianText":    cfg.WarnRetiredCustodianText,
+			"warnCorpAblagh":              cfg.WarnCorpAblagh,
+			"warnCorpAblaghText":          cfg.WarnCorpAblaghText,
 		})
 		return
 	}
@@ -110,6 +132,8 @@ func (s *server) handleDeliverySettings(w http.ResponseWriter, r *http.Request) 
 		WarnCorpCustodianText       string `json:"warnCorpCustodianText"`
 		WarnOfficialBeneficiaryText string `json:"warnOfficialBeneficiaryText"`
 		WarnRetiredCustodianText    string `json:"warnRetiredCustodianText"`
+		WarnCorpAblagh              bool   `json:"warnCorpAblagh"`
+		WarnCorpAblaghText          string `json:"warnCorpAblaghText"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad json"})
@@ -121,7 +145,7 @@ func (s *server) handleDeliverySettings(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "not authorized"})
 		return
 	}
-	for _, txt := range []string{req.WarnCorpCustodianText, req.WarnOfficialBeneficiaryText, req.WarnRetiredCustodianText} {
+	for _, txt := range []string{req.WarnCorpCustodianText, req.WarnOfficialBeneficiaryText, req.WarnRetiredCustodianText, req.WarnCorpAblaghText} {
 		if len(txt) > 500 {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "warning text too long"})
 			return
@@ -135,6 +159,8 @@ func (s *server) handleDeliverySettings(w http.ResponseWriter, r *http.Request) 
 		WarnCorpCustodianText:       strings.TrimSpace(req.WarnCorpCustodianText),
 		WarnOfficialBeneficiaryText: strings.TrimSpace(req.WarnOfficialBeneficiaryText),
 		WarnRetiredCustodianText:    strings.TrimSpace(req.WarnRetiredCustodianText),
+		WarnCorpAblagh:              req.WarnCorpAblagh,
+		WarnCorpAblaghText:          strings.TrimSpace(req.WarnCorpAblaghText),
 	}
 	def := defaultDeliverySettings()
 	if cfg.WarnCorpCustodianText == "" {
@@ -145,6 +171,9 @@ func (s *server) handleDeliverySettings(w http.ResponseWriter, r *http.Request) 
 	}
 	if cfg.WarnRetiredCustodianText == "" {
 		cfg.WarnRetiredCustodianText = def.WarnRetiredCustodianText
+	}
+	if cfg.WarnCorpAblaghText == "" {
+		cfg.WarnCorpAblaghText = def.WarnCorpAblaghText
 	}
 	if err := s.saveDeliverySettings(cfg); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "save failed"})

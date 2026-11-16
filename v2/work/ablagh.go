@@ -146,6 +146,35 @@ func (s *server) ablaghRRPick(unit string) *adminRosterEntry {
 	return nil
 }
 
+// v2.28-AD-UPDATE-TICKET: the effective unit of a person record is their
+// latest registered OU/Office — the org unit (ou) first, then the stored
+// unit (legacy fallback when ou is empty). The office is a building name
+// in the data («ساختمان منطقه ۲») and never routes. Mirrors the client's
+// personRoutingUnit (which additionally accepts an office value that
+// names a known unit).
+func ablaghPersonUnit(user map[string]any) string {
+	if v := strings.TrimSpace(aiStr(user, "ou")); v != "" {
+		return v
+	}
+	return aiStr(user, "unit")
+}
+
+// v2.28-AD-UPDATE-TICKET: has a departure-notice ticket already been
+// minted for this person + ablagh ref? (Dedupe across the ابلاغ form and
+// the AD-update drawer.)
+func (s *server) transferNoticeExists(userID, ablaghRef string) bool {
+	for _, raw := range s.state.Tickets {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) != nil {
+			continue
+		}
+		if aiStr(m, "origin") == "transfer-notice" && aiStr(m, "requesterId") == userID && aiStr(m, "ablaghRef") == ablaghRef {
+			return true
+		}
+	}
+	return false
+}
+
 // ablaghRoute resolves (assignee, cc) for one access key, per the
 // user-approved routing rules (12 Nov 2026):
 //   - a08 VPN            -> راهبر (assignee) + کارشناس شبکه و سخت‌افزار (cc)
@@ -153,13 +182,14 @@ func (s *server) ablaghRRPick(unit string) *adminRosterEntry {
 //   - a10 چهره، اثر انگشت و کارت ساعت -> کارشناس سخت‌افزار مسئول همین کار
 //   - بقیه (نرم‌افزاری)  -> کارشناس نرم‌افزار مسئول همان سامانه + راهبر (cc)
 //
-// v2.9: the راهبر CC goes to BOTH راهبران — the راهبر of the person's
-// previous unit (prevUnit: source, read from the record before the
-// OU/Office update) and the راهبر of the new unit (unit: destination).
-// Same person → one CC; the assignee is never also CC'd. When no
-// responsible expert is set for a system, the ticket goes to the
-// supervisor queue (assignee "" = «بدون مسئول»).
-func (s *server) ablaghRoute(key, unit, prevUnit string) (assigneeID string, ccIDs []string) {
+// v2.28-AD-UPDATE-TICKET: the راهبر CC is the راهبر of the NEW unit
+// (unit: destination) only. The source راهبر is no longer CC'd on every
+// access ticket — that spammed him once per access; he gets a single
+// departure-notice ticket instead (minted in handleAblaghCreate when the
+// unit moves). The assignee is never also CC'd. When no responsible
+// expert is set for a system, the ticket goes to the supervisor queue
+// (assignee "" = «بدون مسئول»).
+func (s *server) ablaghRoute(key, unit string) (assigneeID string, ccIDs []string) {
 	rr := s.ablaghRRPick(unit)
 	rrID := ""
 	if rr != nil {
@@ -188,12 +218,9 @@ func (s *server) ablaghRoute(key, unit, prevUnit string) (assigneeID string, ccI
 			ccIDs = append(ccIDs, rr.ID)
 		}
 	}
-	// v2.9: both راهبران are CC'd — the راهبر of the previous unit
-	// (source) and the راهبر of the new unit (destination). Dedupe:
-	// same person → one CC; the assignee is already involved, so he
-	// is never also listed as CC (e.g. a08, where the destination
-	// راهبر IS the assignee — only a different source راهبر is added).
-	for _, src := range []*adminRosterEntry{s.ablaghRRPick(prevUnit), rr} {
+	// v2.28-AD-UPDATE-TICKET: only the DESTINATION راهبر is CC'd here.
+	// The assignee is never also listed as CC.
+	for _, src := range []*adminRosterEntry{rr} {
 		if src == nil || src.ID == "" || src.ID == assigneeID {
 			continue
 		}
@@ -550,9 +577,11 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 	ticketIDs := []string{}
 	ticketsOut := []map[string]any{}
 	actions := map[string]string{}
-	// v2.9: the source راهبر is the راهبر of the person's CURRENT unit —
-	// read here, before the OU/Office update below rewrites it.
-	prevUnit := aiStr(user, "unit")
+	// v2.28-AD-UPDATE-TICKET: the source unit is the person's CURRENT
+	// unit — read here, before the OU/Office update below rewrites it.
+	// It derives from the latest registered OU/Office (ablaghPersonUnit),
+	// never from the stored unit field alone (it goes stale).
+	prevUnit := ablaghPersonUnit(user)
 	for _, key := range changed {
 		action := "grant"
 		if !desired[key] {
@@ -562,7 +591,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			action = "block"
 		}
 		actions[key] = action
-		assigneeID, ccIDs := s.ablaghRoute(key, req.Unit, prevUnit)
+		assigneeID, ccIDs := s.ablaghRoute(key, req.Unit)
 		status := "open"
 		if assigneeID == "" {
 			status = "new"
@@ -655,6 +684,12 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				if st != "new" && st != "open" && st != "pending" {
 					continue
 				}
+				// v2.28-AD-UPDATE-TICKET: a departure notice stays with
+				// the source راهبر it was addressed to — it never moves
+				// to the new راهبر like ordinary open tickets do.
+				if aiStr(m, "origin") == "transfer-notice" {
+					continue
+				}
 				// Only راهبر-assigned tickets move; expert tickets stay
 				// with their expert (the ابلاغ tickets above included).
 				assignee := aiStr(m, "assigneeId")
@@ -684,6 +719,51 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				s.state.Tickets = ablaghReplaceRaw(s.state.Tickets, aiStr(m, "id"), ablaghMarshal(m))
 				reassigned++
 			}
+		}
+	}
+
+	// v2.28-AD-UPDATE-TICKET: the source راهبر gets exactly ONE ticket —
+	// the departure notice, sent once, whose whole content is the
+	// departure sentence. Minted when the person's unit actually moved
+	// (a transfer, not a post-only ابلاغ). Deduped by person + ablagh
+	// ref, so the same transfer processed through both the ابلاغ form
+	// and the AD-update drawer still notifies only once. The per-access
+	// CC to the source راهبر was removed from ablaghRoute for the same
+	// reason: no spam. Placed AFTER the reassignment above (and guarded
+	// there) so the notice never moves to the new راهبر.
+	if !createdUser && req.Unit != "" && req.Unit != prevUnit && !s.transferNoticeExists(userID, req.Number) {
+		src := s.ablaghRRPick(prevUnit)
+		srcID := ""
+		if src != nil {
+			srcID = src.ID
+		}
+		dst := s.ablaghRRPick(req.Unit)
+		samePerson := srcID != "" && dst != nil && srcID == dst.ID
+		nobody := srcID == "" && dst == nil
+		if !samePerson && !nobody {
+			noticeText := fullName + " از " + prevUnit + " داره می‌ره به " + req.Unit
+			status := "open"
+			if srcID == "" {
+				status = "new"
+			}
+			ntid := agentNewID("T")
+			nt := map[string]any{
+				"id": ntid, "code": s.aiNextTicketCode(),
+				"title": "انتقال " + fullName + " از " + prevUnit + " به " + req.Unit,
+				"desc": noticeText, "type": "request", "categoryId": "tc-acc",
+				"priority": "high", "status": status,
+				"requesterId": userID, "assetRef": nil, "accessKey": "",
+				"serverId": "", "assigneeId": srcID, "ccIds": []any{},
+				"createdAt": now, "updatedAt": now,
+				"firstResponseAt": "", "resolvedAt": "", "closedAt": "",
+				"solution": "", "slaFirstDue": "", "slaResolveDue": "",
+				"slaPausedMs": 0, "pendingSince": "", "kbIds": []any{},
+				"messages": []any{}, "followUpOf": "",
+				"history": []any{map[string]any{"ts": now, "actor": actorLabel, "text": "اطلاع‌رسانی انتقال (ابلاغ " + req.Number + ")"}},
+				"origin": "transfer-notice", "ablaghId": ablaghID, "ablaghRef": req.Number,
+				"ablaghDate": req.Date, "ablaghAction": "",
+			}
+			s.state.Tickets = append([]json.RawMessage{ablaghMarshal(nt)}, s.state.Tickets...)
 		}
 	}
 

@@ -591,3 +591,53 @@ func TestAIAddJalaliDays(t *testing.T) {
 		t.Errorf("1405/12/29 + 1d = %q, want 1406/01/01", got)
 	}
 }
+
+// v2.28-ROUTING-GOVERN: an AI ablagh that moves a person to a new unit
+// without an explicit OU must carry the OU along with the unit —
+// otherwise unit and ou disagree and later tickets route to the OLD
+// operator (V29-20). A non-transfer keeps the existing OU.
+func TestAIResolveAblaghArgsOUFollowsUnit(t *testing.T) {
+	s := newStoreServer(t)
+	s.state.Users = []json.RawMessage{json.RawMessage(`{"id":"U-T1","firstName":"حسین","lastName":"همدانی","nationalId":"1389296078","unit":"مالی و اقتصادی","ou":"مالی و اقتصادی","office":"ساختمان منطقه ۲","post":"مدیر واحد"}`)}
+	view := roleView{full: true}
+	base := map[string]any{"person": "حسین همدانی", "number": "۹۰۰۱", "date": "۱۴۰۵/۰۸/۱۷", "newPost": "کارشناس فناوری اطلاعات"}
+
+	// Transfer without ou: ou must follow the new unit.
+	args := map[string]any{"unit": "منطقه ۱"}
+	for k, v := range base {
+		args[k] = v
+	}
+	norm, _, err := s.aiResolveAblaghArgs(view, args)
+	if err != nil {
+		t.Fatalf("transfer resolve: %v", err)
+	}
+	if got := aiStr(norm, "ou"); got != "منطقه ۱" {
+		t.Errorf("transfer ou = %q, want منطقه ۱", got)
+	}
+
+	// Non-transfer without ou: ou stays as it was.
+	args2 := map[string]any{"unit": "مالی و اقتصادی"}
+	for k, v := range base {
+		args2[k] = v
+	}
+	norm2, _, err := s.aiResolveAblaghArgs(view, args2)
+	if err != nil {
+		t.Fatalf("non-transfer resolve: %v", err)
+	}
+	if got := aiStr(norm2, "ou"); got != "مالی و اقتصادی" {
+		t.Errorf("non-transfer ou = %q, want مالی و اقتصادی", got)
+	}
+
+	// An explicit ou always wins.
+	args3 := map[string]any{"unit": "منطقه ۱", "ou": "منطقه ۲"}
+	for k, v := range base {
+		args3[k] = v
+	}
+	norm3, _, err := s.aiResolveAblaghArgs(view, args3)
+	if err != nil {
+		t.Fatalf("explicit-ou resolve: %v", err)
+	}
+	if got := aiStr(norm3, "ou"); got != "منطقه ۲" {
+		t.Errorf("explicit ou = %q, want منطقه ۲", got)
+	}
+}

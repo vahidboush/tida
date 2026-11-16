@@ -94,6 +94,9 @@ type State struct {
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
+	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
+	DeliveryGroups   []json.RawMessage `json:"deliveryGroups"`
+	AssetTags        []json.RawMessage `json:"assetTags"`
 	CannedReplies    []json.RawMessage `json:"cannedReplies"`
 	LoginLog         []json.RawMessage `json:"loginLog"`      /*UNIFIED-v1: login history with role access snapshot*/
 	AccessReviews    []json.RawMessage `json:"accessReviews"` /*UNIFIED-v1: manager review of access+asset decisions after a user post/unit change*/
@@ -127,6 +130,9 @@ type stateRequest struct {
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
+	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
+	DeliveryGroups   []json.RawMessage `json:"deliveryGroups"`
+	AssetTags        []json.RawMessage `json:"assetTags"`
 	CannedReplies    []json.RawMessage `json:"cannedReplies"`
 	LoginLog         []json.RawMessage `json:"loginLog"`      /*UNIFIED-v1: login history with role access snapshot*/
 	AccessReviews    []json.RawMessage `json:"accessReviews"` /*UNIFIED-v1: manager review of access+asset decisions after a user post/unit change*/
@@ -187,6 +193,9 @@ func emptyState() State {
 		TicketCategories: []json.RawMessage{},
 		AccessTypes:      []json.RawMessage{},
 		UserStatuses:     []json.RawMessage{},
+		NetEqTypes:       []json.RawMessage{},
+		DeliveryGroups:   []json.RawMessage{},
+		AssetTags:        []json.RawMessage{},
 		CannedReplies:    []json.RawMessage{},
 		LoginLog:         []json.RawMessage{},
 		AccessReviews:    []json.RawMessage{},
@@ -290,6 +299,15 @@ func (st *State) normalize() {
 	}
 	if st.UserStatuses == nil {
 		st.UserStatuses = []json.RawMessage{}
+	}
+	if st.NetEqTypes == nil {
+		st.NetEqTypes = []json.RawMessage{}
+	}
+	if st.DeliveryGroups == nil {
+		st.DeliveryGroups = []json.RawMessage{}
+	}
+	if st.AssetTags == nil {
+		st.AssetTags = []json.RawMessage{}
 	}
 	if st.CannedReplies == nil {
 		st.CannedReplies = []json.RawMessage{}
@@ -608,6 +626,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.TicketCategories = orEmpty(req.TicketCategories)
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
+	req.NetEqTypes = orEmpty(req.NetEqTypes)
+	req.DeliveryGroups = orEmpty(req.DeliveryGroups)
+	req.AssetTags = orEmpty(req.AssetTags)
 	req.CannedReplies = orEmpty(req.CannedReplies)
 	req.LoginLog = orEmpty(req.LoginLog)
 	req.AccessReviews = orEmpty(req.AccessReviews)
@@ -632,6 +653,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.TicketCategories = req.TicketCategories
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
+	s.state.NetEqTypes = req.NetEqTypes
+	s.state.DeliveryGroups = req.DeliveryGroups
+	s.state.AssetTags = req.AssetTags
 	s.state.CannedReplies = req.CannedReplies
 	s.state.LoginLog = req.LoginLog
 	s.state.AccessReviews = req.AccessReviews
@@ -1360,7 +1384,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.27"
+const appVersion = "2.29"
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -2675,11 +2699,14 @@ func main() {
 	mux.HandleFunc("/api/ad/status", s.withCORS(s.handleADStatus))        /*UNIFIED-v1 item 9*/
 	mux.HandleFunc("/api/ad/test", s.withCORS(s.handleADTest))
 	mux.HandleFunc("/api/ad/settings", s.withCORS(s.handleADSettings))
+	mux.HandleFunc("/api/ad/safety-lock", s.withCORS(s.handleADSafetyLock)) /*v2.28-AD-SAFETY-LOCK*/
 	mux.HandleFunc("/api/ad/user/read", s.withCORS(s.handleADUserRead))
 	mux.HandleFunc("/api/ad/user/update", s.withCORS(s.handleADUserUpdate))
 	mux.HandleFunc("/api/ad/user/reset-password", s.withCORS(s.handleADUserResetPassword))
 	mux.HandleFunc("/api/ad/users/search", s.withCORS(s.handleADUsersSearch))                                                                    /*v2: ADManager Plus replacement*/
-	mux.HandleFunc("/api/ad/user/create", s.withCORS(s.handleADUserCreate))                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/user/create", s.withCORS(s.handleADUserCreate))
+	mux.HandleFunc("/api/ad/user/lookup", s.withCORS(s.handleADUserLookup))
+	mux.HandleFunc("/api/ad/users/import-list", s.withCORS(s.handleADUsersImportList)) /*v2.28-AD-BULK-IMPORT*/                                                                      /*v2.28-AD-LOOKUP*/                                                                      /*v2*/
 	mux.HandleFunc("/api/ad/user/set-enabled", s.withCORS(s.handleADUserSetEnabled))                                                             /*v2*/
 	mux.HandleFunc("/api/ad/user/unlock", s.withCORS(s.handleADUserUnlock))                                                                      /*v2*/
 	mux.HandleFunc("/api/ad/user/groups", s.withCORS(s.handleADUserGroups))                                                                      /*v2*/
