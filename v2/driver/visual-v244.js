@@ -73,15 +73,16 @@ async function run() {
     await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
     await ev(`(function(){ if (window.v2BootGate) window.v2BootGate(); return 'ok'; })()`);
     await waitFor(async () => {
-      const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); return JSON.stringify({open: !!(d && d.open)}); })()`);
-      return s.open === true;
-    }, 15000, 'boot gate login dialog opens');
+      const s = await evj(`(function(){ var d = document.getElementById('adminDlg'); var v = document.getElementById('loginView'); return JSON.stringify({open: !!(d && d.open), loginPage: !!(v && getComputedStyle(v).display !== 'none')}); })()`);
+      return s.open === true || s.loginPage === true;
+    }, 15000, 'boot gate login dialog opens'); /* v2.25-LOGIN-PAGE: the boot gate is the login page now, not the dialog */
   }
   const gate = await evj(`(function(){
     var dlg = document.getElementById('adminDlg');
-    return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: !!(dlg && dlg.open), hasUser: !!document.getElementById('adminUser'), level: admin.level});
+    var v = document.getElementById('loginView');
+    return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: !!(dlg && dlg.open), loginPage: !!(v && getComputedStyle(v).display !== 'none'), hasUser: !!document.getElementById('adminUser') || !!document.getElementById('loginAdUser'), level: admin.level}); /* v2.25-LOGIN-PAGE: #adminUser only exists once requireAdmin renders the dialog; the login page's #loginAdUser is in the DOM at boot */
   })()`);
-  check('visual-v244: boot gate shows the login dialog on a fresh machine', gate.locked === true && gate.dlgOpen === true && gate.hasUser === true, JSON.stringify(gate));
+  check('visual-v244: boot gate shows the login dialog on a fresh machine', gate.locked === true && (gate.dlgOpen === true || gate.loginPage === true) && gate.hasUser === true, JSON.stringify(gate));
   await shot('27-v244-login-fresh.png');
 
   // 2. supervisor login (against the test server when SRV is set)
@@ -98,8 +99,8 @@ async function run() {
     var ver = (document.querySelector('.side-ver') || {}).textContent || '';
     return JSON.stringify({title: document.title, logo: logo.trim(), foot: foot.trim(), ver: ver.trim()});
   })()`);
-  check('visual-v244: side version is v2.22', hd.ver.indexOf('v2.22') >= 0, hd.ver);
-  check('visual-v244: footer has new name + v2.22', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.22') >= 0, hd.foot.slice(0, 120));
+  check('visual-v244: side version is v2.27', hd.ver.indexOf('v2.27') >= 0, hd.ver);
+  check('visual-v244: footer has new name + v2.27', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.27') >= 0, hd.foot.slice(0, 120));
   check('visual-v244: document.title has the official name', hd.title.indexOf('سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای') >= 0, hd.title);
   await shot('28-v244-dashboard.png');
 

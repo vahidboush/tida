@@ -43,8 +43,8 @@ async function shot(name) {
   log('SHOT ' + name);
 }
 async function loginAs(user, pw, level) {
-  await ev(`(function(){ admin.lock(); requireAdmin('ورود تستی', function(){}, '${level || 'sup'}'); return 'ok'; })()`);
-  await sleep(500);
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; admin.lock(); requireAdmin('ورود تستی', function(){}, '${level || 'sup'}'); return 'ok'; })()`);
+  await sleep(600); // v2.25: 600ms like v224 (requireAdmin syncs first)
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await sleep(800);
   return await evj(`(function(){ return JSON.stringify({level: admin.level}); })()`);
@@ -124,7 +124,7 @@ async function run() {
   // NOTE: the unified report is a native <dialog>, not a drawer — closeDrawers() does not close it.
   await ev(`(function(){ var d=document.getElementById('reportDlg'); if(d && d.open) d.close(); closeDrawers(); return 'ok'; })()`);
   await sleep(300);
-  const op = await loginAs('وحید اصفهانی', '1234', 'op');
+  const op = await loginAs('1149495006', '1234', 'op'); // v2.25-REALISTIC-ROSTER: usernames are national IDs now
   check('visual: operator login for mytasks', op.level === 'op', JSON.stringify(op));
   await ev(`(function(){ showView('mytasks'); return 'ok'; })()`);
   await sleep(700);

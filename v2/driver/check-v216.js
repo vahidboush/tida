@@ -24,6 +24,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -197,10 +198,50 @@ async function run() {
   check('V216-3 supervisor login', sup.level === 'sup', JSON.stringify(sup));
   const supTok = sup.token || '';
   check('V216-4 supervisor session token issued', !!supTok, 'tok=' + supTok.substring(0, 8));
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, supTok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('V216 seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const FIXTURES = [
+    { id: 'R-P07', name: "محمود رضوی", roleId: 'role-op', scopes: ["ارتباطات و امور بین‌الملل", "امور زیربنایی و حمل‌ونقل شهری", "سرمایه‌گذاری و مشارکت‌های مردمی", "مدیریت آرامستان‌ها", "برنامه‌ریزی و توسعه سرمایه انسانی"], resp: [] },
+    { id: 'R-P22', name: "نسرین هاشمی", roleId: 'role-net', scopes: ["بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"], resp: ["a08", "a09", "a10"] },
+    { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
+    { id: 'R-P03', name: "مهسا شیرازی", roleId: 'role-op', scopes: ["برنامه و بودجه", "بازرسی", "منطقه ۲", "فناوری اطلاعات و ارتباطات"], resp: [] },
+    { id: 'R-P13', name: "میلاد کرمانی", roleId: 'role-sw', scopes: ["شهرسازی و معماری", "فرهنگی، اجتماعی و ورزشی", "بازرسی"], resp: ["a12", "a13"] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await srvCall('/api/admin/roster/add', { token: supTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, supTok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('V216-4b fixtures created (R-P07/R-P22/R-P12/R-P03/R-P13)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P07", "R-P22", "R-P12", "R-P03", "R-P13"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('V216 fixtures synced to the client roster', fixturesLearned);
+
 
   // ---- item 1 (live): version strings + security card subtitle ----
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V216-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V216-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
   const secTxt = await ev(`(function(){ var c=document.querySelector('[data-setsec="security"] .set-d'); return c ? c.textContent : ''; })()`);
   check('V216-6 settings security card subtitle says «نام کاربری»', secTxt.indexOf('نام کاربری') >= 0 && secTxt.indexOf('یوزرنیم') < 0, secTxt);
   await ev(`(function(){ showSettingsSection('security'); refreshAdminSettings(); return 'ok'; })()`);

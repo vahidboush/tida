@@ -152,8 +152,8 @@ async function run() {
   if (!SRV) { check('V221-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V221-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
-  check('V221-2 built HTML has the v2.22 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
+  check('V221-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V221-2 built HTML has the v2.23 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
   await sleep(1500);
@@ -167,9 +167,9 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V221-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V221-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so net-1/sw-1 exist ----
+  // ---- rebuild the pilot roster (v2.18 flow) so 1753895707/3033414540 exist ----
   await openRosterSettings();
   await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
   await sleep(800);
@@ -181,7 +181,7 @@ async function run() {
   check('V221-6 pilot roster rebuild completes (toast)', rebuiltToast);
   await sleep(1000);
   let roster = await serverRoster(supTok);
-  check('V221-7 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length);
+  check('V221-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
 
   // ---- item 3+5: create a web server with SSL + contract from the UI ----
   await ev(`(function(){ showView('servers'); return 'ok'; })()`);
@@ -231,13 +231,13 @@ async function run() {
   const srvOnSrv = await serverServers(supTok);
   check('V221-13 both records reached the server', srvOnSrv.some(s => s.name === 'وب‌سرور تست' && s.kind === 'webserver') && srvOnSrv.some(s => s.name === 'سامانه تست روی وب‌سرور' && s.linkedServerId === wsId), 'n=' + srvOnSrv.length);
 
-  // ---- item 6: two resource requests as sw-1 ----
-  const sw = await loginAs('sw-1', '1234', 'op');
-  check('V221-14 sw-1 login', sw.level === 'op' && sw.roleId === 'role-sw', JSON.stringify(sw));
+  // ---- item 6: two resource requests as 3033414540 ----
+  const sw = await loginAs('3033414540', '1234', 'op');
+  check('V221-14 3033414540 login', sw.level === 'op' && sw.roleId === 'role-sw', JSON.stringify(sw));
   await ev(`(function(){ openServerForm(${J(wsId)}); return 'ok'; })()`);
   await sleep(900);
   const rrBox = await evj(`(function(){ var b = document.getElementById('sResReqBox'); return JSON.stringify({ hasBox: !!b, hasAdd: !!document.getElementById('sResReqAdd'), title: b ? b.textContent.indexOf('درخواست افزایش منابع') >= 0 : false }); })()`);
-  check('V221-15 sw-1 sees the resource-request box with the file form', rrBox.hasBox === true && rrBox.hasAdd === true && rrBox.title === true, JSON.stringify(rrBox));
+  check('V221-15 3033414540 sees the resource-request box with the file form', rrBox.hasBox === true && rrBox.hasAdd === true && rrBox.title === true, JSON.stringify(rrBox));
   async function fileRequest(contractor, details) {
     await ev(`(function(){ document.getElementById('sResReqContractor').value = ${J(contractor)}; document.getElementById('sResReqDetails').value = ${J(details)}; document.getElementById('sResReqAdd').click(); return 'ok'; })()`);
     const ok = await waitFor(async () => {
@@ -256,13 +256,13 @@ async function run() {
   const netIds = roster.filter(r => r.roleId === 'role-net').map(r => r.id);
   check('V221-19 two routed tickets on the server (origin resreq, assignee net)', rrTkts.length === 2 && rrTkts.every(t => netIds.indexOf(t.assigneeId) >= 0), JSON.stringify(rrTkts.map(t => ({ id: t.id, origin: t.origin, assigneeId: t.assigneeId }))));
 
-  // ---- decide both as net-1: approve one, reject one ----
-  const net = await loginAs('net-1', '1234', 'op');
-  check('V221-20 net-1 login', net.level === 'op' && net.roleId === 'role-net', JSON.stringify(net));
+  // ---- decide both as 1753895707: approve one, reject one ----
+  const net = await loginAs('1753895707', '1234', 'op');
+  check('V221-20 1753895707 login', net.level === 'op' && net.roleId === 'role-net', JSON.stringify(net));
   await ev(`(function(){ openServerForm(${J(wsId)}); return 'ok'; })()`);
   await sleep(900);
   const dec = await evj(`(function(){ var b = document.getElementById('sResReqBox'); return JSON.stringify({ approve: b ? b.querySelectorAll('[data-resreq-approve]').length : -1, reject: b ? b.querySelectorAll('[data-resreq-reject]').length : -1 }); })()`);
-  check('V221-21 net-1 sees approve/reject on both pending requests', dec.approve === 2 && dec.reject === 2, JSON.stringify(dec));
+  check('V221-21 1753895707 sees approve/reject on both pending requests', dec.approve === 2 && dec.reject === 2, JSON.stringify(dec));
   await ev(`(function(){ var b = document.querySelector('[data-resreq-approve]'); if (b) b.click(); return 'ok'; })()`);
   const appr = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
@@ -283,17 +283,17 @@ async function run() {
   const rrTkts2 = tkts2.filter(t => t.origin === 'resreq');
   check('V221-25 both routed tickets resolved on the server', rrTkts2.length === 2 && rrTkts2.every(t => t.status === 'resolved'), JSON.stringify(rrTkts2.map(t => t.status)));
 
-  // ---- item 2: setup project as sw-1 (general project stays closed) ----
-  const sw2 = await loginAs('sw-1', '1234', 'op');
-  check('V221-26 sw-1 login again', sw2.level === 'op', JSON.stringify(sw2));
+  // ---- item 2: setup project as 3033414540 (general project stays closed) ----
+  const sw2 = await loginAs('3033414540', '1234', 'op');
+  check('V221-26 3033414540 login again', sw2.level === 'op', JSON.stringify(sw2));
   await ev(`(function(){ showView('mizito'); return 'ok'; })()`);
   await sleep(900);
   const mzBtns = await evj(`(function(){ var g = document.getElementById('mzProjectAddBtn'); var s = document.getElementById('mzSetupProjectBtn'); return JSON.stringify({ generalHidden: g ? g.style.display === 'none' : false, setupVisible: s ? s.style.display !== 'none' : false }); })()`);
-  check('V221-27 sw-1: general project button hidden, setup button visible', mzBtns.generalHidden === true && mzBtns.setupVisible === true, JSON.stringify(mzBtns));
+  check('V221-27 3033414540: general project button hidden, setup button visible', mzBtns.generalHidden === true && mzBtns.setupVisible === true, JSON.stringify(mzBtns));
   await ev(`(function(){ openProjectDrawer(null); return 'ok'; })()`);
   await sleep(600);
   const blocked = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-  check('V221-28 sw-1 cannot open a general project (toast)', blocked.indexOf('فقط با سرپرست و راهبرهاست') >= 0, blocked);
+  check('V221-28 3033414540 cannot open a general project (toast)', blocked.indexOf('فقط با سرپرست و راهبرهاست') >= 0, blocked);
   await ev(`(function(){ document.getElementById('mzSetupProjectBtn').click(); return 'ok'; })()`);
   await sleep(900);
   const setupForm = await evj(`(function(){ return JSON.stringify({ hasServer: !!document.getElementById('mzSetupServer'), hasContractor: !!document.getElementById('mzSetupContractor'), hasTicket: !!document.getElementById('mzSetupTicket'), hasRes: !!document.getElementById('mzSetupResSw') && !!document.getElementById('mzSetupResHw') && !!document.getElementById('mzSetupResVer') && !!document.getElementById('mzSetupResWin') && !!document.getElementById('mzSetupResLin'), title: (document.getElementById('projectDrawerTitle')||{}).textContent || '' }); })()`);
@@ -323,7 +323,7 @@ async function run() {
   await sleep(1000);
   const panel = await evj(`(function(){
     var v = document.getElementById('view-settings');
-    var head = document.querySelector('#view-settings .mgmt-head h2');
+    var head = document.getElementById('pageTitle'); /* v2.26-SETTINGS-H2: the duplicate h2 inside .mgmt-head was removed; the page title now comes only from the shared #pageTitle header */
     var cards = document.querySelectorAll('#view-settings #settingsCards .set-card').length;
     var noDlg = !document.getElementById('serverDlg');
     return JSON.stringify({ on: v ? v.classList.contains('on') : false, head: head ? head.textContent : '', cards: cards, noDlg: noDlg, hash: location.hash });
@@ -384,12 +384,12 @@ async function run() {
 
   // ---- item 16: health appVersion + no-store + update banner ----
   const health = await api('/api/health', '');
-  check('V221-39 /api/health returns appVersion 2.22', health.status === 200 && health.body && health.body.appVersion === '2.22', JSON.stringify(health.body));
+  check('V221-39 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
   const root = await rawGet('/');
   check('V221-40 GET / is served no-store', root.status === 200 && (root.headers['cache-control'] || '').indexOf('no-store') >= 0 && root.headers['pragma'] === 'no-cache', JSON.stringify(root.headers['cache-control']));
   const bannerOn = await evj(`(function(){ checkAppVersion({appVersion:'2.99'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false, text: b ? b.textContent : '' }); })()`);
   check('V221-41 newer server version shows the update banner', bannerOn.on === true && bannerOn.text.indexOf('2.99') >= 0, JSON.stringify(bannerOn));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.22'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.27'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
   check('V221-42 same version hides the update banner', bannerOff.on === false, JSON.stringify(bannerOff));
 
   await shot('v221-final.png');

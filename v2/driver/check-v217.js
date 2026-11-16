@@ -10,6 +10,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
@@ -137,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -149,8 +150,37 @@ async function run() {
   check('V217-4 supervisor session token issued', !!supTok);
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1500);
+  // ---- v2.25-REALISTIC-ROSTER: scoped fixtures R-P07/R-P12/R-P22 ----
+  // The old demo seed provided these three scoped operators (5/4/3 units);
+  // the realistic seed has no scoped operator (every op covers all 28
+  // units), so this driver creates them as its own fixtures via
+  // /api/admin/roster/add with the EXACT old scopes (recovered from the
+  // deterministic gen_pilot.py seed). Same ids keep the ticket linkage
+  // (T-P07 -> R-P07, T-P12 -> R-P12). Hash-only creation (no password
+  // field) stores the '1234' hash exactly like the seed/push path does;
+  // the >=10-char rule only applies when a plaintext password is sent.
+  const FIXTURES = [
+    { id: 'R-P07', name: 'محمود رضوی', roleId: 'role-op', scopes: ['ارتباطات و امور بین‌الملل', 'امور زیربنایی و حمل‌ونقل شهری', 'سرمایه‌گذاری و مشارکت‌های مردمی', 'مدیریت آرامستان‌ها', 'برنامه‌ریزی و توسعه سرمایه انسانی'] },
+    { id: 'R-P12', name: 'عبدالله صادقی', roleId: 'role-sw', scopes: ['درآمدهای عمومی', 'سرمایه‌گذاری و مشارکت‌های مردمی', 'امور زیربنایی و حمل‌ونقل شهری', 'خدمات شهری'] },
+    { id: 'R-P22', name: 'نسرین هاشمی', roleId: 'role-net', scopes: ['بازرسی', 'فناوری اطلاعات و ارتباطات', 'منطقه ۲'] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await api('/api/admin/roster/add', supTok, { token: supTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: [] } });
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('V217-4b scoped fixtures created (R-P07/R-P12/R-P22)', fixturesOk);
+  // Sync so the client roster (dropdown, pick list) learns the fixtures.
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return r.id === 'R-P07' || r.id === 'R-P12' || r.id === 'R-P22'; }).length }); })()`);
+    return n.n === 3;
+  }, 30000, 'fixtures synced to client');
+  check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));
@@ -236,13 +266,13 @@ async function run() {
   check('V217-25 server wins: key fields unchanged after raw API tamper', srvAfter && srvAfter.data.firstName === subj.firstName && srvAfter.data.nationalId === origRec.data.nationalId && srvAfter.data.unit === subj.unit, JSON.stringify({ srv: srvAfter && srvAfter.data, origNid: origRec.data.nationalId }));
 
   // ---- item 4: operator with NO scopes sees nothing ----
-  const top = await loginAs('test-op', '1234', 'op');
-  check('V217-26 test-op login', top.level === 'op' && top.accountId === 'test-op', JSON.stringify(top));
+  const top = await loginAs('7950095938', '1234', 'op');
+  check('V217-26 guest (no coverage) login', top.level === 'op' && top.accountId === '7950095938', JSON.stringify(top));
   const dTop = await waitSettled();
-  check('V217-27 test-op «من کجام» shows only the no-coverage line, disabled', dTop.myUnitOpts.length === 1 && dTop.myUnitOpts[0].indexOf('محدوده‌ای برای شما تعیین نشده') === 0 && dTop.myUnitDisabled === true, JSON.stringify(dTop.myUnitOpts));
-  check('V217-28 test-op sees no personnel (0/100)', dTop.usersScoped === 0 && dTop.usersTotal === 100, JSON.stringify({ s: dTop.usersScoped, t: dTop.usersTotal }));
-  check('V217-29 test-op sees no deliveries/tickets/servers/netEq (0)', dTop.delivScoped === 0 && dTop.tickScoped === 0 && dTop.srvScoped === 0 && dTop.netEqScoped === 0, JSON.stringify({ d: dTop.delivScoped, t: dTop.tickScoped, s: dTop.srvScoped, n: dTop.netEqScoped }));
-  check('V217-30 test-op note says no coverage is set', dTop.note.indexOf('محدوده‌ای برای شما تعیین نشده') === 0, dTop.note.slice(0, 80));
+  check('V217-27 guest «من کجام» shows only the no-coverage line, disabled', dTop.myUnitOpts.length === 1 && dTop.myUnitOpts[0].indexOf('محدوده‌ای برای شما تعیین نشده') === 0 && dTop.myUnitDisabled === true, JSON.stringify(dTop.myUnitOpts));
+  check('V217-28 guest sees no personnel (0/100)', dTop.usersScoped === 0 && dTop.usersTotal === 100, JSON.stringify({ s: dTop.usersScoped, t: dTop.usersTotal }));
+  check('V217-29 guest sees no deliveries/tickets/servers/netEq (0)', dTop.delivScoped === 0 && dTop.tickScoped === 0 && dTop.srvScoped === 0 && dTop.netEqScoped === 0, JSON.stringify({ d: dTop.delivScoped, t: dTop.tickScoped, s: dTop.srvScoped, n: dTop.netEqScoped }));
+  check('V217-30 guest note says no coverage is set', dTop.note.indexOf('محدوده‌ای برای شما تعیین نشده') === 0, dTop.note.slice(0, 80));
 
   // ---- item 4: software expert — serverScope empty = all servers STAYS ----
   const sw = await loginAs('عبدالله صادقی', '1234', 'op');
@@ -273,7 +303,7 @@ async function run() {
       firstRowId: rows.length ? rows[0].getAttribute('data-roster-row') : '',
       roleOpts: rsel ? rsel.options.length : -1, roleRowsShown: document.querySelectorAll('#rolesMgr .mgr-row').length });
   })()`);
-  check('V217-41 roster dropdown lists all 33 operators (32 pilot + seeded test-op), shows exactly 1 row', dd.rosterOpts === 33 && dd.rowsShown === 1, JSON.stringify(dd));
+  check('V217-41 roster dropdown lists all 17 operators (14 seed + 3 scoped fixtures), shows exactly 1 row', dd.rosterOpts === 17 && dd.rowsShown === 1, JSON.stringify(dd));
   check('V217-42 roles dropdown exists and shows exactly 1 role row', dd.roleOpts >= 6 && dd.roleRowsShown === 1, JSON.stringify(dd));
   await shot('v217-roster-dropdown.png');
   await ev(`(function(){ pickRosterEntry('R-P07'); return 'ok'; })()`);

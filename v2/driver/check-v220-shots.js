@@ -86,7 +86,7 @@ async function run() {
 
   // ---- shot 1: dashboard (supervisor) ----
   const dash = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '', h: document.body.scrollHeight }); })()`);
-  check('SHOTS-2 dashboard renders, footer + sidebar show v2.22', dash.side.indexOf('v2.22') >= 0 && dash.foot.indexOf('v2.22') >= 0, JSON.stringify(dash));
+  check('SHOTS-2 dashboard renders, footer + sidebar show v2.27', dash.side.indexOf('v2.27') >= 0 && dash.foot.indexOf('v2.27') >= 0, JSON.stringify(dash));
   await shot('v220-dashboard.png');
 
   // ---- rebuild the pilot roster (v2.18 flow) so the coordination row has names ----

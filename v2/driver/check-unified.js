@@ -5,6 +5,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const SIZE = W + 'x' + H;
@@ -134,8 +135,8 @@ async function run() {
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
-  check('U0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq + 32 roster + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
-    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 32 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
+  check('U0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq + 14 roster + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
+    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 14 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
   const seed = await evj(`(function(){ return JSON.stringify({hasSup: admin.hasSup(), supUser: admin.supUsername, noSetupDlg: !document.getElementById('adminPw') || document.getElementById('adminDlg').style.display === 'none'}); })()`);
   check('U1 pilot supervisor seeded (no first-run setup)', seed.hasSup && seed.supUser === 'supervisor', JSON.stringify(seed));
 
@@ -145,6 +146,43 @@ async function run() {
   const ll = await evj(`(function(){ const l = loginLog[0] || {}; return JSON.stringify({n: loginLog.length, name: l.name, role: l.roleName, caps: (l.caps||[]).length, ts: !!l.ts, mode: l.mode}); })()`);
   check('U3 loginLog records name + role + time + caps snapshot', ll.n >= 1 && ll.name === 'سرپرست' && ll.role === 'سرپرست' && ll.caps === 9 && ll.ts === true, JSON.stringify(ll));
 
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  const seedTok = await ev(`(function(){ return admin.token || ''; })()`);
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await api('/api/admin/roster', seedTok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('U2b seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const fxTok = await ev(`(function(){ return admin.token || ''; })()`);
+  const FIXTURES = [
+    { id: 'R-P02', name: "وحید اصفهانی", roleId: 'role-op', scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], resp: [] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await api('/api/admin/roster/add', fxTok, { token: fxTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } });
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('U2b fixtures created (R-P02)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P02"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('U2b fixtures synced to the client roster', fixturesLearned);
   // v2.17-KEY-LOCK: grant key-edit to the test operator via the settings UI
   // (same flow as V217-46/47) and verify it ON THE SERVER — a local-only
   // grant would make the client checks pass while the server still restores

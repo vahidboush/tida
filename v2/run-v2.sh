@@ -10,6 +10,56 @@ DRIVER="$U/driver"
 ELECTRON="$HOME/workspace/kb-app/electron/node_modules/.bin/electron"
 HTML="file:///home/hatch/workspace/kb-app/v2/work/built-v2.html"
 export DISPLAY=:99
+# ---- آیتم ۲۵ — اجرای تکه‌ای (v2.27-INFRA-25) ----
+# run-v2.sh --only ندارد؛ برای اجرای فقط یک/چند بخش از run-section.sh
+# استفاده کن. اگر کسی --only را اشتباه تایپ کند، به‌جای دویدن کل باتری
+# (~۲۸ دقیقه) با پیام واضح متوقف می‌شود.
+if [ "${1:-}" = "--only" ]; then
+  echo "run-v2.sh --only پشتیبانی نمی‌شود — برای اجرای تکه‌ای: bash driver/run-section.sh <section> [...]"
+  echo "بخش‌ها: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227"
+  echo "گروه‌ها (go/org/scale/matrix/visual): bash run-v2.sh <group>"
+  exit 2
+fi
+
+# ---- آیتم ۲۴ — باتری خودترمیم (v2.27-INFRA-24) ----
+# Pre-flight: ensure-test-env.sh --check؛ اگر چیزی پایین بود، بازیابی کامل
+# یک بار اجرا و دوباره --check گرفته می‌شود. کد خروج اجرای کامل قابل اعتماد
+# نیست (ensure-test-env.sh خط FAILED لحظه‌ای را هم بعد از تعمیر موفق در
+# جمع‌بندی می‌شمرد — FAIL هیچ‌وقت صفر نمی‌شود)؛ فقط --check دوم تصمیم
+# می‌گیرد. اگر بازیابی دیگری در حال اجراست (کرون kb-env-watch)، به‌جای
+# مسابقه‌دادن با آن صبر می‌شود. اگر بازیابی ناموفق ماند، باتری fail-loud
+# متوقف می‌شود — هرگز با محیط خراب نمی‌دود (خطاهای گمراه‌کننده می‌دهد).
+ensure_env() {
+  echo "== ENV pre-flight (آیتم ۲۴: باتری خودترمیم) =="
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: check OK — محیط تست آماده است"
+    return 0
+  fi
+  echo "ENV: --check FAILED — بررسی بازیابی در حال اجرا..."
+  _waited=0
+  while pgrep -f "[e]nsure-test-env.sh" >/dev/null 2>&1; do
+    sleep 15; _waited=$((_waited + 15))
+    if [ "$_waited" -ge 1200 ]; then
+      echo "FATAL: a test-env recovery is still running after 20 min — battery aborted"
+      exit 1
+    fi
+  done
+  # بازیابی‌ای که تازه تمام شد شاید خودش همه‌چیز را درست کرده باشد.
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: recovered by the other recovery — محیط آماده است"
+    return 0
+  fi
+  echo "ENV: اجرای بازیابی کامل (ensure-test-env.sh)..."
+  bash "$U/ensure-test-env.sh" || true  # exit code not trusted (see above)
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: recovered — محیط برگردانده شد، باتری ادامه پیدا می‌کند"
+    return 0
+  fi
+  echo "FATAL: test environment could not be recovered (ensure-test-env.sh --check still failing) — battery aborted, fix env first"
+  exit 1
+}
+ensure_env
+
 WHAT="${1:-all}"
 
 # ---- Xvfb ----
@@ -183,7 +233,7 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v212 check-v212.js "$DRIVER/profile-v212" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
-  # v2.13: server-only (no offline mode) + AD roster pick + seeded test operator.
+  # v2.13: server-only (no offline mode) + AD roster pick (test operator removed in v2.25).
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v213 check-v213.js "$DRIVER/profile-v213" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR" MOCK=http://127.0.0.1:11434
@@ -206,7 +256,7 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v217 check-v217.js "$DRIVER/profile-v217" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
-  # v2.18: pilot roster rebuild (14 accounts, usernames like test-op,
+  # v2.18: pilot roster rebuild (14 accounts, usernames are national IDs,
   # password 1234) + ablagh prompt after «کاربر تازه».
   kill_server
   setup_server
@@ -233,8 +283,33 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v222 check-v222.js "$DRIVER/profile-v222" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.23: records pull every 5s (was 30s) — nothing else changes.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v223 check-v223.js "$DRIVER/profile-v223" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.24: bug fixes only — units gear supervisor-only (UI + server
+  # refgate), single radius system, select colors, Samim print font,
+  # bookAct guard, dark-theme yellow surfaces.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v224 check-v224.js "$DRIVER/profile-v224" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  TIMEOUT=1500 run_driver v225 check-v225.js "$DRIVER/profile-v225" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.27: QA audit fixes only — ticket chat filters (Q-TICKETS-01), global
+  # search server results (Q-SEARCH-03), Enter hides dropdown (Q-SEARCH-02),
+  # user tab label (Q-UI-01), settings render from showSettingsSection.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v227 check-v227.js "$DRIVER/profile-v227" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
+  # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes
+  # the supervisor password on the shared server (1234 -> NewSupPass123,
+  # item-18 REAUTH test) and org logs in with the pilot password 1234, so
+  # without a fresh server every org scenario aborts with 'supervisor login
+  # failed' (battery 1 + battery 4). Same SERVER-FIRST pattern as the ui
+  # drivers above. (No product change — test script only.)
+  kill_server
+  setup_server
   # S1 creates uid=new.employee in the test slapd; a previous run leaves it
   # behind (moved to OU=Region1) and the next create fails with LDAP 68.
   # Remove both possible DNs before the org scenarios (best-effort).

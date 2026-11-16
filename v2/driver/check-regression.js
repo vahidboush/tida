@@ -46,7 +46,14 @@ async function loginAs(user, pw, level) {
   await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
   await sleep(500);
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
-  await sleep(800);
+  /* v2.25-INIT-RACE (driver): the BUG7 background login chain
+     (deriveAndSet -> unlockCache -> store.init) runs after the dialog
+     closes; a fixed 800ms read saw ran:false whenever the box was
+     loaded (battery 5 R0b). Poll for the callback instead. */
+  await waitFor(async () => {
+    const s = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+    return s.level === (level || 'op') && s.ran === true;
+  }, 15000, 'loginAs ' + user);
   return await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', ran: !!window.__loginRan, err: (document.getElementById('adminErr')||{}).textContent||''}); })()`);
 }
 

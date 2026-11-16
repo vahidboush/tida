@@ -20,7 +20,7 @@
 //   «هماهنگی مشترک: کارشناس نرم‌افزار (…) + کارشناس سخت‌افزار و شبکه (…)»
 //   (names from the roster, both roles see it).
 // - The pilot roster is rebuilt first (v2.18 flow); the rebuild assigns
-//   net-1/net-2 to dept-hw-net and sw-1/sw-2 to dept-sw.
+//   1753895707/3640751744 to dept-hw-net and 3033414540/2152417372 to dept-sw.
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
@@ -136,13 +136,13 @@ async function serverDepartments(token) {
   return recs.filter(x => x.collection === 'departments').map(x => x.data);
 }
 const PILOT = [
-  { u: 'op-1', role: 'role-op' }, { u: 'op-2', role: 'role-op' },
-  { u: 'op-3', role: 'role-op' }, { u: 'op-4', role: 'role-op' },
-  { u: 'op-5', role: 'role-op' }, { u: 'op-6', role: 'role-op' },
-  { u: 'op-7', role: 'role-op' }, { u: 'op-8', role: 'role-op' },
-  { u: 'net-1', role: 'role-net' }, { u: 'net-2', role: 'role-net' },
-  { u: 'sw-1', role: 'role-sw' }, { u: 'sw-2', role: 'role-sw' },
-  { u: 'mgr-1', role: 'role-admin' }, { u: 'guest-1', role: 'role-guest' },
+  { u: '1149495006', role: 'role-op' }, { u: '2442925281', role: 'role-op' },
+  { u: '2585187594', role: 'role-op' }, { u: '8919691061', role: 'role-op' },
+  { u: '2233846060', role: 'role-op' }, { u: '4360181833', role: 'role-op' },
+  { u: '3904267566', role: 'role-op' }, { u: '2697053107', role: 'role-op' },
+  { u: '1753895707', role: 'role-net' }, { u: '3640751744', role: 'role-net' },
+  { u: '3033414540', role: 'role-sw' }, { u: '2152417372', role: 'role-sw' },
+  { u: '8767928293', role: 'role-admin' }, { u: '7950095938', role: 'role-guest' },
 ];
 async function run() {
   authReqTimes = [Date.now() - 15000, Date.now() - 15000];
@@ -151,7 +151,7 @@ async function run() {
   if (!SRV) { check('V220-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V220-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
+  check('V220-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
   check('V220-2 built HTML has the departments + perms code', built.indexOf('renderDepartmentsMgr') >= 0 && built.indexOf('DEPARTMENT_SEED') >= 0 && built.indexOf('PERM_CATALOG') >= 0 && built.indexOf('canManageServers') >= 0 && built.indexOf('serverCoordinationText') >= 0 && built.indexOf('v2.20-DEPT') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -166,9 +166,9 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V220-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V220-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so op-1/net-1/sw-1 exist ----
+  // ---- rebuild the pilot roster (v2.18 flow) so 1149495006/1753895707/3033414540 exist ----
   await openRosterSettings();
   await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
   await sleep(800);
@@ -180,10 +180,10 @@ async function run() {
   check('V220-6 pilot roster rebuild completes (toast)', rebuiltToast);
   await sleep(1000);
   let roster = await serverRoster(supTok);
-  check('V220-7 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length);
+  check('V220-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
   const byUser = {};
   roster.forEach(r => { byUser[r.username || r.id] = r; });
-  check('V220-8 pilot rebuild assigns departments (net→hw-net, sw→sw)', byUser['net-1'] && byUser['net-1'].departmentId === 'dept-hw-net' && byUser['net-2'] && byUser['net-2'].departmentId === 'dept-hw-net' && byUser['sw-1'] && byUser['sw-1'].departmentId === 'dept-sw' && byUser['sw-2'] && byUser['sw-2'].departmentId === 'dept-sw' && (!byUser['op-1'].departmentId), JSON.stringify(roster.map(r => [r.username, r.departmentId || ''])));
+  check('V220-8 pilot rebuild assigns departments (net→hw-net, sw→sw)', byUser['1753895707'] && byUser['1753895707'].departmentId === 'dept-hw-net' && byUser['3640751744'] && byUser['3640751744'].departmentId === 'dept-hw-net' && byUser['3033414540'] && byUser['3033414540'].departmentId === 'dept-sw' && byUser['2152417372'] && byUser['2152417372'].departmentId === 'dept-sw' && (!byUser['1149495006'].departmentId), JSON.stringify(roster.map(r => [r.username, r.departmentId || ''])));
 
   // ---- departments seed (client) ----
   const seedOk = await waitFor(async () => {
@@ -216,6 +216,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('deptAddBtn').click(); return 'ok'; })()`);
   await sleep(700);
   await ev(`(function(){
+    document.getElementById('toast').textContent = ''; /* v2.24: clear stale toast text — toast() hides after 2600ms but leaves textContent, so the waitFor below would pass on the previous save's toast */
     document.getElementById('deptName').value = 'واحد فیبر نوری';
     document.getElementById('deptParent').value = 'dept-hw-net';
     document.getElementById('deptSave').click();
@@ -248,41 +249,41 @@ async function run() {
   check('V220-18 refused delete leaves 3 departments', still3.n === 3);
 
   // ---- roster row: department select + fine-grained perms (sup) ----
-  await ev(`(function(){ pickRosterEntry('sw-1'); return 'ok'; })()`);
+  await ev(`(function(){ pickRosterEntry('3033414540'); return 'ok'; })()`);
   await sleep(700);
   const rowSw1 = await evj(`(function(){
-    var row = document.querySelector('[data-roster-row="sw-1"]');
+    var row = document.querySelector('[data-roster-row="3033414540"]');
     if (!row) return JSON.stringify({ hasRow: false });
     var sel = row.querySelector('.roster-dept');
     var perms = Array.from(row.querySelectorAll('.roster-perm')).map(c => ({ k: c.value, checked: !!c.checked }));
     return JSON.stringify({ hasRow: true, deptVal: sel ? sel.value : null, deptOpts: sel ? sel.options.length : 0, perms: perms });
   })()`);
-  check('V220-19 sw-1 row: department select (dept-sw) + 3 perms checkboxes', rowSw1.hasRow === true && rowSw1.deptVal === 'dept-sw' && rowSw1.deptOpts === 4 && rowSw1.perms.length === 3, JSON.stringify(rowSw1));
-  check('V220-20 sw-1 perms defaults: servers/tickets allowed, projects.create not', rowSw1.perms.some(p => p.k === 'servers.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'tickets.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'projects.create' && !p.checked), JSON.stringify(rowSw1.perms));
-  // Deny servers.manage for sw-1.
-  await ev(`(function(){ var row = document.querySelector('[data-roster-row="sw-1"]'); var cb = row ? row.querySelector('.roster-perm[value="servers.manage"]') : null; if (cb) cb.checked = false; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  check('V220-19 3033414540 row: department select (dept-sw) + 3 perms checkboxes', rowSw1.hasRow === true && rowSw1.deptVal === 'dept-sw' && rowSw1.deptOpts === 4 && rowSw1.perms.length === 3, JSON.stringify(rowSw1));
+  check('V220-20 3033414540 perms defaults: servers/tickets allowed, projects.create not', rowSw1.perms.some(p => p.k === 'servers.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'tickets.manage' && p.checked) && rowSw1.perms.some(p => p.k === 'projects.create' && !p.checked), JSON.stringify(rowSw1.perms));
+  // Deny servers.manage for 3033414540.
+  await ev(`(function(){ document.getElementById('toast').textContent = ''; var row = document.querySelector('[data-roster-row="3033414540"]'); var cb = row ? row.querySelector('.roster-perm[value="servers.manage"]') : null; if (cb) cb.checked = false; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
   const denySaved = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ذخیره شد') >= 0;
-  }, 15000, 'sw-1 deny save toast');
-  check('V220-21 supervisor denies servers.manage for sw-1 (save toast)', denySaved);
+  }, 15000, '3033414540 deny save toast');
+  check('V220-21 supervisor denies servers.manage for 3033414540 (save toast)', denySaved);
   await sleep(800);
   roster = await serverRoster(supTok);
-  const sw1Entry = roster.find(r => r.username === 'sw-1');
-  check('V220-22 server roster has permDeny=[servers.manage] for sw-1', !!sw1Entry && Array.isArray(sw1Entry.permDeny) && sw1Entry.permDeny.indexOf('servers.manage') >= 0, JSON.stringify(sw1Entry));
-  // Grant projects.create to sw-2.
-  await ev(`(function(){ pickRosterEntry('sw-2'); return 'ok'; })()`);
+  const sw1Entry = roster.find(r => r.username === '3033414540');
+  check('V220-22 server roster has permDeny=[servers.manage] for 3033414540', !!sw1Entry && Array.isArray(sw1Entry.permDeny) && sw1Entry.permDeny.indexOf('servers.manage') >= 0, JSON.stringify(sw1Entry));
+  // Grant projects.create to 2152417372.
+  await ev(`(function(){ pickRosterEntry('2152417372'); return 'ok'; })()`);
   await sleep(700);
-  await ev(`(function(){ var row = document.querySelector('[data-roster-row="sw-2"]'); var cb = row ? row.querySelector('.roster-perm[value="projects.create"]') : null; if (cb) cb.checked = true; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  await ev(`(function(){ document.getElementById('toast').textContent = ''; var row = document.querySelector('[data-roster-row="2152417372"]'); var cb = row ? row.querySelector('.roster-perm[value="projects.create"]') : null; if (cb) cb.checked = true; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
   const grantSaved = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ذخیره شد') >= 0;
-  }, 15000, 'sw-2 grant save toast');
-  check('V220-23 supervisor grants projects.create to sw-2 (save toast)', grantSaved);
+  }, 15000, '2152417372 grant save toast');
+  check('V220-23 supervisor grants projects.create to 2152417372 (save toast)', grantSaved);
   await sleep(800);
   roster = await serverRoster(supTok);
-  const sw2Entry = roster.find(r => r.username === 'sw-2');
-  check('V220-24 server roster has permGrant=[projects.create] for sw-2', !!sw2Entry && Array.isArray(sw2Entry.permGrant) && sw2Entry.permGrant.indexOf('projects.create') >= 0, JSON.stringify(sw2Entry));
+  const sw2Entry = roster.find(r => r.username === '2152417372');
+  check('V220-24 server roster has permGrant=[projects.create] for 2152417372', !!sw2Entry && Array.isArray(sw2Entry.permGrant) && sw2Entry.permGrant.indexOf('projects.create') >= 0, JSON.stringify(sw2Entry));
   win.setSize(1914, 3000);
   await sleep(900);
   await shot('v220-roster-perms.png');
@@ -290,28 +291,28 @@ async function run() {
   await sleep(500);
   await closeSettings();
 
-  // ---- sw-1 (servers.manage denied): UI gate + raw API 403 + project gate ----
-  const sw1 = await loginAs('sw-1', '1234', 'op');
-  check('V220-25 sw-1 login (denied)', sw1.level === 'op' && sw1.accountId === 'sw-1', JSON.stringify(sw1));
+  // ---- 3033414540 (servers.manage denied): UI gate + raw API 403 + project gate ----
+  const sw1 = await loginAs('3033414540', '1234', 'op');
+  check('V220-25 3033414540 login (denied)', sw1.level === 'op' && sw1.accountId === '3033414540', JSON.stringify(sw1));
   const sw1Tok = sw1.token || '';
   const sw1Gates = await evj(`(function(){ return JSON.stringify({ srv: canManageServers(), tick: canManageTickets(), proj: canCreateProject() }); })()`);
-  check('V220-26 sw-1 mirrors: servers denied, tickets allowed, projects denied', sw1Gates.srv === false && sw1Gates.tick === true && sw1Gates.proj === false, JSON.stringify(sw1Gates));
+  check('V220-26 3033414540 mirrors: servers denied, tickets allowed, projects denied', sw1Gates.srv === false && sw1Gates.tick === true && sw1Gates.proj === false, JSON.stringify(sw1Gates));
   await ev(`(function(){ document.getElementById('serverAddBtn').click(); return 'ok'; })()`);
   await sleep(900);
   const denyToast = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-  check('V220-27 sw-1 «ثبت سرور/سامانه» blocked with a denial toast', denyToast.indexOf('مدیریت سرورها و سامانه‌ها برای شما مجاز نیست') >= 0, denyToast);
+  check('V220-27 3033414540 «ثبت سرور/سامانه» blocked with a denial toast', denyToast.indexOf('مدیریت سرورها و سامانه‌ها برای شما مجاز نیست') >= 0, denyToast);
   const srvId = await evj(`(function(){ var s = servers[servers.length - 1]; return JSON.stringify({ id: s ? s.id : '', rec: s || null }); })()`);
   const rawSrv = await api('/api/records', sw1Tok, { token: sw1Tok, records: [{ collection: 'servers', id: srvId.id, data: Object.assign({}, srvId.rec, { name: (srvId.rec.name || '') + ' (ویرایش)' }), baseVersion: 0 }] });
-  check('V220-28 sw-1 raw API server write rejected (403)', rawSrv.status === 403, 'status=' + rawSrv.status + ' ' + JSON.stringify(rawSrv.body));
+  check('V220-28 3033414540 raw API server write rejected (403)', rawSrv.status === 403, 'status=' + rawSrv.status + ' ' + JSON.stringify(rawSrv.body));
   const rawProjDeny = await api('/api/records', sw1Tok, { token: sw1Tok, records: [{ collection: 'projects', id: 'P-V220-DENIED', data: { id: 'P-V220-DENIED', name: 'پروژه تستی (ردشده)', memberIds: [] }, baseVersion: 0 }] });
-  check('V220-29 sw-1 raw API project create rejected (403)', rawProjDeny.status === 403, 'status=' + rawProjDeny.status + ' ' + JSON.stringify(rawProjDeny.body));
+  check('V220-29 3033414540 raw API project create rejected (403)', rawProjDeny.status === 403, 'status=' + rawProjDeny.status + ' ' + JSON.stringify(rawProjDeny.body));
   await ev(`(function(){ document.getElementById('ticketAddBtn').click(); return 'ok'; })()`);
   await sleep(900);
   const tickOpen = await evj(`(function(){ var dr = document.getElementById('ticketDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false }); })()`);
-  check('V220-30 sw-1 ticket creation still allowed (drawer opens)', tickOpen.open === true, JSON.stringify(tickOpen));
+  check('V220-30 3033414540 ticket creation still allowed (drawer opens)', tickOpen.open === true, JSON.stringify(tickOpen));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(500);
-  // Coordination row is visible to sw-1 too.
+  // Coordination row is visible to 3033414540 too.
   const coordSw1 = await evj(`(function(){
     var s = servers.find(x => x.kind === 'server');
     if (!s) return JSON.stringify({ none: true });
@@ -319,20 +320,20 @@ async function run() {
     var body = document.getElementById('serverDetailBody');
     return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
   })()`);
-  check('V220-31 sw-1 sees the coordination row on a server card', coordSw1.open === true && coordSw1.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار') >= 0 && coordSw1.text.indexOf('کارشناس سخت‌افزار و شبکه') >= 0, JSON.stringify(coordSw1));
+  check('V220-31 3033414540 sees the coordination row on a server card', coordSw1.open === true && coordSw1.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار') >= 0 && coordSw1.text.indexOf('کارشناس سخت‌افزار و شبکه') >= 0, JSON.stringify(coordSw1));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(500);
 
-  // ---- sw-2 (projects.create granted): create allowed, server write allowed ----
-  const sw2 = await loginAs('sw-2', '1234', 'op');
-  check('V220-32 sw-2 login (granted)', sw2.level === 'op' && sw2.accountId === 'sw-2', JSON.stringify(sw2));
+  // ---- 2152417372 (projects.create granted): create allowed, server write allowed ----
+  const sw2 = await loginAs('2152417372', '1234', 'op');
+  check('V220-32 2152417372 login (granted)', sw2.level === 'op' && sw2.accountId === '2152417372', JSON.stringify(sw2));
   const sw2Tok = sw2.token || '';
   const sw2Gates = await evj(`(function(){ return JSON.stringify({ srv: canManageServers(), tick: canManageTickets(), proj: canCreateProject() }); })()`);
-  check('V220-33 sw-2 mirrors: all three allowed', sw2Gates.srv === true && sw2Gates.tick === true && sw2Gates.proj === true, JSON.stringify(sw2Gates));
+  check('V220-33 2152417372 mirrors: all three allowed', sw2Gates.srv === true && sw2Gates.tick === true && sw2Gates.proj === true, JSON.stringify(sw2Gates));
   const rawProjOk = await api('/api/records', sw2Tok, { token: sw2Tok, records: [{ collection: 'projects', id: 'P-V220-OK', data: { id: 'P-V220-OK', name: 'پروژه تستی v220', memberIds: [] }, baseVersion: 0 }] });
-  check('V220-34 sw-2 raw API project create accepted (200, applied)', rawProjOk.status === 200 && (rawProjOk.body.applied || []).indexOf('projects:P-V220-OK') >= 0, 'status=' + rawProjOk.status + ' ' + JSON.stringify(rawProjOk.body));
+  check('V220-34 2152417372 raw API project create accepted (200, applied)', rawProjOk.status === 200 && (rawProjOk.body.applied || []).indexOf('projects:P-V220-OK') >= 0, 'status=' + rawProjOk.status + ' ' + JSON.stringify(rawProjOk.body));
   const rawSrvOk = await api('/api/records', sw2Tok, { token: sw2Tok, records: [{ collection: 'servers', id: 'SV-V220-NEW', data: { id: 'SV-V220-NEW', kind: 'server', name: 'سرور تستی v220', host: '', port: 0 }, baseVersion: 0 }] });
-  check('V220-35 sw-2 raw API server create accepted (200, applied)', rawSrvOk.status === 200 && (rawSrvOk.body.applied || []).indexOf('servers:SV-V220-NEW') >= 0, 'status=' + rawSrvOk.status + ' ' + JSON.stringify(rawSrvOk.body));
+  check('V220-35 2152417372 raw API server create accepted (200, applied)', rawSrvOk.status === 200 && (rawSrvOk.body.applied || []).indexOf('servers:SV-V220-NEW') >= 0, 'status=' + rawSrvOk.status + ' ' + JSON.stringify(rawSrvOk.body));
 
   // ---- coordination row (item 1), as supervisor ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
@@ -344,7 +345,7 @@ async function run() {
     var body = document.getElementById('serverDetailBody');
     return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
   })()`);
-  check('V220-37 server card coordination row (joint, both expert names)', coordSrv.open === true && coordSrv.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار (کارشناس نرم‌افزار ۱، کارشناس نرم‌افزار ۲) + کارشناس سخت‌افزار و شبکه (کارشناس سخت‌افزار و شبکه ۱، کارشناس سخت‌افزار و شبکه ۲)') >= 0, JSON.stringify(coordSrv));
+  check('V220-37 server card coordination row (joint, both expert names)', coordSrv.open === true && coordSrv.text.indexOf('هماهنگی مشترک: کارشناس نرم‌افزار (آرش نظری، جواد کاظمی) + کارشناس سخت‌افزار و شبکه (مریم رستمی، الهه زارعی)') >= 0, JSON.stringify(coordSrv));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(500);
   const coordSys = await evj(`(function(){
@@ -354,7 +355,7 @@ async function run() {
     var body = document.getElementById('serverDetailBody');
     return JSON.stringify({ open: currentServerId === s.id, text: body ? body.textContent : '' });
   })()`);
-  check('V220-38 system card coordination row (software expert manages)', coordSys.open === true && coordSys.text.indexOf('مدیریت سامانه: کارشناس نرم‌افزار (کارشناس نرم‌افزار ۱، کارشناس نرم‌افزار ۲)') >= 0, JSON.stringify(coordSys));
+  check('V220-38 system card coordination row (software expert manages)', coordSys.open === true && coordSys.text.indexOf('مدیریت سامانه: کارشناس نرم‌افزار (آرش نظری، جواد کاظمی)') >= 0, JSON.stringify(coordSys));
   win.setSize(1914, 3000);
   await sleep(900);
   await shot('v220-server-coordination.png');
@@ -367,8 +368,8 @@ async function run() {
   const srvDepts2 = await serverDepartments(supTok);
   check('V220-39 server still has 3 departments after all the flows', srvDepts2.length === 3, 'n=' + srvDepts2.length);
   roster = await serverRoster(supTok);
-  const sw1b = roster.find(r => r.username === 'sw-1');
-  const sw2b = roster.find(r => r.username === 'sw-2');
+  const sw1b = roster.find(r => r.username === '3033414540');
+  const sw2b = roster.find(r => r.username === '2152417372');
   check('V220-40 server roster keeps the perms (deny + grant) after all the flows', !!sw1b && (sw1b.permDeny || []).indexOf('servers.manage') >= 0 && !!sw2b && (sw2b.permGrant || []).indexOf('projects.create') >= 0, JSON.stringify([sw1b, sw2b]));
   await win.loadURL(HTML);
   await sleep(1500);

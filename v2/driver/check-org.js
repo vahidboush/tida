@@ -25,6 +25,14 @@ fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
 const results = { scenarios: {}, notes: [] };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, timeoutMs, label) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try { const r = await fn(); if (r) return r; } catch (e) {}
+    await sleep(300);
+  }
+  return null;
+}
 app.commandLine.appendSwitch('no-sandbox');
 app.setPath('userData', PROFILE);
 let win;
@@ -38,11 +46,22 @@ const scen = (id, title, ok, evidence) => {
 const note = s => { results.notes.push(s); log('NOTE ' + s); };
 
 async function loginAs(user, pw, level) {
-  await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
-  await sleep(500);
+  // v2.25-ORG-LOGIN: v224-style — requireAdmin syncs with the server first,
+  // so a fixed 500ms sleep races the dialog and the fill lands on nothing
+  // (the battery-1 org abort: 'supervisor login failed'). Wait for the dialog
+  // and for the level instead of fixed sleeps. Confirm stubbed (v2.25 trap:
+  // a native confirm() freezes the renderer mid-driver).
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
+  const dlgOk = await waitFor(async () => {
+    return await ev(`(function(){ var d=document.getElementById('adminDlg'); return !!document.getElementById('adminUser') && !!d && d.open; })()`);
+  }, 8000, 'login dialog opens');
+  if (!dlgOk) return { level: 'nodlg', ran: false };
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
-  await sleep(800);
-  return await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+  const res = await waitFor(async () => {
+    const s = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+    return s.level !== 'none' ? s : null;
+  }, 15000, 'login completes');
+  return res || await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
 }
 /* v2.13-ORG-RETRY: retry on 429 (the auth rate limiter, CC6.8 — 10 verify
    calls per minute per IP). The v212 driver fires 8-10 verify calls in one

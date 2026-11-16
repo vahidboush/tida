@@ -144,8 +144,8 @@ async function run() {
   if (!SRV) { check('V222-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V222-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
-  check('V222-2 built HTML has the v2.22 code + renamed panel (no «پنل مدیریتی»)',
+  check('V222-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V222-2 built HTML has the v2.23 code + renamed panel (no «پنل مدیریتی»)',
     built.indexOf('projectLink') >= 0 && built.indexOf('renderMzLinkSection') >= 0 && built.indexOf('renderWebsiteMonitor') >= 0 &&
     built.indexOf('trafficText') >= 0 && built.indexOf('appLog') >= 0 && built.indexOf('renderDebugSection') >= 0 &&
     built.indexOf('reportBodyHtml') >= 0 && built.indexOf('downloadUnifiedReportCsv') >= 0 &&
@@ -164,9 +164,9 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V222-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V222-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so net-1/sw-1 exist ----
+  // ---- rebuild the pilot roster (v2.18 flow) so 1753895707/3033414540 exist ----
   await openRosterSettings();
   await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
   await sleep(800);
@@ -178,7 +178,7 @@ async function run() {
   check('V222-6 pilot roster rebuild completes (toast)', rebuiltToast);
   await sleep(1000);
   let roster = await serverRoster(supTok);
-  check('V222-7 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length);
+  check('V222-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
 
   // ---- item 4: web server with traffic (form toggle + save) ----
   await ev(`(function(){ showView('servers'); return 'ok'; })()`);
@@ -362,13 +362,13 @@ async function run() {
   await sleep(500);
   await ev(`(function(){ var d = document.getElementById('reportDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
   await sleep(400);
-  // Role-scoped builder: sw-1 sees 5 sections, never users/assets/reviews/changes.
-  const sw = await loginAs('sw-1', '1234', 'op');
-  check('V222-32 sw-1 login', sw.level === 'op' && sw.roleId === 'role-sw', JSON.stringify(sw));
+  // Role-scoped builder: 3033414540 sees 5 sections, never users/assets/reviews/changes.
+  const sw = await loginAs('3033414540', '1234', 'op');
+  check('V222-32 3033414540 login', sw.level === 'op' && sw.roleId === 'role-sw', JSON.stringify(sw));
   await ev(`(function(){ openUnifiedReport(); return 'ok'; })()`);
   await sleep(1000);
   const bldSw = await evj(`(function(){ var boxes = Array.from(document.querySelectorAll('#reportBuilder [data-repsec]')).map(c => c.dataset.repsec); var body = document.getElementById('reportBody').textContent || ''; return JSON.stringify({ n: boxes.length, keys: boxes, noUsers: body.indexOf('کاربران بر اساس واحد') < 0, noAssets: body.indexOf('اقلام بر اساس واحد') < 0 }); })()`);
-  check('V222-33 sw-1 builder: 5 sections, no users/assets/reviews/changes', bldSw.n === 5 && bldSw.keys.indexOf('usersByUnit') < 0 && bldSw.keys.indexOf('assetsByUnit') < 0 && bldSw.keys.indexOf('accessReviews') < 0 && bldSw.keys.indexOf('recentChanges') < 0 && bldSw.noUsers === true && bldSw.noAssets === true, JSON.stringify(bldSw));
+  check('V222-33 3033414540 builder: 5 sections, no users/assets/reviews/changes', bldSw.n === 5 && bldSw.keys.indexOf('usersByUnit') < 0 && bldSw.keys.indexOf('assetsByUnit') < 0 && bldSw.keys.indexOf('accessReviews') < 0 && bldSw.keys.indexOf('recentChanges') < 0 && bldSw.noUsers === true && bldSw.noAssets === true, JSON.stringify(bldSw));
   await ev(`(function(){ var d = document.getElementById('reportDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
   await sleep(400);
 
@@ -379,7 +379,7 @@ async function run() {
   await sleep(1000);
   const panel = await evj(`(function(){
     var v = document.getElementById('view-settings');
-    var head = document.querySelector('#view-settings .mgmt-head h2');
+    var head = document.getElementById('pageTitle'); /* v2.26-SETTINGS-H2: the duplicate h2 inside .mgmt-head was removed; the page title now comes only from the shared #pageTitle header */
     var btn = document.getElementById('serverBtn');
     return JSON.stringify({ on: v ? v.classList.contains('on') : false, head: head ? head.textContent : '', btn: btn ? btn.textContent : '', title: (typeof VIEW_TITLES !== 'undefined' && VIEW_TITLES.settings) ? VIEW_TITLES.settings[0] : '', crumb: (document.getElementById('crumb')||{}).textContent || '' });
   })()`);
@@ -387,7 +387,7 @@ async function run() {
 
   // ---- item 16: health appVersion ----
   const health = await api('/api/health', '');
-  check('V222-36 /api/health returns appVersion 2.22', health.status === 200 && health.body && health.body.appVersion === '2.22', JSON.stringify(health.body));
+  check('V222-36 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
 
   await shot('v222-final.png');
   log('V222 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));

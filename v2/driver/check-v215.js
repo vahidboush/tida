@@ -10,7 +10,7 @@
 //   «ورود با کاربر دیگر» works, and the «ورود خودکار ویندوزی» button
 //   re-enters as the Windows user. Without a ticket the gate falls back
 //   to the manual dialog — never a dead end.
-// - All old login paths still work (supervisor 1234, test-op 1234, manual
+// - All old login paths still work (supervisor 1234, op 1149495006 / 1234, manual
 //   AD SSO, operator password); a disabled operator is refused by
 //   negotiate too.
 // Env: SRV=http://127.0.0.1:3323 (required — the test server from run-v2.sh),
@@ -174,7 +174,7 @@ async function dlgState() {
     var kb = document.getElementById('adminKerbBtn');
     var nm = document.getElementById('headUserName');
     var ns = document.getElementById('netStatus');
-    return JSON.stringify({level: admin.level, dlgOpen: !!(d && d.open), hasUser: !!u, kerbBtn: !!kb, kerbVisible: !!(kb && kb.style.display !== 'none'), headName: nm ? nm.textContent : '', tried: !!window.__v2KerberosTried, avail: (typeof window.__v2KerberosAvailable === 'undefined' ? 'undef' : window.__v2KerberosAvailable), mode: (typeof store !== 'undefined' ? store.mode : '?'), online: (typeof store !== 'undefined' ? !!store.online : false), net: ns ? ns.textContent : '', netOn: ns ? ns.classList.contains('on') : false});
+    return JSON.stringify({level: admin.level, dlgOpen: !!(d && d.open), hasUser: !!u, loginPage: document.body.classList.contains('v2-locked') && (function(){ var v=document.getElementById('loginView'); return !!v && getComputedStyle(v).display !== 'none'; })(), kerbBtn: !!kb, kerbVisible: !!(kb && kb.style.display !== 'none'), headName: nm ? nm.textContent : '', tried: !!window.__v2KerberosTried, avail: (typeof window.__v2KerberosAvailable === 'undefined' ? 'undef' : window.__v2KerberosAvailable), mode: (typeof store !== 'undefined' ? store.mode : '?'), online: (typeof store !== 'undefined' ? !!store.online : false), net: ns ? ns.textContent : '', netOn: ns ? ns.classList.contains('on') : false});
   })()`);
 }
 
@@ -202,13 +202,18 @@ async function run() {
   check('V215-2 supervisor login', sup.level === 'sup', JSON.stringify(sup));
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('V215-3 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
+  // v2.25-REALISTIC-ROSTER: push the pilot roster explicitly so the server
+  // has 1149495006 before the operator login (V215-10) — the background
+  // push on sup login is async and races the test.
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  await sleep(1200);
   const salt = crypto.randomBytes(16).toString('hex');
   const pw = 'KrbOpPass123';
   const hash = crypto.createHash('sha256').update(salt + '\n' + pw).digest('hex');
   const addOp = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: 'op-krb-test', name: 'راهبر کربرس', username: '2222222222', roleId: 'role-op', salt: salt, hash: hash }, password: pw, pwLen: pw.length });
   check('V215-4 roster: Kerberos user 2222222222 added', addOp.status === 200 && addOp.body.ok === true, JSON.stringify(addOp.body).slice(0, 160));
   // The manual-AD SSO check below needs its user in the roster too (the
-  // fresh test server only has sup + test-op) — same setup as check-v213.js.
+  // fresh test server only has sup + the realistic roster) — same setup as check-v213.js.
   const opSalt = crypto.randomBytes(16).toString('hex');
   const opPw = 'MhmdianPass123';
   const opHash = crypto.createHash('sha256').update(opSalt + '\n' + opPw).digest('hex');
@@ -243,13 +248,13 @@ async function run() {
   await sleep(1200);
   const stOut = await dlgState();
   check('V215-8 logout: manual login dialog opens, no auto re-login',
-    stOut.level === 'none' && stOut.dlgOpen && stOut.hasUser, JSON.stringify(stOut));
+    stOut.level === 'none' && (stOut.dlgOpen || stOut.loginPage) && stOut.hasUser, JSON.stringify(stOut));
   check('V215-9 dialog has the «ورود خودکار ویندوزی» button', stOut.kerbBtn && stOut.kerbVisible, JSON.stringify(stOut));
   await shot('v215-manual-after-logout.png');
 
-  // ---- «ورود با کاربر دیگر»: manual login as test-op ----
-  const asTestOp = await loginAs('test-op', '1234', 'op');
-  check('V215-10 manual login as another user (test-op) works', asTestOp.level === 'op', JSON.stringify(asTestOp));
+  // ---- «ورود با کاربر دیگر»: manual login as op 1149495006 ----
+  const asOp = await loginAs('1149495006', '1234', 'op');
+  check('V215-10 manual login as another user (1149495006) works', asOp.level === 'op', JSON.stringify(asOp));
 
   // ---- the auto-login button re-enters as the Windows user ----
   await ev(`(function(){ document.getElementById('headLogoutBtn').click(); return 'ok'; })()`);
@@ -271,7 +276,7 @@ async function run() {
   await ev(`(async function(){ await window.v2BootGate(); return 'ok'; })()`);
   await sleep(1500);
   const stFb = await dlgState();
-  check('V215-12 fallback without a ticket: manual dialog appears', stFb.level === 'none' && stFb.dlgOpen && stFb.hasUser, JSON.stringify(stFb));
+  check('V215-12 fallback without a ticket: manual dialog appears', stFb.level === 'none' && (stFb.dlgOpen || stFb.loginPage) && stFb.hasUser, JSON.stringify(stFb));
   await shot('v215-fallback.png');
 
   // ---- old paths: supervisor, manual AD SSO ----

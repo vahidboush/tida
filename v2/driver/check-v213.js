@@ -1,11 +1,11 @@
-// v2.13 checks: server-only (no offline mode) + AD roster pick + seeded test operator.
+// v2.13 checks: server-only (no offline mode) + AD roster pick + realistic roster operator.
 // - Without a server the app shows "server unavailable" and login is refused
 //   (serverdown), never a wrong-password or missing-user message.
 // - The page's own address (location.origin) wins over a stale saved address.
 // - The supervisor can pick operators/experts from AD (username = SAM, login
 //   via AD/SSO, no temp password); password login for them says so exactly.
-// - The server seeds a test operator (test-op / 1234, badge «تستی») that the
-//   supervisor can disable/enable from inside the app.
+// - The realistic roster's first operator (1149495006 / 1234, no «تستی» badge)
+//   can be disabled/enabled by the supervisor from inside the app.
 // Env: SRV=http://127.0.0.1:3323 (required — the test server from run-v2.sh),
 //   PROFILE fresh, HTML=file://.../built-v2.html, OUT=driver dir.
 // Writes v213-results.json + v213-console.log + shots v213-*.png
@@ -145,60 +145,60 @@ async function run() {
   // Sync the pilot roster to the test server (awaited — see v2.12 fix (a)).
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1200);
-  // The seeded test-op reaches the client on the NEXT roster sync: the first
-  // sync pushed the pilot roster instead of merging (client version 1 >
-  // server version 0), so the server-pinned entry is learned now. In
+  // The first realistic operator reaches the client on the NEXT roster sync:
+  // the first sync pushed the pilot roster instead of merging (client
+  // version 1 > server version 0), so the entry is learned now. In
   // production the client starts empty at version 0 and merges it on the
   // first login; the pilot client just needs one explicit sync.
   // v2.13: one sync is not enough in the shared-server battery — the sync
   // can time out while the server is busy bcrypting a concurrent roster
   // push (serverStatus has a 2.5s timeout), so the merge never runs and a
   // passive wait sees nothing for 15s. Retry the sync until the client
-  // learns test-op (or the attempts run out).
+  // learns 1149495006 (or the attempts run out).
   let learned = false;
   for (let i = 0; i < 8 && !learned; i++) {
     await ev(`(async function(){ await admin.syncWithServer(); return 'ok'; })()`);
-    const s = await evj(`(function(){ return JSON.stringify({ has: admin.roster.some(function(r){ return r.username === 'test-op'; }) }); })()`);
+    const s = await evj(`(function(){ return JSON.stringify({ has: admin.roster.some(function(r){ return r.username === '1149495006'; }) }); })()`);
     learned = s.has === true;
     if (!learned) await sleep(2000);
   }
-  check('V213-3b client learns the seeded test-op on sync', learned, 'see v213-console.log');
+  check('V213-3b client learns the first realistic op on sync', learned, 'see v213-console.log');
   const roster0 = await srvCall('/api/admin/roster', null, tok);
-  const testOp = (roster0.body && roster0.body.roster || []).find(r => r.username === 'test-op');
-  check('V213-3 roster synced (33 entries) incl. seeded test-op', roster0.status === 200 && Array.isArray(roster0.body.roster) && roster0.body.roster.length === 33 && !!testOp && testOp.test === true && testOp.roleId === 'role-op', 'len=' + ((roster0.body || {}).roster || []).length + ' testOp=' + JSON.stringify(testOp || {}));
+  const op1 = (roster0.body && roster0.body.roster || []).find(r => r.username === '1149495006');
+  check('V213-3 roster synced (14 entries) incl. first realistic op', roster0.status === 200 && Array.isArray(roster0.body.roster) && roster0.body.roster.length === 14 && !!op1 && op1.roleId === 'role-op', 'len=' + ((roster0.body || {}).roster || []).length + ' op1=' + JSON.stringify(op1 || {}));
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V213-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
+  check('V213-4 footer shows v2.27', foot.indexOf('v2.27') >= 0, foot.slice(0, 80));
 
-  // ---- Seeded test operator: «تستی» badge in the roster settings ----
+  // ---- Realistic operator: NO «تستی» badge in the roster settings ----
   await openRosterSettings();
   const badge = await evj(`(function(){
-    var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
+    var e = admin.roster.find(function(r){ return r.username === '1149495006'; });
     if (e) pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null;
     return JSON.stringify({ found: !!e, test: e ? !!e.test : false, rowTxt: row ? row.textContent : '', hasBadge: row ? row.textContent.indexOf('تستی') >= 0 : false });
   })()`);
-  check('V213-5 test-op row shows the «تستی» badge', badge.found && badge.test && badge.hasBadge, JSON.stringify(badge).slice(0, 200));
+  check('V213-5 realistic op row shows NO «تستی» badge', badge.found && !badge.test && !badge.hasBadge, JSON.stringify(badge).slice(0, 200));
   // The roster list lives in the "admins" section (the 'security' section
   // shows the supervisor password); switch to it so the row is actually
   // visible, then scroll it into view — the list sits below the fold.
-  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); var e = admin.roster.find(function(r){ return r.username === 'test-op'; }); if (e) pickRosterEntry(e.id); var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
+  await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); var e = admin.roster.find(function(r){ return r.username === '1149495006'; }); if (e) pickRosterEntry(e.id); var row = e ? document.querySelector('[data-roster-row="' + e.id + '"]') : null; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
   await sleep(500);
-  await shot('v213-test-op-badge.png');
+  await shot('v213-op-row.png');
   await closeSettings();
 
-  // ---- Test operator login (test-op / 1234, no forced change) ----
+  // ---- Realistic operator login (1149495006 / 1234, no forced change) ----
   await sleep(8000);
-  const opLogin = await loginAs('test-op', '1234', 'op');
-  check('V213-6 test-op login with 1234 works (no forced change)', opLogin.level === 'op', JSON.stringify(opLogin));
+  const opLogin = await loginAs('1149495006', '1234', 'op');
+  check('V213-6 op (1149495006) login with 1234 works (no forced change)', opLogin.level === 'op', JSON.stringify(opLogin));
 
-  // ---- Disable the test operator: server flag + login refused ----
+  // ---- Disable the operator: server flag + login refused ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
-  check('V213-7 supervisor re-login (to disable test-op)', sup2.level === 'sup', JSON.stringify(sup2));
+  check('V213-7 supervisor re-login (to disable op 1149495006)', sup2.level === 'sup', JSON.stringify(sup2));
   await openRosterSettings();
   await ev(`(function(){
-    var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
+    var e = admin.roster.find(function(r){ return r.username === '1149495006'; });
     if (!e) return 'noentry';
     pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
@@ -211,24 +211,24 @@ async function run() {
   const tok2 = await ev(`(function(){ return admin.token || ''; })()`);
   const disOk = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, tok2);
-    const e = (r.body && r.body.roster || []).find(x => x.username === 'test-op');
+    const e = (r.body && r.body.roster || []).find(x => x.username === '1149495006');
     return e && e.disabled === true;
-  }, 15000, 'server roster marks test-op disabled');
+  }, 15000, 'server roster marks op disabled');
   const roster1 = await srvCall('/api/admin/roster', null, tok2);
-  const disSrv = (roster1.body && roster1.body.roster || []).find(r => r.username === 'test-op');
-  check('V213-8 disabling test-op sets disabled:true on the server', disOk && disSrv && disSrv.disabled === true, JSON.stringify(disSrv || {}));
+  const disSrv = (roster1.body && roster1.body.roster || []).find(r => r.username === '1149495006');
+  check('V213-8 disabling op (1149495006) sets disabled:true on the server', disOk && disSrv && disSrv.disabled === true, JSON.stringify(disSrv || {}));
   await closeSettings();
   await sleep(8000);
-  const attDis = await attemptLogin('test-op', '1234');
-  check('V213-9 disabled test-op login: exact "غیرفعال شده است" message', attDis.err.indexOf('غیرفعال شده است') >= 0 && attDis.level === 'none', JSON.stringify(attDis));
+  const attDis = await attemptLogin('1149495006', '1234');
+  check('V213-9 disabled op login: exact \"غیرفعال شده است\" message', attDis.err.indexOf('غیرفعال شده است') >= 0 && attDis.level === 'none', JSON.stringify(attDis));
   await closeLoginDlg();
 
   // ---- Enable it again: login works ----
   const sup3 = await loginAs('supervisor', '1234', 'sup');
-  check('V213-10 supervisor re-login (to enable test-op)', sup3.level === 'sup', JSON.stringify(sup3));
+  check('V213-10 supervisor re-login (to enable op 1149495006)', sup3.level === 'sup', JSON.stringify(sup3));
   await openRosterSettings();
   await ev(`(function(){
-    var e = admin.roster.find(function(r){ return r.username === 'test-op'; });
+    var e = admin.roster.find(function(r){ return r.username === '1149495006'; });
     if (!e) return 'noentry';
     pickRosterEntry(e.id); /* v2.17-ROSTER-DROPDOWN: only the picked row is rendered */
     var row = document.querySelector('[data-roster-row="' + e.id + '"]');
@@ -241,14 +241,14 @@ async function run() {
   const tok3 = await ev(`(function(){ return admin.token || ''; })()`);
   const enOk = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, tok3);
-    const e = (r.body && r.body.roster || []).find(x => x.username === 'test-op');
+    const e = (r.body && r.body.roster || []).find(x => x.username === '1149495006');
     return e && e.disabled !== true;
-  }, 15000, 'server roster clears test-op disabled');
-  check('V213-11 enabling test-op clears disabled on the server', enOk, 'see v213-console.log');
+  }, 15000, 'server roster clears op disabled');
+  check('V213-11 enabling op (1149495006) clears disabled on the server', enOk, 'see v213-console.log');
   await closeSettings();
   await sleep(8000);
-  const opLogin2 = await loginAs('test-op', '1234', 'op');
-  check('V213-12 re-enabled test-op logs in again', opLogin2.level === 'op', JSON.stringify(opLogin2));
+  const opLogin2 = await loginAs('1149495006', '1234', 'op');
+  check('V213-12 re-enabled op (1149495006) logs in again', opLogin2.level === 'op', JSON.stringify(opLogin2));
 
   // ---- Pick an operator from AD (seed user m.mhmdian / مسعود محمدیان) ----
   const sup4 = await loginAs('supervisor', '1234', 'sup');

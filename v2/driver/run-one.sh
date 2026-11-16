@@ -15,6 +15,46 @@ TIMEOUT="${TIMEOUT:-780}"
 PORT="${SRV_PORT:-3323}"
 SRV_DIR="$U/staging/v2test-server"
 SRV_BIN="$SRV_DIR/kb-server"
+
+# ---- آیتم ۲۴ — باتری خودترمیم (v2.27-INFRA-24) ----
+# Pre-flight: ensure-test-env.sh --check؛ اگر چیزی پایین بود، بازیابی کامل
+# یک بار اجرا و دوباره --check گرفته می‌شود. کد خروج اجرای کامل قابل اعتماد
+# نیست (ensure-test-env.sh خط FAILED لحظه‌ای را هم بعد از تعمیر موفق در
+# جمع‌بندی می‌شمرد — FAIL هیچ‌وقت صفر نمی‌شود)؛ فقط --check دوم تصمیم
+# می‌گیرد. اگر بازیابی دیگری در حال اجراست (کرون kb-env-watch)، به‌جای
+# مسابقه‌دادن با آن صبر می‌شود. اگر بازیابی ناموفق ماند، باتری fail-loud
+# متوقف می‌شود — هرگز با محیط خراب نمی‌دود (خطاهای گمراه‌کننده می‌دهد).
+ensure_env() {
+  echo "== ENV pre-flight (آیتم ۲۴: باتری خودترمیم) =="
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: check OK — محیط تست آماده است"
+    return 0
+  fi
+  echo "ENV: --check FAILED — بررسی بازیابی در حال اجرا..."
+  _waited=0
+  while pgrep -f "[e]nsure-test-env.sh" >/dev/null 2>&1; do
+    sleep 15; _waited=$((_waited + 15))
+    if [ "$_waited" -ge 1200 ]; then
+      echo "FATAL: a test-env recovery is still running after 20 min — battery aborted"
+      exit 1
+    fi
+  done
+  # بازیابی‌ای که تازه تمام شد شاید خودش همه‌چیز را درست کرده باشد.
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: recovered by the other recovery — محیط آماده است"
+    return 0
+  fi
+  echo "ENV: اجرای بازیابی کامل (ensure-test-env.sh)..."
+  bash "$U/ensure-test-env.sh" || true  # exit code not trusted (see above)
+  if bash "$U/ensure-test-env.sh" --check; then
+    echo "ENV: recovered — محیط برگردانده شد، باتری ادامه پیدا می‌کند"
+    return 0
+  fi
+  echo "FATAL: test environment could not be recovered (ensure-test-env.sh --check still failing) — battery aborted, fix env first"
+  exit 1
+}
+ensure_env
+
 HTML="file://$WORK/built-v2.html"
 
 kill_server() {
@@ -41,7 +81,10 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
 print('server state written')
 PY
-  (cd "$SRV_DIR" && ./kb-server -port "$PORT" > server.log 2>&1 &)
+  # v2.15: KDC + keytab مثل run-v2.sh (v2.27-INFRA-25) — بدون این،
+  # run-one.sh v215 نامعتبر است (keytab نمی‌دهد).
+  bash "$U/staging/krb5-test/ensure-kdc.sh" || echo "WARNING: test KDC setup failed (v215 needs it)"
+  (cd "$SRV_DIR" && ./kb-server -port "$PORT" -kerberos-keytab "$U/staging/krb5-test/kb.keytab" -kerberos-realm KB.TEST > server.log 2>&1 &)
   for i in $(seq 1 20); do
     sleep 0.5
     curl -s --max-time 2 "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1 && break

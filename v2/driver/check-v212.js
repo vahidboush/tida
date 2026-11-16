@@ -136,11 +136,11 @@ async function run() {
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1200);
   const roster0 = await srvCall('/api/admin/roster', null, tok);
-  check('V212-3 roster synced (33 entries)', roster0.status === 200 && Array.isArray(roster0.body.roster) && roster0.body.roster.length === 33, 'len=' + ((roster0.body || {}).roster || []).length);
+  check('V212-3 roster synced (14 entries)', roster0.status === 200 && Array.isArray(roster0.body.roster) && roster0.body.roster.length === 14, 'len=' + ((roster0.body || {}).roster || []).length);
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v2.27', foot.indexOf('v2.27') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();

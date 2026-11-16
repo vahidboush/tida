@@ -7,6 +7,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -108,14 +109,87 @@ async function run() {
 
   // Sync the pilot roster (with responsibilities) to the test server.
   await ev(`(function(){ pushRoster(); return 'ok'; })()`);
-  await sleep(1200);
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('V29 seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const FIXTURES = [
+    { id: 'R-P02', name: "وحید اصفهانی", roleId: 'role-op', scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], resp: [] },
+    { id: 'R-P03', name: "مهسا شیرازی", roleId: 'role-op', scopes: ["برنامه و بودجه", "بازرسی", "منطقه ۲", "فناوری اطلاعات و ارتباطات"], resp: [] },
+    { id: 'R-P09', name: "آریا حسنی", roleId: 'role-op', scopes: ["مالی و اقتصادی", "منطقه ۲", "خزانه‌داری", "بازرسی", "سیما، منظر و فضای سبز شهری"], resp: [] },
+    { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
+    { id: 'R-P15', name: "سودابه سلطانی", roleId: 'role-sw', scopes: ["مدیریت آرامستان‌ها", "مدیریت پسماند", "فرهنگی، اجتماعی و ورزشی"], resp: ["a03", "a06", "a07"] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('V29-2b fixtures created (R-P02/R-P03/R-P09/R-P12/R-P15)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P02", "R-P03", "R-P09", "R-P12", "R-P15"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('V29 fixtures synced to the client roster', fixturesLearned);
+  await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 19;
+  }, 15000, 'roster sync to 19 entries'); // v2.24-ROSTER-SYNC-SPEED: poll, don't sleep a fixed 1200ms (stale roster mid-sync)
   const roster = await srvCall('/api/admin/roster', null, tok);
   const r02 = (roster.body && roster.body.roster || []).find(r => r.id === 'R-P02');
-  check('V29-3 roster synced (33 entries), R-P02 covers منطقه ۱', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 33 && !!r02 && (r02.scopes || []).indexOf('منطقه ۱') >= 0, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+  check('V29-3 roster synced (19 entries), R-P02 covers منطقه ۱', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 19 && !!r02 && (r02.scopes || []).indexOf('منطقه ۱') >= 0, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+
+  // v2.25-ROUTE-A (V29-9/12/15/16/17/20/21): the realistic seed operators
+  // cover ALL 28 units and their numeric national-ID ids sort before the
+  // R-Pxx fixtures, so ablaghRRPick (first role-op covering the unit, by ID
+  // order) always picks a seed operator (1149495006) instead of the fixture
+  // the checks expect (R-P02/R-P09/R-P03). Narrow the 8 seed operators to
+  // the single unit 'حراست' (a real unit no v29 check uses), so the fixtures
+  // win the routing for every unit the checks use. Node-side roster/sync
+  // round-trip: the server keeps stored salt/hash for entries it already has,
+  // so the hash-less public GET can be posted back; rosterVersion must exceed
+  // the server's. The client then re-learns the narrowed scopes via
+  // admin.syncWithServer (merge by id, carries sr.scopes down).
+  const FIXTURE_OPS = ['R-P02', 'R-P03', 'R-P09'];
+  const narrowOk = await (async () => {
+    const cur = await srvCall('/api/admin/roster', null, tok);
+    if (!(cur.status === 200 && Array.isArray(cur.body.roster))) return false;
+    const narrowed = cur.body.roster.map(e => {
+      if (e.roleId === 'role-op' && FIXTURE_OPS.indexOf(e.id) < 0) return Object.assign({}, e, { scopes: ['حراست'] });
+      return e;
+    });
+    const ver = (cur.body.rosterVersion || 0) + 1;
+    const r = await srvCall('/api/admin/roster/sync', { token: tok, roster: narrowed, rosterVersion: ver }, tok);
+    return r.status === 200 && r.body && r.body.ok === true && !r.body.stale;
+  })();
+  check('V29-3b seed operators narrowed to حراست (routing root cause A)', narrowOk);
+  const narrowedLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ bad: (admin.roster || []).filter(function(r){ return r.roleId === 'role-op' && ['R-P02','R-P03','R-P09'].indexOf(r.id) < 0 && (r.scopes || []).some(function(s){ return s !== 'حراست'; }); }).length }); })()`);
+    return n.bad === 0;
+  }, 30000, 'narrowed scopes synced to client');
+  check('V29-3c narrowed scopes synced to the client roster', narrowedLearned);
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V29-4 footer shows v2.22', foot.indexOf('v2.22') >= 0, foot.slice(0, 80));
+  check('V29-4 footer shows v2.27', foot.indexOf('v2.27') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
@@ -147,9 +221,11 @@ async function run() {
   const t1 = await evj(`(function(){
     var t = (tickets || []).find(function(x){ return x.origin === 'ablagh' && x.accessKey === 'a05' && x.requesterId === 'U-P001'; });
     var u = (users || []).find(function(x){ return x.nationalId === '1389296078'; });
-    return JSON.stringify({ has: !!t, assignee: t ? t.assigneeId : '', cc: t ? (t.ccIds || []) : [], post: u ? u.post : '', unit: u ? u.unit : '' });
+    var pn = (function(){ if (!u) return ''; var ps = (typeof posts !== 'undefined' ? posts : []); var p = ps.find(function(x){ return x.id === u.post; }); return p ? p.name : ''; })(); /* v2.25-V29-12-POSTID */
+    return JSON.stringify({ has: !!t, assignee: t ? t.assigneeId : '', cc: t ? (t.ccIds || []) : [], post: u ? u.post : '', postName: pn, unit: u ? u.unit : '' });
   })()`);
-  check('V29-12 a05 ticket → assignee R-P12 + CC both راهبران (R-P02 destination + R-P09 source, مالی->منطقه ۱), user post/unit updated', t1.has && t1.assignee === 'R-P12' && t1.cc.length === 2 && t1.cc.indexOf('R-P02') >= 0 && t1.cc.indexOf('R-P09') >= 0 && t1.post === 'کارشناس فناوری اطلاعات' && t1.unit === 'منطقه ۱', JSON.stringify(t1));
+  /* v2.25-V29-12-POSTID: the record stores the post id (ablagh.go:344; v27-9 precedent) — the old expectation (raw name) only passed while the seed posts never reached the server (lost-save behavior fixed by v2.25-INIT-RACE). The display name is asserted via the client-side resolution the UI uses. */
+  check('V29-12 a05 ticket → assignee R-P12 + CC both راهبران (R-P02 destination + R-P09 source, مالی->منطقه ۱), user post/unit updated', t1.has && t1.assignee === 'R-P12' && t1.cc.length === 2 && t1.cc.indexOf('R-P02') >= 0 && t1.cc.indexOf('R-P09') >= 0 && t1.post === 'post-6' && t1.postName === 'کارشناس فناوری اطلاعات' && t1.unit === 'منطقه ۱', JSON.stringify(t1));
 
   // ---- ابلاغ با زبان طبیعی via the UI command box (second person) ----
   await ev(`(function(){ showView('ai'); return 'ok'; })()`);

@@ -1,8 +1,8 @@
 // check-v218.js — v2.18: pilot roster rebuild (item 6) + ablagh prompt (item 8).
 // - Item 6: supervisor-only «بازسازی roster پایلوت» replaces the LIVE roster
-//   with 14 pilot accounts (usernames like test-op, password 1234, placeholder
-//   names). The demo seed roster (pilot-data/roster.json, 32 + test-op = 33)
-//   is NOT touched; the seeded test-op survives the rebuild.
+//   with 14 realistic accounts (username = national ID, password 1234).
+//   The demo seed (pilot-data/roster.json) is the SAME 14 people now (v2.25);
+//   no test operator exists or survives the rebuild.
 // - Item 8: after «کاربر تازه» the supervisor is asked to register the
 //   ablagh too — «ثبت ابلاغ» opens the ablagh form prefilled, «فعلا نه»
 //   logs the refusal in the audit log. No prompt on edit.
@@ -117,13 +117,13 @@ async function serverRoster(token) {
   return (r.body && r.body.roster) || [];
 }
 const PILOT = [
-  { u: 'op-1', role: 'role-op' }, { u: 'op-2', role: 'role-op' },
-  { u: 'op-3', role: 'role-op' }, { u: 'op-4', role: 'role-op' },
-  { u: 'op-5', role: 'role-op' }, { u: 'op-6', role: 'role-op' },
-  { u: 'op-7', role: 'role-op' }, { u: 'op-8', role: 'role-op' },
-  { u: 'net-1', role: 'role-net' }, { u: 'net-2', role: 'role-net' },
-  { u: 'sw-1', role: 'role-sw' }, { u: 'sw-2', role: 'role-sw' },
-  { u: 'mgr-1', role: 'role-admin' }, { u: 'guest-1', role: 'role-guest' },
+  { u: '1149495006', role: 'role-op' }, { u: '2442925281', role: 'role-op' },
+  { u: '2585187594', role: 'role-op' }, { u: '8919691061', role: 'role-op' },
+  { u: '2233846060', role: 'role-op' }, { u: '4360181833', role: 'role-op' },
+  { u: '3904267566', role: 'role-op' }, { u: '2697053107', role: 'role-op' },
+  { u: '1753895707', role: 'role-net' }, { u: '3640751744', role: 'role-net' },
+  { u: '3033414540', role: 'role-sw' }, { u: '2152417372', role: 'role-sw' },
+  { u: '8767928293', role: 'role-admin' }, { u: '7950095938', role: 'role-guest' },
 ];
 async function run() {
   authReqTimes = [Date.now() - 15000, Date.now() - 15000];
@@ -132,9 +132,9 @@ async function run() {
   if (!SRV) { check('V218-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V218-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
+  check('V218-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
   check('V218-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
-  check('V218-3 built HTML still embeds the demo seed roster (R-P01 — seed untouched)', built.indexOf('R-P01') >= 0);
+  check('V218-3 built HTML embeds the realistic seed roster (1149495006)', built.indexOf('1149495006') >= 0);
   check('V218-4 built HTML has the pilot roster + ablagh prompt code', built.indexOf('PILOT_ROSTER_V218') >= 0 && built.indexOf('v218AskAblagh') >= 0 && built.indexOf('adminPilotRebuildBtn') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -146,23 +146,23 @@ async function run() {
   check('V218-6 supervisor session token issued', !!supTok);
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1500);
-  // The fresh server pins test-op, which this machine never had locally:
-  // sync once so the settings dropdown lists all 33 operators.
+  // The fresh server seeds the realistic roster; sync once so the settings
+  // dropdown lists all 14 operators.
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V218-7 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V218-7 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
   let roster = await serverRoster(supTok);
-  check('V218-8 demo roster seeded on the fresh server (33 = 32 seed + test-op)', roster.length === 33, 'n=' + roster.length);
+  check('V218-8 realistic roster seeded on the fresh server (14)', roster.length === 14, 'n=' + roster.length);
 
   // ---- item 6: rebuild the pilot roster from the settings UI ----
   await openRosterSettings();
   const dd0 = await evj(`(function(){ var sel = document.getElementById('rosterPickSel'); return JSON.stringify({ opts: sel ? sel.options.length : -1, hasBtn: !!document.getElementById('adminPilotRebuildBtn') }); })()`);
-  check('V218-9 roster dropdown lists all 33 demo operators + rebuild button exists', dd0.opts === 33 && dd0.hasBtn === true, JSON.stringify(dd0));
+  check('V218-9 roster dropdown lists all 14 realistic operators + rebuild button exists', dd0.opts === 14 && dd0.hasBtn === true, JSON.stringify(dd0));
   await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
   await sleep(800);
-  const dlg = await evj(`(function(){ var d = document.getElementById('adminDlg'); var t = document.getElementById('adminDlgTitle'); var b = document.getElementById('adminDlgBody'); return JSON.stringify({ open: d ? !!d.open : false, title: t ? t.textContent : '', hasOp1: b ? b.innerHTML.indexOf('op-1') >= 0 : false, hasTable: b ? b.innerHTML.indexOf('snipe-mini') >= 0 : false, hasConfirm: !!document.getElementById('v218PilotConfirm') }); })()`);
-  check('V218-10 rebuild confirm dialog opens, lists the 14 pilot accounts', dlg.open === true && dlg.title.indexOf('بازسازی roster پایلوت') >= 0 && dlg.hasOp1 === true && dlg.hasTable === true && dlg.hasConfirm === true, JSON.stringify(dlg));
+  const dlg = await evj(`(function(){ var d = document.getElementById('adminDlg'); var t = document.getElementById('adminDlgTitle'); var b = document.getElementById('adminDlgBody'); return JSON.stringify({ open: d ? !!d.open : false, title: t ? t.textContent : '', hasFirstOp: b ? b.innerHTML.indexOf('1149495006') >= 0 : false, hasTable: b ? b.innerHTML.indexOf('snipe-mini') >= 0 : false, hasConfirm: !!document.getElementById('v218PilotConfirm') }); })()`);
+  check('V218-10 rebuild confirm dialog opens, lists the 14 pilot accounts', dlg.open === true && dlg.title.indexOf('بازسازی roster پایلوت') >= 0 && dlg.hasFirstOp === true && dlg.hasTable === true && dlg.hasConfirm === true, JSON.stringify(dlg));
   await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
   const rebuiltToast = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
@@ -174,15 +174,15 @@ async function run() {
   const usernames = roster.map(r => r.username || '');
   const missing = PILOT.filter(p => usernames.indexOf(p.u) < 0).map(p => p.u);
   const wrongRole = PILOT.filter(p => { const e = roster.find(r => r.username === p.u); return !e || e.roleId !== p.role; }).map(p => p.u);
-  const demoLeft = roster.filter(r => (r.id || '').indexOf('R-P') === 0 || r.id === 'R-GUEST').map(r => r.id);
-  const testOp = roster.find(r => r.username === 'test-op');
-  check('V218-12 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length + ' users=' + usernames.join(','));
+  const nonNational = roster.filter(r => !/^[0-9]{10}$/.test(r.username || '')).map(r => r.username);
+  const testOp = roster.find(r => r.test === true); /* v2.25: no entry carries the test flag anymore */
+  check('V218-12 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length + ' users=' + usernames.join(','));
   check('V218-13 all 14 pilot usernames are on the server', missing.length === 0, 'missing=' + missing.join(','));
   check('V218-14 all 14 pilot roles are correct', wrongRole.length === 0, 'wrongRole=' + wrongRole.join(','));
-  check('V218-15 demo operators are gone (no R-P*, no R-GUEST)', demoLeft.length === 0, 'left=' + demoLeft.join(','));
-  check('V218-16 seeded test-op survived the rebuild', !!testOp && testOp.test === true, JSON.stringify(testOp && { id: testOp.id, test: testOp.test }));
+  check('V218-15 all roster usernames are 10-digit national IDs', nonNational.length === 0, 'nonNational=' + nonNational.join(','));
+  check('V218-16 no test-op after the rebuild (v2.25 removed it)', !testOp, JSON.stringify(testOp && { id: testOp.id, test: testOp.test }));
   const dd1 = await evj(`(function(){ var sel = document.getElementById('rosterPickSel'); var rows = document.querySelectorAll('#adminRosterList [data-roster-row]'); return JSON.stringify({ opts: sel ? sel.options.length : -1, rowsShown: rows.length }); })()`);
-  check('V218-17 settings dropdown now lists 15 operators, shows exactly 1 row', dd1.opts === 15 && dd1.rowsShown === 1, JSON.stringify(dd1));
+  check('V218-17 settings dropdown now lists 14 operators, shows exactly 1 row', dd1.opts === 14 && dd1.rowsShown === 1, JSON.stringify(dd1));
   // Bring the roster card into view so the shot actually shows the pilot list.
   // capturePage() in this hidden Electron does NOT honour a <dialog>'s
   // internal scroll (probe-scroll.js: scrollTop=418 in the DOM, yet the
@@ -198,7 +198,7 @@ async function run() {
   await closeSettings();
 
   // ---- item 6: every pilot account logs in through the real UI dialog ----
-  // mgr-1 (role-admin) unlocks at level 'sup' by design — unlock('sup')
+  // 8767928293 (role-admin) unlocks at level 'sup' by design — unlock('sup')
   // always sets accountId null — so its expected level is 'sup', not 'op'.
   for (let i = 0; i < PILOT.length; i++) {
     const p = PILOT[i];
@@ -207,12 +207,12 @@ async function run() {
     const idOk = p.role === 'role-admin' ? true : r.accountId === p.u;
     check('V218-' + (18 + i) + ' pilot login ' + p.u + ' (1234)', r.level === expLevel && idOk && r.roleId === p.role, JSON.stringify(r));
   }
-  // op-1 coverage: all 28 units (empty scopes would mean NO coverage in v2.17).
-  // Re-log in as op-1 first — the loop above ended on guest-1.
-  const op1 = await loginAs('op-1', '1234', 'op');
-  check('V218-32a op-1 re-login for the coverage check', op1.level === 'op' && op1.accountId === 'op-1', JSON.stringify(op1));
+  // 1149495006 coverage: all 28 units (empty scopes would mean NO coverage in v2.17).
+  // Re-log in as 1149495006 first — the loop above ended on 7950095938.
+  const op1 = await loginAs('1149495006', '1234', 'op');
+  check('V218-32a 1149495006 re-login for the coverage check', op1.level === 'op' && op1.accountId === '1149495006', JSON.stringify(op1));
   const cov1 = await evj(`(function(){ return JSON.stringify({ cov: coverageUnits(), active: scopeActive() }); })()`);
-  check('V218-32 op-1 covers all 28 units after rebuild', cov1.active === true && Array.isArray(cov1.cov) && cov1.cov.length === 28, JSON.stringify({ n: cov1.cov && cov1.cov.length, active: cov1.active }));
+  check('V218-32 1149495006 covers all 28 units after rebuild', cov1.active === true && Array.isArray(cov1.cov) && cov1.cov.length === 28, JSON.stringify({ n: cov1.cov && cov1.cov.length, active: cov1.active }));
   await sleep(1500);
   const shotState = await evj(`(function(){ var d = document.getElementById('adminDlg'); var u = document.getElementById('adminUser'); return JSON.stringify({ dlgOpen: d ? !!d.open : false, user: u ? u.value : '', level: admin.level }); })()`);
   log('shot state before v218-login-op1.png: ' + JSON.stringify(shotState));

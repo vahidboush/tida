@@ -96,7 +96,7 @@ async function run() {
   await sleep(1000);
   const panel = await evj(`(function(){
     var v = document.getElementById('view-settings');
-    var head = document.querySelector('#view-settings .mgmt-head h2');
+    var head = document.getElementById('pageTitle'); /* v2.26-SETTINGS-H2: the duplicate h2 inside .mgmt-head was removed; the page title now comes only from the shared #pageTitle header */
     var cards = document.querySelectorAll('#view-settings #settingsCards .set-card').length;
     var noDlg = !document.getElementById('serverDlg');
     var r = v ? v.getBoundingClientRect() : null;

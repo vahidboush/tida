@@ -7,6 +7,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -153,10 +154,50 @@ async function run() {
 
   // Sync the pilot roster (with responsibilities) to the test server.
   await ev(`(function(){ pushRoster(); return 'ok'; })()`);
-  await sleep(1200);
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('v27 seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const FIXTURES = [
+    { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
+    { id: 'R-P22', name: "نسرین هاشمی", roleId: 'role-net', scopes: ["بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"], resp: ["a08", "a09", "a10"] },
+    { id: 'R-P09', name: "آریا حسنی", roleId: 'role-op', scopes: ["مالی و اقتصادی", "منطقه ۲", "خزانه‌داری", "بازرسی", "سیما، منظر و فضای سبز شهری"], resp: [] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('v27-2b fixtures created (R-P12/R-P22/R-P09)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P12", "R-P22", "R-P09"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('v27 fixtures synced to the client roster', fixturesLearned);
+  await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 17;
+  }, 15000, 'roster sync to 17 entries'); // v2.24-ROSTER-SYNC-SPEED: poll, don't sleep a fixed 1200ms (stale roster mid-sync)
   const roster = await srvCall('/api/admin/roster', null, tok);
   const r12 = (roster.body && roster.body.roster || []).find(r => r.id === 'R-P12');
-  check('v27-3 roster synced to server (33 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 33, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+  check('v27-3 roster synced to server (17 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 17, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
   check('v27-4 R-P12 responsibilities [a04,a05] on server', !!r12 && JSON.stringify((r12.responsibilities || []).sort()) === JSON.stringify(['a04', 'a05']), JSON.stringify(r12 && r12.responsibilities));
 
   // Seed one PC for the timeline login event + uppercase check.
@@ -627,7 +668,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.22', ver.ver.indexOf('v2.22') >= 0, ver.ver);
+  check('v27-35 footer version v2.27', ver.ver.indexOf('v2.27') >= 0, ver.ver);
 }
 
 async function main() {

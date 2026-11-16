@@ -114,7 +114,7 @@ async function srvCall(path, body, token) {
     const u = new URL(SRV + path);
     const data = body ? JSON.stringify(body) : null;
     const headers = { 'Content-Type': 'application/json' };
-    if (token) headers['X-Portal-Token'] = token;
+    if (token) { headers['X-KB-Token'] = token; headers['X-Portal-Token'] = token; } /* v2.25-HDR: admin endpoints read X-KB-Token only (portal reads X-Portal-Token); sending only the portal header made every admin GET 401 (v2 seed push + V7a). Send both — each endpoint reads the one it needs. */
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
       let buf = '';
       res.on('data', c => buf += c);
@@ -147,8 +147,8 @@ async function run() {
   check('V26a connected to the test server before the boot gate', online0.online === true && online0.url === SRV, JSON.stringify(online0));
 
   // ================= Gate: login gate at boot (v2) =================
-  const gate0 = await evj(`(function(){ var cw = document.querySelector('.content-wrapper'); return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), cwDisplay: cw ? getComputedStyle(cw).display : '', level: admin.level}); })()`);
-  check('V26 boot shows the login gate only (shell hidden, login dialog open, no data visible)', gate0.locked === true && gate0.dlgOpen === true && gate0.hasUser === true && gate0.cwDisplay === 'none' && gate0.level === 'none', JSON.stringify(gate0));
+  const gate0 = await evj(`(function(){ var cw = document.querySelector('.content-wrapper'); return JSON.stringify({locked: document.body.classList.contains('v2-locked'), dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser') || !!document.getElementById('loginAdUser') /* v2.25-LOGIN-PAGE: #adminUser only exists once requireAdmin renders the dialog; the login page's #loginAdUser is in the DOM at boot */, loginPage: document.body.classList.contains('v2-locked') && (function(){ var v=document.getElementById('loginView'); return !!v && getComputedStyle(v).display !== 'none'; })(), cwDisplay: cw ? getComputedStyle(cw).display : '', level: admin.level}); })()`);
+  check('V26 boot shows the login gate only (shell hidden, login gate open, no data visible)', gate0.locked === true && (gate0.dlgOpen === true || gate0.loginPage === true) && gate0.hasUser === true && gate0.cwDisplay === 'none' && gate0.level === 'none', JSON.stringify(gate0));
   const gateWrong = await loginAs('supervisor', 'wrong-pw', 'sup');
   const gateStill = await evj(`(function(){ return JSON.stringify({locked: document.body.classList.contains('v2-locked'), level: admin.level}); })()`);
   check('V27 wrong password keeps the gate locked', gateWrong.level === 'none' && gateStill.locked === true, JSON.stringify({wrong: gateWrong, still: gateStill}));
@@ -156,6 +156,45 @@ async function run() {
   const gateOpen = await evj(`(function(){ var cw = document.querySelector('.content-wrapper'); return JSON.stringify({locked: document.body.classList.contains('v2-locked'), level: admin.level, cwDisplay: cw ? getComputedStyle(cw).display : ''}); })()`);
   check('V28 supervisor login opens the gate (shell visible, level sup)', gateOk.level === 'sup' && gateOpen.locked === false && gateOpen.cwDisplay !== 'none', JSON.stringify({ok: gateOk, open: gateOpen}));
 
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  const seedTok = await ev(`(function(){ return admin.token || ''; })()`);
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, seedTok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('v2 seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const fxTok = await ev(`(function(){ return admin.token || ''; })()`);
+  const FIXTURES = [
+    { id: 'R-P02', name: "وحید اصفهانی", roleId: 'role-op', scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], resp: [] },
+    { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
+    { id: 'R-GUEST', name: "اصغر نجفی", roleId: 'role-guest', scopes: [], resp: [] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await srvCall('/api/admin/roster/add', { token: fxTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, fxTok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('V2b fixtures created (R-P02/R-P12/R-GUEST)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P02", "R-P12", "R-GUEST"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('v2 fixtures synced to the client roster', fixturesLearned);
   // ================= Part A: offline =================
   const ver = await evj(`(function(){ return JSON.stringify({side: (document.querySelector('.side-ver')||{}).textContent||'', foot: (document.querySelector('.main-footer')||{}).textContent||''}); })()`);
   check('V0 version label is v2 (sidebar + footer)', /v2/.test(ver.side) && /v2/.test(ver.foot) && !/UNIFIED/.test(ver.side + ver.foot), JSON.stringify(ver));
@@ -423,6 +462,15 @@ async function run() {
   await ev(`(function(){ var e = admin.roster.find(function(r){ return r.name === 'راهبر تستی v2'; }); if (e) { admin.roster = admin.roster.filter(function(r){ return r.id !== e.id; }); admin.saveLocal(); } return 'ok'; })()`);
 
   // V7: password policy — 6 chars rejected, 10 accepted
+  // v2.25-REALISTIC-ROSTER: the server must have learned the first roster
+  // entry before force-change is attempted — the sup-login roster push is
+  // async and races the test, and the handler 404s for an unknown entry.
+  const fxTok7 = await ev(`(function(){ return admin.token || ''; })()`);
+  const roster0Ready = await waitFor(async () => {
+    const r0 = await srvCall('/api/admin/roster', null, fxTok7);
+    return r0.status === 200 && Array.isArray(r0.body.roster) && r0.body.roster.length > 0;
+  }, 30000, 'server roster learned');
+  check('V7a server roster learned before force-change', roster0Ready);
   const pol = await evj(`(function(){
     return (async function(){
       var e = admin.roster[0];

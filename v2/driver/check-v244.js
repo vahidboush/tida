@@ -108,7 +108,7 @@ async function lsAudit() {
       if (v.length > 200) plainLeaks.push(k + ':' + v.length);
     }
     return JSON.stringify({ total: total, envCount: envCount, v2Count: v2Count, plainLeaks: plainLeaks,
-      hasMarker: dump.indexOf('تست-رمزنگاری-244') >= 0, hasPilotName: dump.indexOf('حسین همدانی') >= 0,
+      hasMarker: dump.indexOf('تست-رمزنگاری-244') >= 0, hasPilotName: dump.indexOf('نیما عسگری') >= 0,
       adminIsEnv: (localStorage.getItem('kb-admin-v3') || '').indexOf('"v":1') >= 0 || (localStorage.getItem('kb-admin-v3') || '').indexOf('"v":2') >= 0,
       adminIsV2: (localStorage.getItem('kb-admin-v3') || '').indexOf('"v":2') >= 0,
       adminStart: (localStorage.getItem('kb-admin-v3') || '').slice(0, 14) });
@@ -148,7 +148,7 @@ async function run() {
   const st0 = await srvCall('/api/admin/status', null, null, true);
   const st0Body = st0.body || '';
   check('V244-1 /api/admin/status (no token): 200 + hasSup, NO roster key', st0.status === 200 && st0Body.indexOf('"roster"') < 0 && st0Body.indexOf('hasSup') >= 0, 'status=' + st0.status + ' body=' + st0Body.slice(0, 160));
-  check('V244-2 /api/admin/status (no token): no pilot name in body', st0Body.indexOf('حسین همدانی') < 0 && st0Body.indexOf('R-P01') < 0, st0Body.slice(0, 160));
+  check('V244-2 /api/admin/status (no token): no pilot name in body', st0Body.indexOf('نیما عسگری') < 0 && st0Body.indexOf('1149495006') < 0, st0Body.slice(0, 160));
   const ros0 = await srvCall('/api/admin/roster');
   check('V244-3 GET /api/admin/roster (no token): 401', ros0.status === 401, 'status=' + ros0.status);
   const rosB = await srvCall('/api/admin/roster', null, 'bogus-token-123');
@@ -167,9 +167,9 @@ async function run() {
   // The sup login pushes the seeded roster to the fresh server; wait for it.
   const pushed = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, tok);
-    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 32 && PILOT_ROSTER.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 14 && PILOT_ROSTER.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
   }, 15000, 'roster push to server');
-  check('V244-8 authenticated GET /api/admin/roster: 200 + 32 entries', pushed, 'roster pushed by sup login');
+  check('V244-8 authenticated GET /api/admin/roster: 200 + 14 entries', pushed, 'roster pushed by sup login');
   const ros = await srvCall('/api/admin/roster', null, tok);
   const rosHasHash = JSON.stringify(ros.body).indexOf('"hash"') >= 0 || JSON.stringify(ros.body).indexOf('"salt"') >= 0;
   check('V244-9 roster response carries no salt/hash', ros.status === 200 && !rosHasHash, 'keys=' + Object.keys((ros.body.roster || [])[0] || {}).join(','));
@@ -272,8 +272,8 @@ async function run() {
   // ================= 3. L4 property 1: reload WITHOUT login = ciphertext only =================
   await win.loadURL(HTML);
   await sleep(2000);
-  const gate = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v244-marker'; })}); })()`);
-  check('V244-16 after reload (no login): gate is locked, cache key is null', gate.level === 'none' && gate.keyNull === true && gate.dlgOpen === true, JSON.stringify(gate));
+  const gate = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), loginPage: document.body.classList.contains('v2-locked') && (function(){ var v=document.getElementById('loginView'); return !!v && getComputedStyle(v).display !== 'none'; })(), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v244-marker'; })}); })()`);
+  check('V244-16 after reload (no login): gate is locked, cache key is null', gate.level === 'none' && gate.keyNull === true && (gate.dlgOpen === true || gate.loginPage === true), JSON.stringify(gate));
   check('V244-17 after reload (no login): marker NOT in memory (seed only)', gate.markerInMem === false, 'markerInMem=' + gate.markerInMem);
   const a2 = await lsAudit();
   check('V244-18 after reload (no login): admin blob still an envelope', a2.adminIsEnv === true, a2.adminStart);
@@ -320,15 +320,15 @@ async function run() {
   await sleep(1200);
   // Simulate a machine whose local roster has no such operator (fresh machine).
   await ev(`(function(){ admin.roster = []; return 'ok'; })()`);
-  const op = await loginAs('وحید اصفهانی', '1234', 'op');
-  const expected = PILOT_ROSTER.find(e => e.id === 'R-P02');
-  check('V244-28 fresh-machine operator login by username (server-resolved)', op.level === 'op' && op.accountId === 'R-P02', JSON.stringify(op));
+  const op = await loginAs('2442925281', '1234', 'op'); // v2.25-REALISTIC-ROSTER: usernames are national IDs now, not names
+  const expected = PILOT_ROSTER.find(e => e.id === '2442925281');
+  check('V244-28 fresh-machine operator login by username (server-resolved)', op.level === 'op' && op.accountId === '2442925281', JSON.stringify(op));
   check('V244-29 operator identity from server: role + scopes applied', op.roleId === 'role-op' && JSON.stringify(op.scopes) === JSON.stringify(expected.scopes), 'scopes=' + JSON.stringify(op.scopes));
   const synced = await waitFor(async () => {
-    const s = await evj(`(function(){ return JSON.stringify({n: (admin.roster || []).length, hasSalt: !!((admin.roster || []).find(function(r){ return r.id === 'R-P02'; }) || {}).salt}); })()`);
-    return s.n >= 32 && s.hasSalt === true;
+    const s = await evj(`(function(){ return JSON.stringify({n: (admin.roster || []).length, hasSalt: !!((admin.roster || []).find(function(r){ return r.id === '2442925281'; }) || {}).salt}); })()`);
+    return s.n >= 14 && s.hasSalt === true;
   }, 15000, 'roster sync after operator login');
-  check('V244-30 after operator login: roster synced (32) + entry has salt', synced, 'roster synced with token');
+  check('V244-30 after operator login: roster synced (14) + entry has salt', synced, 'roster synced with token');
   const opUnlock = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId, username: admin.username}); })()`);
   check('V244-31 operator session keeps role/scopes (no regression)', opUnlock.level === 'op' && opUnlock.roleId === 'role-op', JSON.stringify(opUnlock));
 

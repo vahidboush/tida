@@ -11,7 +11,7 @@
 //   prompt, opens the form and registers the ablagh; a raw API attempt
 //   without the grant is rejected server-side (401). Revoking the grant
 //   closes the prompt and the API again.
-// - The pilot roster is rebuilt first (v2.18 flow) so op-1 exists.
+// - The pilot roster is rebuilt first (v2.18 flow) so 1149495006 exists.
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
@@ -122,13 +122,13 @@ async function serverRoster(token) {
   return (r.body && r.body.roster) || [];
 }
 const PILOT = [
-  { u: 'op-1', role: 'role-op' }, { u: 'op-2', role: 'role-op' },
-  { u: 'op-3', role: 'role-op' }, { u: 'op-4', role: 'role-op' },
-  { u: 'op-5', role: 'role-op' }, { u: 'op-6', role: 'role-op' },
-  { u: 'op-7', role: 'role-op' }, { u: 'op-8', role: 'role-op' },
-  { u: 'net-1', role: 'role-net' }, { u: 'net-2', role: 'role-net' },
-  { u: 'sw-1', role: 'role-sw' }, { u: 'sw-2', role: 'role-sw' },
-  { u: 'mgr-1', role: 'role-admin' }, { u: 'guest-1', role: 'role-guest' },
+  { u: '1149495006', role: 'role-op' }, { u: '2442925281', role: 'role-op' },
+  { u: '2585187594', role: 'role-op' }, { u: '8919691061', role: 'role-op' },
+  { u: '2233846060', role: 'role-op' }, { u: '4360181833', role: 'role-op' },
+  { u: '3904267566', role: 'role-op' }, { u: '2697053107', role: 'role-op' },
+  { u: '1753895707', role: 'role-net' }, { u: '3640751744', role: 'role-net' },
+  { u: '3033414540', role: 'role-sw' }, { u: '2152417372', role: 'role-sw' },
+  { u: '8767928293', role: 'role-admin' }, { u: '7950095938', role: 'role-guest' },
 ];
 async function run() {
   authReqTimes = [Date.now() - 15000, Date.now() - 15000];
@@ -137,7 +137,7 @@ async function run() {
   if (!SRV) { check('V219-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V219-1 built HTML shows v2.22', built.indexOf('v2.22 • شبکه‌ای') >= 0);
+  check('V219-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
   check('V219-2 built HTML has the ablagh gate code', built.indexOf('canAblagh') >= 0 && built.indexOf('roster-ablagh') >= 0 && built.indexOf('allowAblagh') >= 0 && built.indexOf('requireAblagh') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -152,9 +152,9 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V219-5 footer + sidebar show v2.22', ver.side.indexOf('v2.22') >= 0 && ver.foot.indexOf('v2.22') >= 0, JSON.stringify(ver));
+  check('V219-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so op-1 exists ----
+  // ---- rebuild the pilot roster (v2.18 flow) so 1149495006 exists ----
   await openRosterSettings();
   await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
   await sleep(800);
@@ -166,7 +166,7 @@ async function run() {
   check('V219-6 pilot roster rebuild completes (toast)', rebuiltToast);
   await sleep(1000);
   let roster = await serverRoster(supTok);
-  check('V219-7 server roster is now 15 (14 pilot + test-op)', roster.length === 15, 'n=' + roster.length);
+  check('V219-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
   await closeSettings();
 
   // ---- shared helpers for the ablagh scenarios ----
@@ -197,7 +197,12 @@ async function run() {
       document.getElementById('uUnit').value = 'منطقه ۱';
       document.getElementById('userSaveBtn').click();
       return 'ok'; })()`);
-    await sleep(2500);
+    // v2.24-FLAKE: poll for the saved user instead of a fixed 2500ms sleep
+    // (the save round-trip can exceed 2.5s under VM load; V219-13 flaked).
+    await waitFor(async () => {
+      const u = await evj(`(function(){ var x = users.find(function(y){ return (y.nationalId||'') === ${J(nid)}; }); return JSON.stringify({ id: x ? x.id : '' }); })()`);
+      return !!u.id;
+    }, 10000, 'user saved ' + nid);
     const st = await evj(`(function(){ var dlg = document.getElementById('adminDlg'); return JSON.stringify({ open: dlg ? !!dlg.open : false, hasBtn: !!document.getElementById('v218AblaghNow') }); })()`);
     const id = await evj(`(function(){ var u = users.find(function(x){ return (x.nationalId||'') === ${J(nid)}; }); return JSON.stringify({ id: u ? u.id : '' }); })()`);
     return { noPrompt: st.open === false && st.hasBtn === false, id: id.id };
@@ -226,66 +231,66 @@ async function run() {
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(600);
 
-  // ---- op-1 WITHOUT the grant: no prompt, no form, no raw API ----
-  const op1 = await loginAs('op-1', '1234', 'op');
-  check('V219-11 op-1 login (no grant)', op1.level === 'op' && op1.accountId === 'op-1', JSON.stringify(op1));
+  // ---- 1149495006 WITHOUT the grant: no prompt, no form, no raw API ----
+  const op1 = await loginAs('1149495006', '1234', 'op');
+  check('V219-11 1149495006 login (no grant)', op1.level === 'op' && op1.accountId === '1149495006', JSON.stringify(op1));
   const op1Tok = op1.token || '';
   const gate0 = await evj(`(function(){ var b = document.getElementById('ablaghAddBtn'); return JSON.stringify({ can: canAblagh(), allow: !!admin.allowAblagh, btnDisplay: b ? b.style.display : 'missing' }); })()`);
-  check('V219-12 op-1 has no ablagh permission («ابلاغ جدید» hidden)', gate0.can === false && gate0.allow === false && gate0.btnDisplay === 'none', JSON.stringify(gate0));
+  check('V219-12 1149495006 has no ablagh permission («ابلاغ جدید» hidden)', gate0.can === false && gate0.allow === false && gate0.btnDisplay === 'none', JSON.stringify(gate0));
   const uOp1 = await createUserNoPrompt('0012345012', 'تست', 'بدون‌مجوز');
-  check('V219-13 op-1 (no grant): new user saved', !!uOp1.id, JSON.stringify(uOp1));
-  check('V219-14 op-1 (no grant): NO ablagh prompt after the new user', uOp1.noPrompt === true, JSON.stringify(uOp1));
+  check('V219-13 1149495006 (no grant): new user saved', !!uOp1.id, JSON.stringify(uOp1));
+  check('V219-14 1149495006 (no grant): NO ablagh prompt after the new user', uOp1.noPrompt === true, JSON.stringify(uOp1));
   const raw0 = await rawAblagh(op1Tok, '۹۰۲۹', '0012345012');
-  check('V219-15 op-1 (no grant): raw API ablagh rejected (401)', raw0.status === 401, 'status=' + raw0.status + ' ' + JSON.stringify(raw0.body));
+  check('V219-15 1149495006 (no grant): raw API ablagh rejected (401)', raw0.status === 401, 'status=' + raw0.status + ' ' + JSON.stringify(raw0.body));
   // Direct call to the form opener: the drawer must stay closed and the
   // denial toast shows (openAblaghForUser gates on canAblagh directly —
   // no supervisor-upgrade dialog is offered from this path).
   await ev(`(function(){ openAblaghForUser(${J(uOp1.id)}); return 'ok'; })()`);
   await sleep(900);
   const direct0 = await evj(`(function(){ var dr = document.getElementById('ablaghDrawer'); var d = document.getElementById('adminDlg'); var tx = (document.getElementById('toast')||{textContent:''}).textContent; return JSON.stringify({ drawerOpen: dr ? dr.classList.contains('open') : false, dlgOpen: d ? !!d.open : false, toast: tx, level: admin.level }); })()`);
-  check('V219-16 op-1 (no grant): direct form open blocked (drawer closed, denial toast)', direct0.drawerOpen === false && direct0.dlgOpen === false && direct0.toast.indexOf('فقط با دسترسی سرپرست') >= 0 && direct0.level === 'op', JSON.stringify(direct0));
+  check('V219-16 1149495006 (no grant): direct form open blocked (drawer closed, denial toast)', direct0.drawerOpen === false && direct0.dlgOpen === false && direct0.toast.indexOf('فقط با دسترسی سرپرست') >= 0 && direct0.level === 'op', JSON.stringify(direct0));
 
-  // ---- supervisor grants «ثبت ابلاغ» to op-1 from the settings UI ----
+  // ---- supervisor grants «ثبت ابلاغ» to 1149495006 from the settings UI ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
   check('V219-17 supervisor re-login for the grant', sup2.level === 'sup', JSON.stringify(sup2));
   await openRosterSettings();
-  await ev(`(function(){ pickRosterEntry('op-1'); return 'ok'; })()`);
+  await ev(`(function(){ pickRosterEntry('1149495006'); return 'ok'; })()`);
   await sleep(700);
   const pick = await evj(`(function(){
-    var row = document.querySelector('[data-roster-row="op-1"]');
+    var row = document.querySelector('[data-roster-row="1149495006"]');
     var cb = row ? row.querySelector('.roster-ablagh') : null;
     var lbl = cb && cb.parentElement ? cb.parentElement.textContent : '';
     return JSON.stringify({ hasRow: !!row, hasCb: !!cb, checked: cb ? !!cb.checked : null, label: lbl });
   })()`);
-  check('V219-18 grant UI: op-1 row shows the «ثبت ابلاغ» checkbox (unchecked)', pick.hasRow === true && pick.hasCb === true && pick.checked === false && pick.label.indexOf('ثبت ابلاغ') >= 0, JSON.stringify(pick));
-  await ev(`(function(){ var row = document.querySelector('[data-roster-row="op-1"]'); var cb = row ? row.querySelector('.roster-ablagh') : null; if (cb) cb.checked = true; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
+  check('V219-18 grant UI: 1149495006 row shows the «ثبت ابلاغ» checkbox (unchecked)', pick.hasRow === true && pick.hasCb === true && pick.checked === false && pick.label.indexOf('ثبت ابلاغ') >= 0, JSON.stringify(pick));
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="1149495006"]'); var cb = row ? row.querySelector('.roster-ablagh') : null; if (cb) cb.checked = true; if (row) row.scrollIntoView({block:'center'}); return 'ok'; })()`);
   await sleep(700);
   win.setSize(1914, 3000);
   await sleep(900);
   await shot('v219-roster-ablagh-grant.png');
   win.setSize(W, H);
   await sleep(500);
-  await ev(`(function(){ var row = document.querySelector('[data-roster-row="op-1"]'); var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="1149495006"]'); var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
   const grantOk = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ذخیره شد') >= 0;
   }, 15000, 'roster grant save toast');
-  check('V219-19 supervisor grants ablagh to op-1 (save toast)', grantOk);
+  check('V219-19 supervisor grants ablagh to 1149495006 (save toast)', grantOk);
   await sleep(800);
   roster = await serverRoster(supTok);
-  const grantedEntry = roster.find(function(r){ return r.username === 'op-1'; });
-  check('V219-20 server roster has allowAblagh=true for op-1', !!grantedEntry && grantedEntry.allowAblagh === true, JSON.stringify(grantedEntry));
+  const grantedEntry = roster.find(function(r){ return r.username === '1149495006'; });
+  check('V219-20 server roster has allowAblagh=true for 1149495006', !!grantedEntry && grantedEntry.allowAblagh === true, JSON.stringify(grantedEntry));
   await closeSettings();
 
-  // ---- op-1 WITH the grant: prompt, form, raw API all work ----
-  const op1g = await loginAs('op-1', '1234', 'op');
-  check('V219-21 op-1 re-login after grant', op1g.level === 'op' && op1g.accountId === 'op-1', JSON.stringify(op1g));
+  // ---- 1149495006 WITH the grant: prompt, form, raw API all work ----
+  const op1g = await loginAs('1149495006', '1234', 'op');
+  check('V219-21 1149495006 re-login after grant', op1g.level === 'op' && op1g.accountId === '1149495006', JSON.stringify(op1g));
   const op1gTok = op1g.token || '';
   const gate1 = await evj(`(function(){ var b = document.getElementById('ablaghAddBtn'); return JSON.stringify({ can: canAblagh(), allow: !!admin.allowAblagh, btnDisplay: b ? b.style.display : 'missing' }); })()`);
-  check('V219-22 granted op-1: canAblagh true, «ابلاغ جدید» visible', gate1.can === true && gate1.allow === true && gate1.btnDisplay !== 'none', JSON.stringify(gate1));
+  check('V219-22 granted 1149495006: canAblagh true, «ابلاغ جدید» visible', gate1.can === true && gate1.allow === true && gate1.btnDisplay !== 'none', JSON.stringify(gate1));
   const uOp1g = await createUserExpectPrompt('0012345013', 'تست', 'بامجوز');
-  check('V219-23 granted op-1: new user saved', !!uOp1g.id, JSON.stringify(uOp1g));
-  check('V219-24 granted op-1 sees the ablagh prompt', uOp1g.promptShown === true);
+  check('V219-23 granted 1149495006: new user saved', !!uOp1g.id, JSON.stringify(uOp1g));
+  check('V219-24 granted 1149495006 sees the ablagh prompt', uOp1g.promptShown === true);
   await ev(`(function(){ return new Promise(function(res){ requestAnimationFrame(function(){ requestAnimationFrame(res); }); }); })()`);
   await sleep(500);
   await shot('v219-ablagh-prompt-op1.png');
@@ -293,8 +298,8 @@ async function run() {
   const abOpenOp = await waitFor(async () => {
     const st = await evj(`(function(){ var dr = document.getElementById('ablaghDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false, nid: (document.getElementById('abNid')||{}).value || '' }); })()`);
     return st.open === true && st.nid === '0012345013';
-  }, 10000, 'ablagh drawer prefilled (granted op-1)');
-  check('V219-25 granted op-1 «ثبت ابلاغ» opens the form prefilled', abOpenOp);
+  }, 10000, 'ablagh drawer prefilled (granted 1149495006)');
+  check('V219-25 granted 1149495006 «ثبت ابلاغ» opens the form prefilled', abOpenOp);
   await ev(`(function(){
     document.getElementById('abNumber').value = '۹۰۳۰';
     document.getElementById('abDate').value = '۱۴۰۵/۰۸/۲۳';
@@ -306,22 +311,22 @@ async function run() {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ابلاغ ۹۰۳۰ ثبت شد') >= 0;
   }, 15000, 'granted ablagh save toast');
-  check('V219-26 granted op-1 submits the ablagh form (success toast)', savedToast);
+  check('V219-26 granted 1149495006 submits the ablagh form (success toast)', savedToast);
   await sleep(1000);
   const onSrv = await ablaghOnServer('۹۰۳۰');
-  check('V219-27 granted op-1 ablagh ۹۰۳۰ is on the server', onSrv);
+  check('V219-27 granted 1149495006 ablagh ۹۰۳۰ is on the server', onSrv);
   const raw1 = await rawAblagh(op1gTok, '۹۰۳۱', '0012345013');
-  check('V219-28 granted op-1 raw API ablagh accepted (200)', raw1.status === 200, 'status=' + raw1.status + ' ' + JSON.stringify(raw1.body));
+  check('V219-28 granted 1149495006 raw API ablagh accepted (200)', raw1.status === 200, 'status=' + raw1.status + ' ' + JSON.stringify(raw1.body));
   const onSrv1 = await ablaghOnServer('۹۰۳۱');
-  check('V219-29 granted op-1 raw ablagh ۹۰۳۱ is on the server', onSrv1);
+  check('V219-29 granted 1149495006 raw ablagh ۹۰۳۱ is on the server', onSrv1);
 
   // ---- supervisor revokes the grant: everything closes again ----
   const sup3 = await loginAs('supervisor', '1234', 'sup');
   check('V219-30 supervisor re-login for the revoke', sup3.level === 'sup', JSON.stringify(sup3));
   await openRosterSettings();
-  await ev(`(function(){ pickRosterEntry('op-1'); return 'ok'; })()`);
+  await ev(`(function(){ pickRosterEntry('1149495006'); return 'ok'; })()`);
   await sleep(700);
-  await ev(`(function(){ var row = document.querySelector('[data-roster-row="op-1"]'); var cb = row ? row.querySelector('.roster-ablagh') : null; if (cb) cb.checked = false; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
+  await ev(`(function(){ var row = document.querySelector('[data-roster-row="1149495006"]'); var cb = row ? row.querySelector('.roster-ablagh') : null; if (cb) cb.checked = false; var b = row ? row.querySelector('[data-roster-save]') : null; if (b) b.click(); return 'ok'; })()`);
   const revokeOk = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ذخیره شد') >= 0;
@@ -329,19 +334,19 @@ async function run() {
   check('V219-31 supervisor revokes the grant (save toast)', revokeOk);
   await sleep(800);
   roster = await serverRoster(supTok);
-  const revokedEntry = roster.find(function(r){ return r.username === 'op-1'; });
-  check('V219-32 server roster has allowAblagh=false for op-1', !!revokedEntry && revokedEntry.allowAblagh === false, JSON.stringify(revokedEntry));
+  const revokedEntry = roster.find(function(r){ return r.username === '1149495006'; });
+  check('V219-32 server roster has allowAblagh=false for 1149495006', !!revokedEntry && revokedEntry.allowAblagh === false, JSON.stringify(revokedEntry));
   await closeSettings();
-  const op1r = await loginAs('op-1', '1234', 'op');
-  check('V219-33 op-1 re-login after revoke', op1r.level === 'op' && op1r.accountId === 'op-1', JSON.stringify(op1r));
+  const op1r = await loginAs('1149495006', '1234', 'op');
+  check('V219-33 1149495006 re-login after revoke', op1r.level === 'op' && op1r.accountId === '1149495006', JSON.stringify(op1r));
   const op1rTok = op1r.token || '';
   const gate2 = await evj(`(function(){ return JSON.stringify({ can: canAblagh(), allow: !!admin.allowAblagh }); })()`);
-  check('V219-34 revoked op-1: canAblagh false again', gate2.can === false && gate2.allow === false, JSON.stringify(gate2));
+  check('V219-34 revoked 1149495006: canAblagh false again', gate2.can === false && gate2.allow === false, JSON.stringify(gate2));
   const uOp1r = await createUserNoPrompt('0012345014', 'تست', 'پس‌گرفته');
-  check('V219-35 revoked op-1: new user saved', !!uOp1r.id, JSON.stringify(uOp1r));
-  check('V219-36 revoked op-1: NO ablagh prompt again', uOp1r.noPrompt === true, JSON.stringify(uOp1r));
+  check('V219-35 revoked 1149495006: new user saved', !!uOp1r.id, JSON.stringify(uOp1r));
+  check('V219-36 revoked 1149495006: NO ablagh prompt again', uOp1r.noPrompt === true, JSON.stringify(uOp1r));
   const raw2 = await rawAblagh(op1rTok, '۹۰۳۲', '0012345014');
-  check('V219-37 revoked op-1: raw API ablagh rejected again (401)', raw2.status === 401, 'status=' + raw2.status + ' ' + JSON.stringify(raw2.body));
+  check('V219-37 revoked 1149495006: raw API ablagh rejected again (401)', raw2.status === 401, 'status=' + raw2.status + ' ' + JSON.stringify(raw2.body));
 
   log('V219 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));
   app.quit();
