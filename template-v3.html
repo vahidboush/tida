@@ -3669,7 +3669,11 @@ function saveDelivery() {
   const dateEl = document.getElementById('dDate');
   nidEl.classList.remove('invalid');
   dateEl.classList.remove('invalid');
-  if (!isValidNationalId(nidRaw)) {
+  /*NID-EDIT-v1: an empty nationalId is allowed when editing an existing
+    record (seed records have none); a non-empty one must still be exactly
+    10 digits after digit normalization, and a new record still requires a
+    valid 10-digit nationalId. */
+  if ((!editingDelivId || nid) && !isValidNationalId(nidRaw)) {
     err.textContent = 'کد ملی باید دقیقاً ۱۰ رقم باشد.';
     nidEl.classList.add('invalid');
     nidEl.focus();
