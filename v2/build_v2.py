@@ -4,7 +4,7 @@
 Reads unified-v1/work/template-patched.html, injects:
   - kb/lessons/book/quiz from ~/workspace/your_files/payegeh-danesh-app/
     (unchanged reference content, NOT personal data)
-  - deliveries/tickets/servers/netequip/users/roster/sup from pilot-data/
+  - deliveries/tickets/servers/netequip/users/sup from pilot-data/
     (fake, realistic-looking demo data; real seed files are untouched)
   - Samim fonts (base64) like build_v3.py
 Writes unified-v1/work/built-test.html and node --checks its script block.
@@ -64,11 +64,16 @@ def read_json_compact(p):
 
 
 def main():
-    """ساخت built-v2.html از قالب + دیتای پایلوت و node --check روی هر ۳ بلاک اسکریپت. / Builds built-v2.html from the template + pilot data and node --checks all 3 script blocks."""
+    """ساخت built-v2.html از قالب + دیتای پایلوت و node --check روی هر ۳ بلاک اسکریپت. / Builds built-v2.html from the template + pilot data and node --checks all 3 script blocks.
+    --clean: نسخه تمیز بدون دیتای نمایشی پایلوت (برای استقرار واقعی با ورود دستی دیتا) — خروجی built-v2-clean.html. / --clean: clean build without pilot demo data (for real deployment with manual data entry) — output built-v2-clean.html.
+    """
+    clean = '--clean' in sys.argv
+    if clean:
+        print('clean build: pilot demo data SKIPPED (users/servers/deliveries/tickets/netequip/projects/tasks/sup stay empty)')
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.27 • شبکه‌ای' in tpl  # v2.27
-    assert "const APP_VERSION = '2.27';" in tpl  # v2.27 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.29 • شبکه‌ای' in tpl  # v2.29
+    assert "const APP_VERSION = '2.29';" in tpl  # v2.29 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
@@ -76,13 +81,13 @@ def main():
         '__LESSONS_DATA__': read_text(SRC_DIR / 'lessons-data.json'),
         '__BOOK_DATA__': read_text(SRC_DIR / 'book-data.json'),
         '__QUIZ_DATA__': read_text(SRC_DIR / 'quiz-data.json'),
-        '__DELIVERIES_DATA__': read_json_compact(PILOT / 'deliveries.json'),
-        '__TICKETS_DATA__': read_json_compact(PILOT / 'tickets.json'),
-        '__SERVERS_DATA__': read_json_compact(PILOT / 'servers.json'),
-        '__NETEQ_DATA__': read_json_compact(PILOT / 'netequip.json'),
-        '__PROJECTS_DATA__': read_json_compact(PILOT / 'projects.json'),  # v2.3: Mizito
-        '__TASKS_DATA__': read_json_compact(PILOT / 'tasks.json'),  # v2.3: Mizito
-        '__TASKTEMPLATES_DATA__': read_json_compact(PILOT / 'tasktemplates.json'),  # v2.4: Mizito — task templates
+        '__DELIVERIES_DATA__': '[]' if clean else read_json_compact(PILOT / 'deliveries.json'),
+        '__TICKETS_DATA__': '[]' if clean else read_json_compact(PILOT / 'tickets.json'),
+        '__SERVERS_DATA__': '[]' if clean else read_json_compact(PILOT / 'servers.json'),
+        '__NETEQ_DATA__': '[]' if clean else read_json_compact(PILOT / 'netequip.json'),
+        '__PROJECTS_DATA__': '[]' if clean else read_json_compact(PILOT / 'projects.json'),  # v2.3: Mizito
+        '__TASKS_DATA__': '[]' if clean else read_json_compact(PILOT / 'tasks.json'),  # v2.3: Mizito
+        '__TASKTEMPLATES_DATA__': '[]' if clean else read_json_compact(PILOT / 'tasktemplates.json'),  # v2.4: Mizito — task templates
         '__ABLAGHS_DATA__': '[]',  # v2.7: no pilot ابلاغs — empty seed
         '__FONT_REG__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim.ttf', 'rb').read()).decode(),
         '__FONT_BOLD__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim-Bold.ttf', 'rb').read()).decode(),
@@ -94,22 +99,20 @@ def main():
     for ph in repl:
         assert ph not in tpl, f'placeholder left: {ph}'
 
-    # ---- pilot seeding: users / supervisor / roster (literal defaults) ----
-    users = read_json_compact(PILOT / 'users.json')
-    sup = read_json_compact(PILOT / 'sup.json')
-    roster = read_json_compact(PILOT / 'roster.json')
-    a = "const USERS_BASE = []; /*USER-ACCESS-v1: users start empty; no seed. */"
-    assert tpl.count(a) == 1, 'USERS_BASE anchor'
-    tpl = tpl.replace(a, 'const USERS_BASE = ' + users + '; /*v2: pilot users (100, fake) */')
-    b = "sup: { salt: null, hash: null, recoveryHash: null },"
-    assert tpl.count(b) == 1, 'sup anchor'
-    tpl = tpl.replace(b, 'sup: ' + sup + ', /*v2: pilot supervisor (password 1234) */')
-    c = "roster: [], // [{id, name, salt, hash, mustChange}]"
-    assert tpl.count(c) == 1, 'roster anchor'
-    tpl = tpl.replace(c, 'roster: ' + roster + ', /*v2.25: realistic roster (14, passwords 1234) */')
-    d = "rosterVersion: 0,"
-    assert tpl.count(d) == 1, 'rosterVersion anchor'
-    tpl = tpl.replace(d, 'rosterVersion: 1,')
+    # ---- pilot seeding: users / supervisor (literal defaults) ----
+    # --clean: skip all three replacements — the template defaults stay
+    # (USERS_BASE=[], sup nulls, roster=[], rosterVersion 0) so a fresh
+    # install starts truly empty; the first-run bootstrap creates the
+    # supervisor account and the supervisor creates real operators.
+    if not clean:
+        users = read_json_compact(PILOT / 'users.json')
+        sup = read_json_compact(PILOT / 'sup.json')
+        a = "const USERS_BASE = []; /*USER-ACCESS-v1: users start empty; no seed. */"
+        assert tpl.count(a) == 1, 'USERS_BASE anchor'
+        tpl = tpl.replace(a, 'const USERS_BASE = ' + users + '; /*v2: pilot users (100, fake) */')
+        b = "sup: { salt: null, hash: null, recoveryHash: null },"
+        assert tpl.count(b) == 1, 'sup anchor'
+        tpl = tpl.replace(b, 'sup: ' + sup + ', /*v2: pilot supervisor (password 1234) */')
 
     # ---- v2.4.4: minify JS/CSS with esbuild (after data injection,
     # so the measured sizes are the shipped ones). The script blocks are
@@ -144,8 +147,9 @@ def main():
         tpl = tpl.replace(token, open_tag + out + close_tag, 1)
     print(f'minify total: {size_before} -> {len(tpl.encode("utf-8"))} bytes')
 
-    OUT.write_text(tpl, encoding='utf-8')
-    print(f'built {OUT} bytes={len(tpl.encode("utf-8"))} md5={hashlib.md5(OUT.read_bytes()).hexdigest()}')
+    out_path = WORK / 'built-v2-clean.html' if clean else OUT
+    out_path.write_text(tpl, encoding='utf-8')
+    print(f'built {out_path} bytes={len(tpl.encode("utf-8"))} md5={hashlib.md5(out_path.read_bytes()).hexdigest()}')
 
     # node --check on EVERY script block after minify (was: only the last)
     blocks = re.findall(r'<script[^>]*>(.*?)</script>', tpl, re.S)
