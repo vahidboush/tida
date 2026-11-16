@@ -67,6 +67,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"reflect"
 	"sort"
 	"strings"
 	"time"
@@ -241,8 +242,17 @@ func hasPermKey(list []string, key string) bool {
 // by every role but writable only by the supervisor (roles,
 // departments). v2.20-DEPT: departments join roles here — one shared
 // rule, not a second inline special case (integration review, item 12).
+// v2.24-REFGATE: the remaining reference collections join them — the
+// v2.24 audit proved an operator could rewrite ticket categories,
+// access types, user statuses and canned replies through /api/records
+// (recordWriteCollectionAllowed fell through to the permissive
+// default) and through whole-state POST (mergeStatePostForView never
+// re-injected them). Reference data is readable by all roles,
+// writable by sup only.
 func supOnlyCollection(coll string) bool {
-	return coll == "roles" || coll == "departments"
+	return coll == "roles" || coll == "departments" ||
+		coll == "ticketCategories" || coll == "accessTypes" ||
+		coll == "userStatuses" || coll == "cannedReplies"
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -259,6 +269,19 @@ func recordWriteCollectionAllowed(coll, id string, v roleView) bool {
 		return coll == "tasks"
 	}
 	if supOnlyCollection(coll) { /* v2.20-DEPT: roles + departments */
+		return v.full
+	}
+	if coll == "singletons" && (id == "stats" || id == "bookOverrides") {
+		// v2.24-REFGATE: reference singletons are supervisor-only on
+		// write. Operators READ them (the unit list, the book content)
+		// but never write them — units live in stats, book edits are
+		// supervisor-only by the book rule. (quizResults stays open:
+		// operators submit quiz results.)
+		return v.full
+	}
+	if coll == "cleared" && (supOnlyCollection(id) || id == "stats" || id == "bookOverrides") {
+		// v2.24-REFGATE: a cleared marker for reference data is a
+		// reference write too — supervisor-only.
 		return v.full
 	}
 	return recordCollectionAllowed(coll, id, v)
@@ -397,7 +420,7 @@ type mizitoProject struct {
 	ID        string   `json:"id"`
 	Units     []string `json:"units"`
 	MemberIDs []string `json:"memberIds"`
-	Kind      string   `json:"kind"` /* v2.21-SETUP: "general" or "setup" (server/system rollout) */
+	Kind      string   `json:"kind"`      /* v2.21-SETUP: "general" or "setup" (server/system rollout) */
 	CreatedBy string   `json:"createdBy"` /* v2.21-SETUP: creator roster name — the merge keeps a project the caller just created even when no matching user record exists */
 }
 
@@ -1439,6 +1462,130 @@ func reinjectNationalIDsIfBlank(incoming, serverRaw json.RawMessage) json.RawMes
 	return json.RawMessage(b)
 }
 
+// v2.24-REFGATE helpers: reference-change detection for whole-state
+// POSTs (a non-supervisor save that CHANGES reference data is refused
+// with 403 in handleStatePost; the merge below is the backstop).
+
+// jsonEmptyValue reports whether a JSON document is empty (missing,
+// null, {} or []).
+func jsonEmptyValue(b []byte) bool {
+	s := bytes.TrimSpace(b)
+	return len(s) == 0 || string(s) == "null" || string(s) == "{}" || string(s) == "[]"
+}
+
+// jsonValueEqual reports whether two JSON documents hold the same value
+// (key order and number spelling do not matter — both sides are
+// parsed; empty documents count as equal).
+func jsonValueEqual(a, b []byte) bool {
+	if jsonEmptyValue(a) && jsonEmptyValue(b) {
+		return true
+	}
+	if jsonEmptyValue(a) != jsonEmptyValue(b) {
+		return false
+	}
+	var va, vb any
+	if err := json.Unmarshal(a, &va); err != nil {
+		return bytes.Equal(bytes.TrimSpace(a), bytes.TrimSpace(b))
+	}
+	if err := json.Unmarshal(b, &vb); err != nil {
+		return false
+	}
+	return reflect.DeepEqual(va, vb)
+}
+
+// rawListJSON renders a record list as one JSON array document.
+func rawListJSON(rows []json.RawMessage) []byte {
+	if len(rows) == 0 {
+		return []byte("[]")
+	}
+	out, err := json.Marshal(rows)
+	if err != nil {
+		return []byte("[]")
+	}
+	return out
+}
+
+// statsUnitsOf extracts the "units" key of a stats object.
+func statsUnitsOf(stats json.RawMessage) (json.RawMessage, bool) {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(stats, &m); err != nil {
+		return nil, false
+	}
+	u, ok := m["units"]
+	return u, ok
+}
+
+// reinjectStatsUnits returns the client's stats with the server's
+// units re-injected. An empty client stats keeps the server's stats
+// whole (a client that never received stats cannot wipe the units).
+// A server without a units key counts as an empty unit list — the
+// client's units are always overwritten, never passed through.
+func reinjectStatsUnits(client, server json.RawMessage) json.RawMessage {
+	if len(client) == 0 {
+		return server
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(client, &m); err != nil {
+		return server
+	}
+	su, ok := statsUnitsOf(server)
+	if !ok {
+		su = json.RawMessage(`[]`)
+	}
+	if m == nil {
+		m = map[string]json.RawMessage{}
+	}
+	m["units"] = su
+	out, err := json.Marshal(m)
+	if err != nil {
+		return server
+	}
+	return out
+}
+
+// referenceChangedByNonSup reports the first reference section a
+// non-supervisor whole-state POST body changes against the server
+// state ("" when nothing changes). Sections the body does not carry
+// are skipped — a partial body (or a client that never received a
+// section) is not a change; mergeStatePostForView re-injects the
+// server copy for those. Only a present, different value counts.
+func referenceChangedByNonSup(req *stateRequest, st *State) string {
+	if len(req.Roles) > 0 && !jsonValueEqual(rawListJSON(req.Roles), rawListJSON(st.Roles)) {
+		return "roles"
+	}
+	if len(req.Departments) > 0 && !jsonValueEqual(rawListJSON(req.Departments), rawListJSON(st.Departments)) {
+		return "departments"
+	}
+	if len(req.TicketCategories) > 0 && !jsonValueEqual(rawListJSON(req.TicketCategories), rawListJSON(st.TicketCategories)) {
+		return "ticketCategories"
+	}
+	if len(req.AccessTypes) > 0 && !jsonValueEqual(rawListJSON(req.AccessTypes), rawListJSON(st.AccessTypes)) {
+		return "accessTypes"
+	}
+	if len(req.UserStatuses) > 0 && !jsonValueEqual(rawListJSON(req.UserStatuses), rawListJSON(st.UserStatuses)) {
+		return "userStatuses"
+	}
+	if len(req.CannedReplies) > 0 && !jsonValueEqual(rawListJSON(req.CannedReplies), rawListJSON(st.CannedReplies)) {
+		return "cannedReplies"
+	}
+	if len(req.BookOverrides) > 0 && !jsonValueEqual(req.BookOverrides, st.BookOverrides) {
+		return "bookOverrides"
+	}
+	if len(req.Stats) > 0 {
+		cu, cok := statsUnitsOf(req.Stats)
+		su, sok := statsUnitsOf(st.Stats)
+		switch {
+		case sok && !cok:
+			return "stats.units" // client dropped the unit list
+		case cok && !sok:
+			return "stats.units" // client added units where the server has none
+		case cok && sok && !jsonValueEqual(cu, su):
+			return "stats.units"
+		}
+	}
+	return ""
+}
+
 // mergeStatePostForView rewrites a whole-state POST body from a filtered
 // client so saving it cannot delete data the client never received.
 // Call after the baseVersion check, before the body is applied. No-op
@@ -1528,7 +1675,23 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		// existing users still apply.
 		req.Roles = s.state.Roles
 		req.Departments = s.state.Departments /*v2.20-DEPT: departments are supervisor-only (supOnlyCollection) — server wins for a non-supervisor save*/
+		// v2.24-REFGATE: the remaining reference collections are
+		// supervisor-only too — server wins for a non-supervisor save
+		// (the v2.24 audit proved an operator whole-state POST could
+		// rewrite them: they were never re-injected here).
+		req.TicketCategories = s.state.TicketCategories
+		req.AccessTypes = s.state.AccessTypes
+		req.UserStatuses = s.state.UserStatuses
+		req.CannedReplies = s.state.CannedReplies
+		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
+	}
+	// v2.24-REFGATE: units live inside stats — reinject the server's
+	// units so a non-supervisor whole-state POST cannot rewrite the
+	// shared unit list (Bug 1's root cause). Any other stats keys pass
+	// through unchanged; an empty client stats keeps the server's.
+	if !v.full {
+		req.Stats = reinjectStatsUnits(req.Stats, s.state.Stats)
 	}
 	// v2.17-KEY-LOCK: without the supervisor-granted key-edit permission,
 	// an operator's whole-state POST cannot change key identity/ابلاغ

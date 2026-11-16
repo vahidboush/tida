@@ -62,6 +62,7 @@ import (
 	"os"
 	"os/signal" /*v2.7: clean shutdown*/
 	"path/filepath"
+	"runtime"
 	"strconv" /*UNIFIED-v1: /api/servers/check*/
 	"strings"
 	"sync"
@@ -556,12 +557,35 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	// v2.24-REFGATE: a non-supervisor whole-state POST that carries a
+	// reference section different from the server's is SANITIZED,
+	// not refused — the merge below re-injects the server copy, so
+	// the reference data cannot change. Refusing (403) was tried
+	// first and broke legitimate saves: the client boots with seed
+	// reference data (ROLE_SEED and friends) and only overwrites it
+	// from the server when the server's list is non-empty, so an
+	// operator on a fresh server always posts seed roles against
+	// the server's empty roles — a false positive that failed the
+	// save and showed the sticky "server unavailable" dialog (v224
+	// driver, audit state.ref-denied). The refusal stays on the
+	// explicit /api/records path, where a write is a deliberate
+	// act, not an echo. Sanitizing is audited for visibility.
+	view := s.requestView(req.Token, s.clientIP(r))
+	if !view.full {
+		if changed := referenceChangedByNonSup(&req, &s.state); changed != "" {
+			actor := "op"
+			if t, ok := s.adminTokenValid(req.Token, "session", s.clientIP(r)); ok && t.OperatorID != "" {
+				actor = t.OperatorID
+			}
+			s.audit(actor, "state.ref-sanitized", "collection="+changed)
+		}
+	}
 	// SEC-v2: merge-on-write — a filtered client does not have the
 	// forbidden collections or the national IDs, so saving its body
 	// verbatim would wipe them. Forbidden sets are re-injected from
 	// the server (trash/history unioned, netEquip/bookOverrides
 	// server-wins) and national IDs of existing records are restored.
-	s.mergeStatePostForView(&req, s.requestView(req.Token, s.clientIP(r)))
+	s.mergeStatePostForView(&req, view)
 	req.Entries = orEmpty(req.Entries)
 	req.Lessons = orEmpty(req.Lessons)
 	req.Deliveries = orEmpty(req.Deliveries)
@@ -1305,7 +1329,6 @@ type adminCreds struct {
 	AD            adSettings         `json:"ad"`        /*UNIFIED-v1 item 9: AD/LDAP settings (service password AES-GCM encrypted)*/
 	Roster        []adminRosterEntry `json:"roster"`
 	RosterVersion int                `json:"rosterVersion"`
-	TestOpRemoved bool               `json:"testOpRemoved"` /*v2.13-TEST-OP: the supervisor removed the seeded test operator; loadAdmin must not re-seed it.*/
 	CreatedAt     string             `json:"createdAt"`
 }
 
@@ -1337,7 +1360,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.22"
+const appVersion = "2.27"
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1361,12 +1384,12 @@ func validPwCreds(c adminPwCreds) bool {
 // Validates a roster entry for operators.
 func validRosterEntry(e adminRosterEntry) bool {
 	if !(strings.TrimSpace(e.ID) != "" && len(e.ID) <= 64 && strings.TrimSpace(e.Name) != "" && len(e.Name) <= 100 &&
-		// v2.13-TEST-OP (G11): the hash may be a bcrypt-stored server
-		// credential — handleAdminRosterSync fills empty pushed hashes from
-		// its own stored entry, and the stored form is bcrypt (see
-		// storePasswordHash), not 64-hex. Rejecting it made every roster
-		// push that carried the seeded test-op fail with 400, so renames
-		// and removals never reached the server (v212 driver V212-18/21).
+		// (G11): the hash may be a bcrypt-stored server credential —
+		// handleAdminRosterSync fills empty pushed hashes from its own
+		// stored entry, and the stored form is bcrypt (see storePasswordHash),
+		// not 64-hex. Rejecting it made every roster push that carried a
+		// server-stored entry fail with 400, so renames and removals never
+		// reached the server (v212 driver V212-18/21).
 		isHex(e.Salt) && len(e.Salt) >= 16 && ((len(e.Hash) == 64 && isHex(e.Hash)) || bcryptStored(e.Hash))) {
 		return false
 	}
@@ -1459,15 +1482,11 @@ func (s *server) loadAdmin() {
 			keysNew = true
 		}
 	}
-	// v2.13-TEST-OP: seed the test operator on the server (like the
-	// supervisor pilot, it lives in admin.json, not in any browser cache) so
-	// operator login can be tested from any machine. Seeded once: if the
-	// supervisor removes it, TestOpRemoved stops it coming back. The roster
-	// version is NOT bumped — a bumped version would make the client's
-	// pilot-roster push look stale and wipe the pilot roster on first sync.
-	seededTestOp := seedTestOperator(&a)
+	// v2.25-REALISTIC-ROSTER (item 21): no test operator is seeded
+	// anymore — the roster comes from the realistic seed (national-ID
+	// usernames) pushed by the client on first sync.
 	s.admin = a
-	if (a.ADKeySeed != "" && a.AD.EncPassword != "") || keysNew || seededTestOp {
+	if (a.ADKeySeed != "" && a.AD.EncPassword != "") || keysNew {
 		// Persist the derived seed so later boots do not depend on the
 		// (possibly bcrypt-migrated) supervisor hash.
 		_ = s.saveAdminLocked()
@@ -1475,45 +1494,6 @@ func (s *server) loadAdmin() {
 	log.Printf("admin passwords loaded (supervisor: %v, roster: %d admins)", a.Sup.Hash != "", len(a.Roster))
 }
 
-const (
-	// v2.13-TEST-OP: seeded test-operator identity (username + password).
-	// Same "1234" convention as the supervisor pilot; the supervisor must
-	// disable or remove it before production use (see REPORT §30).
-	testOpUsername = "test-op"
-	testOpPassword = "1234"
-)
-
-// seedTestOperator appends the test operator to a (once) and reports whether
-// it did. The password is a real one (bcrypt of the salted client hash), so
-// the account logs in exactly like any operator; it is marked Test so the
-// roster/sync handler pins it server-side and the client shows its badge.
-// Seeding the test operator (username test-op, password 1234).
-func seedTestOperator(a *adminCreds) bool {
-	if a.TestOpRemoved {
-		return false
-	}
-	for _, e := range a.Roster {
-		if e.Test || e.Username == testOpUsername || e.ID == testOpUsername {
-			return false
-		}
-	}
-	salt, err := newHexKey()
-	if err != nil {
-		return false
-	}
-	salt = salt[:32]
-	clientHash := sha256HexString(salt + "\n" + testOpPassword)
-	bh, err := storePasswordHash(clientHash)
-	if err != nil {
-		return false
-	}
-	a.Roster = append(a.Roster, adminRosterEntry{
-		ID: testOpUsername, Name: "راهبر تستی", Salt: salt, Hash: bh,
-		MustChange: false, Username: testOpUsername, RoleID: "role-op",
-		Scopes: []string{}, Test: true,
-	})
-	return true
-}
 
 // ذخیره admin.json با دسترسی 0600 (فراخواننده قفل را دارد).
 // Saves admin.json with 0600 perms (caller holds the lock).
@@ -2248,11 +2228,6 @@ func (s *server) handleAdminRosterRemove(w http.ResponseWriter, r *http.Request)
 	kept := s.admin.Roster[:0]
 	for _, e := range s.admin.Roster {
 		if e.ID == req.AdminID {
-			// v2.13-TEST-OP: removing the seeded test operator must stick —
-			// set the flag so loadAdmin never re-seeds it on restart.
-			if e.Test {
-				s.admin.TestOpRemoved = true
-			}
 			found = true
 			continue
 		}
@@ -2355,6 +2330,57 @@ func (s *server) handleAdminRosterSync(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "bad json")
 		return
 	}
+	// v2.24-ROSTER-LOCK: bcrypt the pushed passwords BEFORE taking
+	// the global lock. storePasswordHash costs ~250ms per entry
+	// (cost 10); a 14-entry pilot rebuild held s.mu for ~7s, so
+	// every other request queued behind it and the client's 6s
+	// fetch timeout fired a sticky "server unavailable" dialog
+	// (v224 driver, twice). Hashing only reads the request body.
+	// v2.24-ROSTER-SYNC-SPEED: hash in parallel — the sequential
+	// loop took ~8s for the 33-entry demo roster, past the client's
+	// 4s sync timeout, so a supervisor save looked like it failed
+	// and roster reads during the sync saw stale data (first v224
+	// battery: v29/v210/v211/v212 + V220-24). Writes go to disjoint
+	// slice elements, so they are safe across workers.
+	{
+		jobs := make(chan int)
+		var wg sync.WaitGroup
+		workers := runtime.NumCPU()
+		if workers < 1 {
+			workers = 1
+		}
+		for w := 0; w < workers; w++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := range jobs {
+					if bh, err := storePasswordHash(req.Roster[i].Hash); err == nil {
+						req.Roster[i].Hash = bh
+					}
+				}
+			}()
+		}
+		for i := range req.Roster {
+			if !bcryptStored(req.Roster[i].Hash) {
+				jobs <- i
+			}
+		}
+		close(jobs)
+		wg.Wait()
+	}
+	// v2.24-ROSTER-LOCK: bcrypt the pushed passwords BEFORE taking
+	// the global lock. storePasswordHash costs ~250ms per entry
+	// (cost 10); a 14-entry pilot rebuild held s.mu for ~7s, so
+	// every other request queued behind it and the client's 6s
+	// fetch timeout fired a sticky "server unavailable" dialog
+	// (v224 driver, twice). Hashing only reads the request body.
+	for i := range req.Roster {
+		if !bcryptStored(req.Roster[i].Hash) {
+			if bh, err := storePasswordHash(req.Roster[i].Hash); err == nil {
+				req.Roster[i].Hash = bh
+			}
+		}
+	}
 	if req.Roster == nil {
 		req.Roster = []adminRosterEntry{}
 	}
@@ -2396,30 +2422,9 @@ func (s *server) handleAdminRosterSync(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion, "stale": true})
 		return
 	}
-	for i := range req.Roster {
-		if !bcryptStored(req.Roster[i].Hash) {
-			if bh, err := storePasswordHash(req.Roster[i].Hash); err == nil {
-				req.Roster[i].Hash = bh
-			}
-		}
-	}
-	// v2.13-TEST-OP: server-pinned — a push that does not carry the test
-	// operator (e.g. a stale client) must not wipe it from the server.
-	for _, e := range s.admin.Roster {
-		if !e.Test {
-			continue
-		}
-		found := false
-		for _, ne := range req.Roster {
-			if ne.ID == e.ID {
-				found = true
-				break
-			}
-		}
-		if !found {
-			req.Roster = append(req.Roster, e)
-		}
-	}
+	// (v2.24-ROSTER-LOCK: the bcrypt loop moved above s.mu.Lock().)
+	// v2.25-REALISTIC-ROSTER: no server pin anymore — a push fully replaces
+	// the server roster (the seeded test operator is gone).
 	s.admin.Roster = req.Roster
 	s.admin.RosterVersion = req.RosterVersion
 	if err := s.saveAdminLocked(); err != nil {

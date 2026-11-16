@@ -630,7 +630,10 @@ func TestC2RolesWriteAndUserDeleteBlockedForOp(t *testing.T) {
 		t.Fatalf("op user edit: key-lock must restore lastName رضایی and keep the non-key edit: %s", string(s.state.Users[0]))
 	}
 	// 4. op whole-state POST omitting the user + injecting a role ->
-	// 200, but the user is kept and the role is not injected.
+	// 200 (v2.24-REFGATE, corrected): the injected role is
+	// sanitized server-wins and the user is kept. A 403 here broke
+	// legitimate saves (client seed roles vs fresh server) — see
+	// refgate_v224_test.go TestRefGateWholeStateOpSeedRolesPass.
 	rec = postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": s.state.Version, "token": "test-op-token",
 		"users": []json.RawMessage{},

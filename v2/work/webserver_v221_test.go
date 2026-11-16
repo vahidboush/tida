@@ -62,7 +62,7 @@ func TestSetupProjectWholeStatePost(t *testing.T) {
 	s.state.Projects = []json.RawMessage{json.RawMessage(`{"id":"P-SETUP0","name":"راه‌اندازی قدیمی","kind":"setup","memberIds":["U-SW1"]}`)}
 	rec := postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": 0, "token": "test-op-sw1",
-		"users":    s.state.Users,
+		"users": s.state.Users,
 		"projects": []json.RawMessage{
 			json.RawMessage(`{"id":"P-SETUP0","name":"راه‌اندازی قدیمی","kind":"general","memberIds":["U-SW1"]}`),
 			json.RawMessage(`{"id":"P-SETUP9","name":"راه‌اندازی تازه","kind":"setup","memberIds":["U-SW1"]}`),
@@ -99,7 +99,7 @@ func TestSetupProjectWholeStatePostNoUserRecord(t *testing.T) {
 	s.state.Projects = []json.RawMessage{json.RawMessage(`{"id":"P-OLD","name":"پروژه قدیمی","kind":"general","memberIds":["U-OTHER"]}`)}
 	rec := postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": 0, "token": "test-op-sw1",
-		"users":    []json.RawMessage{},
+		"users": []json.RawMessage{},
 		"projects": []json.RawMessage{
 			json.RawMessage(`{"id":"P-OLD","name":"پروژه قدیمی","kind":"general","memberIds":["U-OTHER"],"createdBy":"کارشناس نرم‌افزار یک"}`),
 			json.RawMessage(`{"id":"P-SETUP9","name":"راه‌اندازی تازه","kind":"setup","createdBy":"کارشناس نرم‌افزار یک"}`),
@@ -185,8 +185,8 @@ func TestHealthAppVersion(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.AppVersion != "2.22" {
-		t.Fatalf("health appVersion: want 2.22, got %q", got.AppVersion)
+	if got.AppVersion != "2.27" {
+		t.Fatalf("health appVersion: want 2.27, got %q", got.AppVersion)
 	}
 }
 
