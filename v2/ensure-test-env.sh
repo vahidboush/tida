@@ -62,7 +62,7 @@ fi
 # ---------- 3. باینری‌ها: اول .deb ماندگار، بعد apt ----------
 say "== 3. باینری‌های krb5/slapd =="
 need_restore=0
-for b in slapd krb5kdc kdb5_util kadmin.local kinit klist ldapsearch; do
+for b in slapd slapindex krb5kdc kdb5_util kadmin.local kinit klist ldapsearch ldapadd ldapdelete ldapmodify; do
   command -v "$b" >/dev/null 2>&1 || { say "  نیست: $b"; need_restore=1; }
 done
 [ "$need_restore" = 0 ] && ok "همه باینری‌ها هستند"
@@ -80,6 +80,11 @@ if [ "$need_restore" = 1 ]; then
     # ldap-utils: ldapsearch (was never copied from the extract)
     f=$(find "$EXTRACT" -path "*/usr/bin/ldapsearch" 2>/dev/null | head -1)
     [ -n "$f" ] && cp "$f" /usr/bin/ldapsearch 2>/dev/null
+    # ldap-utils: ldapadd/ldapdelete/ldapmodify (v2.28-AD-LOOKUP: AD test seeding)
+    for b in ldapadd ldapdelete ldapmodify; do
+      f=$(find "$EXTRACT" -path "*/usr/bin/$b" 2>/dev/null | head -1)
+      [ -n "$f" ] && cp "$f" /usr/bin/$b 2>/dev/null
+    done
     # shared libs: krb5kdc/kdb5_util/slapd die without these (libkadm5srv_mit,
     # libkdb5, libgssrpc, libverto + libevent backend, libodbc, libkadm5clnt)
     find "$EXTRACT" -path "*/usr/lib/x86_64-linux-gnu/*.so*" | while read -r lib; do
@@ -94,6 +99,10 @@ if [ "$need_restore" = 1 ]; then
     # slapd: باینری + ماژول‌ها + اسکیماها + libslapi
     f=$(find "$EXTRACT" -path "*/usr/sbin/slapd" 2>/dev/null | head -1)
     [ -n "$f" ] && cp "$f" /usr/sbin/slapd 2>/dev/null
+    # v2.28-AD-BULK-IMPORT: slapindex rebuilds the sAMAccountName index
+    # (the lookup + seed check need it) after a fresh DB or schema change.
+    f=$(find "$EXTRACT" -path "*/usr/sbin/slapindex" 2>/dev/null | head -1)
+    [ -n "$f" ] && cp "$f" /usr/sbin/slapindex 2>/dev/null
     mkdir -p /usr/lib/ldap /etc/ldap/schema
     # v2.27-infra-2: modules are mostly SYMLINKS (back_mdb.so -> ...so.2.0.200);
     # -type f skipped them and slapd failed to start after the next restart.
@@ -112,7 +121,7 @@ if [ "$need_restore" = 1 ]; then
     done
     rm -rf "$EXTRACT"
     still_missing=0
-    for b in slapd krb5kdc kdb5_util kadmin.local kinit klist ldapsearch; do
+    for b in slapd krb5kdc kdb5_util kadmin.local kinit klist ldapsearch ldapadd ldapdelete ldapmodify; do
       command -v "$b" >/dev/null 2>&1 || { say "  هنوز نیست: $b"; still_missing=1; }
     done
     if [ "$still_missing" = 1 ]; then
@@ -130,7 +139,7 @@ if [ "$need_restore" = 1 ]; then
       mkdir -p "$DEBS"
       cp /var/cache/apt/archives/krb5-*.deb /var/cache/apt/archives/slapd_*.deb /var/cache/apt/archives/ldap-utils_*.deb /var/cache/apt/archives/libkadm5*.deb /var/cache/apt/archives/libkdb5-*.deb /var/cache/apt/archives/libgssrpc*.deb /var/cache/apt/archives/libverto*.deb /var/cache/apt/archives/libevent-*.deb /var/cache/apt/archives/libodbc*.deb "$DEBS/" 2>/dev/null || true
     fi
-    for b in slapd krb5kdc kdb5_util kadmin.local kinit klist ldapsearch; do
+    for b in slapd krb5kdc kdb5_util kadmin.local kinit klist ldapsearch ldapadd ldapdelete ldapmodify; do
       command -v "$b" >/dev/null 2>&1 && ok "باینری هست: $b" || bad "باینری هنوز نیست: $b"
     done
   fi
@@ -142,6 +151,15 @@ if [ "$CHECK_ONLY" = 1 ]; then
   grep -q "default_realm = KB.TEST" /etc/krb5.conf 2>/dev/null && ok "default_realm = KB.TEST" || bad "default_realm KB.TEST نیست"
   grep -q "KB.TEST = {" /etc/krb5.conf 2>/dev/null && ok "بلاک realm هست" || bad "بلاک realm نیست"
   ss -tln 2>/dev/null | grep -q ":88 " && ok "KDC روی پورت 88 گوش می‌دهد" || bad "KDC روی پورت 88 نیست"
+  # v2.28-KRB-STASH-CHECK: port 88 alone does not prove the KDC is usable —
+  # a missing master-key stash or a stale/empty service keytab breaks v215
+  # even while the daemon listens (restart 11, 16 Nov). NOTE: on this
+  # Debian build the daemon reads /etc/krb5kdc/.k5.KB.TEST directly (there
+  # is no kdc.conf and no `stash` file on a healthy system — proven by
+  # kinit succeeding with only .k5.KB.TEST present); assert the real path,
+  # accepting `stash` as an alternative.
+  { [ -s /etc/krb5kdc/.k5.KB.TEST ] || [ -s /etc/krb5kdc/stash ]; } && ok "stash کلید master هست" || bad "stash کلید master (/etc/krb5kdc/.k5.KB.TEST) نیست"
+  klist -k "$U/staging/krb5-test/kb.keytab" 2>/dev/null | grep -q "HTTP/127.0.0.1@KB.TEST" && ok "keytab سرویس معتبر است" || bad "keytab سرویس خراب/خالی است"
 else
   # v2.27-infra: after a restart /etc/krb5.conf is gone and ensure-kdc.sh dies
   # on FileNotFoundError; kdb5_util create cannot stash the master key

@@ -189,7 +189,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V29-4 footer shows v2.27', foot.indexOf('v2.27') >= 0, foot.slice(0, 80));
+  check('V29-4 footer shows v2.29', foot.indexOf('v2.29') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
@@ -211,7 +211,7 @@ async function run() {
   const beforeCount = await ev(`(function(){ return tickets.length; })()`);
   const ab = await srvCall('/api/ai/command', { token: tok, text: 'ابلاغ حسین همدانی به منطقه ۱ با نقش کارشناس فناوری اطلاعات' });
   const abPrev = (ab.body && ab.body.preview) || '';
-  check('V29-9 ablagh command: confirm card with person + expert + راهبر', ab.status === 200 && ab.body.kind === 'confirm' && ab.body.tool === 'ablagh.create' && !!ab.body.confirmId && abPrev.indexOf('حسین همدانی') >= 0 && abPrev.indexOf('عبدالله صادقی') >= 0 && abPrev.indexOf('وحید اصفهانی') >= 0 && abPrev.indexOf('آریا حسنی') >= 0, abPrev.slice(0, 200));
+  check('V29-9 ablagh command: confirm card with person + expert + راهبر (v2.28: source راهبر NOT CC\'d)', ab.status === 200 && ab.body.kind === 'confirm' && ab.body.tool === 'ablagh.create' && !!ab.body.confirmId && abPrev.indexOf('حسین همدانی') >= 0 && abPrev.indexOf('عبدالله صادقی') >= 0 && abPrev.indexOf('وحید اصفهانی') >= 0 && abPrev.indexOf('آریا حسنی') < 0, abPrev.slice(0, 200));
   const countDuring = await ev(`(function(){ return tickets.length; })()`);
   check('V29-10 before confirm: no ticket created yet (human in the loop)', countDuring === beforeCount, 'before=' + beforeCount + ' during=' + countDuring);
   const abConf = await srvCall('/api/ai/command/confirm', { token: tok, confirmId: ab.body.confirmId });
@@ -220,12 +220,13 @@ async function run() {
   await sleep(800);
   const t1 = await evj(`(function(){
     var t = (tickets || []).find(function(x){ return x.origin === 'ablagh' && x.accessKey === 'a05' && x.requesterId === 'U-P001'; });
+    var n = (tickets || []).find(function(x){ return x.origin === 'transfer-notice' && x.requesterId === 'U-P001'; }); /* v2.28-AD-UPDATE-TICKET: single departure notice to the source operator */
     var u = (users || []).find(function(x){ return x.nationalId === '1389296078'; });
     var pn = (function(){ if (!u) return ''; var ps = (typeof posts !== 'undefined' ? posts : []); var p = ps.find(function(x){ return x.id === u.post; }); return p ? p.name : ''; })(); /* v2.25-V29-12-POSTID */
-    return JSON.stringify({ has: !!t, assignee: t ? t.assigneeId : '', cc: t ? (t.ccIds || []) : [], post: u ? u.post : '', postName: pn, unit: u ? u.unit : '' });
+    return JSON.stringify({ has: !!t, assignee: t ? t.assigneeId : '', cc: t ? (t.ccIds || []) : [], post: u ? u.post : '', postName: pn, unit: u ? u.unit : '', notice: !!n, noticeAssignee: n ? n.assigneeId : '', noticeDesc: n ? (n.desc || '') : '' });
   })()`);
   /* v2.25-V29-12-POSTID: the record stores the post id (ablagh.go:344; v27-9 precedent) — the old expectation (raw name) only passed while the seed posts never reached the server (lost-save behavior fixed by v2.25-INIT-RACE). The display name is asserted via the client-side resolution the UI uses. */
-  check('V29-12 a05 ticket → assignee R-P12 + CC both راهبران (R-P02 destination + R-P09 source, مالی->منطقه ۱), user post/unit updated', t1.has && t1.assignee === 'R-P12' && t1.cc.length === 2 && t1.cc.indexOf('R-P02') >= 0 && t1.cc.indexOf('R-P09') >= 0 && t1.post === 'post-6' && t1.postName === 'کارشناس فناوری اطلاعات' && t1.unit === 'منطقه ۱', JSON.stringify(t1));
+  check('V29-12 a05 ticket → assignee R-P12 + CC destination only (R-P02, مالی->منطقه ۱) + single departure notice to R-P09, user post/unit updated', t1.has && t1.assignee === 'R-P12' && t1.cc.length === 1 && t1.cc[0] === 'R-P02' && t1.notice && t1.noticeAssignee === 'R-P09' && t1.noticeDesc.indexOf('داره می‌ره به') >= 0 && t1.post === 'post-6' && t1.postName === 'کارشناس فناوری اطلاعات' && t1.unit === 'منطقه ۱', JSON.stringify(t1));
 
   // ---- ابلاغ با زبان طبیعی via the UI command box (second person) ----
   await ev(`(function(){ showView('ai'); return 'ok'; })()`);
@@ -293,12 +294,14 @@ async function run() {
   const audBody = aud.body || '';
   check('V29-19 audit log contains ai.command.exec + ablagh.create', aud.status === 200 && audBody.indexOf('ai.command.exec') >= 0 && audBody.indexOf('ablagh.create') >= 0, 'status=' + aud.status);
 
-  // ---- v2.9 CC: ابلاغ tickets CC BOTH راهبران (source + destination) ----
+  // ---- v2.28-AD-UPDATE-TICKET: ابلاغ tickets CC the DESTINATION راهبر only; the source راهبر gets exactly ONE departure-notice ticket (origin transfer-notice), never a per-access CC ----
   // Move: U-P001 حسین همدانی (now in منطقه ۱ after the AI ابلاغ, راهبر R-P02 وحید اصفهانی) -> منطقه ۲ (راهبر R-P03 مهسا شیرازی).
   const mv = await srvCall('/api/ablagh', { number: '۹۰۰۲', date: '۱۴۰۵/۰۸/۲۲', nationalId: '1389296078', firstName: 'حسین', lastName: 'همدانی', newPost: 'post-6', newPostName: 'کارشناس فناوری اطلاعات', unit: 'منطقه ۲', office: 'ساختمان منطقه ۲', ou: 'منطقه ۲', action: 'update', accesses: ['a01', 'a03', 'a04', 'a05', 'a10'] }, tok);
   const mvT = (mv.body && mv.body.tickets && mv.body.tickets[0]) || {};
   const mvCC = mvT.ccIds || [];
-  check('V29-20 move منطقه ۱->منطقه ۲: a05 ticket CCs both راهبران (R-P02 source + R-P03 destination)', mv.status === 200 && (mv.body.tickets || []).length === 1 && mvT.accessKey === 'a05' && mvCC.indexOf('R-P02') >= 0 && mvCC.indexOf('R-P03') >= 0 && mvCC.length === 2, JSON.stringify({ status: mv.status, assignee: mvT.assigneeId, cc: mvCC }));
+  const stMv = await srvCall('/api/state', null, tok);
+  const mvNotice = ((stMv.body || {}).tickets || []).find(function(x){ return x.origin === 'transfer-notice' && x.requesterId === 'U-P001' && x.assigneeId === 'R-P02'; });
+  check('V29-20 move منطقه ۱->منطقه ۲: a05 ticket CC destination only (R-P03) + single departure notice to R-P02', mv.status === 200 && (mv.body.tickets || []).length === 1 && mvT.accessKey === 'a05' && mvCC.length === 1 && mvCC[0] === 'R-P03' && !!mvNotice && (mvNotice.desc || '').indexOf('حسین همدانی از منطقه ۱ داره می‌ره به منطقه ۲') >= 0, JSON.stringify({ status: mv.status, assignee: mvT.assigneeId, cc: mvCC, notice: mvNotice ? mvNotice.desc : null }));
   // Same راهبر: U-P022 نسرین هاشمی stays in منطقه ۱ -> exactly one CC (R-P02).
   // Desired accesses = her CURRENT checked set + a02 (the AI ابلاغ above only
   // created tickets; the expert tick-2 confirm has not happened, so a03/a05

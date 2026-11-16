@@ -19,8 +19,8 @@
 //   row — systems: «مدیریت سامانه: کارشناس نرم‌افزار (…)»; servers:
 //   «هماهنگی مشترک: کارشناس نرم‌افزار (…) + کارشناس سخت‌افزار و شبکه (…)»
 //   (names from the roster, both roles see it).
-// - The pilot roster is rebuilt first (v2.18 flow); the rebuild assigns
-//   1753895707/3640751744 to dept-hw-net and 3033414540/2152417372 to dept-sw.
+// - The test fixture assigns 1753895707/3640751744 to dept-hw-net and
+//   3033414540/2152417372 to dept-sw (driver/test-roster-14.json).
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
@@ -151,7 +151,7 @@ async function run() {
   if (!SRV) { check('V220-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V220-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V220-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
   check('V220-2 built HTML has the departments + perms code', built.indexOf('renderDepartmentsMgr') >= 0 && built.indexOf('DEPARTMENT_SEED') >= 0 && built.indexOf('PERM_CATALOG') >= 0 && built.indexOf('canManageServers') >= 0 && built.indexOf('serverCoordinationText') >= 0 && built.indexOf('v2.20-DEPT') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -166,24 +166,23 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V220-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
+  check('V220-5 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so 1149495006/1753895707/3033414540 exist ----
+  // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('V220-6 pilot roster rebuild completes (toast)', rebuiltToast);
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the client pulled them on login. Wait for the pull. ----
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'client roster pulled (14)');
+  check('V220-6 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
   let roster = await serverRoster(supTok);
   check('V220-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
   const byUser = {};
   roster.forEach(r => { byUser[r.username || r.id] = r; });
-  check('V220-8 pilot rebuild assigns departments (net→hw-net, sw→sw)', byUser['1753895707'] && byUser['1753895707'].departmentId === 'dept-hw-net' && byUser['3640751744'] && byUser['3640751744'].departmentId === 'dept-hw-net' && byUser['3033414540'] && byUser['3033414540'].departmentId === 'dept-sw' && byUser['2152417372'] && byUser['2152417372'].departmentId === 'dept-sw' && (!byUser['1149495006'].departmentId), JSON.stringify(roster.map(r => [r.username, r.departmentId || ''])));
+  check('V220-8 fixture assigns departments (net→hw-net, sw→sw)', byUser['1753895707'] && byUser['1753895707'].departmentId === 'dept-hw-net' && byUser['3640751744'] && byUser['3640751744'].departmentId === 'dept-hw-net' && byUser['3033414540'] && byUser['3033414540'].departmentId === 'dept-sw' && byUser['2152417372'] && byUser['2152417372'].departmentId === 'dept-sw' && (!byUser['1149495006'].departmentId), JSON.stringify(roster.map(r => [r.username, r.departmentId || ''])));
 
   // ---- departments seed (client) ----
   const seedOk = await waitFor(async () => {
@@ -202,7 +201,7 @@ async function run() {
     return JSON.stringify({ h4: h4s, btn: btn ? btn.textContent : '', ph: ph ? ph.placeholder : '', gridTitle: body.indexOf('کارشناسان، راهبرها و نقش‌ها') >= 0, oldCard: h4s.some(t => t.indexOf('لیست راهبرها') >= 0 && t.indexOf('کارشناسان') < 0) });
   })()`);
   check('V220-10 card renamed to «کارشناسان و راهبرها»', rename.h4.some(t => t.indexOf('کارشناسان و راهبرها') >= 0) && rename.oldCard === false, JSON.stringify(rename.h4));
-  check('V220-11 button + placeholder renamed («افزودن کارشناس و راهبر»)', rename.btn.indexOf('افزودن کارشناس و راهبر') >= 0 && rename.ph.indexOf('نام کارشناس یا راهبر تازه') >= 0, JSON.stringify({ btn: rename.btn, ph: rename.ph }));
+  check('V220-11 button + placeholder renamed («افزودن کارشناس و راهبر» / live search)', rename.btn.indexOf('افزودن کارشناس و راهبر') >= 0 && rename.ph.indexOf('جست‌وجوی پرسنل') >= 0, JSON.stringify({ btn: rename.btn, ph: rename.ph }));
   check('V220-12 settings grid card is «کارشناسان، راهبرها و نقش‌ها»', rename.gridTitle === true);
   const mgr = await evj(`(function(){
     var el = document.getElementById('departmentsMgr');

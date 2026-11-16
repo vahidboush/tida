@@ -104,6 +104,13 @@ PY
 )
   echo "sup token: ${TOK:0:8}..."
   curl -s -X POST "http://127.0.0.1:$PORT/api/ad/settings" -H 'Content-Type: application/json' -d "{\"token\":\"$TOK\",\"enabled\":true,\"host\":\"127.0.0.1\",\"port\":1636,\"useTLS\":true,\"allowInsecure\":true,\"baseDN\":\"dc=shahrdari,dc=local\",\"bindDN\":\"cn=svc-kb,ou=ServiceAccounts,dc=shahrdari,dc=local\",\"password\":\"SvcPass123!\",\"ouMap\":{\"منطقه ۱\":\"OU=Region1,DC=shahrdari,DC=local\"}}" | head -c 200; echo
+  # v2.28-AD-SAFETY-LOCK (test-only): the lock defaults ON; the test env
+  # unlocks after AD is configured so the AD-write drivers can run.
+  # Production stays locked until the supervisor unlocks after the tests.
+  curl -s -X POST "http://127.0.0.1:$PORT/api/ad/safety-lock" -H 'Content-Type: application/json' -d '{"token":"'"$TOK"'","locked":false}' | head -c 200; echo
+  # v2.28 test fixture: seed the 14 operator accounts (test-only; the app ships no pilot roster).
+  node "$DRIVER/seed-test-roster.js" "$PORT" "$TOK" || { echo "FATAL: test roster seed failed"; exit 1; }
+  bash "$DRIVER/seed-bulk-ad.sh" || { echo "FATAL: bulk AD seed failed"; exit 1; }
   curl -s "http://127.0.0.1:$PORT/api/health"; echo
 }
 

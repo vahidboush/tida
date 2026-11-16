@@ -144,7 +144,7 @@ async function run() {
   if (!SRV) { check('V222-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V222-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V222-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
   check('V222-2 built HTML has the v2.23 code + renamed panel (no «پنل مدیریتی»)',
     built.indexOf('projectLink') >= 0 && built.indexOf('renderMzLinkSection') >= 0 && built.indexOf('renderWebsiteMonitor') >= 0 &&
     built.indexOf('trafficText') >= 0 && built.indexOf('appLog') >= 0 && built.indexOf('renderDebugSection') >= 0 &&
@@ -164,18 +164,17 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V222-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
+  check('V222-5 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so 1753895707/3033414540 exist ----
+  // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('V222-6 pilot roster rebuild completes (toast)', rebuiltToast);
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the client pulled them on login. Wait for the pull. ----
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'client roster pulled (14)');
+  check('V222-6 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
   let roster = await serverRoster(supTok);
   check('V222-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
@@ -387,7 +386,7 @@ async function run() {
 
   // ---- item 16: health appVersion ----
   const health = await api('/api/health', '');
-  check('V222-36 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
+  check('V222-36 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
 
   await shot('v222-final.png');
   log('V222 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));

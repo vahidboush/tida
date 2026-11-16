@@ -86,19 +86,19 @@ async function run() {
 
   // ---- shot 1: dashboard (supervisor) ----
   const dash = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '', h: document.body.scrollHeight }); })()`);
-  check('SHOTS-2 dashboard renders, footer + sidebar show v2.27', dash.side.indexOf('v2.27') >= 0 && dash.foot.indexOf('v2.27') >= 0, JSON.stringify(dash));
+  check('SHOTS-2 dashboard renders, footer + sidebar show v2.29', dash.side.indexOf('v2.29') >= 0 && dash.foot.indexOf('v2.29') >= 0, JSON.stringify(dash));
   await shot('v220-dashboard.png');
 
-  // ---- rebuild the pilot roster (v2.18 flow) so the coordination row has names ----
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the coordination row gets its names from the pull. ----
   await openRosterSettings();
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuilt = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('SHOTS-3 pilot roster rebuild completes', rebuilt);
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the client pulled them on login. Wait for the pull. ----
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'client roster pulled (14)');
+  check('SHOTS-3 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
 
   // ---- shot 2: departments manager (renamed card) ----

@@ -152,7 +152,7 @@ async function run() {
   if (!SRV) { check('V221-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V221-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V221-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
   check('V221-2 built HTML has the v2.23 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -167,18 +167,17 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V221-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
+  check('V221-5 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so 1753895707/3033414540 exist ----
+  // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('V221-6 pilot roster rebuild completes (toast)', rebuiltToast);
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the client pulled them on login. Wait for the pull. ----
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'client roster pulled (14)');
+  check('V221-6 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
   let roster = await serverRoster(supTok);
   check('V221-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
@@ -313,8 +312,15 @@ async function run() {
   check('V221-30 setup project saved (kind setup, server, contractor, resources)', !!pj && pj.kind === 'setup' && pj.serverId === wsId && pj.contractor === 'پیمانکار نمونه' && pj.resSoftware === 'Nginx 1.26 + PHP 8.3' && pj.resLinux === 'Ubuntu 24.04 LTS', JSON.stringify(pj));
   const card = await ev(`(function(){ var els = Array.from(document.querySelectorAll('.mz-card')); var c = els.find(e => e.textContent.indexOf('راه‌اندازی وب‌سرور تست') >= 0); return c ? c.textContent : ''; })()`);
   check('V221-31 project card shows the setup badge + summary', card.indexOf('راه‌اندازی سرور/سامانه') >= 0 && card.indexOf('وب‌سرور تست') >= 0, card.slice(0, 200));
+  /* The project save is async (record sync via the serialized save
+     chain); a single server read 1500ms after the click is not a valid
+     assertion for server arrival — wait for it (same race as V228-113d). */
+  const srvPj32 = await waitFor(async () => {
+    const ps = await serverProjects(supTok);
+    return ps.some(p => p.name === 'راه‌اندازی وب‌سرور تست' && p.kind === 'setup');
+  }, 25000, 'setup project on server');
   const srvPjs = await serverProjects(supTok);
-  check('V221-32 setup project reached the server', srvPjs.some(p => p.name === 'راه‌اندازی وب‌سرور تست' && p.kind === 'setup'), 'n=' + srvPjs.length);
+  check('V221-32 setup project reached the server', srvPj32 === true, 'n=' + srvPjs.length);
 
   // ---- item 14: the management panel ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
@@ -384,12 +390,12 @@ async function run() {
 
   // ---- item 16: health appVersion + no-store + update banner ----
   const health = await api('/api/health', '');
-  check('V221-39 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
+  check('V221-39 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
   const root = await rawGet('/');
   check('V221-40 GET / is served no-store', root.status === 200 && (root.headers['cache-control'] || '').indexOf('no-store') >= 0 && root.headers['pragma'] === 'no-cache', JSON.stringify(root.headers['cache-control']));
   const bannerOn = await evj(`(function(){ checkAppVersion({appVersion:'2.99'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false, text: b ? b.textContent : '' }); })()`);
   check('V221-41 newer server version shows the update banner', bannerOn.on === true && bannerOn.text.indexOf('2.99') >= 0, JSON.stringify(bannerOn));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.27'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.29'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
   check('V221-42 same version hides the update banner', bannerOff.on === false, JSON.stringify(bannerOff));
 
   await shot('v221-final.png');

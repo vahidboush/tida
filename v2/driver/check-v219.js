@@ -11,7 +11,7 @@
 //   prompt, opens the form and registers the ablagh; a raw API attempt
 //   without the grant is rejected server-side (401). Revoking the grant
 //   closes the prompt and the API again.
-// - The pilot roster is rebuilt first (v2.18 flow) so 1149495006 exists.
+// - The 14 test accounts come from the server fixture (setup_server), so 1149495006 exists.
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
@@ -137,7 +137,7 @@ async function run() {
   if (!SRV) { check('V219-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V219-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V219-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
   check('V219-2 built HTML has the ablagh gate code', built.indexOf('canAblagh') >= 0 && built.indexOf('roster-ablagh') >= 0 && built.indexOf('allowAblagh') >= 0 && built.indexOf('requireAblagh') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -152,18 +152,17 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V219-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
+  check('V219-5 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
 
-  // ---- rebuild the pilot roster (v2.18 flow) so 1149495006 exists ----
+  // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('V219-6 pilot roster rebuild completes (toast)', rebuiltToast);
+  // ---- v2.28: no pilot rebuild — the 14 test accounts come from the server
+  // fixture (setup_server); the client pulled them on login. Wait for the pull. ----
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'client roster pulled (14)');
+  check('V219-6 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
   let roster = await serverRoster(supTok);
   check('V219-7 server roster is now 14 (no test-op)', roster.length === 14, 'n=' + roster.length);
@@ -178,6 +177,7 @@ async function run() {
       document.getElementById('uFirstName').value = ${J(first)};
       document.getElementById('uLastName').value = ${J(last)};
       document.getElementById('uUnit').value = 'منطقه ۱';
+      var ps = document.getElementById('uPost'); ps.value = ps.options[1] ? ps.options[1].value : ''; /* v2.28-REQUIRED-FIELDS: the post (نقش سازمانی) is required for new users */
       document.getElementById('userSaveBtn').click();
       return 'ok'; })()`);
     const ok = await waitFor(async () => {
@@ -195,6 +195,7 @@ async function run() {
       document.getElementById('uFirstName').value = ${J(first)};
       document.getElementById('uLastName').value = ${J(last)};
       document.getElementById('uUnit').value = 'منطقه ۱';
+      var ps = document.getElementById('uPost'); ps.value = ps.options[1] ? ps.options[1].value : ''; /* v2.28-REQUIRED-FIELDS: the post (نقش سازمانی) is required for new users */
       document.getElementById('userSaveBtn').click();
       return 'ok'; })()`);
     // v2.24-FLAKE: poll for the saved user instead of a fixed 2500ms sleep

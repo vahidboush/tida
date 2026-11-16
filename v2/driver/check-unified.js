@@ -135,8 +135,8 @@ async function run() {
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
-  check('U0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq + 14 roster + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
-    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 14 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
+  check('U0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
+    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
   const seed = await evj(`(function(){ return JSON.stringify({hasSup: admin.hasSup(), supUser: admin.supUsername, noSetupDlg: !document.getElementById('adminPw') || document.getElementById('adminDlg').style.display === 'none'}); })()`);
   check('U1 pilot supervisor seeded (no first-run setup)', seed.hasSup && seed.supUser === 'supervisor', JSON.stringify(seed));
 
@@ -146,19 +146,23 @@ async function run() {
   const ll = await evj(`(function(){ const l = loginLog[0] || {}; return JSON.stringify({n: loginLog.length, name: l.name, role: l.roleName, caps: (l.caps||[]).length, ts: !!l.ts, mode: l.mode}); })()`);
   check('U3 loginLog records name + role + time + caps snapshot', ll.n >= 1 && ll.name === 'سرپرست' && ll.role === 'سرپرست' && ll.caps === 9 && ll.ts === true, JSON.stringify(ll));
 
-  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
-  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
-  // server bcrypt; the fixture adds below are fast and would land first,
-  // making the pushes stale — the server would keep only the fixtures
-  // (v27 re-run: server roster n=2). So: await a push here and confirm the
-  // server has the 14 seed entries BEFORE any fixture is added.
+  // v2.28-TEST-ROSTER: the client starts with an EMPTY roster (no pilot seed
+  // in the built HTML) — the 14 test accounts live only on the test server,
+  // seeded by setup_server (driver/test-roster-14.json via seed-test-roster.js).
+  // The sup-login pushRoster() below sends the empty client roster (v0); the
+  // server rejects it as stale and keeps the 14. The background store.init()
+  // after login then pulls the 14 into the client (syncWithServer) — wait for
+  // BOTH sides to be 14 before any fixture is added, so later checks that
+  // read admin.roster do not race the pull.
   const seedTok = await ev(`(function(){ return admin.token || ''; })()`);
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   const seedPushed = await waitFor(async () => {
     const r = await api('/api/admin/roster', seedTok);
-    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
-  }, 30000, 'seed roster pushed (14)');
-  check('U2b seed roster pushed (14)', seedPushed);
+    if (!(r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14)) return false;
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'server + client roster are 14');
+  check('U2b server roster is the 14 test accounts + client pulled them', seedPushed);
   // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
   // The realistic seed has no scoped operators; this driver creates its own
   // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
@@ -236,6 +240,11 @@ async function run() {
   check('U7 operator login logged with role + caps', opLoginLog.found && opLoginLog.role === 'راهبر' && opLoginLog.caps.indexOf('tickets') >= 0, JSON.stringify(opLoginLog));
 
   // ================= 4. post template on new user =================
+  /* v2.28-NEW-USER-SUP-ONLY: new-user creation is supervisor-only, and
+     the unit is a required field for new users — run this section as sup
+     and fill the unit (status/employmentType already default in the form). */
+  const sup4 = await loginAs('supervisor', '1234', 'sup');
+  check('U8a supervisor login for the new-user section (v2.28)', sup4.level === 'sup', JSON.stringify(sup4));
   await ev(`(function(){ showView('users'); return 'ok'; })()`);
   await sleep(400);
   await ev(`(function(){ resetUserForm(); document.getElementById('userDrawerTitle').textContent='کاربر تازه'; openDrawer('userDrawer'); return 'ok'; })()`);
@@ -251,6 +260,7 @@ async function run() {
   // adjust one checkbox (exception) then save with OU/Office/internalPhone
   const saved = await evj(`(function(){
     document.querySelector('#userAccesses .arow[data-key="a02"] .acheck').checked = true;
+    var uu = document.getElementById('uUnit'); if (uu && uu.options[1]) uu.value = uu.options[1].value; /* v2.28-REQUIRED-FIELDS: unit is required for new users */
     document.getElementById('uOu').value = document.getElementById('uOu').options[1].value;
     document.getElementById('uOffice').value = document.getElementById('uOffice').options[1].value;
     document.getElementById('uInternalPhone').value = '2999';
@@ -258,6 +268,7 @@ async function run() {
     return new Promise(res => setTimeout(() => { const u = users.find(x => x.nationalId === '0491234567'); res(JSON.stringify(u ? {post: u.post, ou: u.ou, office: u.office, phone: u.internalPhone, a02: (u.accesses.find(a=>a.key==='a02')||{}).checked, a01: (u.accesses.find(a=>a.key==='a01')||{}).checked} : null)); }, 700));
   })()`);
   check('U9 new user saves post + OU + Office + internalPhone; manual deviation from template kept', saved && saved.post === 'post-1' && saved.ou && saved.office && saved.phone === '2999' && saved.a02 === true && saved.a01 === true, JSON.stringify(saved));
+  const u9Id = await evj(`(function(){ var u = users.find(x => x.nationalId === '0491234567'); return JSON.stringify({ id: u ? u.id : '' }); })()`);
   // v2.18-ABLAGH-PROMPT: saving a new user opens the ablagh prompt (a
   // modal adminDlg). It stays open until answered — a later loginAs would
   // see «dialog open» but find no #adminUser ('nodlg', U29 in the first
@@ -268,10 +279,13 @@ async function run() {
   check('U9b ablagh prompt dismissed after the new-user save (v2.18)', promptClosed.open === false, JSON.stringify(promptClosed));
   const excLog = await evj(`(function(){ const h = (changeLog||[]).find(x => x.kind==='user' && (x.summary||'').indexOf('استثنا از قالب پست')>=0); return JSON.stringify({found: !!h, text: h ? h.summary : ''}); })()`);
   check('U10 deviation from post template logged as an exception', excLog.found === true, JSON.stringify(excLog));
+  /* Back to the operator for the op-flow sections below (U11+). */
+  const op4 = await loginAs('وحید اصفهانی', '1234', 'op');
+  check('U10b operator login again after the supervisor section (v2.28)', op4.level === 'op', JSON.stringify(op4));
 
   // ================= 5. edit user: empty nationalId allowed =================
   const editNid = await evj(`(function(){
-    const u = users.find(x => x.nationalId === '0491234567');
+    const u = users.find(x => x.id === '` + u9Id.id + `'); /* by id: the op pull strips nationalIds (v2.28) */
     editUser(u.id);
     return new Promise(res => setTimeout(() => {
       document.getElementById('uNid').value = '';

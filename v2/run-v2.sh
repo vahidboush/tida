@@ -16,7 +16,7 @@ export DISPLAY=:99
 # (~۲۸ دقیقه) با پیام واضح متوقف می‌شود.
 if [ "${1:-}" = "--only" ]; then
   echo "run-v2.sh --only پشتیبانی نمی‌شود — برای اجرای تکه‌ای: bash driver/run-section.sh <section> [...]"
-  echo "بخش‌ها: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227"
+  echo "بخش‌ها: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229"
   echo "گروه‌ها (go/org/scale/matrix/visual): bash run-v2.sh <group>"
   exit 2
 fi
@@ -121,6 +121,13 @@ PY
 )
   echo "sup token: ${TOK:0:8}..."
   curl -s -X POST http://127.0.0.1:3323/api/ad/settings -H 'Content-Type: application/json' -d "{\"token\":\"$TOK\",\"enabled\":true,\"host\":\"127.0.0.1\",\"port\":1636,\"useTLS\":true,\"allowInsecure\":true,\"baseDN\":\"dc=shahrdari,dc=local\",\"bindDN\":\"cn=svc-kb,ou=ServiceAccounts,dc=shahrdari,dc=local\",\"password\":\"SvcPass123!\",\"ouMap\":{\"منطقه ۱\":\"OU=Region1,DC=shahrdari,DC=local\"}}" | head -c 200; echo
+  # v2.28-AD-SAFETY-LOCK (test-only): the lock defaults ON; the test env
+  # unlocks after AD is configured so the AD-write drivers can run.
+  # Production stays locked until the supervisor unlocks after the tests.
+  curl -s -X POST "http://127.0.0.1:3323/api/ad/safety-lock" -H 'Content-Type: application/json' -d '{"token":"'"$TOK"'","locked":false}' | head -c 200; echo
+  # v2.28 test fixture: seed the 14 operator accounts (test-only; the app ships no pilot roster).
+  node "$U/driver/seed-test-roster.js" 3323 "$TOK" || { echo "FATAL: test roster seed failed"; exit 1; }
+  bash "$U/driver/seed-bulk-ad.sh" || { echo "FATAL: bulk AD seed failed"; exit 1; }
   curl -s http://127.0.0.1:3323/api/health; echo
 }
 # کشتن همه سرورهای تست و انتظار تا آزادشدن پورت (تله سرور کهنه).
@@ -152,7 +159,7 @@ run_driver() { # name script profile [extra env...]
 if [ "$WHAT" = go ] || [ "$WHAT" = all ]; then
   echo "===== Go tests ====="
   export PATH="$HOME/go/bin:$PATH" GOPATH="$HOME/go-work" GOROOT="$HOME/go"
-  (cd "$WORK" && AD_TEST_LDAP=1 AD_TEST_LDAPS_URL=ldaps://127.0.0.1:1636 AD_TEST_LDAP_URL=ldap://127.0.0.1:1389 go test -mod=vendor -count=1 ./... 2>&1 | tail -3)
+  (cd "$WORK" && AD_TEST_LDAP=1 AD_TEST_LDAPS_URL=ldaps://127.0.0.1:1636 AD_TEST_LDAP_URL=ldap://127.0.0.1:1389 go test -mod=vendor -count=1 ./... > "$DRIVER/go-tests.log" 2>&1; tail -3 "$DRIVER/go-tests.log")
 fi
 
 if [ "$WHAT" = all ] || [ "$WHAT" = ui ] || [ "$WHAT" = org ] || [ "$WHAT" = scale ] || [ "$WHAT" = matrix ] || [ "$WHAT" = visual ]; then
@@ -300,6 +307,18 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v227 check-v227.js "$DRIVER/profile-v227" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.28: session restore (27a), select theme + delivery wrap (27b/c),
+  # bulk removal + person-form actions (28), roster->personnel link (29),
+  # corporate-ابلاغ warning, role-net full-by-default + role-op narrow-by-default.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v228 check-v228.js "$DRIVER/profile-v228" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.29: audit fixes U-1..U-4 — fresh server (the v229 driver reuses the
+  # v228 fixture IDs 0099887701..7703, so it must NOT share v228's server:
+  # on the shared server V229-18/20/20b/21/26 fail on v228's leftovers).
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v229 check-v229.js "$DRIVER/profile-v229" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes

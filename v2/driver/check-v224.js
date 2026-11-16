@@ -126,7 +126,7 @@ async function run() {
   if (!SRV) { check('V224-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V224-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0 && built.indexOf("APP_VERSION=\"2.27\"") >= 0);
+  check('V224-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0 && built.indexOf("APP_VERSION=\"2.29\"") >= 0);
   // Bug 2 (static): the radius system — minified CSS keeps var(--radius);
   // the only px border-radius left is the 999px pills.
   const varRadius = (built.match(/var\(--radius\)/g) || []).length;
@@ -175,27 +175,24 @@ async function run() {
   await sleep(1500);
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
-  // The fresh server is seeded with the 14-person realistic roster — 3033414540
-  // does not exist until the pilot roster is rebuilt (v218 pattern).
+  // v2.28: the 14 test accounts come from the server fixture (setup_server) —
+  // no rebuild. Open the roster settings and wait for the client pull.
   await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
   await sleep(900);
   await ev(`(function(){ showSettingsSection('admins'); refreshAdminSettings(); return 'ok'; })()`);
   await sleep(500);
-  await ev(`(function(){ document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(`(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 15000, 'pilot rebuild toast');
-  check('V224-12b pilot roster rebuilt (3033414540 exists now)', rebuiltToast);
+  const rosterPulled = await waitFor(async () => {
+    const has = await ev(`(function(){ return admin.roster.some(function(r){ return r.username === '3033414540'; }); })()`);
+    return has === true;
+  }, 30000, '3033414540 in client roster');
+  check('V224-12b test roster pulled from server fixture (3033414540 exists now)', rosterPulled);
   const rosterSw1 = await api('/api/admin/roster', supTok);
   const hasSw1 = ((rosterSw1.body && rosterSw1.body.roster) || []).some(r => (r.username || '') === '3033414540');
   check('V224-12c 3033414540 is on the server roster', hasSw1);
   await ev(`(function(){ var d = document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
   await sleep(400);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V224-13 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('2.27') >= 0, JSON.stringify(ver));
+  check('V224-13 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('2.29') >= 0, JSON.stringify(ver));
 
   // ---- Bug 1 live (supervisor): gear visible, dialog opens ----
   const gearSup = await evj(`(function(){ var b=document.getElementById('unitsMgrBtn'); var cs=b?getComputedStyle(b):null; return JSON.stringify({ exists: !!b, display: b ? b.style.display : '', computed: cs ? cs.display : '' }); })()`);
@@ -233,12 +230,12 @@ async function run() {
   // ---- Bug 7 live: the dark overrides really apply ----
   const chip = await evj(`(function(){ var d=document.createElement('div'); d.className='tl-chip warn'; d.textContent='تست'; d.style.position='fixed'; d.style.left='-9999px'; document.body.appendChild(d); var cs=getComputedStyle(d); var out={bg: cs.backgroundColor, color: cs.color}; d.remove(); return JSON.stringify(out); })()`);
   check('V224-20 dark .tl-chip.warn is the muted gold (#4a3a10 / #ffd970)', chip.bg === 'rgb(74, 58, 16)' && chip.color === 'rgb(255, 217, 112)', JSON.stringify(chip));
-  const banner = await evj(`(function(){ checkAppVersion({appVersion:'9.99'}); var b=document.getElementById('updateBanner'); var cs=b?getComputedStyle(b):null; var out={on: b ? b.classList.contains('on') : false, bg: cs ? cs.backgroundColor : ''}; checkAppVersion({appVersion:'2.27'}); return JSON.stringify(out); })()`);
+  const banner = await evj(`(function(){ checkAppVersion({appVersion:'9.99'}); var b=document.getElementById('updateBanner'); var cs=b?getComputedStyle(b):null; var out={on: b ? b.classList.contains('on') : false, bg: cs ? cs.backgroundColor : ''}; checkAppVersion({appVersion:'2.29'}); return JSON.stringify(out); })()`);
   check('V224-21 dark #updateBanner is the muted gold when on', banner.on === true && banner.bg === 'rgb(74, 58, 16)', JSON.stringify(banner));
   const bannerOff = await evj(`(function(){ var b=document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
-  check('V224-22 update banner stays off for appVersion 2.27', bannerOff.on === false, JSON.stringify(bannerOff));
+  check('V224-22 update banner stays off for appVersion 2.29', bannerOff.on === false, JSON.stringify(bannerOff));
   const health = await api('/api/health', '');
-  check('V224-23 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
+  check('V224-23 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
   // Bug 3 live: the header select is readable in dark theme (not #333).
   const sel = await evj(`(function(){ var s=document.getElementById('myUnitSel'); if(!s) return JSON.stringify({found:false}); var cs=getComputedStyle(s); return JSON.stringify({found:true, color: cs.color, bg: cs.backgroundColor}); })()`);
   check('V224-24 dark header select text is not the old hardcoded #333', sel.found && sel.color !== 'rgb(51, 51, 51)', JSON.stringify(sel));

@@ -13,7 +13,9 @@ const PROFILE = process.env.PROFILE || (OUT + '/profile-v243');
 const SRV = process.env.SRV || '';
 const LOG = OUT + '/v243-console.log';
 const JSON_OUT = OUT + '/v243-results.json';
-const PILOT_ROSTER = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf-8'));
+const TEST_ROSTER = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf-8'));
+const TEST_ACCOUNTS = TEST_ROSTER.accounts; /* v2.28: the 14 test accounts live only in this driver-side fixture (seeded onto the test server by setup_server); the shipped app has no roster seed. */
+const testScopes = e => (e.scopes === 'ALL_UNITS' ? TEST_ROSTER.units : e.scopes);
 fs.mkdirSync(PROFILE, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(LOG, '');
@@ -161,12 +163,13 @@ async function run() {
   check('V243-6 supervisor login via UI (fresh profile)', sup.level === 'sup' && sup.ran, JSON.stringify(sup));
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('V243-7 supervisor session token issued', !!tok, 'token=' + String(tok).slice(0, 8) + '...');
-  // The sup login pushes the seeded roster to the fresh server; wait for it.
+  // v2.28: the 14 test accounts are seeded on the test server by setup_server;
+  // the sup login only pulls them into the client — wait for the server side.
   const pushed = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, tok);
-    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 32 && PILOT_ROSTER.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 14 && TEST_ACCOUNTS.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
   }, 15000, 'roster push to server');
-  check('V243-8 authenticated GET /api/admin/roster: 200 + 32 entries', pushed, 'roster pushed by sup login');
+  check('V243-8 authenticated GET /api/admin/roster: 200 + 14 entries', pushed, 'roster from the test fixture');
   const ros = await srvCall('/api/admin/roster', null, tok);
   const rosHasHash = JSON.stringify(ros.body).indexOf('"hash"') >= 0 || JSON.stringify(ros.body).indexOf('"salt"') >= 0;
   check('V243-9 roster response carries no salt/hash', ros.status === 200 && !rosHasHash, 'keys=' + Object.keys((ros.body.roster || [])[0] || {}).join(','));
@@ -249,15 +252,18 @@ async function run() {
   await sleep(1200);
   // Simulate a machine whose local roster has no such operator (fresh machine).
   await ev(`(function(){ admin.roster = []; return 'ok'; })()`);
-  const op = await loginAs('وحید اصفهانی', '1234', 'op');
-  const expected = PILOT_ROSTER.find(e => e.id === 'R-P02');
-  check('V243-28 fresh-machine operator login by username (server-resolved)', op.level === 'op' && op.accountId === 'R-P02', JSON.stringify(op));
-  check('V243-29 operator identity from server: role + scopes applied', op.roleId === 'role-op' && JSON.stringify(op.scopes) === JSON.stringify(expected.scopes), 'scopes=' + JSON.stringify(op.scopes));
+  // v2.28: the old R-P02 demo operator is gone with the pilot roster; the
+  // fixture's realistic operator (2442925281, role-op, all 28 units) is the
+  // fresh-machine login subject now — same assertions, real account.
+  const op = await loginAs('2442925281', '1234', 'op');
+  const expected = TEST_ACCOUNTS.find(e => e.id === '2442925281');
+  check('V243-28 fresh-machine operator login by username (server-resolved)', op.level === 'op' && op.accountId === '2442925281', JSON.stringify(op));
+  check('V243-29 operator identity from server: role + scopes applied', op.roleId === 'role-op' && JSON.stringify(op.scopes) === JSON.stringify(testScopes(expected)), 'scopes=' + JSON.stringify(op.scopes));
   const synced = await waitFor(async () => {
-    const s = await evj(`(function(){ return JSON.stringify({n: (admin.roster || []).length, hasSalt: !!((admin.roster || []).find(function(r){ return r.id === 'R-P02'; }) || {}).salt}); })()`);
-    return s.n >= 32 && s.hasSalt === true;
+    const s = await evj(`(function(){ return JSON.stringify({n: (admin.roster || []).length, hasSalt: !!((admin.roster || []).find(function(r){ return r.id === '2442925281'; }) || {}).salt}); })()`);
+    return s.n >= 14 && s.hasSalt === true;
   }, 15000, 'roster sync after operator login');
-  check('V243-30 after operator login: roster synced (32) + entry has salt', synced, 'roster synced with token');
+  check('V243-30 after operator login: roster synced (14) + entry has salt', synced, 'roster synced with token');
   const opUnlock = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId, username: admin.username}); })()`);
   check('V243-31 operator session keeps role/scopes (no regression)', opUnlock.level === 'op' && opUnlock.roleId === 'role-op', JSON.stringify(opUnlock));
 

@@ -140,11 +140,14 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v2.27', foot.indexOf('v2.27') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v2.29', foot.indexOf('v2.29') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();
-  await ev(`(function(){ store.online = false; var i = document.getElementById('adminNewName'); i.value = 'راهبر آفلاین'; document.getElementById('adminAddBtn').click(); return 'ok'; })()`);
+  // v2.28-ROSTER-LIVE-SEARCH: the name box is a live search over personnel —
+  // the person must exist first, then be picked from the results.
+  await ev(`(function(){ ensurePersonnelForRoster({username: '0099887799', name: 'راهبر آفلاین'}); return 'ok'; })()`);
+  await ev(`(function(){ store.online = false; var i = document.getElementById('adminNewName'); i.value = 'راهبر آفلاین'; i.dispatchEvent(new Event('input', {bubbles: true})); var row = document.querySelector('[data-person-pick]'); if (row) row.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true})); document.getElementById('adminAddBtn').click(); return 'ok'; })()`);
   await sleep(1200);
   const added = await evj(`(function(){
     var m = document.getElementById('v2TempModal');
@@ -170,7 +173,7 @@ async function run() {
   // ---- Precise login message while the operator is local-only ----
   await ev(`(function(){ store.online = true; return 'ok'; })()`);
   await sleep(300);
-  const att1 = await attemptLogin('راهبر آفلاین', tempPw);
+  const att1 = await attemptLogin('0099887799', tempPw); /* v2.28-LOGIN-USERNAME: username = nationalId */
   check('V212-8 login as local-only operator: precise "روی سرور ثبت نشده است" message', att1.err.indexOf('روی سرور ثبت نشده است') >= 0 && att1.level === 'none', JSON.stringify(att1));
   await shot('v212-login-precise.png');
   await closeLoginDlg();
@@ -213,7 +216,7 @@ async function run() {
   void badgeGone;
 
   // ---- The operator can now log in (temp password -> forced change) ----
-  const att2 = await attemptLogin('راهبر آفلاین', tempPw);
+  const att2 = await attemptLogin('0099887799', tempPw); /* v2.28-LOGIN-USERNAME */
   check('V212-13 operator login after sync: force-change dialog opens', att2.forceChange === true && att2.level === 'none', JSON.stringify(att2));
   if (att2.forceChange) {
     await ev(`(function(){ document.getElementById('adminNew').value = 'NewPass1234x'; document.getElementById('adminNew2').value = 'NewPass1234x'; document.getElementById('adminOk').click(); return 'ok'; })()`);

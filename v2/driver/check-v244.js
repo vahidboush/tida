@@ -13,7 +13,9 @@ const PROFILE = process.env.PROFILE || (OUT + '/profile-v244');
 const SRV = process.env.SRV || '';
 const LOG = OUT + '/v244-console.log';
 const JSON_OUT = OUT + '/v244-results.json';
-const PILOT_ROSTER = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf-8'));
+const TEST_ROSTER = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf-8'));
+const TEST_ACCOUNTS = TEST_ROSTER.accounts; /* v2.28: the 14 test accounts live only in this driver-side fixture (seeded onto the test server by setup_server); the shipped app has no roster seed. */
+const testScopes = e => (e.scopes === 'ALL_UNITS' ? TEST_ROSTER.units : e.scopes);
 fs.mkdirSync(PROFILE, { recursive: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(LOG, '');
@@ -164,10 +166,11 @@ async function run() {
   check('V244-6 supervisor login via UI (fresh profile)', sup.level === 'sup' && sup.ran, JSON.stringify(sup));
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('V244-7 supervisor session token issued', !!tok, 'token=' + String(tok).slice(0, 8) + '...');
-  // The sup login pushes the seeded roster to the fresh server; wait for it.
+  // v2.28: the 14 test accounts are seeded on the test server by setup_server;
+  // the sup login only pulls them into the client — wait for the server side.
   const pushed = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, tok);
-    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 14 && PILOT_ROSTER.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length >= 14 && TEST_ACCOUNTS.every(function(e){ return r.body.roster.some(function(x){ return x.id === e.id; }); });
   }, 15000, 'roster push to server');
   check('V244-8 authenticated GET /api/admin/roster: 200 + 14 entries', pushed, 'roster pushed by sup login');
   const ros = await srvCall('/api/admin/roster', null, tok);
@@ -270,6 +273,11 @@ async function run() {
   check('V244-15 marker ticket synced to the server', srvHasMarker, 'server state has marker');
 
   // ================= 3. L4 property 1: reload WITHOUT login = ciphertext only =================
+  /* v2.28-SESSION-RESTORE (item 27a): a reload now restores the session
+     from kb-session-v1, so "without login" needs an explicit logout first
+     (admin.lock() drops the persisted session + the cache key). */
+  await ev(`(function(){ admin.lock(); return 'ok'; })()`);
+  await sleep(800);
   await win.loadURL(HTML);
   await sleep(2000);
   const gate = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), loginPage: document.body.classList.contains('v2-locked') && (function(){ var v=document.getElementById('loginView'); return !!v && getComputedStyle(v).display !== 'none'; })(), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v244-marker'; })}); })()`);
@@ -321,9 +329,9 @@ async function run() {
   // Simulate a machine whose local roster has no such operator (fresh machine).
   await ev(`(function(){ admin.roster = []; return 'ok'; })()`);
   const op = await loginAs('2442925281', '1234', 'op'); // v2.25-REALISTIC-ROSTER: usernames are national IDs now, not names
-  const expected = PILOT_ROSTER.find(e => e.id === '2442925281');
+  const expected = TEST_ACCOUNTS.find(e => e.id === '2442925281');
   check('V244-28 fresh-machine operator login by username (server-resolved)', op.level === 'op' && op.accountId === '2442925281', JSON.stringify(op));
-  check('V244-29 operator identity from server: role + scopes applied', op.roleId === 'role-op' && JSON.stringify(op.scopes) === JSON.stringify(expected.scopes), 'scopes=' + JSON.stringify(op.scopes));
+  check('V244-29 operator identity from server: role + scopes applied', op.roleId === 'role-op' && JSON.stringify(op.scopes) === JSON.stringify(testScopes(expected)), 'scopes=' + JSON.stringify(op.scopes));
   const synced = await waitFor(async () => {
     const s = await evj(`(function(){ return JSON.stringify({n: (admin.roster || []).length, hasSalt: !!((admin.roster || []).find(function(r){ return r.id === '2442925281'; }) || {}).salt}); })()`);
     return s.n >= 14 && s.hasSalt === true;

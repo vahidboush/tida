@@ -123,18 +123,18 @@ async function run() {
 
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V225-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.27"') >= 0);
+  check('V225-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.29"') >= 0);
   check('V225-2 radius default is 12px (no 3px left)', built.indexOf('--radius:12px') >= 0 && built.indexOf('--radius:3px') < 0, '12px=' + (built.split('--radius:12px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V225-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V225-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
   check('V225-5 login page present (loginView + SSO + AD form + AM.LOCAL)', built.indexOf('id="loginView"') >= 0 && built.indexOf('id="loginSsoBtn"') >= 0 && built.indexOf('id="loginAdForm"') >= 0 && built.indexOf('AM.LOCAL') >= 0);
   check('V225-6 chat view has the no-requester group (bug 10)', built.indexOf('بدون درخواست‌کننده') >= 0);
   check('V225-7 built HTML has no test-op left', built.indexOf('test-op') < 0);
-  check('V225-8 built HTML embeds the realistic roster (1149495006)', built.indexOf('1149495006') >= 0);
+  check('V225-8 built HTML does NOT embed the test roster (1149495006)', built.indexOf('1149495006') < 0);
 
   // ---- health ----
   const health = await api('/api/health', '');
-  check('V225-9 /api/health returns appVersion 2.27', health.status === 200 && health.body && health.body.appVersion === '2.27', JSON.stringify(health.body));
+  check('V225-9 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
 
   // ---- item 16: login page (winB, fresh, no session) ----
   await ev(winB, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -142,7 +142,7 @@ async function run() {
   const lp = await evj(winB, `(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), viewDisplay: cs ? cs.display : '', sso: !!document.getElementById('loginSsoBtn'), sup: !!document.getElementById('loginSupBtn'), ver: (document.getElementById('loginVer')||{}).textContent || '' }); })()`);
   check('V225-10 login page is shown while locked', lp.locked === true && lp.viewDisplay === 'flex', JSON.stringify(lp));
   check('V225-11 login page has SSO + supervisor entry', lp.sso === true && lp.sup === true, JSON.stringify(lp));
-  check('V225-12 login page footer shows v2.27', lp.ver.indexOf('2.27') >= 0, lp.ver);
+  check('V225-12 login page footer shows v2.29', lp.ver.indexOf('2.29') >= 0, lp.ver);
   await ev(winB, `(function(){ document.getElementById('loginAdToggle').click(); return 'ok'; })()`);
   await sleep(400);
   const ad = await evj(winB, `(function(){ var f=document.getElementById('loginAdForm'); return JSON.stringify({ formVisible: f ? f.style.display !== 'none' : false, domain: (document.getElementById('loginAdDomain')||{}).value || '', remember: !!(document.getElementById('loginRemember')||{}).checked }); })()`);
@@ -172,21 +172,15 @@ async function run() {
   const supTok = await ev(winB, `(function(){ return admin.token || ''; })()`);
   check('V225-17 supervisor session token issued', !!supTok);
 
-  // ---- item 21: rebuild the pilot roster (v218 flow), then verify ----
+  // ---- item 21 (v2.28): no pilot rebuild — the 14 test accounts come from the
+  // server fixture; winB pulls them on login. Wait for the pull, then verify. ----
   await ev(winB, `(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1500);
-  await ev(winB, `(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
-  await sleep(900);
-  await ev(winB, `(function(){ showSettingsSection('admins'); refreshAdminSettings(); return 'ok'; })()`);
-  await sleep(500);
-  await ev(winB, `(function(){ document.getElementById('toast').textContent=''; document.getElementById('adminPilotRebuildBtn').click(); return 'ok'; })()`);
-  await sleep(800);
-  await ev(winB, `(function(){ document.getElementById('v218PilotConfirm').click(); return 'ok'; })()`);
-  const rebuiltToast = await waitFor(async () => {
-    const tx = await ev(winB, `(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
-    return tx.indexOf('roster پایلوت بازسازی شد') >= 0;
-  }, 20000, 'pilot rebuild toast');
-  check('V225-18 pilot roster rebuild completes (toast)', rebuiltToast);
+  const rosterPulled = await waitFor(async () => {
+    const n = await ev(winB, `(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'winB client roster pulled (14)');
+  check('V225-18 test roster pulled from server fixture (14)', rosterPulled);
   await sleep(1000);
   const roster = await serverRoster(supTok);
   const usernames = roster.map(r => r.username || '');

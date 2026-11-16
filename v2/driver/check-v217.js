@@ -138,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v2.27', built.indexOf('v2.27 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -180,7 +180,7 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.27', ver.side.indexOf('v2.27') >= 0 && ver.foot.indexOf('v2.27') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));
@@ -257,7 +257,19 @@ async function run() {
 
   // ---- item 11: server-side, raw POST /api/records (bypasses the client) ----
   const opTok = (await evj(`(function(){ return JSON.stringify({ token: admin.token || '' }); })()`)).token;
-  const recBefore = await userViaAPI(opTok, subj.id);
+  // v2.28-FIX (V217-24 flake): the V217-21 UI save flushes async — the
+  // 'کاربر به‌روز شد' toast fires when store.save() is CALLED, not when
+  // the server confirms — so the record version can still move after
+  // the toast + 800ms sleep. Drain the save chain, then read the
+  // version twice until it is stable, before using it as baseVersion.
+  await ev(`(async function(){ try { if (typeof store !== 'undefined' && store._saveChain) await store._saveChain; } catch(e){} return 'drained'; })()`);
+  let recBefore = await userViaAPI(opTok, subj.id);
+  for (let i = 0; i < 10; i++) {
+    await sleep(300);
+    const again = await userViaAPI(opTok, subj.id);
+    if (again && recBefore && again.version === recBefore.version) { recBefore = again; break; }
+    recBefore = again;
+  }
   check('V217-23 raw API: current record version readable', !!recBefore && typeof recBefore.version === 'number', JSON.stringify({ v: recBefore && recBefore.version }));
   const tamperedData = Object.assign({}, recBefore.data, { firstName: 'نام‌سروری', nationalId: '0099887766', unit: 'مالی و اقتصادی' });
   const postRes = await api('/api/records', opTok, { token: opTok, records: [{ collection: 'users', id: subj.id, data: tamperedData, baseVersion: recBefore.version }] });

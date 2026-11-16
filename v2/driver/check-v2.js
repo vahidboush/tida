@@ -156,23 +156,26 @@ async function run() {
   const gateOpen = await evj(`(function(){ var cw = document.querySelector('.content-wrapper'); return JSON.stringify({locked: document.body.classList.contains('v2-locked'), level: admin.level, cwDisplay: cw ? getComputedStyle(cw).display : ''}); })()`);
   check('V28 supervisor login opens the gate (shell visible, level sup)', gateOk.level === 'sup' && gateOpen.locked === false && gateOpen.cwDisplay !== 'none', JSON.stringify({ok: gateOk, open: gateOpen}));
 
-  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
-  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
-  // server bcrypt; the fixture adds below are fast and would land first,
-  // making the pushes stale — the server would keep only the fixtures
-  // (v27 re-run: server roster n=2). So: await a push here and confirm the
-  // server has the 14 seed entries BEFORE any fixture is added.
+  // v2.28-TEST-ROSTER: the client starts with an EMPTY roster (no pilot seed
+  // in the built HTML) — the 14 test accounts live only on the test server
+  // (setup_server fixture). The pushRoster() below sends the empty client
+  // roster (v0); the server rejects it as stale and keeps the 14. Wait for
+  // BOTH sides to be 14 before any fixture is added (the background
+  // store.init() after login pulls the 14 into the client).
   const seedTok = await ev(`(function(){ return admin.token || ''; })()`);
   await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
   const seedPushed = await waitFor(async () => {
     const r = await srvCall('/api/admin/roster', null, seedTok);
-    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
-  }, 30000, 'seed roster pushed (14)');
-  check('v2 seed roster pushed (14)', seedPushed);
+    if (!(r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14)) return false;
+    const n = await ev(`(function(){ return admin.roster.length; })()`);
+    return n === 14;
+  }, 30000, 'server + client roster are 14');
+  check('v2 server roster is the 14 test accounts + client pulled them', seedPushed);
   // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
-  // The realistic seed has no scoped operators; this driver creates its own
-  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
-  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // The server fixture has scoped operators, but not these exact old ones;
+  // this driver creates its own fixtures via /api/admin/roster/add with the
+  // EXACT old scopes/responsibilities (deterministic gen_pilot.py seed,
+  // driver/tmp-genpilot/roster.json).
   // Hash-only creation (no password field) stores the '1234' hash exactly
   // like the seed/push path does.
   const fxTok = await ev(`(function(){ return admin.token || ''; })()`);
@@ -474,7 +477,12 @@ async function run() {
   const pol = await evj(`(function(){
     return (async function(){
       var e = admin.roster[0];
-      openAdminForceChange(e.id, e.name, e.hash, function(){});
+      /* v2.28: the local roster entry carries no password hash (the
+         server's public roster omits it, the pilot seed is gone) — get
+         the currentHash from verifyOperator, as the real login flow does. */
+      var v = await admin.verifyOperator(e.id, '1234');
+      if (!v.ok) return JSON.stringify({err6: '', err10: 'verify failed: ' + (v.reason || ''), dlgOpen: false, mustCleared: false});
+      openAdminForceChange(e.id, e.name, v.hash, function(){});
       document.getElementById('adminNew').value = '123456';
       document.getElementById('adminNew2').value = '123456';
       document.getElementById('adminOk').click();
