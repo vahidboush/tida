@@ -177,9 +177,10 @@ func TestRefGateWholeStateOpEachRefSectionSanitized(t *testing.T) {
 
 // TestRefGateWholeStateOpSeedRolesPass is the regression test for the
 // v224 driver false positive: the client boots with the 6 standard
-// roles (ROLE_SEED) while a fresh server has none. An operator save
-// carrying those seed roles must succeed (200) — the server keeps its
-// (empty) roles — not fail with 403 and show the "server unavailable"
+// roles (ROLE_SEED). Since v2.30 (item 11) a fresh server seeds the
+// same 6 roles, so an operator save carrying the cap-less seed roles
+// must succeed (200) and the server must keep its own seeded roles
+// (with caps) — not fail with 403 and show the "server unavailable"
 // dialog.
 func TestRefGateWholeStateOpSeedRolesPass(t *testing.T) {
 	s := newStoreServer(t)
@@ -199,8 +200,11 @@ func TestRefGateWholeStateOpSeedRolesPass(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("op seed-roles save: want 200, got %d %s", rec.Code, rec.Body.String())
 	}
-	if len(s.state.Roles) != 0 {
+	if len(s.state.Roles) != 6 {
 		t.Fatalf("server roles changed by an op seed-roles save: %v", s.state.Roles)
+	}
+	if !strings.Contains(string(s.state.Roles[0]), `"caps"`) {
+		t.Fatalf("server seeded roles lost their caps: %s", string(s.state.Roles[0]))
 	}
 }
 

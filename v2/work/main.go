@@ -91,6 +91,7 @@ type State struct {
 	Posts            []json.RawMessage `json:"posts"`
 	Roles            []json.RawMessage `json:"roles"`
 	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
+	EmploymentTypes  []json.RawMessage `json:"employmentTypes"` /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) — هر نوع دو تیک دارد: دریافت ابلاغ + تحویل دارایی */
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
@@ -127,6 +128,7 @@ type stateRequest struct {
 	Posts            []json.RawMessage `json:"posts"`
 	Roles            []json.RawMessage `json:"roles"`
 	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
+	EmploymentTypes  []json.RawMessage `json:"employmentTypes"`
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
@@ -172,6 +174,52 @@ type server struct {
 	ragIdx          *ragIndex         /*v2.10: RAG index (book + tickets), lazy */
 }
 
+// seedRoles returns the six standard login roles — the same list the
+// client boots with (ROLE_SEED) — so a fresh server and a fresh client
+// agree and an operator whole-state POST no longer echoes seed roles
+// against the server's empty list (the v2.24 sanitize false positive).
+// v2.30-ROLESEED (item 11).
+func seedRoles() []json.RawMessage {
+	capsAll := []string{"addEdit", "delete", "manageRoster", "manageSettings", "manageServer", "export", "tickets", "servers", "reports"}
+	capsOp := []string{"addEdit", "tickets", "servers"}
+	mk := func(id, name, level string, caps []string) json.RawMessage {
+		raw, _ := json.Marshal(map[string]any{"id": id, "name": name, "level": level, "caps": caps})
+		return raw
+	}
+	return []json.RawMessage{
+		mk("role-admin", "مدیر", "sup", capsAll),
+		mk("role-sup", "سرپرست", "sup", capsAll),
+		mk("role-net", "کارشناس شبکه و سخت افزار", "op", capsOp),
+		mk("role-sw", "کارشناس نرم افزار", "op", capsOp),
+		mk("role-op", "راهبر", "op", capsOp),
+		mk("role-guest", "مهمان", "op", []string{}),
+	}
+}
+
+// seedEmploymentTypes returns the eleven employment types — the same
+// list the client boots with (EMPLOYMENT_TYPES_SEED). Each type carries
+// two ticks: canAblagh (receives ابلاغ) and canDeliver (may receive
+// assets). v2.30-EMPTYPE.
+func seedEmploymentTypes() []json.RawMessage {
+	mk := func(id, name string, canAblagh, canDeliver bool) json.RawMessage {
+		raw, _ := json.Marshal(map[string]any{"id": id, "name": name, "canAblagh": canAblagh, "canDeliver": canDeliver})
+		return raw
+	}
+	return []json.RawMessage{
+		mk("et-rasmi", "رسمی (آزمایشی/قطعی)", true, true),
+		mk("et-peymani", "پیمانی", true, true),
+		mk("et-moayyan", "قرارداد کار معین", true, true),
+		mk("et-mostaghim", "قرارداد مستقیم", true, true),
+		mk("et-movaqqat", "قرارداد موقت", true, false),
+		mk("et-sherkati", "شرکتی", false, false),
+		mk("et-roozmozd", "روزمزد/ساعتی", true, false),
+		mk("et-kharid", "خرید خدمت", true, false),
+		mk("et-projehei", "پروژه‌ای", true, false),
+		mk("et-mamoor", "مأمور", true, false),
+		mk("et-karvarz", "کارورز/کارآموز", true, false),
+	}
+}
+
 // وضعیت خالی تازه (همه کالکشن‌ها خالی، نسخه ۰).
 // A fresh empty state (all collections empty, version 0).
 func emptyState() State {
@@ -189,7 +237,8 @@ func emptyState() State {
 		Servers:          []json.RawMessage{},
 		NetEquip:         []json.RawMessage{},
 		Posts:            []json.RawMessage{},
-		Roles:            []json.RawMessage{},
+		Roles:            seedRoles(), /* v2.30-ROLESEED (item 11) */
+		EmploymentTypes:  seedEmploymentTypes(), /* v2.30-EMPTYPE */
 		TicketCategories: []json.RawMessage{},
 		AccessTypes:      []json.RawMessage{},
 		UserStatuses:     []json.RawMessage{},
@@ -290,6 +339,9 @@ func (st *State) normalize() {
 	}
 	if st.Roles == nil {
 		st.Roles = []json.RawMessage{}
+	}
+	if st.EmploymentTypes == nil { /* v2.30-EMPTYPE */
+		st.EmploymentTypes = []json.RawMessage{}
 	}
 	if st.TicketCategories == nil {
 		st.TicketCategories = []json.RawMessage{}
@@ -508,6 +560,26 @@ func corsAllowedOrigin(origin string) bool {
 
 // هندلر سلامت سرور (نسخه وضعیت).
 // Handler: server health (state version).
+// handleLoginBg serves GET /api/login-bg (public — the login page is
+// public): the supervisor-chosen login background (stats.loginBg), or
+// "" for the built-in tile placeholder. v2.30-LOGINBG (item 16).
+func (s *server) handleLoginBg(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	s.mu.RLock()
+	bg := ""
+	if len(s.state.Stats) > 0 {
+		var m map[string]any
+		if json.Unmarshal(s.state.Stats, &m) == nil {
+			bg, _ = m["loginBg"].(string)
+		}
+	}
+	s.mu.RUnlock()
+	writeJSON(w, http.StatusOK, map[string]any{"loginBg": bg})
+}
+
 func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -516,12 +588,13 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	v := s.state.Version
 	records := len(s.recVer)
+	adDomain := s.admin.AD.effectiveDomain() /* v2.30-AD-DOMAIN (item 16): the login page shows it */
 	s.mu.RUnlock()
 	uptime := 0
 	if s.metrics != nil {
 		uptime = int(time.Since(s.metrics.startedAt).Seconds())
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "appVersion": appVersion, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled}) /* v2.21-LIVE: appVersion for the client update banner */
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "appVersion": appVersion, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled, "adDomain": adDomain}) /* v2.21-LIVE: appVersion for the client update banner */
 }
 
 // هندلر خواندن وضعیت کامل (GET /api/state؛ با توکن وقتی رمز سرپرست هست).
@@ -623,6 +696,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.NetEquip = orEmpty(req.NetEquip) /*UNIFIED-v1 item 11*/
 	req.Posts = orEmpty(req.Posts)
 	req.Roles = orEmpty(req.Roles)
+	req.EmploymentTypes = orEmpty(req.EmploymentTypes) /* v2.30-EMPTYPE */
 	req.TicketCategories = orEmpty(req.TicketCategories)
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
@@ -650,6 +724,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.NetEquip = req.NetEquip /*UNIFIED-v1 item 11*/
 	s.state.Posts = req.Posts
 	s.state.Roles = req.Roles
+	s.state.EmploymentTypes = req.EmploymentTypes /* v2.30-EMPTYPE */
 	s.state.TicketCategories = req.TicketCategories
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
@@ -1384,7 +1459,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.29"
+const appVersion = "2.30"
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1859,7 +1934,7 @@ func (s *server) handleAdminVerify(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "sup", IP: ip}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "sup", IP: ip} /* v2.30-SELFSUP: configured session timeout */
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{"ok": true, "token": tok, "level": "sup"})
 }
@@ -1938,7 +2013,7 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 	// writes can be filtered by role server-side (see roles.go).
 	// SEC-v2b: it also carries the roster id and serverScope, for
 	// per-record filtering (tickets by assignee, servers by scope).
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope} /* v2.30-SELFSUP: configured session timeout */
 	w.Header().Set("Content-Type", "application/json")
 	// L1-v2.4.3: the session identity rides along so a fresh client can
 	// unlock (role/scopes/serverScope) without a local roster entry.
@@ -2108,7 +2183,7 @@ func (s *server) handleAdminChangeOperator(w http.ResponseWriter, r *http.Reques
 	if tok, err := newToken(); err == nil {
 		// SEC-v2: the re-issued session token carries the RoleID.
 		// SEC-v2b: and the roster id + serverScope (see roles.go).
-		s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: s.clientIP(r), RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope}
+		s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: s.clientIP(r), RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope} /* v2.30-SELFSUP: configured session timeout */
 		resp["token"] = tok
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -2627,12 +2702,14 @@ func main() {
 	s.backup()           // backup on startup (encrypted, see store.go)
 	s.retentionSweep()   // v2: archive old tickets, purge expired trash
 
-	// Backups every 6 hours (v2: RPO <= 6h scheduled, ~0 with a manual
-	// backup) + retention sweep once a day.
+	// Backups on the supervisor-configured interval (v2.30-SELFSUP:
+	// retention.backupIntervalH, default 6h — RPO <= interval scheduled,
+	// ~0 with a manual backup) + retention sweep once a day. The
+	// interval is re-read every cycle, so a new setting applies from
+	// the next backup.
 	go func() {
-		t := time.NewTicker(6 * time.Hour)
-		defer t.Stop()
-		for range t.C {
+		for {
+			time.Sleep(time.Duration(s.getRetention().BackupIntervalH) * time.Hour)
 			s.mu.RLock()
 			s.backup()
 			s.mu.RUnlock()
@@ -2672,6 +2749,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", s.withCORS(s.handleHealth))
+	mux.HandleFunc("/api/login-bg", s.withCORS(s.handleLoginBg)) /* v2.30-LOGINBG (item 16): public — the login page decoration */
 	mux.HandleFunc("/api/state", s.withCORS(s.handleState))
 	mux.HandleFunc("/api/history", s.withCORS(s.handleHistory))                              /*SEC-v2: history merge (append-only, no version bump)*/
 	mux.HandleFunc("/api/records", s.withCORS(func(w http.ResponseWriter, r *http.Request) { /*v2: record-level sync*/
@@ -2720,6 +2798,7 @@ func main() {
 	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                      /*v2: server audit log (CC7.2)*/
 	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                  /*v2: monitoring*/
 	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                   /*v2: retention policy*/
+	mux.HandleFunc("/api/admin/server-config", s.withCORS(s.handleServerConfig))           /*v2.30-SELFSUP: session timeout (sup-only)*/
 	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                 /*v2: manual encrypted backup*/
 	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                               /*v2: server-side search*/
 	/* v2.5: AI (optional, unified) — switch in settings (default off);

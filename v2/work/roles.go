@@ -80,6 +80,7 @@ type roleView struct {
 	history       bool
 	netEquip      bool
 	bookOverrides bool
+	book          bool // v2.30-BOOK (item 10): may read the book (lessons) — technical roles + sup/admin only
 	nationalID    bool
 	// restrictedSets is the role-sw collection set: deliveries, posts,
 	// loginLog and accessReviews are also empty (in addition to trash,
@@ -132,7 +133,7 @@ type roleView struct {
 // نمای کامل (سرپرست/مدیر: همه‌چیز).
 // Full view (supervisor/manager: everything).
 func fullView() roleView {
-	return roleView{full: true, trash: true, history: true, netEquip: true, bookOverrides: true, nationalID: true, permServersManage: true, permTicketsManage: true, permProjectsCreate: true} /* v2.20-DEPT-PERMS */
+	return roleView{full: true, book: true, trash: true, history: true, netEquip: true, bookOverrides: true, nationalID: true, permServersManage: true, permTicketsManage: true, permProjectsCreate: true} /* v2.20-DEPT-PERMS */
 }
 
 // swView is the most restrictive view (role-sw and unknown roles).
@@ -154,7 +155,7 @@ func guestView() roleView {
 // نمای اپراتور (محدود: بدون سطل/تاریخچه، پروژه‌ها محدود).
 // Operator view (restricted: no trash/history, scoped projects).
 func opView() roleView {
-	return roleView{trash: false, history: false, netEquip: true, bookOverrides: true, nationalID: false, projectsScoped: true, projectsByUnits: true}
+	return roleView{trash: false, history: false, netEquip: true, bookOverrides: true, book: true, nationalID: false, projectsScoped: true, projectsByUnits: true} /* v2.30-BOOK (item 10) */
 }
 
 // نمای نقش از روی سطح نشست و roleID.
@@ -252,7 +253,8 @@ func hasPermKey(list []string, key string) bool {
 func supOnlyCollection(coll string) bool {
 	return coll == "roles" || coll == "departments" ||
 		coll == "ticketCategories" || coll == "accessTypes" ||
-		coll == "userStatuses" || coll == "cannedReplies"
+		coll == "userStatuses" || coll == "cannedReplies" ||
+		coll == "employmentTypes" /* v2.30-EMPTYPE */
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -364,6 +366,8 @@ func recordCollectionAllowed(coll, id string, v roleView) bool {
 		return v.trash
 	case "netEquip":
 		return v.netEquip
+	case "lessons": /* v2.30-BOOK (item 10): the book is visible only to technical roles (op/net) and sup/admin */
+		return v.book
 	case "deliveries", "posts", "loginLog", "accessReviews", "ablaghs": /*v2.7: ابلاغ records — same rule as deliveries*/
 		// role-sw reference set: only servers + own tickets + the
 		// minimal reference data for those two views.
@@ -919,6 +923,9 @@ func filterStateForView(st State, v roleView) State {
 	}
 	if !v.bookOverrides {
 		out.BookOverrides = json.RawMessage("{}")
+	}
+	if !v.book { /* v2.30-BOOK (item 10) */
+		out.Lessons = []json.RawMessage{}
 	}
 	if v.restrictedSets {
 		// role-sw: only servers + own tickets + reference data.
@@ -1552,6 +1559,35 @@ func reinjectStatsUnits(client, server json.RawMessage) json.RawMessage {
 	return out
 }
 
+// reinjectStatsLoginBg copies the server's login background into a
+// non-supervisor whole-state POST body (server-wins): only the
+// supervisor may change the login page picture. v2.30-LOGINBG.
+func reinjectStatsLoginBg(client, server json.RawMessage) json.RawMessage {
+	if len(client) == 0 {
+		return server
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(client, &m); err != nil {
+		return server
+	}
+	var sm map[string]json.RawMessage
+	if err := json.Unmarshal(server, &sm); err == nil {
+		if bg, ok := sm["loginBg"]; ok {
+			m["loginBg"] = bg
+		} else {
+			delete(m, "loginBg")
+		}
+	}
+	if m == nil {
+		m = map[string]json.RawMessage{}
+	}
+	out, err := json.Marshal(m)
+	if err != nil {
+		return server
+	}
+	return out
+}
+
 // referenceChangedByNonSup reports the first reference section a
 // non-supervisor whole-state POST body changes against the server
 // state ("" when nothing changes). Sections the body does not carry
@@ -1561,6 +1597,9 @@ func reinjectStatsUnits(client, server json.RawMessage) json.RawMessage {
 func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.Roles) > 0 && !jsonValueEqual(rawListJSON(req.Roles), rawListJSON(st.Roles)) {
 		return "roles"
+	}
+	if len(req.EmploymentTypes) > 0 && !jsonValueEqual(rawListJSON(req.EmploymentTypes), rawListJSON(st.EmploymentTypes)) { /* v2.30-EMPTYPE */
+		return "employmentTypes"
 	}
 	if len(req.Departments) > 0 && !jsonValueEqual(rawListJSON(req.Departments), rawListJSON(st.Departments)) {
 		return "departments"
@@ -1707,6 +1746,7 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.DeliveryGroups = s.state.DeliveryGroups
 		req.AssetTags = s.state.AssetTags
 		req.CannedReplies = s.state.CannedReplies
+		req.EmploymentTypes = s.state.EmploymentTypes /* v2.30-EMPTYPE */
 		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
 		// v2.28-NEW-USER-SUP-ONLY: a non-supervisor whole-state POST
@@ -1738,10 +1778,12 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	}
 	// v2.24-REFGATE: units live inside stats — reinject the server's
 	// units so a non-supervisor whole-state POST cannot rewrite the
-	// shared unit list (Bug 1's root cause). Any other stats keys pass
+	// shared unit list (Bug 1's root cause). The login background is
+	// supervisor-only too (v2.30-LOGINBG). Any other stats keys pass
 	// through unchanged; an empty client stats keeps the server's.
 	if !v.full {
 		req.Stats = reinjectStatsUnits(req.Stats, s.state.Stats)
+		req.Stats = reinjectStatsLoginBg(req.Stats, s.state.Stats) /* v2.30-LOGINBG */
 	}
 	// v2.17-KEY-LOCK: without the supervisor-granted key-edit permission,
 	// an operator's whole-state POST cannot change key identity/ابلاغ

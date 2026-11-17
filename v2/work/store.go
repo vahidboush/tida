@@ -62,6 +62,7 @@ var recordCollections = []string{
 	"projects", "tasks", "taskTemplates", /*v2.4: Mizito — task templates*/
 	"ablaghs",                  /*v2.7: ابلاغ records*/
 	"departments",              /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
+	"employmentTypes",          /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -614,6 +615,7 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"projects": st.Projects, "tasks": st.Tasks, "taskTemplates": st.TaskTemplates, /*v2.4: Mizito — task templates*/
 		"ablaghs":     st.Ablaghs,                                  /*v2.7: ابلاغ records*/
 		"departments": st.Departments,                              /*v2.20-DEPT */
+		"employmentTypes": st.EmploymentTypes,                        /*v2.30-EMPTYPE */
 		"msgSpaces":   st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
@@ -645,6 +647,7 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.TaskTemplates = lists["taskTemplates"] /*v2.4: Mizito — task templates*/
 	st.Ablaghs = lists["ablaghs"]             /*v2.7: ابلاغ records*/
 	st.Departments = lists["departments"]     /*v2.20-DEPT */
+	st.EmploymentTypes = lists["employmentTypes"] /*v2.30-EMPTYPE */
 	st.MsgSpaces = lists["msgSpaces"]         /*v2.7-MSG: پیام‌رسان — فضاها*/
 	st.MsgMessages = lists["msgMessages"]     /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }

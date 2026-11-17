@@ -248,6 +248,8 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.Ablaghs = set("ablaghs", s.state.Ablaghs, rec.Data, rec.Deleted, rec.ID)
 	case "departments": /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
 		s.state.Departments = set("departments", s.state.Departments, rec.Data, rec.Deleted, rec.ID)
+	case "employmentTypes": /*v2.30-EMPTYPE: انواع استخدام — without this case /api/records silently dropped the whole collection (the record diff never landed; the delivery gate fail-opened on the empty list) */
+		s.state.EmploymentTypes = set("employmentTypes", s.state.EmploymentTypes, rec.Data, rec.Deleted, rec.ID)
 	case "singletons":
 		switch rec.ID {
 		case "stats":
@@ -522,6 +524,72 @@ func (s *server) handleRecordsGet(w http.ResponseWriter, r *http.Request) {
 
 // هندلر همگام‌سازی رکوردی (POST /api/records، با نسخه و تعارض).
 // Handler: record sync (POST /api/records, with versions and conflicts).
+// employmentTypeCanDeliver reports whether the user with this id may
+// receive assets, from the server's Users + EmploymentTypes. A missing
+// user, a missing/empty type, an empty reference list, or an unknown
+// type id fails OPEN (legacy records predate the tick; the client-side
+// picker + hard gate are the primary enforcement for new saves).
+// v2.30-EMPTYPE.
+func (s *server) employmentTypeCanDeliver(userID string) bool {
+	var userEmp string
+	for _, raw := range s.state.Users {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) != nil {
+			continue
+		}
+		if aiStr(m, "id") == userID {
+			userEmp = aiStr(m, "employmentType")
+			break
+		}
+	}
+	if userEmp == "" {
+		return true
+	}
+	// Legacy names predate the id model.
+	if userEmp == "رسمی" {
+		userEmp = "et-rasmi"
+	} else if userEmp == "شرکتی" {
+		userEmp = "et-sherkati"
+	}
+	if len(s.state.EmploymentTypes) == 0 {
+		return true
+	}
+	for _, raw := range s.state.EmploymentTypes {
+		var t struct {
+			ID         string `json:"id"`
+			CanDeliver bool   `json:"canDeliver"`
+		}
+		if json.Unmarshal(raw, &t) != nil {
+			continue
+		}
+		if t.ID == userEmp {
+			return t.CanDeliver
+		}
+	}
+	return true
+}
+
+// employmentTypeName resolves an employment-type id to its display name
+// (falls back to the id itself for legacy/unknown values). v2.30-EMPTYPE.
+func (s *server) employmentTypeName(id string) string {
+	for _, raw := range s.state.EmploymentTypes {
+		var t struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		}
+		if json.Unmarshal(raw, &t) == nil && t.ID == id {
+			return t.Name
+		}
+	}
+	if id == "رسمی" || id == "et-rasmi" {
+		return "رسمی"
+	}
+	if id == "شرکتی" || id == "et-sherkati" {
+		return "شرکتی"
+	}
+	return id
+}
+
 func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -637,6 +705,35 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 			// for their view) — resolve it from the custodianId, or the
 			// stored record has no NID at all.
 			rec.Data = resolveDeliveryNID(rec.Data, s.state.Users)
+		}
+	}
+	// v2.30-EMPTYPE: delivery custodian gate — the custodian's
+	// employment type must carry the delivery tick. Only a new delivery
+	// or a changed custodian is judged (existing deliveries are
+	// grandfathered); an unknown/empty type fails OPEN (see
+	// employmentTypeCanDeliver). The client picker + hard gate are the
+	// primary enforcement; this is the server-side backstop.
+	for _, rec := range req.Records {
+		if strings.TrimSpace(rec.Collection) != "deliveries" || rec.Deleted {
+			continue
+		}
+		var d struct {
+			CustodianID string `json:"custodianId"`
+		}
+		if json.Unmarshal(rec.Data, &d) != nil || d.CustodianID == "" {
+			continue
+		}
+		if srv, _ := s.findRecordInState(rec.Collection, rec.ID, idx); len(srv) > 0 {
+			var old struct {
+				CustodianID string `json:"custodianId"`
+			}
+			if json.Unmarshal(srv, &old) == nil && old.CustodianID == d.CustodianID {
+				continue // unchanged custodian — grandfathered
+			}
+		}
+		if !s.employmentTypeCanDeliver(d.CustodianID) {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "delivery-custodian-ineligible", "collection": "deliveries", "id": rec.ID})
+			return
 		}
 	}
 	applied := []string{}

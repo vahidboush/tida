@@ -369,6 +369,7 @@ type ablaghCreateRequest struct {
 	LastName    string   `json:"lastName"`
 	NewPost     string   `json:"newPost"`
 	NewPostName string   `json:"newPostName"` // display name of the new post (for ticket text); the record stores the post id
+	EmploymentType string `json:"employmentType"` /* v2.30-EMPTYPE: the type this ابلاغ sets on the person record */
 	Unit        string   `json:"unit"`
 	Office      string   `json:"office"`
 	OU          string   `json:"ou"`
@@ -542,6 +543,14 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 		prevPost = aiStr(user, "post")
 	} else {
 		userID = agentNewID("U")
+		// v2.30-EMPTYPE: the ابلاغ carries the person's type; an old
+		// caller sends none — default to et-rasmi, explicitly unset.
+		empType := req.EmploymentType
+		empSet := true
+		if empType == "" {
+			empType = "et-rasmi"
+			empSet = false
+		}
 		acc := []any{}
 		for _, c := range ablaghAccessCatalog {
 			acc = append(acc, map[string]any{"key": c.Key, "title": c.Title, "checked": false, "note": "", "ablaghDate": "", "ablaghRef": "", "reqAction": "", "reqRef": "", "reqDate": "", "reqTicketId": "", "confirmed": false, "confirmedBy": "", "confirmedAt": ""})
@@ -553,6 +562,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			"status": "در حال کار", "statusDate": now[:10], "returnDate": "",
 			"internalPhone": "", "accesses": acc,
 			"note": "از ابلاغ " + req.Number + " ساخته شد",
+			"employmentType": empType, "employmentTypeSet": empSet, /* v2.30-EMPTYPE */
 		}
 		s.state.Users = append(s.state.Users, ablaghMarshal(user))
 		createdUser = true
@@ -648,6 +658,8 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 
 	// --- auto-update OU/Office/unit/post on the person record. ---
 	ouChanged := false
+	prevEmp := ""
+	empChanged := false
 	if !createdUser {
 		if req.Unit != "" && aiStr(user, "unit") != req.Unit {
 			user["unit"] = req.Unit
@@ -663,6 +675,14 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 		}
 		if req.NewPost != "" {
 			user["post"] = req.NewPost
+		}
+		// v2.30-EMPTYPE: the ابلاغ may also change the employment
+		// type — the client warns the supervisor with the previous type.
+		if req.EmploymentType != "" && aiStr(user, "employmentType") != req.EmploymentType {
+			prevEmp = aiStr(user, "employmentType")
+			user["employmentType"] = req.EmploymentType
+			user["employmentTypeSet"] = true
+			empChanged = true
 		}
 		s.state.Users = ablaghReplaceRaw(s.state.Users, userID, ablaghMarshal(user))
 	}
@@ -771,6 +791,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 		"id": ablaghID, "number": req.Number, "date": req.Date,
 		"nationalId": req.NationalID, "firstName": req.FirstName, "lastName": req.LastName,
 		"prevPost": prevPost, "newPost": req.NewPost, "newPostName": req.NewPostName,
+		"prevEmploymentType": prevEmp, "employmentType": req.EmploymentType, /* v2.30-EMPTYPE */
 		"unit": req.Unit, "office": req.Office, "ou": req.OU,
 		"action": req.Action, "ticketIds": ticketIDs, "personId": userID,
 		"createdBy": "sup", "createdAt": now,
@@ -783,6 +804,10 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 	if ouChanged {
 		s.ablaghAppendHistory(actorLabel, "sup", "edit", "ablagh", fullName,
 			"واحد/محل با ابلاغ "+req.Number+" عوض شد: "+req.Unit+" / "+req.Office, userID)
+	}
+	if empChanged { /* v2.30-EMPTYPE */
+		s.ablaghAppendHistory(actorLabel, "sup", "edit", "ablagh", fullName,
+			"نوع استخدام با ابلاغ "+req.Number+" عوض شد: "+s.employmentTypeName(prevEmp)+" ← "+s.employmentTypeName(req.EmploymentType), userID)
 	}
 	s.state.Version++
 	if err := s.persistStateLocked(); err != nil {

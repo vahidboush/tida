@@ -8,67 +8,34 @@ import (
 	"time"
 )
 
-// TestDeliverySettingsCorpAblagh (v2.28, visual-pass find): the corporate-ابلاغ
-// warning was client-only — the server struct had no warnCorpAblagh fields,
-// so POST dropped the toggle and GET never returned it: turning the warning
-// OFF never stuck. The new fields must round-trip, and a pre-v2.28 saved row
-// (no such keys) must still load with the warning ON (default true).
-func TestDeliverySettingsCorpAblagh(t *testing.T) {
-	s := newStoreServer(t)
-	cfg := s.loadDeliverySettings()
-	if !cfg.WarnCorpAblagh || cfg.WarnCorpAblaghText == "" {
-		t.Fatalf("corp-ابلاغ warning must default ON with text: %+v", cfg)
-	}
-	// Supervisor turns it OFF with a custom text — must persist.
-	rec := postJSON(t, s, s.handleDeliverySettings, map[string]any{
-		"token": "test-sup-token", "warnCorpAblagh": false, "warnCorpAblaghText": "متن ابلاغ تستی",
-		"warnCorpCustodianText": "متن شرکتی", "warnOfficialBeneficiaryText": "متن رسمی", "warnRetiredCustodianText": "متن بازنشسته",
-	})
-	if rec.Code != 200 {
-		t.Fatalf("sup post: %d %s", rec.Code, rec.Body.String())
-	}
-	got := s.loadDeliverySettings()
-	if got.WarnCorpAblagh || got.WarnCorpAblaghText != "متن ابلاغ تستی" {
-		t.Fatalf("corp-ابلاغ OFF must stick: %+v", got)
-	}
-	// Pre-v2.28 saved row (no warnCorpAblagh keys): warning stays ON.
-	s2 := newStoreServer(t)
-	if _, err := s2.db.Exec(`INSERT INTO meta(key,value) VALUES(?,?)`, deliverySettingsKey,
-		`{"allowCorpCustodian":false,"warnOfficialBeneficiary":true,"beneficiaryRequired":false,"warnRetiredCustodian":true,"warnCorpCustodianText":"x","warnOfficialBeneficiaryText":"y","warnRetiredCustodianText":"z"}`); err != nil {
-		t.Fatalf("seed old row: %v", err)
-	}
-	got2 := s2.loadDeliverySettings()
-	if !got2.WarnCorpAblagh || got2.WarnCorpAblaghText == "" {
-		t.Fatalf("old saved row must load with corp-ابلاغ ON: %+v", got2)
-	}
-}
-
-// TestDeliverySettingsDefaultsAndRoundTrip (v2.11, item 3): defaults are
-// the safe ones (warn on, corp custodian not allowed), a supervisor POST
+// TestDeliverySettingsDefaultsAndRoundTrip (v2.11, item 3; v2.30: the
+// corp-custodian allow switch and the corp-ابلاغ warning were removed —
+// the per-type ticks (employmentTypes.canAblagh/canDeliver) are the
+// policy now): defaults are the safe ones (warn on), a supervisor POST
 // round-trips through the meta table, GET works for an operator, and an
 // operator POST is refused.
 func TestDeliverySettingsDefaultsAndRoundTrip(t *testing.T) {
 	s := newStoreServer(t)
 	cfg := s.loadDeliverySettings()
-	if cfg.AllowCorpCustodian || !cfg.WarnOfficialBeneficiary || cfg.BeneficiaryRequired || !cfg.WarnRetiredCustodian {
+	if !cfg.WarnOfficialBeneficiary || cfg.BeneficiaryRequired || !cfg.WarnRetiredCustodian {
 		t.Fatalf("defaults wrong: %+v", cfg)
 	}
-	if cfg.WarnCorpCustodianText == "" || cfg.WarnOfficialBeneficiaryText == "" || cfg.WarnRetiredCustodianText == "" {
+	if cfg.WarnOfficialBeneficiaryText == "" || cfg.WarnRetiredCustodianText == "" {
 		t.Fatalf("default warning texts must be non-empty")
 	}
 	rec := postJSON(t, s, s.handleDeliverySettings, map[string]any{
-		"token": "test-sup-token", "allowCorpCustodian": true, "warnOfficialBeneficiary": false,
+		"token": "test-sup-token", "warnOfficialBeneficiary": false,
 		"beneficiaryRequired": true, "warnRetiredCustodian": false,
-		"warnCorpCustodianText": "متن شرکتی", "warnOfficialBeneficiaryText": "متن رسمی", "warnRetiredCustodianText": "متن بازنشسته",
+		"warnOfficialBeneficiaryText": "متن رسمی", "warnRetiredCustodianText": "متن بازنشسته",
 	})
 	if rec.Code != 200 {
 		t.Fatalf("sup post: %d %s", rec.Code, rec.Body.String())
 	}
 	got := s.loadDeliverySettings()
-	if !got.AllowCorpCustodian || got.WarnOfficialBeneficiary || !got.BeneficiaryRequired || got.WarnRetiredCustodian {
+	if got.WarnOfficialBeneficiary || !got.BeneficiaryRequired || got.WarnRetiredCustodian {
 		t.Fatalf("saved settings wrong: %+v", got)
 	}
-	if got.WarnCorpCustodianText != "متن شرکتی" || got.WarnOfficialBeneficiaryText != "متن رسمی" || got.WarnRetiredCustodianText != "متن بازنشسته" {
+	if got.WarnOfficialBeneficiaryText != "متن رسمی" || got.WarnRetiredCustodianText != "متن بازنشسته" {
 		t.Fatalf("saved texts wrong: %+v", got)
 	}
 	// Operator GET (read) works.
@@ -81,8 +48,28 @@ func TestDeliverySettingsDefaultsAndRoundTrip(t *testing.T) {
 		t.Fatalf("op get: %d %s", w.Code, w.Body.String())
 	}
 	// Operator POST is refused.
-	rec2 := postJSON(t, s, s.handleDeliverySettings, map[string]any{"token": "test-op-1", "allowCorpCustodian": false})
+	rec2 := postJSON(t, s, s.handleDeliverySettings, map[string]any{"token": "test-op-1", "warnOfficialBeneficiary": false})
 	if rec2.Code == 200 {
 		t.Fatalf("op post must be refused, got 200")
+	}
+}
+
+// TestDeliverySettingsRemovedKeysAbsent (v2.30): the removed corp keys
+// must not appear in a GET response — an old client must not be able to
+// resurrect the v2.28 corporate-ابلاغ warning or the corp-custodian
+// switch by posting them (unknown keys are ignored, never echoed).
+func TestDeliverySettingsRemovedKeysAbsent(t *testing.T) {
+	s := newStoreServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/api/delivery-settings?token=test-sup-token", nil)
+	req.RemoteAddr = "127.0.0.1:1234"
+	w := httptest.NewRecorder()
+	s.handleDeliverySettings(w, req)
+	if w.Code != 200 {
+		t.Fatalf("sup get: %d %s", w.Code, w.Body.String())
+	}
+	for _, k := range []string{"allowCorpCustodian", "warnCorpCustodianText", "warnCorpAblagh", "warnCorpAblaghText"} {
+		if strings.Contains(w.Body.String(), k) {
+			t.Fatalf("removed key %q still in GET response: %s", k, w.Body.String())
+		}
 	}
 }

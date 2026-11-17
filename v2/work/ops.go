@@ -287,12 +287,13 @@ type retentionSettings struct {
 	ArchiveAfterDays    int `json:"archiveAfterDays"`
 	PurgeTrashAfterDays int `json:"purgeTrashAfterDays"`
 	BackupKeep          int `json:"backupKeep"`
+	BackupIntervalH     int `json:"backupIntervalH"` /* v2.30-SELFSUP: automatic backup every N hours */
 }
 
 // نگهداری پیش‌فرض: آرشیو بعد از ۱۸۰ روز، سطل ۳۰ روز، نگه‌داشتن ۳۰ بکاپ.
 // Default retention: archive after 180 days, trash 30 days, keep 30 backups.
 func defaultRetention() retentionSettings {
-	return retentionSettings{ArchiveAfterDays: 180, PurgeTrashAfterDays: 30, BackupKeep: 30}
+	return retentionSettings{ArchiveAfterDays: 180, PurgeTrashAfterDays: 30, BackupKeep: 30, BackupIntervalH: 6}
 }
 
 // خواندن تنظیمات نگهداری از meta (یا پیش‌فرض).
@@ -313,6 +314,7 @@ func (s *server) getRetention() retentionSettings {
 	get("retention.archiveAfterDays", &rt.ArchiveAfterDays)
 	get("retention.purgeTrashAfterDays", &rt.PurgeTrashAfterDays)
 	get("retention.backupKeep", &rt.BackupKeep)
+	get("retention.backupIntervalH", &rt.BackupIntervalH)
 	return rt
 }
 
@@ -335,6 +337,7 @@ func (s *server) handleRetention(w http.ResponseWriter, r *http.Request) {
 			ArchiveAfterDays    int    `json:"archiveAfterDays"`
 			PurgeTrashAfterDays int    `json:"purgeTrashAfterDays"`
 			BackupKeep          int    `json:"backupKeep"`
+			BackupIntervalH     int    `json:"backupIntervalH"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeAdminErr(w, http.StatusBadRequest, "bad json")
@@ -346,7 +349,7 @@ func (s *server) handleRetention(w http.ResponseWriter, r *http.Request) {
 			writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 			return
 		}
-		if req.ArchiveAfterDays < 0 || req.ArchiveAfterDays > 3650 || req.PurgeTrashAfterDays < 0 || req.PurgeTrashAfterDays > 3650 || req.BackupKeep < 1 || req.BackupKeep > 365 {
+		if req.ArchiveAfterDays < 0 || req.ArchiveAfterDays > 3650 || req.PurgeTrashAfterDays < 0 || req.PurgeTrashAfterDays > 3650 || req.BackupKeep < 1 || req.BackupKeep > 365 || req.BackupIntervalH < 1 || req.BackupIntervalH > 24 {
 			writeAdminErr(w, http.StatusBadRequest, "retention values out of range")
 			return
 		}
@@ -357,8 +360,69 @@ func (s *server) handleRetention(w http.ResponseWriter, r *http.Request) {
 			set("retention.archiveAfterDays", req.ArchiveAfterDays)
 			set("retention.purgeTrashAfterDays", req.PurgeTrashAfterDays)
 			set("retention.backupKeep", req.BackupKeep)
+			set("retention.backupIntervalH", req.BackupIntervalH)
 		}
-		s.audit("sup", "retention.set", fmt.Sprintf("archive=%d purgeTrash=%d backupKeep=%d", req.ArchiveAfterDays, req.PurgeTrashAfterDays, req.BackupKeep))
+		s.audit("sup", "retention.set", fmt.Sprintf("archive=%d purgeTrash=%d backupKeep=%d backupIntervalH=%d", req.ArchiveAfterDays, req.PurgeTrashAfterDays, req.BackupKeep, req.BackupIntervalH))
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+
+// --- server config (v2.30-SELFSUP): session timeout, supervisor-configured ---
+// The session timeout (minutes) lives in meta as server.sessionTimeoutMin
+// (default adminSessionMin = 30, range 5-480). It applies to tokens
+// issued after the change; live sessions keep their original expiry.
+
+// getSessionTimeoutMin reads the configured session timeout (minutes).
+func (s *server) getSessionTimeoutMin() int {
+	if s.db == nil {
+		return adminSessionMin
+	}
+	var v string
+	if err := s.db.QueryRow(`SELECT value FROM meta WHERE key=?`, "server.sessionTimeoutMin").Scan(&v); err == nil {
+		if n, err := strconv.Atoi(v); err == nil && n >= 5 && n <= 480 {
+			return n
+		}
+	}
+	return adminSessionMin
+}
+
+// handleServerConfig reads/writes the server config (supervisor only).
+func (s *server) handleServerConfig(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		s.mu.RLock()
+		defer s.mu.RUnlock()
+		if !s.supTokenValid(tokenFromRequest(r), s.clientIP(r)) {
+			writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "sessionTimeoutMin": s.getSessionTimeoutMin()})
+	case http.MethodPost:
+		var req struct {
+			Token             string `json:"token"`
+			SessionTimeoutMin int    `json:"sessionTimeoutMin"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeAdminErr(w, http.StatusBadRequest, "bad json")
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if !s.supTokenValid(req.Token, s.clientIP(r)) {
+			writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+			return
+		}
+		if req.SessionTimeoutMin < 5 || req.SessionTimeoutMin > 480 {
+			writeAdminErr(w, http.StatusBadRequest, "sessionTimeoutMin out of range (5-480)")
+			return
+		}
+		if s.db != nil {
+			_, _ = s.db.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, "server.sessionTimeoutMin", strconv.Itoa(req.SessionTimeoutMin))
+		}
+		s.audit("sup", "server-config.set", fmt.Sprintf("sessionTimeoutMin=%d", req.SessionTimeoutMin))
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

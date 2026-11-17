@@ -52,6 +52,7 @@ import (
 type adSettings struct {
 	Enabled       bool              `json:"enabled"`
 	Host          string            `json:"host"`
+	Domain        string            `json:"domain"` /* v2.30-AD-DOMAIN (item 16): AD domain/realm (default am.local); Base DN derives from it when empty */
 	Port          int               `json:"port"`
 	UseTLS        bool              `json:"useTLS"`        // LDAPS
 	StartTLS      bool              `json:"startTLS"`      // StartTLS on the plain port
@@ -97,6 +98,48 @@ func (a adSettings) effectivePort() int {
 // آیا کانال امن است (TLS یا StartTLS).
 // Whether the channel is secure (TLS or StartTLS).
 func (a adSettings) secureChannel() bool { return a.UseTLS || a.StartTLS }
+
+// effectiveDomain returns the configured AD domain, defaulting to
+// am.local (the organisation's domain). v2.30-AD-DOMAIN (item 16).
+func (a adSettings) effectiveDomain() string {
+	if d := strings.TrimSpace(a.Domain); d != "" {
+		return d
+	}
+	return "am.local"
+}
+
+// adBaseDNFromDomain builds a Base DN from a domain (am.local ->
+// DC=am,DC=local). v2.30-AD-DOMAIN (item 16).
+func adBaseDNFromDomain(domain string) (string, error) {
+	domain = strings.TrimSpace(domain)
+	if !adValidHost(domain) {
+		return "", fmt.Errorf("bad domain")
+	}
+	parts := strings.Split(domain, ".")
+	var b strings.Builder
+	for i, p := range parts {
+		if i > 0 {
+			b.WriteString(",")
+		}
+		b.WriteString("DC=")
+		b.WriteString(p)
+	}
+	return b.String(), nil
+}
+
+// normalizeAD fills the defaults: an empty domain becomes am.local and
+// an empty Base DN is derived from the domain. Call before validation.
+// v2.30-AD-DOMAIN (item 16).
+func (a *adSettings) normalizeAD() {
+	if strings.TrimSpace(a.Domain) == "" {
+		a.Domain = "am.local"
+	}
+	if strings.TrimSpace(a.BaseDN) == "" {
+		if dn, err := adBaseDNFromDomain(a.Domain); err == nil {
+			a.BaseDN = dn
+		}
+	}
+}
 
 // adKey derives the encryption key for the service password from the
 // supervisor password hash stored in admin.json.
@@ -285,6 +328,9 @@ func adValidHost(host string) bool {
 func adValidateSettings(st adSettings) error {
 	if !adValidHost(st.Host) {
 		return fmt.Errorf("bad host")
+	}
+	if strings.TrimSpace(st.Domain) != "" && !adValidHost(st.Domain) { /* v2.30-AD-DOMAIN (item 16) */
+		return fmt.Errorf("bad domain")
 	}
 	if st.Port < 0 || st.Port > 65535 {
 		return fmt.Errorf("bad port")
@@ -536,6 +582,7 @@ func (s *server) handleADStatus(w http.ResponseWriter, r *http.Request) {
 		"configured": ad.configured(), "enabled": ad.Enabled,
 		"host": ad.Host, "port": ad.effectivePort(), "useTLS": ad.UseTLS,
 		"startTLS": ad.StartTLS, "allowInsecure": ad.AllowInsecure,
+		"domain": ad.effectiveDomain(), /* v2.30-AD-DOMAIN (item 16) */
 		"baseDN": ad.BaseDN, "bindDN": ad.BindDN, "ouMap": ad.OUMap,
 		"ouMappedUnits": len(ad.OUMap),
 		"safetyLock": adWritesLocked(ad), "safetyLockVersion": ad.SafetyLockVersion,
@@ -553,6 +600,7 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		Token         string            `json:"token"`
 		Enabled       bool              `json:"enabled"`
 		Host          string            `json:"host"`
+		Domain        string            `json:"domain"` /* v2.30-AD-DOMAIN (item 16) */
 		Port          int               `json:"port"`
 		UseTLS        bool              `json:"useTLS"`
 		StartTLS      bool              `json:"startTLS"`
@@ -573,11 +621,12 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := adSettings{
-		Enabled: req.Enabled, Host: strings.TrimSpace(req.Host), Port: req.Port,
+		Enabled: req.Enabled, Host: strings.TrimSpace(req.Host), Port: req.Port, Domain: strings.TrimSpace(req.Domain),
 		UseTLS: req.UseTLS, StartTLS: req.StartTLS, AllowInsecure: req.AllowInsecure,
 		BaseDN: strings.TrimSpace(req.BaseDN), BindDN: strings.TrimSpace(req.BindDN),
 		OUMap: req.OUMap, UpdatedAt: time.Now().Format(time.RFC3339),
 	}
+	st.normalizeAD() /* v2.30-AD-DOMAIN (item 16): default domain + derive Base DN when empty */
 	if st.OUMap == nil {
 		st.OUMap = map[string]string{}
 	}
@@ -622,7 +671,7 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if old.Enabled != st.Enabled || old.Host != st.Host || old.Port != st.Port ||
+	if old.Enabled != st.Enabled || old.Host != st.Host || old.Port != st.Port || old.Domain != st.Domain ||
 		old.UseTLS != st.UseTLS || old.StartTLS != st.StartTLS || old.AllowInsecure != st.AllowInsecure ||
 		old.BaseDN != st.BaseDN || old.BindDN != st.BindDN || req.Password != "" || ouChanged {
 		st.SafetyLock = true
@@ -632,7 +681,7 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot save admin.json")
 		return
 	}
-	log.Printf("AD settings saved (enabled=%v host=%s baseDN=%s ouMap=%d)", st.Enabled, st.Host, st.BaseDN, len(st.OUMap))
+	log.Printf("AD settings saved (enabled=%v host=%s domain=%s baseDN=%s ouMap=%d)", st.Enabled, st.Host, st.Domain, st.BaseDN, len(st.OUMap))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
