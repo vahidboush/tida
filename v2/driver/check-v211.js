@@ -153,7 +153,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V211-4 footer shows v2.29', foot.indexOf('v2.29') >= 0, foot.slice(0, 80));
+  check('V211-4 footer shows v2.30', foot.indexOf('v2.30') >= 0, foot.slice(0, 80));
 
   // ---- Personnel stats cards (item 7) ----
   await ev(`(function(){ showView('users'); return 'ok'; })()`);
@@ -226,54 +226,55 @@ async function run() {
   await ev(`(function(){ editUser('U-P001'); return 'ok'; })()`);
   await sleep(600);
   const emp0 = await evj(`(function(){ return JSON.stringify({ val: document.getElementById('uEmploymentType').value, badge: document.getElementById('uEmpDefaultBadge').style.display !== 'none', note: document.getElementById('uEmpDefaultNote').style.display !== 'none' }); })()`);
-  check('V211-14 employment type defaults to رسمی with the "پیش‌فرض" badge (seed record)', emp0.val === 'رسمی' && emp0.badge === true && emp0.note === true, JSON.stringify(emp0));
-  await ev(`(function(){ var s = document.getElementById('uEmploymentType'); s.value = 'شرکتی'; s.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`);
+  check('V211-14 employment type defaults to et-rasmi (رسمی) with the "پیش‌فرض" badge (seed record)', emp0.val === 'et-rasmi' && emp0.badge === true && emp0.note === true, JSON.stringify(emp0)); /* v2.30-DRV211: select values are ids now */
+  await ev(`(function(){ var s = document.getElementById('uEmploymentType'); s.value = 'et-sherkati'; s.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`); /* v2.30-DRV211 */
   await sleep(300);
   const emp1 = await evj(`(function(){ return JSON.stringify({ badge: document.getElementById('uEmpDefaultBadge').style.display !== 'none' }); })()`);
   check('V211-15 choosing a type hides the default badge', emp1.badge === false, JSON.stringify(emp1));
   await ev(`(function(){ document.getElementById('userSaveBtn').click(); return 'ok'; })()`);
   await sleep(800);
   const emp2 = await evj(`(function(){ var u = users.find(function(x){ return x.id === 'U-P001'; }); return JSON.stringify({ t: u ? u.employmentType : '', set: !!(u && u.employmentTypeSet) }); })()`);
-  check('V211-16 saved: U-P001 is شرکتی + explicit', emp2.t === 'شرکتی' && emp2.set === true, JSON.stringify(emp2));
+  check('V211-16 saved: U-P001 is et-sherkati (شرکتی) + explicit', emp2.t === 'et-sherkati' && emp2.set === true, JSON.stringify(emp2)); /* v2.30-DRV211 */
 
   // ---- Delivery settings API (item 3) ----
   const dsGet = await srvCall('/api/delivery-settings?token=' + encodeURIComponent(tok));
-  check('V211-17 GET /api/delivery-settings: 200 + safe defaults', dsGet.status === 200 && dsGet.body.allowCorpCustodian === false && dsGet.body.warnOfficialBeneficiary === true && dsGet.body.beneficiaryRequired === false, JSON.stringify(dsGet.body));
-  const dsPost = await srvCall('/api/delivery-settings', { token: tok, allowCorpCustodian: true, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnCorpCustodianText: 'متن تستی شرکتی', warnOfficialBeneficiaryText: 'متن تستی رسمی', warnRetiredCustodianText: 'متن تستی بازنشسته' });
+  check('V211-17 GET /api/delivery-settings: 200 + safe defaults, removed keys absent (v2.30)', dsGet.status === 200 && dsGet.body.allowCorpCustodian === undefined && dsGet.body.warnCorpCustodianText === undefined && dsGet.body.warnCorpAblagh === undefined && dsGet.body.warnOfficialBeneficiary === true && dsGet.body.beneficiaryRequired === false, JSON.stringify(dsGet.body));
+  const dsPost = await srvCall('/api/delivery-settings', { token: tok, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnOfficialBeneficiaryText: 'متن تستی رسمی', warnRetiredCustodianText: 'متن تستی بازنشسته' }); /* v2.30-DRV211: removed keys dropped */
   check('V211-18 POST /api/delivery-settings as sup -> 200', dsPost.status === 200 && dsPost.body.ok === true, JSON.stringify(dsPost.body));
   const dsGet2 = await srvCall('/api/delivery-settings?token=' + encodeURIComponent(tok));
-  check('V211-19 settings round-trip (custom texts persisted)', dsGet2.status === 200 && dsGet2.body.warnCorpCustodianText === 'متن تستی شرکتی', JSON.stringify(dsGet2.body));
+  check('V211-19 settings round-trip (custom texts persisted)', dsGet2.status === 200 && dsGet2.body.warnOfficialBeneficiaryText === 'متن تستی رسمی' && dsGet2.body.warnRetiredCustodianText === 'متن تستی بازنشسته', JSON.stringify(dsGet2.body)); /* v2.30-DRV211 */
   // Restore safe defaults for the warning test below.
-  await srvCall('/api/delivery-settings', { token: tok, allowCorpCustodian: false, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnCorpCustodianText: 'تحویل‌گیرنده نیروی شرکتی است؛ ادامه بدهی؟', warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
+  await srvCall('/api/delivery-settings', { token: tok, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
   await ev(`(function(){ refreshDeliverySettings(); return 'ok'; })()`);
   await sleep(500);
 
   // ---- Delivery save with warnings (item 3): شرکتی custodian + رسمی beneficiary ----
-  const benId = await evj(`(function(){ var u = users.find(function(x){ return x.id !== 'U-P001' && employmentTypeEffective(x) === 'رسمی' && x.nationalId; }); return JSON.stringify({ id: u ? u.id : '' }); })()`);
+  const benId = await evj(`(function(){ var u = users.find(function(x){ return x.id !== 'U-P001' && employmentTypeEffective(x) === 'et-rasmi' && x.nationalId; }); return JSON.stringify({ id: u ? u.id : '' }); })()`);
+  const benId2 = await evj(`(function(){ var u = users.find(function(x){ return x.id !== 'U-P001' && x.id !== ${J(benId.id)} && employmentTypeEffective(x) === 'et-rasmi' && x.nationalId; }); return JSON.stringify({ id: u ? u.id : '' }); })()`); /* v2.30-DRV211: a second رسمی user — U-P001 is شرکتی now, so the custodian must be an eligible (رسمی) user and the beneficiary another رسمی user */
   await ev(`(function(){ openDrawer('delivDrawer'); resetDelivForm(); return 'ok'; })()`);
   await sleep(500);
   await ev(`(function(){
-    var c = document.getElementById('dCustodian'); c.value = 'U-P001'; c.dispatchEvent(new Event('change', {bubbles:true}));
-    var b = document.getElementById('dBeneficiary'); b.value = ${J(benId.id)}; b.dispatchEvent(new Event('change', {bubbles:true}));
+    var c = document.getElementById('dCustodian'); c.value = ${J(benId.id)}; c.dispatchEvent(new Event('change', {bubbles:true}));
+    var b = document.getElementById('dBeneficiary'); b.value = ${J(benId2.id)}; b.dispatchEvent(new Event('change', {bubbles:true}));
     return 'ok'; })()`);
   await sleep(500);
   const benSel = await evj(`(function(){ var b = document.getElementById('dBeneficiary'); return JSON.stringify({ tag: b ? b.tagName : '', val: b ? b.value : '', opts: b ? b.options.length : 0 }); })()`);
-  check('V211-20 beneficiary is a personnel select (not free text)', benSel.tag === 'SELECT' && benSel.opts > 10 && benSel.val === benId.id, JSON.stringify(benSel));
+  check('V211-20 beneficiary is a personnel select (not free text)', benSel.tag === 'SELECT' && benSel.opts > 10 && benSel.val === benId2.id, JSON.stringify(benSel)); /* v2.30-DRV211 */
   const delivBefore = await ev(`(function(){ return deliveries.length; })()`);
   await ev(`(function(){ document.getElementById('delivSaveBtn').click(); return 'ok'; })()`);
   await sleep(900);
   const delivAfter = await evj(`(function(){ var d = deliveries[0]; return JSON.stringify({ n: deliveries.length, cust: d ? d.custodianId : '', benId: d ? (d.beneficiaryId || '') : '', ben: d ? d.beneficiary : '' }); })()`);
-  check('V211-21 delivery saved with corp-custodian + official-beneficiary warnings confirmed (human confirm stubbed)', delivAfter.n === delivBefore + 1 && delivAfter.cust === 'U-P001' && delivAfter.benId === benId.id, JSON.stringify(delivAfter));
+  check('V211-21 delivery saved with eligible custodian + official-beneficiary warning confirmed (human confirm stubbed)', delivAfter.n === delivBefore + 1 && delivAfter.cust === benId.id && delivAfter.benId === benId2.id, JSON.stringify(delivAfter)); /* v2.30-DRV211: U-P001 is شرکتی (ineligible) now — the corp-custodian warning is gone, replaced by the hard gate */
 
   // ---- Beneficiary-required switch (item 3) ----
-  await srvCall('/api/delivery-settings', { token: tok, allowCorpCustodian: false, warnOfficialBeneficiary: true, beneficiaryRequired: true, warnRetiredCustodian: true, warnCorpCustodianText: 'تحویل‌گیرنده نیروی شرکتی است؛ ادامه بدهی؟', warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
+  await srvCall('/api/delivery-settings', { token: tok, warnOfficialBeneficiary: true, beneficiaryRequired: true, warnRetiredCustodian: true, warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
   await ev(`(function(){ refreshDeliverySettings(); openDrawer('delivDrawer'); resetDelivForm(); return 'ok'; })()`);
   await sleep(600);
-  await ev(`(function(){ var c = document.getElementById('dCustodian'); c.value = 'U-P001'; c.dispatchEvent(new Event('change', {bubbles:true})); document.getElementById('delivSaveBtn').click(); return 'ok'; })()`);
+  await ev(`(function(){ var c = document.getElementById('dCustodian'); c.value = ${J(benId.id)}; c.dispatchEvent(new Event('change', {bubbles:true})); document.getElementById('delivSaveBtn').click(); return 'ok'; })()`); /* v2.30-DRV211: eligible custodian, so only the beneficiary-required error fires */
   await sleep(700);
   const reqErr = await evj(`(function(){ return JSON.stringify({ err: (document.getElementById('delivErr')||{textContent:''}).textContent }); })()`);
   check('V211-22 beneficiary-required: save without a beneficiary shows the error', reqErr.err.indexOf('بهره‌بردار') >= 0, JSON.stringify(reqErr));
-  await srvCall('/api/delivery-settings', { token: tok, allowCorpCustodian: false, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnCorpCustodianText: 'تحویل‌گیرنده نیروی شرکتی است؛ ادامه بدهی؟', warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
+  await srvCall('/api/delivery-settings', { token: tok, warnOfficialBeneficiary: true, beneficiaryRequired: false, warnRetiredCustodian: true, warnOfficialBeneficiaryText: 'این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟', warnRetiredCustodianText: 'تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟' });
   await ev(`(function(){ refreshDeliverySettings(); resetDelivForm(); closeDrawers(); return 'ok'; })()`);
   await sleep(400);
 

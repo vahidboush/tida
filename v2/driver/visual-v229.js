@@ -98,7 +98,7 @@ async function closeSettings() {
 async function run() {
   const health = await api('/api/health', '');
   log('health: ' + JSON.stringify(health.body));
-  if (!health.body || health.body.appVersion !== '2.29') { log('FATAL: server is not v2.29'); app.quit(); return; }
+  if (!health.body || health.body.appVersion !== '2.30') { log('FATAL: server is not v2.30'); app.quit(); return; }
   const sup = await loginAs('supervisor', '1234', 'sup');
   log('login sup: ' + JSON.stringify(sup));
   if (!sup.ok) { app.quit(); return; }

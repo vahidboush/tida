@@ -76,7 +76,7 @@ async function run() {
 
   // R0 baseline
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: QUIZ_BANK.length, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, posts: posts.length, roles: roles.length}); })()`);
-  check('R0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq', b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24, JSON.stringify(b));
+  check('R0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq', b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24, JSON.stringify(b));
 
   // R7 import gate (locked out): import button must open the login dialog, not the picker
   // v2.13: requireAdmin awaits syncWithServer() first, so the dialog opens

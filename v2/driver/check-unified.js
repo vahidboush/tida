@@ -135,8 +135,8 @@ async function run() {
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
-  check('U0 baseline pilot: 33/28/30/133/100/56/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
-    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 56 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
+  check('U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
+    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
   const seed = await evj(`(function(){ return JSON.stringify({hasSup: admin.hasSup(), supUser: admin.supUsername, noSetupDlg: !document.getElementById('adminPw') || document.getElementById('adminDlg').style.display === 'none'}); })()`);
   check('U1 pilot supervisor seeded (no first-run setup)', seed.hasSup && seed.supUser === 'supervisor', JSON.stringify(seed));
 
@@ -740,7 +740,7 @@ async function run() {
     const pa = document.getElementById('printArea');
     return JSON.stringify({quiz: QUIZ_BANK.length, itemType: delivItemType('لپ‌تاپ'), printHas: pa.innerHTML.indexOf('صورت‌جلسه') >= 0 || pa.innerHTML.length > 200, entries: entries.length});
   })()`);
-  check('U53 regression: quiz 56, delivItemType intact, printDelivery works', reg.quiz === 56 && reg.itemType === 'لپ‌تاپ و شارژر' && reg.printHas === true && reg.entries === 33, JSON.stringify(reg));
+  check('U53 regression: quiz 96, delivItemType intact, printDelivery works', reg.quiz === 96 && reg.itemType === 'لپ‌تاپ و شارژر' && reg.printHas === true && reg.entries === 33, JSON.stringify(reg));
 
   // ================= 25. console errors =================
   check('U54 zero console errors during the whole run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);

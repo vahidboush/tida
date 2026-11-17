@@ -111,15 +111,17 @@ async function run() {
   if (!SRV) { check('V223-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V223-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0);
+  check('V223-1 built HTML shows v2.30', built.indexOf('v2.30 • شبکه‌ای') >= 0);
   const pi = built.indexOf('v2StartRecPull=function');
   const pullBlock = pi >= 0 ? built.slice(pi, pi + 3000) : '';
   // NOTE: build_v2.py minifies JS — 5000 -> 5e3, 30000 -> 3e4, and the
   // v2.23-POLL comment is stripped (template-only, like SEAM-AUTO JS
   // comments); the live check V223-10 is the real proof of the interval.
-  check('V223-2 built HTML: records pull every 5s (minified 5e3, no 3e4)',
-    pi >= 0 && pullBlock.indexOf(',5e3))') >= 0 && pullBlock.indexOf('3e4') < 0,
-    'pullIdx=' + pi + ' has5e3=' + (pullBlock.indexOf(',5e3))') >= 0));
+  // v2.30-SELFSUP: the pull interval is no longer a hardcoded 5000 — it is
+  // v2PollSec()*1000 (stats.pollSec, default 5, configurable in settings).
+  check('V223-2 built HTML: records pull interval is configurable via v2PollSec (default 5s, no hardcoded 3e4)',
+    pi >= 0 && pullBlock.indexOf('v2PollSec()*1e3') >= 0 && pullBlock.indexOf('3e4') < 0,
+    'pullIdx=' + pi + ' hasPollSec=' + (pullBlock.indexOf('v2PollSec()*1e3') >= 0));
   const mi = built.indexOf('msgPollTimer=setInterval');
   const msgBlock = mi >= 0 ? built.slice(mi, mi + 400) : '';
   check('V223-3 messenger poll untouched (15s -> minified 15e3)', mi >= 0 && msgBlock.indexOf('15e3') >= 0, msgBlock.slice(0, 120));
@@ -139,7 +141,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V223-8 footer + sidebar show v2.29', ver.side.indexOf('v2.29') >= 0 && ver.foot.indexOf('v2.29') >= 0, JSON.stringify(ver));
+  check('V223-8 footer + sidebar show v2.30', ver.side.indexOf('v2.30') >= 0 && ver.foot.indexOf('v2.30') >= 0, JSON.stringify(ver));
   const timerOn = await evj(`(function(){ return JSON.stringify({ has: !!window.__v2PullTimer, mode: store.mode, online: store.online }); })()`);
   check('V223-9 records pull timer is running (network mode)', timerOn.has === true && timerOn.mode === 'network' && timerOn.online === true, JSON.stringify(timerOn));
 
@@ -152,9 +154,9 @@ async function run() {
 
   // ---- item 16: health appVersion + update banner ----
   const health = await api('/api/health', '');
-  check('V223-11 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.29'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
-  check('V223-12 update banner stays off for appVersion 2.29', bannerOff.on === false, JSON.stringify(bannerOff));
+  check('V223-11 /api/health returns appVersion 2.30', health.status === 200 && health.body && health.body.appVersion === '2.30', JSON.stringify(health.body));
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.30'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  check('V223-12 update banner stays off for appVersion 2.30', bannerOff.on === false, JSON.stringify(bannerOff));
 
   // ---- visual pass (dark, 1914x1020) ----
   await ev(`(function(){ showView('servers'); return 'ok'; })()`);

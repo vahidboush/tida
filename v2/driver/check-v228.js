@@ -193,11 +193,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v2.29', built.indexOf('v2.29 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.29"') >= 0);
-  check('V228-2 built HTML has the v2.28 feature markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('dsWarnCorpAblagh') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0);
+  check('V228-1 built HTML shows v2.30', built.indexOf('v2.30 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.30"') >= 0);
+  check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 2.29', health.status === 200 && health.body && health.body.appVersion === '2.29', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 2.30', health.status === 200 && health.body && health.body.appVersion === '2.30', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -436,12 +436,12 @@ async function run() {
   await openSettings('delivery');
   const corpSetting = await evj(`(function(){
     var t = document.getElementById('dsWarnCorpAblagh'), tx = document.getElementById('dsWarnCorpAblaghText');
-    return JSON.stringify({ has: !!t && !!tx, on: t ? !!t.checked : false, text: tx ? tx.value : '' });
+    return JSON.stringify({ has: !!t || !!tx });
   })()`);
-  check('V228-37 corporate-ابلاغ warning setting exists, ON by default, editable text', corpSetting.has === true && corpSetting.on === true && corpSetting.text === 'این نیرو شرکتی است و ابلاغ ندارد؛ ادامه بدهی؟', JSON.stringify(corpSetting));
+  check('V228-37 corporate-ابلاغ warning setting is gone (v2.30: tick-based canAblagh warning, no toggle)', corpSetting.has === false, JSON.stringify(corpSetting));
   await closeSettings();
-  const corpUser = await createUserViaUI('0099887704', 'تست', 'شرکتی', 'شرکتی');
-  check('V228-38 شرکتی user created (prompt appears)', corpUser.promptShown === true && !!corpUser.id && corpUser.emp === 'شرکتی', JSON.stringify(corpUser));
+  const corpUser = await createUserViaUI('0099887704', 'تست', 'شرکتی', 'et-sherkati');
+  check('V228-38 شرکتی user created (prompt appears)', corpUser.promptShown === true && !!corpUser.id && corpUser.emp === 'et-sherkati', JSON.stringify(corpUser)); /* v2.30-DRV228 */
   await ev(`(function(){ document.getElementById('v218AblaghNow').click(); return 'ok'; })()`);
   const abOpen = await waitFor(async () => {
     const st = await evj(`(function(){ var dr = document.getElementById('ablaghDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false, nid: (document.getElementById('abNid')||{}).value || '' }); })()`);
@@ -461,7 +461,7 @@ async function run() {
     var dr = document.getElementById('ablaghDrawer');
     return JSON.stringify({ n: (typeof ablaghs !== 'undefined' ? ablaghs.length : 0), drawerOpen: dr ? dr.classList.contains('open') : false });
   })()`);
-  check('V228-40 confirm=false stops the ابلاغ for a شرکتی person (warn, not a block — nothing saved)', abBlocked.n === abCount0.n && abBlocked.drawerOpen === true, JSON.stringify({ before: abCount0.n, after: abBlocked }));
+  check('V228-40 confirm=false stops the ابلاغ for a شرکتی person (canAblagh tick warning, not a block — nothing saved)', abBlocked.n === abCount0.n && abBlocked.drawerOpen === true, JSON.stringify({ before: abCount0.n, after: abBlocked })); /* v2.30-DRV228 */
   await ev(`(function(){ window.confirm = () => true; return 'ok'; })()`);
   await ev(`(function(){ var t = document.getElementById('toast'); if (t) t.textContent = ''; return 'ok'; })()`);
   await ev(`(async function(){ await saveAblagh(); return 'ok'; })()`);
@@ -472,8 +472,8 @@ async function run() {
   const abFound = await evj(`(function(){ var a = (typeof ablaghs !== 'undefined' ? ablaghs : []).find(function(x){ return x.number === '228-CORP-1'; }); return JSON.stringify({ found: !!a }); })()`);
   check('V228-41 confirm=true saves the ابلاغ for the شرکتی person', abSaved === true && abFound.found === true, JSON.stringify(abFound));
   // Control: a رسمی person gets NO warning — confirm=false still saves.
-  const offUser = await createUserViaUI('0099887705', 'تست', 'رسمی', 'رسمی');
-  check('V228-42 رسمی user created (prompt appears)', offUser.promptShown === true && !!offUser.id && offUser.emp === 'رسمی', JSON.stringify(offUser));
+  const offUser = await createUserViaUI('0099887705', 'تست', 'رسمی', 'et-rasmi');
+  check('V228-42 رسمی user created (prompt appears)', offUser.promptShown === true && !!offUser.id && offUser.emp === 'et-rasmi', JSON.stringify(offUser)); /* v2.30-DRV228 */
   await ev(`(function(){ document.getElementById('v218AblaghNow').click(); return 'ok'; })()`);
   const abOpen2 = await waitFor(async () => {
     const st = await evj(`(function(){ var dr = document.getElementById('ablaghDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false, nid: (document.getElementById('abNid')||{}).value || '' }); })()`);
@@ -574,7 +574,7 @@ async function run() {
     var u2 = users.find(function(x){ return (x.nationalId || '') === '0099887717'; });
     return JSON.stringify({ s1added: s1.added, emp1: u1 ? u1.employmentType : '', set1: u1 ? !!u1.employmentTypeSet : false, s2added: s2.added, emp2: u2 ? u2.employmentType : '' });
   })()`);
-  check('V228-52 «نوع استخدام» column honoured (شرکتی); without it the default is رسمی', empT.s1added === 1 && empT.emp1 === 'شرکتی' && empT.set1 === true && empT.s2added === 1 && empT.emp2 === 'رسمی', JSON.stringify(empT));
+  check('V228-52 «نوع استخدام» column honoured (شرکتی); without it the default is رسمی', empT.s1added === 1 && empT.emp1 === 'et-sherkati' && empT.set1 === true && empT.s2added === 1 && empT.emp2 === 'et-rasmi' /* v2.30-DRV228B: stored values are ids now (the CSV column still takes the name) */, JSON.stringify(empT));
   // The import never touches the roster.
   const rosterBefore = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).length }); })()`);
   const rosterAfter = await evj(`(function(){ var has = (admin.roster || []).some(function(r){ return ['0099887711', '0099887712', '0099887713', '0099887715', '0099887716'].indexOf(r.username) >= 0; }); return JSON.stringify({ n: (admin.roster || []).length, has: has }); })()`);
@@ -735,7 +735,7 @@ async function run() {
     document.getElementById('uNid').value = '` + nid61 + `';
     document.getElementById('uUnit').value = 'منطقه ۱'; document.getElementById('uUnit').dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('uStatus').value = 'در حال کار'; document.getElementById('uStatus').dispatchEvent(new Event('change', { bubbles: true }));
-    document.getElementById('uEmploymentType').value = 'رسمی'; document.getElementById('uEmploymentType').dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('uEmploymentType').value = 'et-rasmi'; document.getElementById('uEmploymentType').dispatchEvent(new Event('change', { bubbles: true }));
     var ps = document.getElementById('uPost'); if (ps) { ps.value = ps.options[1] ? ps.options[1].value : ''; ps.dispatchEvent(new Event('change', { bubbles: true })); }
     document.getElementById('userSaveBtn').click(); return 'ok';
   })()`);
@@ -908,7 +908,7 @@ async function run() {
 
   // V228-67: governing rule, ablagh path — move the person with an ablagh
   // (unit + one access change), then a new ticket must route to the new unit.
-  const mvUser = await createUserViaUI('0099887740', 'تست', 'انتقال', 'رسمی');
+  const mvUser = await createUserViaUI('0099887740', 'تست', 'انتقال', 'et-rasmi');
   check('V228-67a transfer person created', mvUser.promptShown === true && !!mvUser.id, JSON.stringify(mvUser));
   await dismissV218Later();
   const mvId = mvUser.id;
@@ -950,7 +950,7 @@ async function run() {
 
   // V228-68: governing rule, manual-edit path — change Office/OU by hand
   // WITHOUT touching the unit field; routing must still follow the new Office/OU.
-  const manUser = await createUserViaUI('0099887741', 'تست', 'دستی', 'رسمی');
+  const manUser = await createUserViaUI('0099887741', 'تست', 'دستی', 'et-rasmi');
   check('V228-68a manual-edit person created', manUser.promptShown === true && !!manUser.id, JSON.stringify(manUser));
   await dismissV218Later();
   const manId = manUser.id;
@@ -972,7 +972,7 @@ async function run() {
 
   // V228-69: fallback — when no operator covers the unit, the ticket goes
   // to the supervisor queue (assignee "").
-  const fbUser = await createUserViaUI('0099887742', 'تست', 'بی‌مسئول', 'رسمی');
+  const fbUser = await createUserViaUI('0099887742', 'تست', 'بی‌مسئول', 'et-rasmi');
   check('V228-69a fallback person created', fbUser.promptShown === true && !!fbUser.id, JSON.stringify(fbUser));
   await dismissV218Later();
   const fbId = fbUser.id;
@@ -1012,12 +1012,12 @@ async function run() {
   await ev(`closeDrawers()`);
   check('V228-71 as a راهبر the quick-add «کاربر تازه…» option is absent from user pickers', q71.hasNew === false && p71.hasNew === false, JSON.stringify({ q71, p71 }));
   // V228-72: a راهبر's direct /api/records create attempt is refused (403 forbidden-record).
-  const cr72 = await api('/api/records', opTok70, { token: opTok70, records: [{ collection: 'users', id: 'U-228-OP-NEW', data: { id: 'U-228-OP-NEW', firstName: 'قاچاق', lastName: 'شده', nationalId: '0099887730', unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'رسمی' }, baseVersion: 0 }] });
+  const cr72 = await api('/api/records', opTok70, { token: opTok70, records: [{ collection: 'users', id: 'U-228-OP-NEW', data: { id: 'U-228-OP-NEW', firstName: 'قاچاق', lastName: 'شده', nationalId: '0099887730', unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'et-rasmi' }, baseVersion: 0 }] });
   check('V228-72 a راهبر cannot create a user via /api/records (403 forbidden-record)', cr72.status === 403 && JSON.stringify(cr72.body).indexOf('forbidden-record') >= 0, cr72.status + ' ' + JSON.stringify(cr72.body));
   // V228-73: a راهبر's whole-state POST smuggling a new user is sanitized — the user never lands.
   const stOp73 = (await api('/api/state', opTok70)).body || {};
   const ver73 = stOp73.version;
-  const post73 = await api('/api/state', opTok70, Object.assign({ token: opTok70, baseVersion: ver73 }, stOp73, { users: (stOp73.users || []).concat([{ id: 'U-228-OP-NEW2', firstName: 'قاچاق', lastName: 'شده', nationalId: '0099887731', unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'رسمی' }]) }));
+  const post73 = await api('/api/state', opTok70, Object.assign({ token: opTok70, baseVersion: ver73 }, stOp73, { users: (stOp73.users || []).concat([{ id: 'U-228-OP-NEW2', firstName: 'قاچاق', lastName: 'شده', nationalId: '0099887731', unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'et-rasmi' }]) }));
   const stSup73 = (await api('/api/state', supTok)).body || {};
   const landed73 = (stSup73.users || []).some(u => u.id === 'U-228-OP-NEW2' || u.nationalId === '0099887731');
   check('V228-73 a راهبر whole-state POST with a new user is sanitized (200, user never lands on the server)',
@@ -1040,7 +1040,7 @@ async function run() {
     set('uFirstName', 'تست سرپرست'); set('uLastName', 'سازنده'); set('uNid', ${JSON.stringify(nid75)});
     document.getElementById('uUnit').value = 'منطقه ۱'; document.getElementById('uUnit').dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('uStatus').value = 'در حال کار'; document.getElementById('uStatus').dispatchEvent(new Event('change', { bubbles: true }));
-    document.getElementById('uEmploymentType').value = 'رسمی'; document.getElementById('uEmploymentType').dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('uEmploymentType').value = 'et-rasmi'; document.getElementById('uEmploymentType').dispatchEvent(new Event('change', { bubbles: true }));
     const ps = document.getElementById('uPost'); if (ps) { ps.value = ps.options[1] ? ps.options[1].value : ''; ps.dispatchEvent(new Event('change', { bubbles: true })); }
     return 'ok';
   })()`);
@@ -1329,7 +1329,7 @@ async function run() {
     return JSON.stringify({ found: true, id: d.id });
   })()`);
   await sleep(600);
-  const atDelivChip2 = await evj(`(function(){ var det=document.querySelector('.deliv-detail.open .tag-chip'); var openDet=document.querySelector('.deliv-detail.open'); var d=deliveries.find(x => (x.items||[]).some(it => (it.tagIds||[]).length)); return JSON.stringify({ chip: det ? det.textContent : '', detailOpen: !!openDet, detailHtmlLen: openDet ? openDet.innerHTML.length : 0, tagIds: d ? (d.items||[]).map(it => it.tagIds||[]) : [], delivTagFilter, delivTypeFilter, tags: ASSET_TAGS.map(x => x.id) }); })()`);
+  const atDelivChip2 = await evj(`(function(){ var det=document.querySelector('.deliv-detail.open .tag-chip'); var openDet=document.querySelector('.deliv-detail.open'); var d=deliveries.find(x => (x.items||[]).some(it => (it.tagIds||[]).length)); return JSON.stringify({ chip: det ? det.textContent : '', detailOpen: !!openDet, detailHtmlLen: openDet ? openDet.innerHTML.length : 0, tagIds: d ? (d.items||[]).map(it => it.tagIds||[]) : [], delivTagFilter, delivTypeFilters, tags: ASSET_TAGS.map(x => x.id) }); })()`);
   check('V228-108b tagging a delivery item shows a chip on the item', atSrvTag === true && atDelivTagged.ok === true && atDelivChip.found === true && atDelivChip2.chip === 'برچسب تست', JSON.stringify({ srv: atSrvTag, save: atDelivTagged, rec: atDelivChip, chip: atDelivChip2 }));
   const atTagId = atTag.id;
   await ev(`(function(){ var s=document.getElementById('delivTagSel'); s.value='` + atTagId + `'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
@@ -1723,7 +1723,7 @@ async function run() {
   // V228-130: the users list still paginates at 25/page with 5000 rows.
   const scale130 = await evj(`(function(){
     const before = users.length;
-    for (let i = 0; i < 5000; i++) users.push({ id: 'U-SC-' + i, firstName: 'مقیاس', lastName: 'تست ' + i, nationalId: '00990' + String(10000 + i), unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'رسمی', post: '', ou: '', office: '', internalPhone: '', accesses: [] });
+    for (let i = 0; i < 5000; i++) users.push({ id: 'U-SC-' + i, firstName: 'مقیاس', lastName: 'تست ' + i, nationalId: '00990' + String(10000 + i), unit: 'منطقه ۱', status: 'در حال کار', employmentType: 'et-rasmi', post: '', ou: '', office: '', internalPhone: '', accesses: [] });
     userPage = 1; showView('users'); renderUsers();
     const rows = document.querySelectorAll('#userList tbody tr.user-row').length; /* each row carries a 17-row access table in its detail — count main rows only */
     const pager = (document.querySelector('#userList .snipe-pager') || {}).textContent || '';
