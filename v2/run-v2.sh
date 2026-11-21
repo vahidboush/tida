@@ -16,7 +16,7 @@ export DISPLAY=:99
 # (~۲۸ دقیقه) با پیام واضح متوقف می‌شود.
 if [ "${1:-}" = "--only" ]; then
   echo "run-v2.sh --only پشتیبانی نمی‌شود — برای اجرای تکه‌ای: bash driver/run-section.sh <section> [...]"
-  echo "بخش‌ها: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229"
+  echo "بخش‌ها: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229 v230 v231"
   echo "گروه‌ها (go/org/scale/matrix/visual): bash run-v2.sh <group>"
   exit 2
 fi
@@ -154,10 +154,22 @@ run_driver() { # name script profile [extra env...]
     timeout ${TIMEOUT:-780} "$ELECTRON" "$DRIVER/$script" --no-sandbox > "$DRIVER/run-$name.log" 2>&1
   echo "   electron exit=$?"
   tail -5 "$DRIVER/run-$name.log"
+  # v2.31-FAIL-LOG (قانون دائمی ۲۱ نوامبر ۲۰۲۶): هر چک خراب باید با شناسه +
+  # دلیل در لاگ باتری باشد — فقط شمردن در جمع‌بندی کافی نیست (در run1/run5
+  # اسم ۲ چک خراب v26 فقط در لاگ بخش بود و با rerun بازنویسی شد). tail بالا
+  # فقط ۵ خط آخر را می‌آورد، پس خط‌های FAIL را جداگانه چاپ می‌کنیم.
+  grep -E "^(FAIL|SCEN-FAIL) " "$DRIVER/run-$name.log" 2>/dev/null || true
 }
 
 if [ "$WHAT" = go ] || [ "$WHAT" = all ]; then
   echo "===== Go tests ====="
+  # v2.31-AD-GO-SEED: the Electron AD-transfer drivers (V228-64/V229-64)
+  # move the shared AD test user in slapd and slapd persists across runs;
+  # seed-bulk-ad.sh resets it to the canonical state, but it only runs in
+  # setup_server (after Go). Without a reset here, TestADUserLookup reads
+  # the moved values (ou=Region1, office=منطقه ۱) and fails — that is what
+  # killed run3's Go section after run2's v229 moved the user.
+  bash "$DRIVER/seed-bulk-ad.sh" || { echo "FATAL: AD seed reset before Go failed"; exit 1; }
   export PATH="$HOME/go/bin:$PATH" GOPATH="$HOME/go-work" GOROOT="$HOME/go"
   (cd "$WORK" && AD_TEST_LDAP=1 AD_TEST_LDAPS_URL=ldaps://127.0.0.1:1636 AD_TEST_LDAP_URL=ldap://127.0.0.1:1389 go test -mod=vendor -count=1 ./... > "$DRIVER/go-tests.log" 2>&1; tail -3 "$DRIVER/go-tests.log")
 fi
@@ -319,6 +331,19 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v229 check-v229.js "$DRIVER/profile-v229" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.30: employment types (two ticks), chapter quiz, book gate, role seed,
+  # login bg + AD settings, multi-select delivery filter, supervisor-log
+  # hash-first login, post pencils, supervisor self-sufficiency. Fresh
+  # server (the v230 driver reuses the v228 fixture IDs 0099887701..7704).
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v230 check-v230.js "$DRIVER/profile-v230" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.31: remove «حذف اتصال» (item 41) + public phonebook on the login
+  # page (item 42). Fresh server; the driver only logs in as supervisor
+  # (1234) and disconnects at the end, so no fixture state is needed.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v231 check-v231.js "$DRIVER/profile-v231" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes

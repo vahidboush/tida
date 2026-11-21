@@ -72,8 +72,8 @@ def main():
         print('clean build: pilot demo data SKIPPED (users/servers/deliveries/tickets/netequip/projects/tasks/sup stay empty)')
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.30 • شبکه‌ای' in tpl  # v2.30
-    assert "const APP_VERSION = '2.30';" in tpl  # v2.30 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.31 • شبکه‌ای' in tpl  # v2.31
+    assert "const APP_VERSION = '2.31';" in tpl  # v2.31 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
@@ -81,6 +81,7 @@ def main():
         '__LESSONS_DATA__': read_text(SRC_DIR / 'lessons-data.json'),
         '__BOOK_DATA__': read_text(SRC_DIR / 'book-data.json'),
         '__QUIZ_DATA__': read_text(SRC_DIR / 'quiz-data.json'),
+        '__PHONEBOOK_DATA__': read_json_compact(U / 'phonebook' / 'directory.json'),  # v2.31-PHONEBOOK (item 42): reference directory — injected in BOTH builds, like the book content (not pilot seed).
         '__DELIVERIES_DATA__': '[]' if clean else read_json_compact(PILOT / 'deliveries.json'),
         '__TICKETS_DATA__': '[]' if clean else read_json_compact(PILOT / 'tickets.json'),
         '__SERVERS_DATA__': '[]' if clean else read_json_compact(PILOT / 'servers.json'),
