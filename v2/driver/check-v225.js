@@ -123,7 +123,7 @@ async function run() {
 
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V225-1 built HTML shows v2.30', built.indexOf('v2.30 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.30"') >= 0);
+  check('V225-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
   check('V225-2 radius default is 12px (no 3px left)', built.indexOf('--radius:12px') >= 0 && built.indexOf('--radius:3px') < 0, '12px=' + (built.split('--radius:12px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V225-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V225-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
@@ -134,7 +134,7 @@ async function run() {
 
   // ---- health ----
   const health = await api('/api/health', '');
-  check('V225-9 /api/health returns appVersion 2.30', health.status === 200 && health.body && health.body.appVersion === '2.30', JSON.stringify(health.body));
+  check('V225-9 /api/health returns appVersion 2.31', health.status === 200 && health.body && health.body.appVersion === '2.31', JSON.stringify(health.body));
 
   // ---- item 16: login page (winB, fresh, no session) ----
   await ev(winB, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -142,7 +142,7 @@ async function run() {
   const lp = await evj(winB, `(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), viewDisplay: cs ? cs.display : '', sso: !!document.getElementById('loginSsoBtn'), sup: !!document.getElementById('loginSupBtn'), ver: (document.getElementById('loginVer')||{}).textContent || '' }); })()`);
   check('V225-10 login page is shown while locked', lp.locked === true && lp.viewDisplay === 'flex', JSON.stringify(lp));
   check('V225-11 login page has SSO + supervisor entry', lp.sso === true && lp.sup === true, JSON.stringify(lp));
-  check('V225-12 login page footer shows v2.30', lp.ver.indexOf('2.30') >= 0, lp.ver);
+  check('V225-12 login page footer shows v2.31', lp.ver.indexOf('2.31') >= 0, lp.ver);
   await ev(winB, `(function(){ document.getElementById('loginAdToggle').click(); return 'ok'; })()`);
   await sleep(400);
   const ad = await evj(winB, `(function(){ var f=document.getElementById('loginAdForm'); return JSON.stringify({ formVisible: f ? f.style.display !== 'none' : false, domain: (document.getElementById('loginAdDomain')||{}).value || '', remember: !!(document.getElementById('loginRemember')||{}).checked }); })()`);

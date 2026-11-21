@@ -84,7 +84,7 @@ async function waitFor(fn, timeoutMs, label) {
   return false;
 }
 async function loginAs(user, pw, level) {
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     await paceAuth(8);
     await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
     await sleep(600);
@@ -93,14 +93,23 @@ async function loginAs(user, pw, level) {
     const ok = await waitFor(async () => {
       const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
       return st.level === (level || 'op') && st.ran === true;
-    }, 20000, 'loginAs ' + user + ' (attempt ' + attempt + ')');
+    }, 30000, 'loginAs ' + user + ' (attempt ' + attempt + ')');
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
     if (ok) return { ok: true, level: st.level, roleId: st.roleId, accountId: st.accountId, token: st.token };
-    if (attempt === 1 && st.locked) {
+    // v2.31-LOGIN-RETRY: under full-battery load the post-login sync
+    // (PBKDF2 + store.init) can outrun the wait — if the level and token
+    // are already right, the login itself succeeded; accept it instead
+    // of failing the whole downstream block on a slow sync.
+    if (st.level === (level || 'op') && st.token) return { ok: true, level: st.level, roleId: st.roleId, accountId: st.accountId, token: st.token };
+    if (st.locked) {
       log('loginAs ' + user + ' hit the client lockout; waiting ' + (st.lockLeft + 2) + 's and retrying');
       await sleep((st.lockLeft + 2) * 1000);
       continue;
     }
+    // Any other failure (slow sync, dialog race): retry — the old code
+    // only retried on lockout, so one slow login poisoned the token for
+    // the rest of the block (401s + logged-out crash in run1/run2/run5).
+    if (attempt < 3) { await sleep(2000); continue; }
     return { ok: false, reason: 'level-never-' + level, level: st.level, roleId: st.roleId, token: st.token };
   }
 }
@@ -193,11 +202,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v2.30', built.indexOf('v2.30 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.30"') >= 0);
+  check('V228-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
   check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 2.30', health.status === 200 && health.body && health.body.appVersion === '2.30', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 2.31', health.status === 200 && health.body && health.body.appVersion === '2.31', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

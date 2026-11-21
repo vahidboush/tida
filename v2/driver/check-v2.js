@@ -706,7 +706,15 @@ async function run() {
     await ev(`(function(){ admin.lock(); openLoginDialog('ورود تستی', null, 'op'); return 'ok'; })()`);
     await sleep(500);
     await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
-    await sleep(800);
+    // v2.31-MZ16a: the guest landing runs after the background post-login
+    // chain (PBKDF2 derive + cache unlock + store.init); on a cold cache
+    // that takes longer than the old fixed 800ms sleep on this VM, so the
+    // view was still 'home' at read time while MZ16e (warm cache) passed.
+    // Wait for the landing instead of sleeping a fixed interval.
+    await waitFor(async () => {
+      const st = await evj(`(function(){ return JSON.stringify({level: admin.level, view: view}); })()`);
+      return st.level !== 'none' && st.view === 'mizito';
+    }, 15000, 'guest landing on mizito');
     return await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', view: view}); })()`);
   };
   const mz16in = await guestLogin('اصغر نجفی', '1234');

@@ -19,7 +19,7 @@ MOCK_PID="$U/staging/mock-ollama.pid"
 
 usage() {
   echo "Usage: bash run-section.sh [--list] <section> [<section> ...]"
-  echo "Sections: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229 v230"
+  echo "Sections: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229 v230 v231"
   echo "Groups (go/org/scale/matrix/visual): bash run-v2.sh <group>"
 }
 
@@ -55,6 +55,7 @@ section_spec() {
     v228)       echo "check-v228.js profile-v228 1500 0" ;;
     v229)       echo "check-v229.js profile-v229 1500 0" ;;
     v230)       echo "check-v230.js profile-v230 1500 0" ;;
+    v231)       echo "check-v231.js profile-v231 1500 0" ;;
     *)          return 1 ;;
   esac
 }

@@ -133,3 +133,6 @@ env W="${W:-1914}" H="${H:-1020}" PROFILE="$PROFILE" HTML="$HTML" OUT="$DRIVER" 
   timeout "$TIMEOUT" "$ELECTRON" "$DRIVER/$SCRIPT" --no-sandbox > "$DRIVER/run-$NAME.log" 2>&1
 echo "   electron exit=$?"
 tail -5 "$DRIVER/run-$NAME.log"
+# v2.31-FAIL-LOG (قانون دائمی ۲۱ نوامبر ۲۰۲۶ — مثل run-v2.sh): هر چک خراب
+# باید با شناسه + دلیل در لاگ باشد، نه فقط شمارش در جمع‌بندی.
+grep -E "^(FAIL|SCEN-FAIL) " "$DRIVER/run-$NAME.log" 2>/dev/null || true

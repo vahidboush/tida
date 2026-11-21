@@ -60,6 +60,13 @@ async function measureStage(label, targetUsers) {
 async function run() {
   await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; return 'ok'; })()`);
   await sleep(600);
+  // v2.31-SCALE-LOGIN: since v2.30 (SUPLOG item 7) canView() returns only
+  // 'home' while logged out, so showView('users') is a no-op by design and
+  // the render benchmark measured 0 rows. This driver benchmarks rendering,
+  // not auth, so it unlocks as supervisor in-page (no server in file://
+  // mode) before measuring — the product gate stays untouched.
+  await ev(`(function(){ admin.unlock('sup', 'مقیاس', null, { roleId: 'role-sup', username: 'supervisor' }); return 'ok'; })()`);
+  await sleep(300);
   // baseline: pilot 100 users
   const base = await measureStage('pilot-100-users', 100);
   check('scale: pilot 100 users renders one page (25 rows)', base.rows === 25, 'rows=' + base.rows);
