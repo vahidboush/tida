@@ -344,6 +344,26 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v231 check-v231.js "$DRIVER/profile-v231" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.32: live phonebook (item 43) + AD auto-sync (item 44) + org brand
+  # (item 16) + AD group access (2d). Fresh server; the driver logs in as
+  # supervisor and as operator 1149495006, so no fixture state is needed.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v232 check-v232.js "$DRIVER/profile-v232" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.33: ticket routing + management (item 46), categories/topics, phonebook
+  # standards, org/personal mobile, new AD fields + write-back, AI agent mode
+  # (item 45). Fresh server; the driver mutates routing fixtures and the AD
+  # test user, so it must NOT share v232's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v233 check-v233.js "$DRIVER/profile-v233" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.34: RD-OP-07b fix (sup-only AD Office/OU update), expert ticket
+  # scope (own scope + assigned), AD-lock warning at user-form save.
+  # Fresh server; the driver mutates the AD test user and creates one
+  # app fixture user, so it must NOT share v233's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v234 check-v234.js "$DRIVER/profile-v234" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes

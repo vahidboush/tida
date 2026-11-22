@@ -58,6 +58,26 @@ def read_text(p):
     return pathlib.Path(p).read_text(encoding='utf-8')
 
 
+def brand_data_uri(path, size, fmt='PNG', quality=82):
+    """v2.32-BRAND (item 16): resize an org asset to a small data URI.
+    The login logo (1536x408 JPEG) becomes ~360px wide; the icon
+    (512x512 PNG, 143KB) becomes 48px (header), 32px (favicon) or 180px
+    (apple-touch). The full files are never inlined."""
+    from PIL import Image
+    import io
+    im = Image.open(path)
+    im.thumbnail(size, Image.LANCZOS)
+    buf = io.BytesIO()
+    if fmt == 'JPEG':
+        im = im.convert('RGB')
+        im.save(buf, 'JPEG', quality=quality)
+        mime = 'image/jpeg'
+    else:
+        im.save(buf, 'PNG')
+        mime = 'image/png'
+    return 'data:' + mime + ';base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
 def read_json_compact(p):
     """خواندن JSON و برگرداندن نسخه فشرده (بدون فاصله). / Reads JSON and returns a compact (no-space) version."""
     return json.dumps(json.loads(read_text(p)), ensure_ascii=False, separators=(',', ':'))
@@ -72,8 +92,8 @@ def main():
         print('clean build: pilot demo data SKIPPED (users/servers/deliveries/tickets/netequip/projects/tasks/sup stay empty)')
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.31 • شبکه‌ای' in tpl  # v2.31
-    assert "const APP_VERSION = '2.31';" in tpl  # v2.31 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.34 • شبکه‌ای' in tpl  # v2.34
+    assert "const APP_VERSION = '2.34';" in tpl  # v2.34 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
@@ -81,7 +101,6 @@ def main():
         '__LESSONS_DATA__': read_text(SRC_DIR / 'lessons-data.json'),
         '__BOOK_DATA__': read_text(SRC_DIR / 'book-data.json'),
         '__QUIZ_DATA__': read_text(SRC_DIR / 'quiz-data.json'),
-        '__PHONEBOOK_DATA__': read_json_compact(U / 'phonebook' / 'directory.json'),  # v2.31-PHONEBOOK (item 42): reference directory — injected in BOTH builds, like the book content (not pilot seed).
         '__DELIVERIES_DATA__': '[]' if clean else read_json_compact(PILOT / 'deliveries.json'),
         '__TICKETS_DATA__': '[]' if clean else read_json_compact(PILOT / 'tickets.json'),
         '__SERVERS_DATA__': '[]' if clean else read_json_compact(PILOT / 'servers.json'),
@@ -92,6 +111,10 @@ def main():
         '__ABLAGHS_DATA__': '[]',  # v2.7: no pilot ابلاغs — empty seed
         '__FONT_REG__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim.ttf', 'rb').read()).decode(),
         '__FONT_BOLD__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim-Bold.ttf', 'rb').read()).decode(),
+        '__ORG_LOGO_DATA__': brand_data_uri(U / 'assets' / 'org-logo.jpg', (360, 360), 'JPEG'),  # v2.32-BRAND (item 16): login-page logo
+        '__ORG_ICON_DATA__': brand_data_uri(U / 'assets' / 'org-icon.png', (48, 48)),  # v2.32-BRAND: header icon
+        '__ORG_FAVICON_DATA__': brand_data_uri(U / 'assets' / 'org-icon.png', (32, 32)),  # v2.32-BRAND: favicon
+        '__ORG_TOUCH_DATA__': brand_data_uri(U / 'assets' / 'org-icon.png', (180, 180)),  # v2.32-BRAND: apple-touch-icon
     }
     for ph, val in repl.items():
         assert ph in tpl, f'missing placeholder {ph}'
@@ -99,6 +122,10 @@ def main():
         tpl = tpl.replace(ph, val)
     for ph in repl:
         assert ph not in tpl, f'placeholder left: {ph}'
+    # v2.32-BRAND: the full 143KB org icon must never be inlined whole —
+    # only the small resized versions above go into the HTML.
+    _full_icon_b64 = base64.b64encode((U / 'assets' / 'org-icon.png').read_bytes()).decode()
+    assert _full_icon_b64[:200] not in tpl, 'full org icon inlined!'
 
     # ---- pilot seeding: users / supervisor (literal defaults) ----
     # --clean: skip all three replacements — the template defaults stay
