@@ -290,17 +290,28 @@ func (s *server) handleADUsersSearch(w http.ResponseWriter, r *http.Request) {
 
 // adLookupUser is what /api/ad/user/lookup returns for one person.
 type adLookupUser struct {
-	DN          string `json:"dn"`
-	CN          string `json:"cn"`
-	DisplayName string `json:"displayName"`
-	GivenName   string `json:"givenName"`
-	SN          string `json:"sn"`
-	Department  string `json:"department"`
-	Office      string `json:"office"`
-	Telephone   string `json:"telephoneNumber"`
-	SAM         string `json:"sam"`
-	Mail        string `json:"mail"`
-	OU          string `json:"ou"`
+	DN          string   `json:"dn"`
+	CN          string   `json:"cn"`
+	DisplayName string   `json:"displayName"`
+	GivenName   string   `json:"givenName"`
+	SN          string   `json:"sn"`
+	Department  string   `json:"department"`
+	Office      string   `json:"office"`
+	Telephone   string   `json:"telephoneNumber"`
+	SAM         string   `json:"sam"`
+	Mail        string   `json:"mail"`
+	Mobile      string   `json:"mobile"`            /*v2.33*/
+	IpPhone     string   `json:"ipPhone"`           /*v2.33*/
+	EmployeeID  string   `json:"employeeID"`        /*v2.33*/
+	Description string   `json:"description"`       /*v2.33*/
+	UPN         string   `json:"userPrincipalName"` /*v2.33*/
+	Manager     string   `json:"manager"`           /*v2.33*/
+	MemberOf    []string `json:"memberOf"`          /*v2.33*/
+	Company     string   `json:"company"`           /*v2.33*/
+	Division    string   `json:"division"`          /*v2.33*/
+	WhenCreated string   `json:"whenCreated"`       /*v2.33*/
+	LastLogon   string   `json:"lastLogon"`         /*v2.33*/
+	OU          string   `json:"ou"`
 }
 
 // firstOUOfDN returns the value of the first OU= RDN in a DN ("" when
@@ -349,7 +360,7 @@ func adLookupUserBySAM(conn *ldap.Conn, baseDN, sam string) (*adLookupUser, erro
 	filter := "(sAMAccountName=" + ldap.EscapeFilter(sam) + ")"
 	req := ldap.NewSearchRequest(baseDN, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases,
 		1, 0, false, filter,
-		[]string{"cn", "displayName", "givenName", "sn", "department", "physicalDeliveryOfficeName", "telephoneNumber", "distinguishedName", "sAMAccountName", "mail"},
+		[]string{"cn", "displayName", "givenName", "sn", "department", "physicalDeliveryOfficeName", "telephoneNumber", "distinguishedName", "sAMAccountName", "mail", "mobile", "ipPhone", "employeeID", "description", "userPrincipalName", "manager", "memberOf", "company", "division", "whenCreated", "lastLogonTimestamp", "lastLogon"}, /*v2.33: فیلدهای تازه AD*/
 		nil)
 	res, err := conn.Search(req)
 	if err != nil {
@@ -370,6 +381,17 @@ func adLookupUserBySAM(conn *ldap.Conn, baseDN, sam string) (*adLookupUser, erro
 		Telephone:   e.GetAttributeValue("telephoneNumber"),
 		SAM:         e.GetAttributeValue("sAMAccountName"),
 		Mail:        e.GetAttributeValue("mail"),
+		Mobile:      e.GetAttributeValue("mobile"),
+		IpPhone:     e.GetAttributeValue("ipPhone"),
+		EmployeeID:  e.GetAttributeValue("employeeID"),
+		Description: e.GetAttributeValue("description"),
+		UPN:         e.GetAttributeValue("userPrincipalName"),
+		Manager:     e.GetAttributeValue("manager"),
+		MemberOf:    e.GetAttributeValues("memberOf"),
+		Company:     e.GetAttributeValue("company"),
+		Division:    e.GetAttributeValue("division"),
+		WhenCreated: adGeneralizedTimeToISO(e.GetAttributeValue("whenCreated")),
+		LastLogon:   adLastLogonISO(e),
 		OU:          firstOUOfDN(e.DN),
 	}, nil
 }
@@ -395,9 +417,14 @@ func (s *server) handleADUserLookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.RLock()
-	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true) // sup-only
+	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), false) // v2.32-ADACCESS: any valid session token, then the fetchSingle tick
 	if !ok {
 		s.mu.RUnlock()
+		return
+	}
+	if view := s.requestView(req.Token, s.clientIP(r)); !view.full && !view.adPerms["fetchSingle"] {
+		s.mu.RUnlock()
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: this role may not fetch a single user from AD")
 		return
 	}
 	st := s.admin.AD
@@ -431,18 +458,30 @@ func (s *server) handleADUserLookup(w http.ResponseWriter, r *http.Request) {
 
 // adBulkPerson is one row of the bulk-import list.
 type adBulkPerson struct {
-	SAM         string `json:"sam"`
-	DisplayName string `json:"displayName"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	Department  string `json:"department"`
-	Office      string `json:"office"`
-	Phone       string `json:"phone"`
-	Title       string `json:"title"`
-	DN          string `json:"dn"`
-	OU          string `json:"ou"`
-	Disabled    bool   `json:"disabled"`
-	Locked      bool   `json:"locked"`
+	SAM         string   `json:"sam"`
+	DisplayName string   `json:"displayName"`
+	FirstName   string   `json:"firstName"`
+	LastName    string   `json:"lastName"`
+	Department  string   `json:"department"`
+	Office      string   `json:"office"`
+	Phone       string   `json:"phone"`
+	Title       string   `json:"title"`
+	Mail        string   `json:"mail"`              /*v2.32-ADSYNC: mail was fetched but dropped */
+	Mobile      string   `json:"mobile"`            /*v2.33: موبایل سازمانی*/
+	IpPhone     string   `json:"ipPhone"`           /*v2.33: تلفن وویپ*/
+	EmployeeID  string   `json:"employeeID"`        /*v2.33: کد پرسنلی*/
+	Description string   `json:"description"`       /*v2.33: توضیحات*/
+	UPN         string   `json:"userPrincipalName"` /*v2.33: نام کاربری کامل*/
+	Manager     string   `json:"manager"`           /*v2.33: DN مدیر مستقیم*/
+	MemberOf    []string `json:"memberOf"`          /*v2.33: گروه‌های AD (چندمقداری)*/
+	Company     string   `json:"company"`           /*v2.33: شرکت/سازمان*/
+	Division    string   `json:"division"`          /*v2.33: بخش*/
+	WhenCreated string   `json:"whenCreated"`       /*v2.33: تاریخ ساخت حساب*/
+	LastLogon   string   `json:"lastLogon"`         /*v2.33: آخرین ورود (ترجیحاً lastLogonTimestamp)*/
+	DN          string   `json:"dn"`
+	OU          string   `json:"ou"`
+	Disabled    bool     `json:"disabled"`
+	Locked      bool     `json:"locked"`
 }
 
 // adListAllPersons enumerates every person object under baseDN with LDAP
@@ -451,7 +490,7 @@ type adBulkPerson struct {
 // ou is the OU *name* from the DN (firstOUOfDN), matching the lookup
 // endpoint — the full DN is in the dn field.
 func adListAllPersons(conn *ldap.Conn, baseDN string) ([]adBulkPerson, error) {
-	attrs := []string{"cn", "displayName", "givenName", "sn", "sAMAccountName", "uid", "department", "physicalDeliveryOfficeName", "telephoneNumber", "title", "mail", "distinguishedName", "userAccountControl", "lockoutTime"}
+	attrs := []string{"cn", "displayName", "givenName", "sn", "sAMAccountName", "uid", "department", "physicalDeliveryOfficeName", "telephoneNumber", "title", "mail", "distinguishedName", "userAccountControl", "lockoutTime", "mobile", "ipPhone", "employeeID", "description", "userPrincipalName", "manager", "memberOf", "company", "division", "whenCreated", "lastLogonTimestamp", "lastLogon"} /*v2.33: فیلدهای تازه AD*/
 	req := ldap.NewSearchRequest(baseDN, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 0, 0, false, "(objectClass=person)", attrs, nil)
 	res, err := conn.SearchWithPaging(req, 500)
 	if err != nil {
@@ -496,11 +535,23 @@ func adListAllPersons(conn *ldap.Conn, baseDN string) ([]adBulkPerson, error) {
 		out = append(out, adBulkPerson{
 			SAM: sam, DisplayName: e.GetAttributeValue("displayName"),
 			FirstName: first, LastName: last,
-			Department: e.GetAttributeValue("department"),
-			Office:     e.GetAttributeValue("physicalDeliveryOfficeName"),
-			Phone:      e.GetAttributeValue("telephoneNumber"),
-			Title:      e.GetAttributeValue("title"),
-			DN: dn, OU: firstOUOfDN(dn),
+			Department:  e.GetAttributeValue("department"),
+			Office:      e.GetAttributeValue("physicalDeliveryOfficeName"),
+			Phone:       e.GetAttributeValue("telephoneNumber"),
+			Title:       e.GetAttributeValue("title"),
+			Mail:        e.GetAttributeValue("mail"), /*v2.32-ADSYNC*/
+			Mobile:      e.GetAttributeValue("mobile"),
+			IpPhone:     e.GetAttributeValue("ipPhone"),
+			EmployeeID:  e.GetAttributeValue("employeeID"),
+			Description: e.GetAttributeValue("description"),
+			UPN:         e.GetAttributeValue("userPrincipalName"),
+			Manager:     e.GetAttributeValue("manager"),
+			MemberOf:    e.GetAttributeValues("memberOf"),
+			Company:     e.GetAttributeValue("company"),
+			Division:    e.GetAttributeValue("division"),
+			WhenCreated: adGeneralizedTimeToISO(e.GetAttributeValue("whenCreated")),
+			LastLogon:   adLastLogonISO(e),
+			DN:          dn, OU: firstOUOfDN(dn),
 			Disabled: disabled, Locked: locked,
 		})
 	}
@@ -523,9 +574,14 @@ func (s *server) handleADUsersImportList(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	s.mu.RLock()
-	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true) // sup-only
+	_, ok := adCheckToken(w, s, req.Token, s.clientIP(r), false) // v2.32-ADACCESS: any valid session token, then the bulkImport tick
 	if !ok {
 		s.mu.RUnlock()
+		return
+	}
+	if view := s.requestView(req.Token, s.clientIP(r)); !view.full && !view.adPerms["bulkImport"] {
+		s.mu.RUnlock()
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: this role may not bulk-import from AD")
 		return
 	}
 	st := s.admin.AD
@@ -576,9 +632,14 @@ func (s *server) handleADUserCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.RLock()
-	actor, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true)
+	actor, ok := adCheckToken(w, s, req.Token, s.clientIP(r), false) // v2.32-ADACCESS: any valid session token, then the createUser tick
 	if !ok {
 		s.mu.RUnlock()
+		return
+	}
+	if view := s.requestView(req.Token, s.clientIP(r)); !view.full && !view.adPerms["createUser"] {
+		s.mu.RUnlock()
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: this role may not create a user in AD")
 		return
 	}
 	st := s.admin.AD

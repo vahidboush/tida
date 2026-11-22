@@ -452,15 +452,24 @@ func TestServerSearchAndDirectory(t *testing.T) {
 	if res.Count != 1 {
 		t.Fatalf("search hits = %d, want 1: %s", res.Count, w.Body.String())
 	}
-	// Directory: no national IDs, ever.
+	// Directory: no national IDs, ever; v2.33-DIRECTORY: without q it is empty.
 	req2 := httptest.NewRequest(http.MethodGet, "/api/directory", nil)
 	w2 := httptest.NewRecorder()
 	s.handleDirectory(w2, req2)
 	if strings.Contains(w2.Body.String(), "0012345678") || strings.Contains(w2.Body.String(), "nationalId") {
 		t.Fatalf("directory leaks national IDs: %s", w2.Body.String())
 	}
-	if !strings.Contains(w2.Body.String(), "2101") {
-		t.Fatalf("directory missing internal phone: %s", w2.Body.String())
+	if strings.Contains(w2.Body.String(), "2101") {
+		t.Fatalf("directory without q must be empty: %s", w2.Body.String())
+	}
+	req3 := httptest.NewRequest(http.MethodGet, "/api/directory?q="+urlQueryEscape("رضایی"), nil)
+	w3 := httptest.NewRecorder()
+	s.handleDirectory(w3, req3)
+	if strings.Contains(w3.Body.String(), "0012345678") || strings.Contains(w3.Body.String(), "nationalId") {
+		t.Fatalf("directory search leaks national IDs: %s", w3.Body.String())
+	}
+	if !strings.Contains(w3.Body.String(), "2101") {
+		t.Fatalf("directory missing internal phone: %s", w3.Body.String())
 	}
 }
 

@@ -144,8 +144,17 @@ func TestADWire(t *testing.T) {
 	}
 
 	// 4. Office + OU change with an ابلاغ reference (the move under test).
+	// v2.34-AD-UPDATE-SUP (RD-OP-07b): the update is supervisor-only now,
+	// like the password reset — an op token is refused (403) first.
 	rec = adPost(t, s, s.handleADUserUpdate, map[string]any{
 		"token": "test-op-token", "dn": adTestUserDN,
+		"office": "منطقه ۱", "ou": "OU=Region1,DC=shahrdari,DC=local", "ablaghRef": "ابلاغ ۱۴۰۵/۱۲۳",
+	})
+	if rec.Code != 403 {
+		t.Fatalf("op update: %d (want 403, supervisor only)", rec.Code)
+	}
+	rec = adPost(t, s, s.handleADUserUpdate, map[string]any{
+		"token": "test-sup-token", "dn": adTestUserDN,
 		"office": "منطقه ۱", "ou": "OU=Region1,DC=shahrdari,DC=local", "ablaghRef": "ابلاغ ۱۴۰۵/۱۲۳",
 	})
 	if rec.Code != 200 {
@@ -163,7 +172,7 @@ func TestADWire(t *testing.T) {
 	}
 	// Update without an ابلاغ reference must be refused.
 	rec = adPost(t, s, s.handleADUserUpdate, map[string]any{
-		"token": "test-op-token", "dn": movedDN, "office": "منطقه ۲", "ou": "OU=Region2,DC=shahrdari,DC=local", "ablaghRef": "",
+		"token": "test-sup-token", "dn": movedDN, "office": "منطقه ۲", "ou": "OU=Region2,DC=shahrdari,DC=local", "ablaghRef": "",
 	})
 	if rec.Code != 400 {
 		t.Fatalf("update without ablaghRef: %d (want 400)", rec.Code)
@@ -239,7 +248,7 @@ func TestADWire(t *testing.T) {
 	// Cleanup: move the user back and restore the original password so the
 	// test directory is reusable.
 	rec = adPost(t, s, s.handleADUserUpdate, map[string]any{
-		"token": "test-op-token", "dn": movedDN,
+		"token": "test-sup-token", "dn": movedDN,
 		"office": "برنامه‌ریزی و توسعه سرمایه انسانی", "ou": "OU=People,DC=shahrdari,DC=local", "ablaghRef": "بازگشت تست",
 	})
 	if rec.Code != 200 {

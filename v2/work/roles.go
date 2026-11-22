@@ -97,6 +97,12 @@ type roleView struct {
 	// for bootstrap callers without a token).
 	operatorID  string
 	serverScope []string
+	// roleID + effective AD permissions (v2.32-ADACCESS, plan §2(د)):
+	// resolved in requestView from the token's RoleID and the AD
+	// settings tables. full views get every tick.
+	roleID       string
+	adPerms      map[string]bool
+	adFieldPerms map[string]bool
 	// guest (role-guest, v2.4 B7): the most restricted view — only the
 	// guest's own tasks are writable, and only projects they belong to
 	// (or have a task in) are visible.
@@ -195,6 +201,20 @@ func (s *server) requestView(tok, ip string) roleView {
 		if t, ok := s.adminTokenValid(tok, "session", ip); ok {
 			v := viewForRole(t.Level, t.RoleID)
 			v.operatorID = t.OperatorID
+			v.roleID = t.RoleID /*v2.32-ADACCESS*/
+			if v.full {
+				v.adPerms = map[string]bool{}
+				for _, d := range adActionPermCatalog {
+					v.adPerms[d.Key] = true
+				}
+				v.adFieldPerms = map[string]bool{}
+				for _, d := range adFieldPermCatalog {
+					v.adFieldPerms[d.Key] = true
+				}
+			} else {
+				v.adPerms = adEffectiveRolePerms(s.admin.AD.ADRolePerms, t.RoleID, adActionPermCatalog, nil)
+				v.adFieldPerms = adEffectiveRolePerms(s.admin.AD.ADFieldPerms, t.RoleID, adFieldPermCatalog, adDefaultFieldPerms())
+			}
 			v.serverScope = t.ServerScope
 			for _, e := range s.admin.Roster { /*v2.3: Mizito scopes + name*/
 				if e.ID == t.OperatorID {
@@ -254,7 +274,10 @@ func supOnlyCollection(coll string) bool {
 	return coll == "roles" || coll == "departments" ||
 		coll == "ticketCategories" || coll == "accessTypes" ||
 		coll == "userStatuses" || coll == "cannedReplies" ||
-		coll == "employmentTypes" /* v2.30-EMPTYPE */
+		coll == "employmentTypes" /* v2.30-EMPTYPE */ ||
+		// v2.34-REFGATE2: گروه‌های پوشش/قوانین ارجاع/غیبت + گروه‌های تحویل/انواع تجهیز/تگ‌ها هم فقط-سرپرست‌اند (ممیزی دست سرپرست، شکاف ۱) — ویرایشگرهای supOnly در UI فقط پنهان می‌کردند و /api/records برای اپراتور باز بود.
+		coll == "ticketPools" || coll == "routingRules" || coll == "absences" ||
+		coll == "deliveryGroups" || coll == "netEqTypes" || coll == "assetTags"
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -1133,10 +1156,12 @@ func reinjectNationalIDs(incoming, serverRows []json.RawMessage) []json.RawMessa
 
 // برگرداندن کد ملی سرور به رکورد ورودی کلاینت (کلاینت آن را ندارد).
 // Re-injects the server's national ID into an incoming client record (the client never has it).
-// userKeyFields are the identity/ابلاغ fields only the supervisor (or an
+// userKeyFields are the identity fields only the supervisor (or an
 // operator the supervisor granted) may change on an existing user record.
-// v2.17-KEY-LOCK.
-var userKeyFields = []string{"nationalId", "firstName", "lastName", "post", "unit", "ou", "office"}
+// v2.17-KEY-LOCK. v2.32-ADACCESS: post left this list — the user put it in
+// the operator's editable set (plan §2(د)), so the per-role field table
+// governs it now; the other six stay key-locked.
+var userKeyFields = []string{"nationalId", "firstName", "lastName", "unit", "ou", "office"}
 
 // reinjectKeyFields restores the server copy of the key fields on every
 // incoming user row the server already has; new users pass through
@@ -1625,6 +1650,16 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.CannedReplies) > 0 && !jsonValueEqual(rawListJSON(req.CannedReplies), rawListJSON(st.CannedReplies)) {
 		return "cannedReplies"
 	}
+	// v2.34-REFGATE2: گروه‌های پوشش/قوانین ارجاع/غیبت هم مرجع‌اند — تغییرشان از راه whole-state راهبر در audit دیده شود.
+	if len(req.TicketPools) > 0 && !jsonValueEqual(rawListJSON(req.TicketPools), rawListJSON(st.TicketPools)) {
+		return "ticketPools"
+	}
+	if len(req.RoutingRules) > 0 && !jsonValueEqual(rawListJSON(req.RoutingRules), rawListJSON(st.RoutingRules)) {
+		return "routingRules"
+	}
+	if len(req.Absences) > 0 && !jsonValueEqual(rawListJSON(req.Absences), rawListJSON(st.Absences)) {
+		return "absences"
+	}
 	if len(req.BookOverrides) > 0 && !jsonValueEqual(req.BookOverrides, st.BookOverrides) {
 		return "bookOverrides"
 	}
@@ -1746,6 +1781,10 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.DeliveryGroups = s.state.DeliveryGroups
 		req.AssetTags = s.state.AssetTags
 		req.CannedReplies = s.state.CannedReplies
+		// v2.34-REFGATE2: گروه‌های پوشش/قوانین ارجاع/غیبت هم فقط-سرپرست‌اند — whole-state راهبر نمی‌تواند عوضشان کند (server-wins).
+		req.TicketPools = s.state.TicketPools
+		req.RoutingRules = s.state.RoutingRules
+		req.Absences = s.state.Absences
 		req.EmploymentTypes = s.state.EmploymentTypes /* v2.30-EMPTYPE */
 		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
@@ -1794,6 +1833,12 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	// is about changing existing ones.
 	if !v.full && !v.allowKeyEdit {
 		req.Users = reinjectKeyFields(req.Users, s.state.Users)
+	}
+	// v2.32-ADACCESS: the per-role field table (plan §2(د)) — a
+	// non-supervisor whole-state POST cannot change a user-form field
+	// its role may not edit; the server copy wins for those fields.
+	if !v.full {
+		req.Users = reinjectUserFieldsForView(req.Users, s.state.Users, v.adFieldPerms)
 	}
 	if !v.nationalID {
 		req.Users = reinjectNationalIDs(req.Users, s.state.Users)

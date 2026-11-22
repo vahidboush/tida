@@ -87,6 +87,17 @@ def triage_priority(text):
     return "medium"
 
 
+def triage_ticket_text(user):
+    # v2.33: فقط عنوان و شرح تیکت سنجیده می‌شود — فهرست موضوع‌ها/واحدها که
+    # سرور به پرامپت تریاژ اضافه می‌کند (مثل «قطعی شبکه / اینترنت») نباید
+    # دسته یا اولویت را عوض کند؛ مدل واقعی هم فقط تیکت را می‌خواند.
+    lines = []
+    for ln in (user or "").split("\n"):
+        if ln.startswith("عنوان:") or ln.startswith("شرح:"):
+            lines.append(ln)
+    return "\n".join(lines) if lines else (user or "")
+
+
 def last_user(messages):
     for m in reversed(messages or []):
         if m.get("role") == "user":
@@ -253,10 +264,10 @@ def chat_response(body):
                 "done": True, "model": model}
     if body.get("format") == "json":
         if "دسته‌بندی" in syst or "تریاژ" in syst:
-            text = user
+            text = triage_ticket_text(user)
             hint = ""
             for nm in ("وحید اصفهانی", "سارا محمدی", "علی رضایی"):
-                if nm.split()[0] in text:
+                if nm.split()[0] in user:
                     hint = nm
                     break
             return {"message": {"role": "assistant", "content": json.dumps({

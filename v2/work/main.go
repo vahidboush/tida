@@ -90,9 +90,12 @@ type State struct {
 	NetEquip         []json.RawMessage `json:"netEquip"` /*UNIFIED-v1 item 11: network equipment*/
 	Posts            []json.RawMessage `json:"posts"`
 	Roles            []json.RawMessage `json:"roles"`
-	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
+	Departments      []json.RawMessage `json:"departments"`     /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
 	EmploymentTypes  []json.RawMessage `json:"employmentTypes"` /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) — هر نوع دو تیک دارد: دریافت ابلاغ + تحویل دارایی */
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
+	TicketPools      []json.RawMessage `json:"ticketPools"`  /*v2.33-ROUTE: گروه‌های پوشش چرخشی تیکت*/
+	RoutingRules     []json.RawMessage `json:"routingRules"` /*v2.33-ROUTE: قوانین ارجاع عمومی موضوع → مقصد*/
+	Absences         []json.RawMessage `json:"absences"`     /*v2.33-ROUTE: غیبت + جایگزین*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -130,6 +133,9 @@ type stateRequest struct {
 	Departments      []json.RawMessage `json:"departments"` /*v2.20-DEPT: اداره‌های زیرمجموعه سازمان فناوری اطلاعات (reference data, sup-only write)*/
 	EmploymentTypes  []json.RawMessage `json:"employmentTypes"`
 	TicketCategories []json.RawMessage `json:"ticketCategories"`
+	TicketPools      []json.RawMessage `json:"ticketPools"`  /*v2.33-ROUTE: گروه‌های پوشش چرخشی تیکت*/
+	RoutingRules     []json.RawMessage `json:"routingRules"` /*v2.33-ROUTE: قوانین ارجاع عمومی موضوع → مقصد*/
+	Absences         []json.RawMessage `json:"absences"`     /*v2.33-ROUTE: غیبت + جایگزین*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -166,6 +172,8 @@ type server struct {
 	storedCacheOK   bool              /*v2.4.4: stored cache populated (by loadFromStore, or lazily on first persist) */
 	lastHistoryJSON string            /*v2.4.4: history blob as last persisted — skip the meta write when unchanged */
 	auditMu         sync.Mutex        /*v2: guards server_audit hash chain */
+	syncMu          sync.Mutex        /*v2.32-ADSYNC: guards syncRunning */
+	syncRunning     bool              /*v2.32-ADSYNC: an AD sync cycle is in flight */
 	limiter         *rateLimiter      /*v2: per-IP rate limiting (CC6.8) */
 	metrics         *serverMetrics    /*v2: monitoring (A1.2) */
 	tlsEnabled      bool              /*v2: served over TLS */
@@ -237,7 +245,7 @@ func emptyState() State {
 		Servers:          []json.RawMessage{},
 		NetEquip:         []json.RawMessage{},
 		Posts:            []json.RawMessage{},
-		Roles:            seedRoles(), /* v2.30-ROLESEED (item 11) */
+		Roles:            seedRoles(),           /* v2.30-ROLESEED (item 11) */
 		EmploymentTypes:  seedEmploymentTypes(), /* v2.30-EMPTYPE */
 		TicketCategories: []json.RawMessage{},
 		AccessTypes:      []json.RawMessage{},
@@ -698,6 +706,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.Roles = orEmpty(req.Roles)
 	req.EmploymentTypes = orEmpty(req.EmploymentTypes) /* v2.30-EMPTYPE */
 	req.TicketCategories = orEmpty(req.TicketCategories)
+	req.TicketPools = orEmpty(req.TicketPools) /* v2.34-REFGATE2: whole-state تا اینجا این سه را کلاً نمی‌نوشت — سیم‌کشی می‌شود تا whole-state سرپرست هم کار کند (و re-inject راهبر معنا داشته باشد) */
+	req.RoutingRules = orEmpty(req.RoutingRules)
+	req.Absences = orEmpty(req.Absences)
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
 	req.NetEqTypes = orEmpty(req.NetEqTypes)
@@ -726,6 +737,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.Roles = req.Roles
 	s.state.EmploymentTypes = req.EmploymentTypes /* v2.30-EMPTYPE */
 	s.state.TicketCategories = req.TicketCategories
+	s.state.TicketPools = req.TicketPools
+	s.state.RoutingRules = req.RoutingRules
+	s.state.Absences = req.Absences
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
 	s.state.NetEqTypes = req.NetEqTypes
@@ -1459,7 +1473,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.31"
+const appVersion = "2.34" /*v2.34*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1592,7 +1606,6 @@ func (s *server) loadAdmin() {
 	}
 	log.Printf("admin passwords loaded (supervisor: %v, roster: %d admins)", a.Sup.Hash != "", len(a.Roster))
 }
-
 
 // ذخیره admin.json با دسترسی 0600 (فراخواننده قفل را دارد).
 // Saves admin.json with 0600 perms (caller holds the lock).
@@ -2715,6 +2728,22 @@ func main() {
 			s.mu.RUnlock()
 		}
 	}()
+	// v2.32-ADSYNC: automatic AD -> system sync on the supervisor-
+	// configured interval (default 6h, 1-24h). The interval is re-read
+	// every cycle; while the sync is disabled the ticker re-checks
+	// hourly so enabling takes effect without a restart.
+	go func() {
+		for {
+			interval := s.adSyncIntervalH()
+			if !s.adSyncEnabled() {
+				interval = 1
+			}
+			time.Sleep(time.Duration(interval) * time.Hour)
+			if s.adSyncEnabled() {
+				s.runADSyncCycle()
+			}
+		}
+	}()
 	go func() {
 		t := time.NewTicker(24 * time.Hour)
 		defer t.Stop()
@@ -2780,11 +2809,13 @@ func main() {
 	mux.HandleFunc("/api/ad/safety-lock", s.withCORS(s.handleADSafetyLock)) /*v2.28-AD-SAFETY-LOCK*/
 	mux.HandleFunc("/api/ad/user/read", s.withCORS(s.handleADUserRead))
 	mux.HandleFunc("/api/ad/user/update", s.withCORS(s.handleADUserUpdate))
+	mux.HandleFunc("/api/ad/user/write-fields", s.withCORS(s.handleADWriteFields)) /*v2.33-WRITEBACK: write-back دوطرفه AD*/
 	mux.HandleFunc("/api/ad/user/reset-password", s.withCORS(s.handleADUserResetPassword))
-	mux.HandleFunc("/api/ad/users/search", s.withCORS(s.handleADUsersSearch))                                                                    /*v2: ADManager Plus replacement*/
+	mux.HandleFunc("/api/ad/users/search", s.withCORS(s.handleADUsersSearch)) /*v2: ADManager Plus replacement*/
 	mux.HandleFunc("/api/ad/user/create", s.withCORS(s.handleADUserCreate))
 	mux.HandleFunc("/api/ad/user/lookup", s.withCORS(s.handleADUserLookup))
-	mux.HandleFunc("/api/ad/users/import-list", s.withCORS(s.handleADUsersImportList)) /*v2.28-AD-BULK-IMPORT*/                                                                      /*v2.28-AD-LOOKUP*/                                                                      /*v2*/
+	mux.HandleFunc("/api/ad/users/import-list", s.withCORS(s.handleADUsersImportList))                                                           /*v2.28-AD-BULK-IMPORT*/
+	mux.HandleFunc("/api/ad/sync-now", s.withCORS(s.handleADSyncNow))                                                                            /*v2.32-ADSYNC: manual sync trigger (perm-gated) */
 	mux.HandleFunc("/api/ad/user/set-enabled", s.withCORS(s.handleADUserSetEnabled))                                                             /*v2*/
 	mux.HandleFunc("/api/ad/user/unlock", s.withCORS(s.handleADUserUnlock))                                                                      /*v2*/
 	mux.HandleFunc("/api/ad/user/groups", s.withCORS(s.handleADUserGroups))                                                                      /*v2*/
@@ -2798,7 +2829,7 @@ func main() {
 	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                      /*v2: server audit log (CC7.2)*/
 	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                  /*v2: monitoring*/
 	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                   /*v2: retention policy*/
-	mux.HandleFunc("/api/admin/server-config", s.withCORS(s.handleServerConfig))           /*v2.30-SELFSUP: session timeout (sup-only)*/
+	mux.HandleFunc("/api/admin/server-config", s.withCORS(s.handleServerConfig))            /*v2.30-SELFSUP: session timeout (sup-only)*/
 	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                 /*v2: manual encrypted backup*/
 	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                               /*v2: server-side search*/
 	/* v2.5: AI (optional, unified) — switch in settings (default off);

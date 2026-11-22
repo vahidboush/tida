@@ -226,6 +226,12 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.Roles = set("roles", s.state.Roles, rec.Data, rec.Deleted, rec.ID)
 	case "ticketCategories":
 		s.state.TicketCategories = set("ticketCategories", s.state.TicketCategories, rec.Data, rec.Deleted, rec.ID)
+	case "ticketPools":
+		s.state.TicketPools = set("ticketPools", s.state.TicketPools, rec.Data, rec.Deleted, rec.ID)
+	case "routingRules":
+		s.state.RoutingRules = set("routingRules", s.state.RoutingRules, rec.Data, rec.Deleted, rec.ID)
+	case "absences":
+		s.state.Absences = set("absences", s.state.Absences, rec.Data, rec.Deleted, rec.ID)
 	case "accessTypes":
 		s.state.AccessTypes = set("accessTypes", s.state.AccessTypes, rec.Data, rec.Deleted, rec.ID)
 	case "userStatuses":
@@ -698,6 +704,11 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 			if rec.Collection == "users" && !view.full && !view.allowKeyEdit {
 				rec.Data = reinjectKeyFieldsOne(rec.Data, srv)
 			}
+			// v2.32-ADACCESS: the per-role field table — same reinject
+			// rule on the diff path.
+			if rec.Collection == "users" && !view.full {
+				rec.Data = reinjectUserFieldsOne(rec.Data, srv, view.adFieldPerms)
+			}
 			rec.Data = reinjectNationalIDsIfBlank(rec.Data, srv)
 		} else if rec.Collection == "deliveries" {
 			// v2.13-SERVER-FIRST (U26/G13): a NEW delivery from a
@@ -803,12 +814,32 @@ func (s *server) handleRecordsPost(w http.ResponseWriter, r *http.Request) {
 // --- read-only directory (phonebook mini-app) ---
 
 type directoryEntry struct {
-	Name          string `json:"name"`
-	Unit          string `json:"unit"`
-	InternalPhone string `json:"internalPhone"`
-	Office        string `json:"office"`
-	OrgTitle      string `json:"orgTitle"` /*v2.4: B8 — سمت سازمانی*/
-	Post          string `json:"post"`
+	Name           string `json:"name"`
+	Unit           string `json:"unit"`
+	InternalPhone  string `json:"internalPhone"`
+	Mobile         string `json:"mobile,omitempty"`         /*v2.33: موبایل سازمانی (عمومی)*/
+	MobilePersonal string `json:"mobilePersonal,omitempty"` /*v2.33: موبایل شخصی (فقط با توکن)*/
+	Office         string `json:"office"`
+	OrgTitle       string `json:"orgTitle"` /*v2.4: B8 — سمت سازمانی*/
+	Post           string `json:"post"`
+}
+
+// dirNormalizeQuery نرمال‌سازی پرس‌وجوی دفترچه تلفن: ی/ک عربی → فارسی، نیم‌فاصله حذف، اعداد فارسی/عربی → لاتین، فاصله‌های اضافه جمع می‌شوند.
+// Directory query normalization: Arabic yeh/kaf -> Persian, ZWNJ dropped, Persian/Arabic digits -> Latin.
+func dirNormalizeQuery(s string) string {
+	r := strings.NewReplacer("ي", "ی", "ك", "ک", "‌", "").Replace(s)
+	var b strings.Builder
+	for _, ch := range r {
+		switch {
+		case ch >= '۰' && ch <= '۹':
+			b.WriteRune('0' + (ch - '۰'))
+		case ch >= '٠' && ch <= '٩':
+			b.WriteRune('0' + (ch - '٠'))
+		default:
+			b.WriteRune(ch)
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
 }
 
 // هندلر دفترچه تلفن (فهرست پرسنل).
@@ -818,8 +849,17 @@ func (s *server) handleDirectory(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	// v2.33-DIRECTORY: جست‌وجوی سمت سرور (q) + توکن اختیاری برای موبایل شخصی.
+	q := dirNormalizeQuery(r.URL.Query().Get("q"))
+	tok := r.URL.Query().Get("token")
+	if tok == "" {
+		if ah := r.Header.Get("Authorization"); strings.HasPrefix(ah, "Bearer ") {
+			tok = strings.TrimPrefix(ah, "Bearer ")
+		}
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	authed := tok != "" && s.checkAllowed(tok, s.clientIP(r)) /* هر نشست معتبر: موبایل شخصی دیده می‌شود */
 	// Resolve post names for display.
 	postNames := map[string]string{}
 	for _, raw := range s.state.Posts {
@@ -834,14 +874,16 @@ func (s *server) handleDirectory(w http.ResponseWriter, r *http.Request) {
 	out := []directoryEntry{}
 	for _, raw := range s.state.Users {
 		var u struct {
-			FirstName     string `json:"firstName"`
-			LastName      string `json:"lastName"`
-			Name          string `json:"name"`
-			Unit          string `json:"unit"`
-			InternalPhone string `json:"internalPhone"`
-			Office        string `json:"office"`
-			OrgTitle      string `json:"orgTitle"` /*v2.4: B8 — سمت سازمانی*/
-			Post          string `json:"post"`
+			FirstName      string `json:"firstName"`
+			LastName       string `json:"lastName"`
+			Name           string `json:"name"`
+			Unit           string `json:"unit"`
+			InternalPhone  string `json:"internalPhone"`
+			Mobile         string `json:"mobile"`         /*v2.33*/
+			MobilePersonal string `json:"mobilePersonal"` /*v2.33: فقط-سامانه*/
+			Office         string `json:"office"`
+			OrgTitle       string `json:"orgTitle"` /*v2.4: B8 — سمت سازمانی*/
+			Post           string `json:"post"`
 		}
 		if err := json.Unmarshal(raw, &u); err != nil {
 			continue
@@ -857,15 +899,46 @@ func (s *server) handleDirectory(w http.ResponseWriter, r *http.Request) {
 		if pn, ok := postNames[post]; ok {
 			post = pn
 		}
+		mp := ""
+		if authed {
+			mp = u.MobilePersonal
+		}
 		out = append(out, directoryEntry{
 			Name: name, Unit: u.Unit, InternalPhone: u.InternalPhone,
+			Mobile: u.Mobile, MobilePersonal: mp,
 			Office: u.Office, OrgTitle: u.OrgTitle, Post: post,
 		})
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	// v2.33-DIRECTORY: بدون q (یا کمتر از ۳ حرف) هیچ ردیفی برنمی‌گردد؛ جست‌وجو فقط روی نام/واحد/محل/سمت است — شماره‌ها قابل جست‌وجو نیستند (بدون جست‌وجوی معکوس).
+	truncated := false
+	if len([]rune(q)) < 3 {
+		out = []directoryEntry{}
+	} else {
+		filtered := make([]directoryEntry, 0, len(out))
+		for _, e := range out {
+			hay := dirNormalizeQuery(e.Name + " " + e.Unit + " " + e.Office + " " + e.OrgTitle + " " + e.Post)
+			if strings.Contains(hay, q) {
+				filtered = append(filtered, e)
+			}
+		}
+		// مرتب‌سازی هوشمند: تطابق ابتدای نام اول، بعد بقیه (هر گروه الفبایی).
+		sort.SliceStable(filtered, func(i, j int) bool {
+			pi := strings.HasPrefix(dirNormalizeQuery(filtered[i].Name), q)
+			pj := strings.HasPrefix(dirNormalizeQuery(filtered[j].Name), q)
+			if pi != pj {
+				return pi
+			}
+			return filtered[i].Name < filtered[j].Name
+		})
+		if len(filtered) > 50 {
+			filtered = filtered[:50]
+			truncated = true
+		}
+		out = filtered
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	_ = json.NewEncoder(w).Encode(map[string]any{
-		"ok": true, "count": len(out), "generatedAt": time.Now().Format(time.RFC3339),
+		"ok": true, "count": len(out), "truncated": truncated, "minQuery": 3, "generatedAt": time.Now().Format(time.RFC3339),
 		"entries": out,
 	})
 }

@@ -60,9 +60,10 @@ var recordCollections = []string{
 	"netEquip", "posts", "roles", "ticketCategories", "accessTypes",
 	"userStatuses", "cannedReplies", "loginLog", "accessReviews", "trash",
 	"projects", "tasks", "taskTemplates", /*v2.4: Mizito — task templates*/
-	"ablaghs",                  /*v2.7: ابلاغ records*/
-	"departments",              /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
-	"employmentTypes",          /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) */
+	"ablaghs",                                 /*v2.7: ابلاغ records*/
+	"departments",                             /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
+	"employmentTypes",                         /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) */
+	"ticketPools", "routingRules", "absences", /*v2.33-ROUTE */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -613,10 +614,11 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"userStatuses": st.UserStatuses, "netEqTypes": st.NetEqTypes, "deliveryGroups": st.DeliveryGroups, "assetTags": st.AssetTags, "cannedReplies": st.CannedReplies,
 		"loginLog": st.LoginLog, "accessReviews": st.AccessReviews, "trash": st.Trash,
 		"projects": st.Projects, "tasks": st.Tasks, "taskTemplates": st.TaskTemplates, /*v2.4: Mizito — task templates*/
-		"ablaghs":     st.Ablaghs,                                  /*v2.7: ابلاغ records*/
-		"departments": st.Departments,                              /*v2.20-DEPT */
-		"employmentTypes": st.EmploymentTypes,                        /*v2.30-EMPTYPE */
-		"msgSpaces":   st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
+		"ablaghs":         st.Ablaghs,                                                               /*v2.7: ابلاغ records*/
+		"departments":     st.Departments,                                                           /*v2.20-DEPT */
+		"employmentTypes": st.EmploymentTypes,                                                       /*v2.30-EMPTYPE */
+		"ticketPools":     st.TicketPools, "routingRules": st.RoutingRules, "absences": st.Absences, /*v2.33-ROUTE */
+		"msgSpaces": st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
 
@@ -642,14 +644,17 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.LoginLog = lists["loginLog"]
 	st.AccessReviews = lists["accessReviews"]
 	st.Trash = lists["trash"]
-	st.Projects = lists["projects"]           /*v2.3: Mizito*/
-	st.Tasks = lists["tasks"]                 /*v2.3: Mizito*/
-	st.TaskTemplates = lists["taskTemplates"] /*v2.4: Mizito — task templates*/
-	st.Ablaghs = lists["ablaghs"]             /*v2.7: ابلاغ records*/
-	st.Departments = lists["departments"]     /*v2.20-DEPT */
+	st.Projects = lists["projects"]               /*v2.3: Mizito*/
+	st.Tasks = lists["tasks"]                     /*v2.3: Mizito*/
+	st.TaskTemplates = lists["taskTemplates"]     /*v2.4: Mizito — task templates*/
+	st.Ablaghs = lists["ablaghs"]                 /*v2.7: ابلاغ records*/
+	st.Departments = lists["departments"]         /*v2.20-DEPT */
 	st.EmploymentTypes = lists["employmentTypes"] /*v2.30-EMPTYPE */
-	st.MsgSpaces = lists["msgSpaces"]         /*v2.7-MSG: پیام‌رسان — فضاها*/
-	st.MsgMessages = lists["msgMessages"]     /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
+	st.TicketPools = lists["ticketPools"]
+	st.RoutingRules = lists["routingRules"]
+	st.Absences = lists["absences"]
+	st.MsgSpaces = lists["msgSpaces"]     /*v2.7-MSG: پیام‌رسان — فضاها*/
+	st.MsgMessages = lists["msgMessages"] /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }
 
 // loadFromStore rebuilds the in-memory state + per-record versions from

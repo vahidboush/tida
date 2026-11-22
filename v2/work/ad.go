@@ -50,21 +50,36 @@ import (
 // adSettings is the AD/LDAP connection configuration, stored in admin.json.
 // EncPassword is AES-256-GCM ciphertext (base64), never a plaintext password.
 type adSettings struct {
-	Enabled       bool              `json:"enabled"`
-	Host          string            `json:"host"`
-	Domain        string            `json:"domain"` /* v2.30-AD-DOMAIN (item 16): AD domain/realm (default am.local); Base DN derives from it when empty */
-	Port          int               `json:"port"`
-	UseTLS        bool              `json:"useTLS"`        // LDAPS
-	StartTLS      bool              `json:"startTLS"`      // StartTLS on the plain port
-	AllowInsecure bool              `json:"allowInsecure"` // skip TLS cert verification (test / self-signed DC only)
-	BaseDN        string            `json:"baseDN"`
-	BindDN        string            `json:"bindDN"`
-	EncPassword   string            `json:"encPassword"`
-	EncSalt       string            `json:"encSalt"`
-	OUMap         map[string]string `json:"ouMap"` // app unit name -> OU DN in AD
-	UpdatedAt     string            `json:"updatedAt"`
-	SafetyLock        bool   `json:"safetyLock"`        // v2.28-AD-SAFETY-LOCK: while true, every AD write is refused with 403
-	SafetyLockVersion string `json:"safetyLockVersion"` // app version the lock was last unlocked for
+	Enabled           bool              `json:"enabled"`
+	Host              string            `json:"host"`
+	Domain            string            `json:"domain"` /* v2.30-AD-DOMAIN (item 16): AD domain/realm (default am.local); Base DN derives from it when empty */
+	Port              int               `json:"port"`
+	UseTLS            bool              `json:"useTLS"`        // LDAPS
+	StartTLS          bool              `json:"startTLS"`      // StartTLS on the plain port
+	AllowInsecure     bool              `json:"allowInsecure"` // skip TLS cert verification (test / self-signed DC only)
+	BaseDN            string            `json:"baseDN"`
+	BindDN            string            `json:"bindDN"`
+	EncPassword       string            `json:"encPassword"`
+	EncSalt           string            `json:"encSalt"`
+	OUMap             map[string]string `json:"ouMap"` // app unit name -> OU DN in AD
+	UpdatedAt         string            `json:"updatedAt"`
+	SafetyLock        bool              `json:"safetyLock"`        // v2.28-AD-SAFETY-LOCK: while true, every AD write is refused with 403
+	SafetyLockVersion string            `json:"safetyLockVersion"` // app version the lock was last unlocked for
+	// v2.32-ADSYNC (item 44): automatic sync config — enabled flag,
+	// interval hours (1-24, default 6), and the per-field show/sync
+	// ticks (plan §2(ب)). LastSync* is the last cycle's outcome.
+	SyncEnabled       bool            `json:"syncEnabled"`
+	SyncIntervalHours int             `json:"syncIntervalHours"`
+	FieldShow         map[string]bool `json:"fieldShow"`
+	FieldSync         map[string]bool `json:"fieldSync"`
+	LastSyncAt        string          `json:"lastSyncAt"`
+	LastSyncResult    string          `json:"lastSyncResult"`
+	LastSyncChanged   int             `json:"lastSyncChanged"`
+	LastSyncTotal     int             `json:"lastSyncTotal"`
+	// v2.32-ADACCESS (plan §2(د)): per-role AD tables — roleID ->
+	// permission key -> allowed. Absent = denied (default off).
+	ADRolePerms  map[string]map[string]bool `json:"adRolePerms"`
+	ADFieldPerms map[string]map[string]bool `json:"adFieldPerms"`
 }
 
 // AD وقتی پیکربندی‌شده حساب می‌شود که فعال باشد و هاست، BindDN و رمز سرویس داشته باشد.
@@ -572,43 +587,88 @@ func (s *server) handleADStatus(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
+	// v2.32-ADACCESS: the caller is identified by an optional token
+	// (same sources as tokenFromRequest). With a valid session token the
+	// response carries the caller's effective AD permissions (its own —
+	// never another role's) and, when the caller may view the AD
+	// settings, the full sync/field/access configuration. Without a
+	// token the response stays the public operational status it always
+	// was. The catalogues are static and go to every caller.
+	running := s.adSyncRunning()
 	s.mu.RLock()
 	ad := s.admin.AD
-	s.mu.RUnlock()
-	// No secrets here: the service password is never returned. bindDN and
-	// ouMap are configuration (not secrets) and the settings form needs
-	// them to show the current values.
-	writeJSON(w, http.StatusOK, map[string]any{
+	resp := map[string]any{
 		"configured": ad.configured(), "enabled": ad.Enabled,
 		"host": ad.Host, "port": ad.effectivePort(), "useTLS": ad.UseTLS,
 		"startTLS": ad.StartTLS, "allowInsecure": ad.AllowInsecure,
 		"domain": ad.effectiveDomain(), /* v2.30-AD-DOMAIN (item 16) */
 		"baseDN": ad.BaseDN, "bindDN": ad.BindDN, "ouMap": ad.OUMap,
 		"ouMappedUnits": len(ad.OUMap),
-		"safetyLock": adWritesLocked(ad), "safetyLockVersion": ad.SafetyLockVersion,
-	})
+		"safetyLock":    adWritesLocked(ad), "safetyLockVersion": ad.SafetyLockVersion,
+		"syncRunning":    running,
+		"adPermCatalog":  adActionPermCatalog,
+		"adFieldCatalog": adFieldPermCatalog,
+		"adSyncCatalog":  adSyncFieldCatalog,
+		"fieldShow":      ad.adSyncDefaults().FieldShow, /* v2.32-ADFIELDS: the user form needs these for every valid role (which fields to show, which are AD-synced) — UI config, not secrets */
+		"fieldSync":      ad.adSyncDefaults().FieldSync,
+	}
+	if tok := tokenFromRequest(r); tok != "" {
+		if _, ok := s.adminTokenValid(tok, "session", s.clientIP(r)); ok {
+			v := s.requestView(tok, s.clientIP(r))
+			resp["perms"] = v.adPerms
+			resp["fieldPerms"] = v.adFieldPerms
+			if v.full || v.adPerms["viewSettings"] {
+				cfg := ad.adSyncDefaults()
+				resp["settings"] = map[string]any{
+					"syncEnabled": cfg.SyncEnabled, "syncIntervalHours": cfg.SyncIntervalHours,
+					"fieldShow": cfg.FieldShow, "fieldSync": cfg.FieldSync,
+					"adRolePerms": cfg.ADRolePerms, "adFieldPerms": cfg.ADFieldPerms,
+					"lastSyncAt": cfg.LastSyncAt, "lastSyncResult": cfg.LastSyncResult,
+					"lastSyncChanged": cfg.LastSyncChanged, "lastSyncTotal": cfg.LastSyncTotal,
+				}
+			}
+		}
+	}
+	s.mu.RUnlock()
+	// No secrets here: the service password is never returned. bindDN and
+	// ouMap are configuration (not secrets) and the settings form needs
+	// them to show the current values.
+	writeJSON(w, http.StatusOK, resp)
 }
 
-// هندلر ذخیره تنظیمات AD (فقط سرپرست).
-// Handler: save AD settings (supervisor only).
+// هندلر ذخیره تنظیمات AD.
+// Handler: save AD settings. Any valid session token may call it, but each
+// part is authorized separately (v2.32-ADACCESS, plan §2(د)): the
+// connection (and the sync on/off switch, which is not one of the 7
+// delegated actions) stays supervisor-only; the sync interval needs the
+// changeInterval tick; the field ticks need changeFields; the access
+// tables stay supervisor-only. The sync/access fields are pointers or
+// maps: an omitted field keeps the stored value, so an older client
+// cannot wipe the sync config by saving without them.
 func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
 	var req struct {
-		Token         string            `json:"token"`
-		Enabled       bool              `json:"enabled"`
-		Host          string            `json:"host"`
-		Domain        string            `json:"domain"` /* v2.30-AD-DOMAIN (item 16) */
-		Port          int               `json:"port"`
-		UseTLS        bool              `json:"useTLS"`
-		StartTLS      bool              `json:"startTLS"`
-		AllowInsecure bool              `json:"allowInsecure"`
-		BaseDN        string            `json:"baseDN"`
-		BindDN        string            `json:"bindDN"`
-		Password      string            `json:"password"` // empty = keep existing
-		OUMap         map[string]string `json:"ouMap"`
+		Token             string                     `json:"token"`
+		Enabled           bool                       `json:"enabled"`
+		Host              string                     `json:"host"`
+		Domain            string                     `json:"domain"` /* v2.30-AD-DOMAIN (item 16) */
+		Port              int                        `json:"port"`
+		UseTLS            bool                       `json:"useTLS"`
+		StartTLS          bool                       `json:"startTLS"`
+		AllowInsecure     bool                       `json:"allowInsecure"`
+		BaseDN            string                     `json:"baseDN"`
+		BindDN            string                     `json:"bindDN"`
+		Password          string                     `json:"password"` // empty = keep existing
+		OUMap             map[string]string          `json:"ouMap"`
+		SyncEnabled       *bool                      `json:"syncEnabled"`       /* v2.32-ADSYNC */
+		SyncIntervalHours *int                       `json:"syncIntervalHours"` /* v2.32-ADSYNC */
+		FieldShow         map[string]bool            `json:"fieldShow"`         /* v2.32-ADSYNC */
+		FieldSync         map[string]bool            `json:"fieldSync"`         /* v2.32-ADSYNC */
+		ADRolePerms       map[string]map[string]bool `json:"adRolePerms"`       /* v2.32-ADACCESS */
+		ADFieldPerms      map[string]map[string]bool `json:"adFieldPerms"`      /* v2.32-ADACCESS */
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeAdminErr(w, http.StatusBadRequest, "bad json")
@@ -616,20 +676,52 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !s.supTokenValid(req.Token, s.clientIP(r)) {
+	if _, ok := s.adminTokenValid(req.Token, "session", s.clientIP(r)); !ok {
 		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 		return
+	}
+	view := s.requestView(req.Token, s.clientIP(r))
+	old := s.admin.AD
+	// Effective new sync/access values: the request wins when present,
+	// the stored value wins when omitted.
+	syncEnabled := old.SyncEnabled
+	if req.SyncEnabled != nil {
+		syncEnabled = *req.SyncEnabled
+	}
+	syncInterval := old.SyncIntervalHours
+	if req.SyncIntervalHours != nil {
+		syncInterval = *req.SyncIntervalHours
+	}
+	fieldShow := old.FieldShow
+	if req.FieldShow != nil {
+		fieldShow = req.FieldShow
+	}
+	fieldSync := old.FieldSync
+	if req.FieldSync != nil {
+		fieldSync = req.FieldSync
+	}
+	rolePerms := old.ADRolePerms
+	if req.ADRolePerms != nil {
+		rolePerms = req.ADRolePerms
+	}
+	fieldPerms := old.ADFieldPerms
+	if req.ADFieldPerms != nil {
+		fieldPerms = req.ADFieldPerms
 	}
 	st := adSettings{
 		Enabled: req.Enabled, Host: strings.TrimSpace(req.Host), Port: req.Port, Domain: strings.TrimSpace(req.Domain),
 		UseTLS: req.UseTLS, StartTLS: req.StartTLS, AllowInsecure: req.AllowInsecure,
 		BaseDN: strings.TrimSpace(req.BaseDN), BindDN: strings.TrimSpace(req.BindDN),
 		OUMap: req.OUMap, UpdatedAt: time.Now().Format(time.RFC3339),
+		SyncEnabled: syncEnabled, SyncIntervalHours: syncInterval,
+		FieldShow: fieldShow, FieldSync: fieldSync,
+		ADRolePerms: rolePerms, ADFieldPerms: fieldPerms,
 	}
 	st.normalizeAD() /* v2.30-AD-DOMAIN (item 16): default domain + derive Base DN when empty */
 	if st.OUMap == nil {
 		st.OUMap = map[string]string{}
 	}
+	st = st.adSyncDefaults()
 	// v2 SECURITY: an enabled AD connection without LDAPS/StartTLS is
 	// refused outright — the old "plain LDAP, read-only" mode is gone.
 	if st.Enabled && !st.secureChannel() {
@@ -640,9 +732,48 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	old := s.admin.AD
+	// v2.32-ADACCESS: per-part authorization, comparing the effective new
+	// state against the stored one. The stored side is normalized too,
+	// so a pre-v2.30 admin.json (empty Domain, derived Base DN) does not
+	// look "changed" when the client sends the effective values back.
+	oldN := old
+	oldN.normalizeAD()
+	ouChanged := len(old.OUMap) != len(st.OUMap)
+	if !ouChanged {
+		for k, v := range st.OUMap {
+			if old.OUMap[k] != v {
+				ouChanged = true
+				break
+			}
+		}
+	}
+	connChanged := oldN.Enabled != st.Enabled || oldN.Host != st.Host || oldN.Port != st.Port || oldN.Domain != st.Domain ||
+		oldN.UseTLS != st.UseTLS || oldN.StartTLS != st.StartTLS || oldN.AllowInsecure != st.AllowInsecure ||
+		oldN.BaseDN != st.BaseDN || oldN.BindDN != st.BindDN || req.Password != "" || ouChanged
+	if connChanged && !view.full {
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: only the supervisor may change the AD connection")
+		return
+	}
+	if st.SyncEnabled != old.SyncEnabled && !view.full {
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: only the supervisor may switch the AD sync on or off")
+		return
+	}
+	if st.SyncIntervalHours != old.SyncIntervalHours && !view.full && !view.adPerms["changeInterval"] {
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: this role may not change the sync interval")
+		return
+	}
+	if (!boolMapsEqual(st.FieldShow, old.FieldShow) || !boolMapsEqual(st.FieldSync, old.FieldSync)) && !view.full && !view.adPerms["changeFields"] {
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: this role may not change the AD field ticks")
+		return
+	}
+	if (!nestedBoolMapsEqual(st.ADRolePerms, old.ADRolePerms) || !nestedBoolMapsEqual(st.ADFieldPerms, old.ADFieldPerms)) && !view.full {
+		writeAdminErr(w, http.StatusForbidden, "ad-perm-denied: only the supervisor may change the AD access tables")
+		return
+	}
 	st.EncPassword, st.EncSalt = old.EncPassword, old.EncSalt
 	st.SafetyLock, st.SafetyLockVersion = old.SafetyLock, old.SafetyLockVersion
+	st.LastSyncAt, st.LastSyncResult = old.LastSyncAt, old.LastSyncResult
+	st.LastSyncChanged, st.LastSyncTotal = old.LastSyncChanged, old.LastSyncTotal
 	if req.Password != "" {
 		key, err := s.adSeedKey()
 		if err != nil {
@@ -660,20 +791,9 @@ func (s *server) handleADSettings(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "service account password required to enable AD")
 		return
 	}
-// v2.28-AD-SAFETY-LOCK: changing any connection setting invalidates the
+	// v2.28-AD-SAFETY-LOCK: changing any connection setting invalidates the
 	// unlock — the lock comes back ON until the supervisor re-accepts.
-	ouChanged := len(old.OUMap) != len(st.OUMap)
-	if !ouChanged {
-		for k, v := range st.OUMap {
-			if old.OUMap[k] != v {
-				ouChanged = true
-				break
-			}
-		}
-	}
-	if old.Enabled != st.Enabled || old.Host != st.Host || old.Port != st.Port || old.Domain != st.Domain ||
-		old.UseTLS != st.UseTLS || old.StartTLS != st.StartTLS || old.AllowInsecure != st.AllowInsecure ||
-		old.BaseDN != st.BaseDN || old.BindDN != st.BindDN || req.Password != "" || ouChanged {
+	if connChanged {
 		st.SafetyLock = true
 	}
 	s.admin.AD = st
@@ -841,12 +961,11 @@ func (s *server) handleADUserUpdate(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "bad json")
 		return
 	}
-	s.mu.RLock()
-	if !s.checkAllowed(req.Token, s.clientIP(r)) {
-		s.mu.RUnlock()
-		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
+	// v2.34-AD-UPDATE-SUP: تغییر Office/OU در AD فقط سرپرست است (RD-OP-07b) — راهبر از راه API هم نمی‌تواند عوض کند؛ هم‌الگوی ریست رمز.
+	if _, ok := adCheckToken(w, s, req.Token, s.clientIP(r), true); !ok {
 		return
 	}
+	s.mu.RLock()
 	st := s.admin.AD
 	s.mu.RUnlock()
 	if !st.configured() {
