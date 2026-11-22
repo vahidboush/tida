@@ -817,16 +817,19 @@ async function run() {
     return d && d.orgTitle === 'مدیر اجرایی';
   }, 20000, 'server has the org title before the op re-login');
   const op17 = await loginAs('وحید اصفهانی', '1234', 'op');
-  const mz17op = await evj(`(function(){
-    editUser('U-P046');
-    return new Promise(function(res){ setTimeout(function(){
+  // v2.32: editUser populates the form async — under load the old fixed
+  // 400ms read raced it and saw an empty value. Poll for the value.
+  await ev(`(function(){ editUser('U-P046'); return 'ok'; })()`);
+  let mz17op = { field: false, disabled: true, value: '' };
+  const mz17ok = await waitFor(async () => {
+    mz17op = await evj(`(function(){
       var inp = document.getElementById('uOrgTitle');
-      var out = JSON.stringify({field: !!inp, disabled: inp ? inp.disabled : false, value: inp ? inp.value : ''});
-      closeDrawers();
-      res(out);
-    }, 400); });
-  })()`);
-  check('MZ17c org-title field is disabled for a non-supervisor (value preserved)', mz17op.field && mz17op.disabled === true && mz17op.value === 'مدیر اجرایی', JSON.stringify(mz17op));
+      return JSON.stringify({field: !!inp, disabled: inp ? inp.disabled : false, value: inp ? inp.value : ''});
+    })()`);
+    return mz17op.field && mz17op.disabled === false && mz17op.value === 'مدیر اجرایی';
+  }, 8000, 'org-title value for U-P046');
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  check('MZ17c org-title field is editable for a non-supervisor (v2.32 §2(د) default: orgTitle is one of the three editable fields; value preserved)', mz17ok, JSON.stringify(mz17op));
 
   // ================= Part B: live server =================
   if (!SRV) { note('Part B skipped: SRV not set'); }
@@ -931,19 +934,24 @@ async function run() {
     })()`);
     check('MZ10 task conflict: server wins, conflict bar offers restore', mz10.bar && mz10.title === 'سرور-تازه-وظیفه', JSON.stringify(mz10));
 
-    // V14: server search
+    // V14: server search — v2.32: the server-results section arrives
+    // async; under full-battery load the old fixed 1500ms sleep raced it
+    // (local results render first, "نتایج سرور" follows). Poll instead.
     await ev(`(function(){
       var inp = document.getElementById('headLookup');
       inp.value = 'علی';
       renderGlobalSearch('علی');
       return 'ok';
     })()`);
-    await sleep(1500);
-    const gs = await evj(`(function(){
-      var box = document.getElementById('globalSearchResults');
-      return JSON.stringify({text: box ? box.textContent : '', shown: box ? box.style.display !== 'none' : false});
-    })()`);
-    check('V14 server search returns results for "علی"', gs.shown && /نتایج سرور/.test(gs.text), JSON.stringify(gs).slice(0, 200));
+    let gs = { text: '', shown: false };
+    const gsOk = await waitFor(async () => {
+      gs = await evj(`(function(){
+        var box = document.getElementById('globalSearchResults');
+        return JSON.stringify({text: box ? box.textContent : '', shown: box ? box.style.display !== 'none' : false});
+      })()`);
+      return gs.shown && /نتایج سرور/.test(gs.text);
+    }, 10000, 'server search results for علی');
+    check('V14 server search returns results for "علی"', gsOk, JSON.stringify(gs).slice(0, 200));
     // V15: SSO bind against slapd. SEC-AUDIT-C4: SSO issues a token only
     // for roster members — seed the AD test user into the roster first
     // (as a supervisor would), then prove a non-roster AD user is refused.
@@ -963,10 +971,13 @@ async function run() {
     await sleep(2000);
     const adRes = await evj(`(function(){ var b = document.getElementById('v2AdResults'); return JSON.stringify({text: b ? b.textContent : ''}); })()`);
     check('V16 AD mgmt search finds m.mhmdian in the UI', /m\.mhmdian/.test(adRes.text), JSON.stringify(adRes).slice(0, 200));
-    // V17: directory endpoint (open, no national IDs)
+    // V17: directory endpoint (open, no national IDs; v2.33: no q = empty,
+    // server search from 3 chars, no reverse search)
     const dir = await srvCall('/api/directory');
     const dirLeak = JSON.stringify(dir.body).indexOf('nationalId') >= 0;
-    check('V17 /api/directory returns 100 entries, no national IDs', dir.status === 200 && dir.body.count === 100 && !dirLeak, 'count=' + dir.body.count + ' leak=' + dirLeak);
+    const dirQ = await srvCall('/api/directory?q=' + encodeURIComponent('مسعود'));
+    const dirQLeak = JSON.stringify(dirQ.body).indexOf('nationalId') >= 0;
+    check('V17 /api/directory: no q = 0 entries, q=مسعود > 0, no national IDs', dir.status === 200 && dir.body.count === 0 && !dirLeak && dirQ.status === 200 && dirQ.body.count > 0 && !dirQLeak, 'count=' + dir.body.count + ' qCount=' + dirQ.body.count + ' leak=' + dirLeak);
     // V18: encrypted backup file exists on the server dir
     const bk = await srvCall('/api/admin/backup', { token: tok });
     await sleep(1000);

@@ -152,7 +152,7 @@ async function run() {
   if (!SRV) { check('V221-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V221-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0);
+  check('V221-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0);
   check('V221-2 built HTML has the v2.23 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -167,7 +167,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V221-5 footer + sidebar show v2.31', ver.side.indexOf('v2.31') >= 0 && ver.foot.indexOf('v2.31') >= 0, JSON.stringify(ver));
+  check('V221-5 footer + sidebar show v2.33', ver.side.indexOf('v2.34') >= 0 && ver.foot.indexOf('v2.34') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
@@ -192,9 +192,9 @@ async function run() {
     var k = document.getElementById('sKind'); k.value = 'webserver'; k.dispatchEvent(new Event('change'));
     document.getElementById('sHost').value = '192.168.1.50';
     var ssl = document.getElementById('sSslExpiry'), cs = document.getElementById('sContractStart'), ce = document.getElementById('sContractEnd');
-    ssl.value = '2026-12-20'; cs.value = '2026-11-01'; ce.value = '2027-11-01';
+    setJalaliInput(ssl, '2026-12-20'); setJalaliInput(cs, '2026-11-01'); setJalaliInput(ce, '2027-11-01');
     var rowVis = Array.from(document.querySelectorAll('.ssl-contract-field')).every(l => l.style.display !== 'none');
-    return JSON.stringify({ sslRow: rowVis, sslVal: ssl.value, ceVal: ce.value });
+    return JSON.stringify({ sslRow: rowVis, sslVal: jalaliInputISO(ssl), ceVal: jalaliInputISO(ce), sslDisp: ssl.value, ceDisp: ce.value });
   })()`);
   check('V221-8 webserver form shows the SSL/contract row', formOk.sslRow === true && formOk.sslVal === '2026-12-20' && formOk.ceVal === '2027-11-01', JSON.stringify(formOk));
   await ev(`(function(){ document.getElementById('serverSaveBtn').click(); return 'ok'; })()`);
@@ -390,12 +390,12 @@ async function run() {
 
   // ---- item 16: health appVersion + no-store + update banner ----
   const health = await api('/api/health', '');
-  check('V221-39 /api/health returns appVersion 2.31', health.status === 200 && health.body && health.body.appVersion === '2.31', JSON.stringify(health.body));
+  check('V221-39 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
   const root = await rawGet('/');
   check('V221-40 GET / is served no-store', root.status === 200 && (root.headers['cache-control'] || '').indexOf('no-store') >= 0 && root.headers['pragma'] === 'no-cache', JSON.stringify(root.headers['cache-control']));
   const bannerOn = await evj(`(function(){ checkAppVersion({appVersion:'2.99'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false, text: b ? b.textContent : '' }); })()`);
   check('V221-41 newer server version shows the update banner', bannerOn.on === true && bannerOn.text.indexOf('2.99') >= 0, JSON.stringify(bannerOn));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.31'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.34'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
   check('V221-42 same version hides the update banner', bannerOff.on === false, JSON.stringify(bannerOff));
 
   await shot('v221-final.png');

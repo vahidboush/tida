@@ -247,7 +247,7 @@ async function run() {
     var pk = files.filter(f => f.name.indexOf('.xlsx') >= 0).every(f => { var u = new Uint8Array(f.data); return u[0] === 0x50 && u[1] === 0x4B; });
     return JSON.stringify({names, colls, pk, files: files.length});
   })()`);
-  check('R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)', r8.files === 3 && r8.pk === true && r8.colls.tickets === 15 && r8.colls.servers === 20 && r8.colls.netEquip === 24 && r8.colls.posts === 8 && r8.colls.roles === 6 /* v2.4: +role-guest */ && r8.colls.accessTypes === 17 && r8.colls.deliveries === 33 && r8.colls.users === 101, JSON.stringify(r8));
+  check('R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)', r8.files === 3 && r8.pk === true && r8.colls.tickets === 15 && r8.colls.servers === 20 && r8.colls.netEquip === 24 && r8.colls.posts === 8 && r8.colls.roles === 7 /* v2.4: +role-guest; v2.33: +role-topic */ && r8.colls.accessTypes === 17 && r8.colls.deliveries === 33 && r8.colls.users === 101, JSON.stringify(r8));
 
   // R10 CSV round-trip (release skill): export -> CSV -> clear -> re-import
   // via processDeliveryImport. Expectations are computed live before the

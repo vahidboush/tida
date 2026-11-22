@@ -80,11 +80,21 @@ async function waitFor(fn, timeoutMs, label) {
 async function loginAs(user, pw, level) {
   await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
   await sleep(600);
-  await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
-  await waitFor(async () => {
-    const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
-    return st.level === (level || 'op') && st.ran === true;
-  }, 20000, 'loginAs ' + user);
+  // v2.33-HARNESS: the verify runs under the server's global mutex (bcrypt),
+  // so under load the 4s client timeout can abort one attempt while the
+  // dialog stays open — retry the submit while the dialog is still open.
+  // (A real user just retries; the dialog stays open with an error.)
+  for (let att = 0; att < 4; att++) {
+    await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+    const done = await waitFor(async () => {
+      const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+      return st.level === (level || 'op') && st.ran === true;
+    }, 5000, 'loginAs ' + user + ' attempt ' + att);
+    if (done) break;
+    const st = await evj(`(function(){ var d=document.getElementById('adminDlg'); return JSON.stringify({open: d ? !!d.open : false, err: (document.getElementById('adminErr')||{}).textContent || ''}); })()`);
+    if (!st.open) break; // dialog closed (success path) or never opened — stop retrying
+    if ((st.err || '').indexOf('قفل') >= 0 || (st.err || '').indexOf('صبر کنید') >= 0) break; // real lockout — retrying is useless
+  }
   return await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||''}); })()`);
 }
 
@@ -140,7 +150,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v2.31', foot.indexOf('v2.31') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v2.33', foot.indexOf('v2.34') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();

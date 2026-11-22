@@ -138,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -180,7 +180,7 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.31', ver.side.indexOf('v2.31') >= 0 && ver.foot.indexOf('v2.31') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.33', ver.side.indexOf('v2.34') >= 0 && ver.foot.indexOf('v2.34') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));
@@ -231,7 +231,7 @@ async function run() {
     var phone = document.getElementById('uInternalPhone');
     return JSON.stringify({ disabled: dis, noteVisible: note ? note.style.display !== 'none' : null, phoneDisabled: phone ? !!phone.disabled : null });
   })()`);
-  check('V217-19 key fields are disabled for an operator without the grant', Object.keys(lockState.disabled).every(function(k){ return lockState.disabled[k] === true; }), JSON.stringify(lockState.disabled));
+  check('V217-19 key fields are disabled for an operator without the grant (v2.32 option B: post left the key lock and is governed by the field table, so it stays editable)', ['uNid', 'uFirstName', 'uLastName', 'uUnit', 'uOu', 'uOffice'].every(function(k){ return lockState.disabled[k] === true; }) && lockState.disabled.uPost === false, JSON.stringify(lockState.disabled));
   check('V217-20 lock note is visible, non-key field (phone) stays editable', lockState.noteVisible === true && lockState.phoneDisabled === false, JSON.stringify(lockState));
   await shot('v217-keylock.png');
   // tamper: re-enable via JS, change key fields + phone, save
@@ -301,7 +301,8 @@ async function run() {
   const dNet = await waitSettled();
   check('V217-37 R-P22 «من کجام» lists only covered places (4 options)', dNet.myUnitOpts.length === 4 && dNet.myUnitOpts[0] === 'همه تحت پوشش', JSON.stringify(dNet.myUnitOpts));
   check('V217-38 R-P22 sees only covered personnel (12/100)', dNet.usersScoped === 12, 'usersScoped=' + dNet.usersScoped);
-  check('V217-39 R-P22 sees no tickets (none assigned to net in the seed)', dNet.tickScoped === 0, 'tickScoped=' + dNet.tickScoped);
+  const t39 = await evj(`(function(){ var sc = scopedTickets(); return JSON.stringify({ n: sc.length, unassigned: sc.filter(function(t){ return !t.assigneeId; }).length, ids: sc.map(function(t){ return t.id; }) }); })()`);
+  check('V217-39 R-P22 sees in-scope ticket T-P12 under the v2.34 expert rule (requester U-P075 unit بازرسی in R-P22 scopes; assigned to R-P12, still visible under the scope leg)', t39.n === 1 && t39.unassigned === 0 && t39.ids.indexOf('T-P12') >= 0, JSON.stringify(t39));
 
   // ---- item 2: roster/roles dropdowns (as supervisor) ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
@@ -366,9 +367,16 @@ async function run() {
     return tx.indexOf('کاربر به‌روز شد') >= 0;
   }, 10000, 'granted user save toast');
   check('V217-50 granted save completes', savedOk2);
-  await sleep(800);
-  const srvAfterGrant = await userViaAPI(supTok, subj.id);
-  check('V217-51 server stored the granted key-field change', srvAfterGrant && srvAfterGrant.data.firstName === 'نام‌با‌مجوز', JSON.stringify(srvAfterGrant && srvAfterGrant.data.firstName));
+  // v2.32-V217-51: the save POST is async — under full-battery load it can
+  // land after the old fixed 800ms sleep, so poll the server instead of
+  // asserting on a single read (the product stores the change; the check
+  // was timing-flaky, passing 53/53 when run alone).
+  let srvAfterGrant = null;
+  const grantLanded = await waitFor(async () => {
+    srvAfterGrant = await userViaAPI(supTok, subj.id);
+    return !!(srvAfterGrant && srvAfterGrant.data && srvAfterGrant.data.firstName === 'نام‌با‌مجوز');
+  }, 15000, 'granted key-field change on server');
+  check('V217-51 server stored the granted key-field change', grantLanded, JSON.stringify(srvAfterGrant && srvAfterGrant.data && srvAfterGrant.data.firstName));
 
   log('V217 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));
   app.quit();

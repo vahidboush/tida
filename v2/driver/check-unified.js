@@ -135,8 +135,8 @@ async function run() {
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
-  check('U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 6 roles + 6 cats', // v2.4: +role-guest, +R-GUEST
-    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 6 && b.cats === 6, JSON.stringify(b));
+  check('U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 7 roles + 9 cats', // v2.4: +role-guest, +R-GUEST; v2.33: +role-topic, +3 categories
+    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 7 && b.cats === 9, JSON.stringify(b));
   const seed = await evj(`(function(){ return JSON.stringify({hasSup: admin.hasSup(), supUser: admin.supUsername, noSetupDlg: !document.getElementById('adminPw') || document.getElementById('adminDlg').style.display === 'none'}); })()`);
   check('U1 pilot supervisor seeded (no first-run setup)', seed.hasSup && seed.supUser === 'supervisor', JSON.stringify(seed));
 
@@ -314,9 +314,11 @@ async function run() {
     document.getElementById('tTitle').value = 'پرینتر واحد منطقه ۱ چاپ نمی‌کند';
     document.getElementById('tDesc').value = 'پرینتر از صبح هیچ خروجی نمی‌دهد؛ چراغ خطا روشن است.';
     document.getElementById('tCategory').value = 'tc-hw';
+    document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
+    document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص */
     document.getElementById('tRequester').value = ${J(rrInfo.rqId)};
     document.getElementById('tAsset').value = ${J(rrInfo.assetOpt)};
-    document.getElementById('tAssignee').value = '';
+    /* v2.33-FIX1: tAssignee از فرم تیکت v2.33 حذف شد (مسیریابی خودکار؛ V233-11) — درایور دیگر مقدار نمی‌گذارد */
     document.getElementById('ticketSaveBtn').click();
     return new Promise(res => setTimeout(() => { const t = tickets.find(x => x.title.indexOf('پرینتر واحد منطقه ۱') === 0); res(JSON.stringify(t ? {code: t.code, status: t.status, assignee: t.assigneeId, cat: t.categoryId, asset: !!(t.assetRef && t.assetRef.delivId), rq: t.requesterId} : null)); }, 700));
   })()`);
@@ -330,8 +332,10 @@ async function run() {
       document.getElementById('tTitle').value = 'شبکه منطقه ۱ قطع است';
       document.getElementById('tDesc').value = 'اینترنت واحد قطع شده است.';
       document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
+      document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = rq2 ? rq2.id : '';
-      document.getElementById('tAssignee').value = '';
+      /* v2.33-FIX1: tAssignee از فرم تیکت v2.33 حذف شد (مسیریابی خودکار؛ V233-11) — درایور دیگر مقدار نمی‌گذارد */
       document.getElementById('ticketSaveBtn').click();
       setTimeout(() => { const t = tickets.find(x => x.title === 'شبکه منطقه ۱ قطع است'); res(JSON.stringify(t ? {assignee: t.assigneeId} : null)); }, 700);
     }, 400));

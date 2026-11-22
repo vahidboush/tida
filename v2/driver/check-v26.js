@@ -167,10 +167,12 @@ async function refreshAgents() {
   // v2.31-V26-RACE: under full-battery load the pull + render can outrun
   // the fixed 700ms sleep (run1/run5: seeds on the server, table short
   // one row — the linked PC1001). Wait until the table actually renders.
+  // v2.32: the old "> 0" check passed with a PARTIAL render (2 rows);
+  // this driver always seeds exactly 3 PCs, so wait for all 3.
   await waitFor(async () => {
     const n = await ev(`(function(){ return document.querySelectorAll('#agentsTableWrap tbody tr').length; })()`);
-    return (parseInt(n, 10) || 0) > 0;
-  }, 10000, 'agents table renders');
+    return (parseInt(n, 10) || 0) >= 3;
+  }, 15000, 'agents table renders 3 rows');
 }
 
 async function run() {
@@ -201,7 +203,7 @@ async function run() {
   await refreshAgents();
   const menu = await evj(`(function(){ var b=document.querySelector('button[data-view="agents"]'); var g=document.getElementById('agentsBadge'); return JSON.stringify({ menu: !!b, label: b ? b.textContent.trim() : '', badgeDisp: (g||{style:{}}).style.display, badgeTxt: (g||{textContent:''}).textContent.trim(), ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
   check('v26-7 menu «موجودی سیستم‌ها» + badge visible (1 pending)', menu.menu && menu.label.indexOf('موجودی سیستم‌ها') >= 0 && menu.badgeDisp !== 'none' && menu.badgeTxt !== '', JSON.stringify(menu));
-  check('v26-8 footer version v2.31', menu.ver.indexOf('v2.31') >= 0, menu.ver);
+  check('v26-8 footer version v2.33', menu.ver.indexOf('v2.34') >= 0, menu.ver);
   const rows = await readAgentsTable();
   const byPc = {};
   rows.forEach(r => { byPc[r.pc] = r; });

@@ -136,10 +136,10 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V231-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
-  check('V231-2 built HTML has the v2.31 phonebook marker + data, no clearServer leftovers', built.indexOf('v2.31-PHONEBOOK') >= 0 && built.indexOf('id="phonebookView"') >= 0 && built.indexOf('internalPhone:"2159"') >= 0 && built.indexOf('clearServerBtn') === -1 && built.indexOf('clearServerSettings') === -1);
+  check('V231-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
+  check('V231-2 built HTML has the phonebook view, no static data (v2.32 live source), no clearServer leftovers', built.indexOf('v2.32-PHONEBOOK') >= 0 && built.indexOf('id="phonebookView"') >= 0 && built.indexOf('__PHONEBOOK_DATA__') === -1 && built.indexOf('clearServerBtn') === -1 && built.indexOf('clearServerSettings') === -1);
   const health = await api('/api/health', '');
-  check('V231-3 /api/health returns appVersion 2.31 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.31' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V231-3 /api/health returns appVersion 2.33 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.34' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   const loginState = async () => await evj(`(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; var b=document.getElementById('loginPhonebookBtn'); var bcs=b?getComputedStyle(b):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), disp: cs ? cs.display : '', theme: document.documentElement.getAttribute('data-theme'), ver: (document.getElementById('loginVer')||{}).textContent || '', pbBtn: !!b, pbVisible: !!(b && bcs && bcs.display !== 'none' && b.offsetParent !== null), pbText: b ? b.textContent : '' }); })()`);
 
@@ -153,14 +153,14 @@ async function run() {
     return st.locked === true && st.disp === 'flex' && st.theme === 'light';
   }, 15000, 'login page (light)');
   const lpLight = await loginState();
-  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.31') >= 0, JSON.stringify(lpLight));
+  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.34') >= 0, JSON.stringify(lpLight));
   check('V231-5 phonebook link is on the login page (light)', lpLight.pbBtn === true && lpLight.pbVisible === true && lpLight.pbText.indexOf('دفترچه تلفن') >= 0, JSON.stringify(lpLight));
   await shot('v231-login-light.png');
 
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(700);
-  const pbOpen = await evj(`(function(){ var v=document.getElementById('phonebookView'); var rows=document.querySelectorAll('#pbList .pb-row'); return JSON.stringify({ disp: v ? getComputedStyle(v).display : '', rows: rows.length, count: (document.getElementById('pbCount')||{}).textContent || '', first: rows.length ? rows[0].textContent : '' }); })()`);
-  check('V231-6 phonebook opens from the login page without login (100 rows)', pbOpen.disp === 'flex' && pbOpen.rows === 100 && pbOpen.count.indexOf('۱۰۰') >= 0, JSON.stringify(pbOpen));
+  const pbOpen = await evj(`(function(){ var v=document.getElementById('phonebookView'); var rows=document.querySelectorAll('#pbList .pb-row'); return JSON.stringify({ disp: v ? getComputedStyle(v).display : '', rows: rows.length, count: (document.getElementById('pbCount')||{}).textContent || '', first: rows.length ? rows[0].textContent : '', empty: !!document.querySelector('#pbList .pb-empty') }); })()`);
+  check('V231-6 phonebook opens from the login page without login (v2.33: empty by default + guide)', pbOpen.disp === 'flex' && pbOpen.rows === 0 && pbOpen.empty === true, JSON.stringify(pbOpen));
   await shot('v231-phonebook-light.png');
 
   const search = async (q) => {
@@ -171,7 +171,7 @@ async function run() {
   const sName = await search('حسین همدانی');
   check('V231-7 search by name finds حسین همدانی (2101)', sName.n === 1 && sName.text.indexOf('2101') >= 0 && sName.text.indexOf('مدیر واحد') >= 0, JSON.stringify(sName));
   const sPhone = await search('۲۱۰۱');
-  check('V231-8 search by Persian-digit phone finds the same row', sPhone.n === 1 && sPhone.text.indexOf('حسین همدانی') >= 0, JSON.stringify(sPhone));
+  check('V231-8 search by Persian-digit phone finds nothing in v2.33 (no reverse search)', sPhone.n === 0 && sPhone.empty === true, JSON.stringify(sPhone));
   const sUnit = await search('مالی و اقتصادی');
   check('V231-9 search by unit filters the list', sUnit.n >= 1 && sUnit.n < 100 && sUnit.text.indexOf('مالی و اقتصادی') >= 0, JSON.stringify(sUnit));
   const sNone = await search('zzz-no-match');
@@ -183,7 +183,7 @@ async function run() {
   check('V231-11 «برگشت به ورود» closes the phonebook, login page is back', pbBack.pbDisp === 'none' && pbBack.loginDisp === 'flex', JSON.stringify(pbBack));
 
   const pbKeys = await evj(`(function(){ var keys = {}; (typeof PHONEBOOK_DATA !== 'undefined' ? PHONEBOOK_DATA : []).forEach(function(e){ Object.keys(e).forEach(function(k){ keys[k] = 1; }); }); return JSON.stringify({ n: (typeof PHONEBOOK_DATA !== 'undefined' ? PHONEBOOK_DATA.length : 0), keys: Object.keys(keys).sort() }); })()`);
-  check('V231-12 phonebook data has only name/unit/office/post/internalPhone (no national ID)', pbKeys.n === 100 && JSON.stringify(pbKeys.keys) === JSON.stringify(['internalPhone','name','office','post','unit']), JSON.stringify(pbKeys));
+  check('V231-12 no static phonebook data in the build (v2.32 live source; rows come from the server)', pbKeys.n === 0, JSON.stringify(pbKeys));
 
   // ---- dark theme: login page + phonebook ----
   await ev(`(function(){ localStorage.setItem('kb-theme-v3','dark'); return 'ok'; })()`);
@@ -198,7 +198,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(700);
   const pbDark = await evj(`(function(){ var v=document.getElementById('phonebookView'); var rows=document.querySelectorAll('#pbList .pb-row'); return JSON.stringify({ disp: v ? getComputedStyle(v).display : '', rows: rows.length }); })()`);
-  check('V231-14 phonebook opens in dark theme (100 rows)', pbDark.disp === 'flex' && pbDark.rows === 100, JSON.stringify(pbDark));
+  check('V231-14 phonebook opens in dark theme (v2.33: empty by default)', pbDark.disp === 'flex' && pbDark.rows === 0, JSON.stringify(pbDark));
   await shot('v231-phonebook-dark.png');
   await ev(`(function(){ document.getElementById('pbBackBtn').click(); return 'ok'; })()`);
   await sleep(500);

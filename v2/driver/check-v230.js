@@ -140,13 +140,13 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V230-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
+  check('V230-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
   // v2.30-SELFSUP and v2.30-SUPLOG are comment-only markers (the minifier
   // strips them from built-v2.html); their behaviour is covered by the
   // checks below. Only markers that survive minification are asserted here.
   check('V230-2 built HTML has the v2.30 feature markers', ['v2.30-EMPTYPE', 'v2.30-QUIZ-CH', 'v2.30-DELIV-MULTI', 'v2.30-POST-PENCIL'].every(m => built.indexOf(m) >= 0));
   const health = await api('/api/health', '');
-  check('V230-3 /api/health returns appVersion 2.31 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.31' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V230-3 /api/health returns appVersion 2.33 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.34' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   // ---- sup login + roster push ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -493,7 +493,7 @@ async function run() {
   // ---- item 11: server role seed + item 10: book gate ----
   const stSup = await api('/api/state', tok2);
   const roleIds = ((stSup.body && stSup.body.roles) || []).map(r => r.id);
-  check('V230-95 fresh server seeds the 6 login roles', roleIds.length === 6 && ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw', 'role-guest'].every(id => roleIds.indexOf(id) >= 0), JSON.stringify(roleIds));
+  check('V230-95 fresh server seeds the 7 login roles', roleIds.length === 7 && ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw', 'role-topic', 'role-guest'].every(id => roleIds.indexOf(id) >= 0), JSON.stringify(roleIds));
   const sw = await loginAs('3033414540', '1234', 'op');
   check('V230-96 role-sw login (آرش نظری)', sw.ok === true && sw.roleId === 'role-sw', JSON.stringify(sw));
   const swTok = sw.token || '';

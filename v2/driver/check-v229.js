@@ -203,11 +203,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
+  check('V229-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 2.31', health.status === 200 && health.body && health.body.appVersion === '2.31', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -637,8 +637,10 @@ async function run() {
       document.getElementById('tTitle').value = ${J(title)};
       document.getElementById('tDesc').value = 'تست مسیریابی v2.28';
       document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
+      document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = ${J(requesterId)};
-      document.getElementById('tAssignee').value = '';
+      /* v2.33-FIX1: tAssignee از فرم تیکت v2.33 حذف شد (مسیریابی خودکار؛ V233-11) — درایور دیگر مقدار نمی‌گذارد */
       document.getElementById('ticketSaveBtn').click();
       await new Promise(function(r){ setTimeout(r, 900); });
       var tk = tickets.find(function(x){ return x.title === ${J(title)}; });
@@ -1578,9 +1580,17 @@ async function run() {
   let st118 = null;
   for (let i = 0; i < 30; i++) { await sleep(1000); st118 = await lockStatus(); if (st118.safetyLock === false) break; }
   await ev(`window.confirm = null`);
-  const sam118 = '0099887' + String(Date.now() % 1000).padStart(3, '0');
+  // v2.32: the old sam ('0099887' + Date.now()%1000, only 1000 values) could
+  // collide with a test user left in the persistent test LDAP by an
+  // earlier run -> LDAP 68 "Entry Already Exists" (V229-118 flake in the
+  // full battery). Use a fresh 009989xxxx range with a random suffix.
+  const sam118 = '009989' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
   const wr118 = await api('/api/ad/user/create', tokLock, { token: tokLock, cn: 'تست آنلاک ' + sam118, givenName: 'تست', sn: 'آنلاک', samAccountName: sam118, ou: 'OU=People,DC=shahrdari,DC=local', office: 'منطقه ۱', mail: '', ablaghRef: '228-LOCK-2' });
-  const lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 });
+  // v2.32: retry the lookup — a transient LDAP connection hiccup right
+  // after the create ("اتصال AD برقرار نشد") flaked V228-118 in the full
+  // battery even though the user was created (wr118 200).
+  let lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 });
+  for (let _lk = 0; _lk < 3 && !(lk118.body && lk118.body.found === true); _lk++) { await sleep(2000); lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 }); }
   const u118 = adUser228;
   await ev(`(function(){ currentUserId = ${JSON.stringify(u118 ? u118.id : null)}; userDetailList = [${JSON.stringify(u118 ? u118.id : null)}]; renderUserDetail(); })()`);
   await sleep(600);
@@ -1753,7 +1763,12 @@ async function run() {
     JSON.stringify(s130));
 
   // ---- v2.29 audit fixes U-1..U-4 (clean-build audit of v2.28) ----
-  await loginAs('supervisor', '1234', 'sup');
+  // v2.33-FIX2: the U-login must succeed — a silent failure here leaves the
+  // app logged out and poisons every geometry check below (U-133/134/135/
+  // 139/140 measure a hidden app) while style-only checks still pass.
+  const uLogin = await loginAs('supervisor', '1234', 'sup');
+  const uLoginDiag = await evj(`(function(){ var e = document.getElementById('adminErr'); return JSON.stringify({ level: admin.level, online: store.online, serverUrl: store.serverUrl || '', err: e ? e.textContent : '' }); })()`);
+  check('V229-130b U-section supervisor login succeeds', uLogin.ok === true, JSON.stringify({ login: uLogin, diag: uLoginDiag }));
   // U-1: KPI numbers are big + bold. Dashboard live cards (.lc-n) and the
   // 8 personnel-status chips (.kpi .k-n) must read as numbers, not dots.
   await ev(`(function(){ showView('home'); return 'ok'; })()`);

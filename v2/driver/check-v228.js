@@ -93,9 +93,21 @@ async function loginAs(user, pw, level) {
     const ok = await waitFor(async () => {
       const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
       return st.level === (level || 'op') && st.ran === true;
-    }, 30000, 'loginAs ' + user + ' (attempt ' + attempt + ')');
-    const st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
-    if (ok) return { ok: true, level: st.level, roleId: st.roleId, accountId: st.accountId, token: st.token };
+    }, 60000, 'loginAs ' + user + ' (attempt ' + attempt + ')'); /* v2.32: 30s -> 60s — under full-battery load (PBKDF2 + store.init on a tired machine) a login can legitimately take >30s; the v228 section timed out 3/3 on op70/sup74 in the full battery while passing alone */
+    let st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
+    // v2.32-LOGIN-TOKEN: the token can lag the level/ran flags under load
+    // (PBKDF2 + store.init) — a login that returns an empty token poisons
+    // every later API call in the block with 401s (V228-72/73 in the full
+    // battery). Poll briefly for the token before accepting the login.
+    if (ok && !st.token) {
+      const gotTok = await waitFor(async () => {
+        const s2 = await evj(`(function(){ return JSON.stringify({token: admin.token||''}); })()`);
+        return !!s2.token;
+      }, 8000, 'loginAs token ' + user + ' (attempt ' + attempt + ')');
+      if (gotTok) st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
+    }
+    if (ok && st.token) return { ok: true, level: st.level, roleId: st.roleId, accountId: st.accountId, token: st.token };
+    if (ok && !st.token) { log('loginAs ' + user + ' level ok but token never arrived; retrying'); if (attempt < 3) { await sleep(2000); continue; } return { ok: false, reason: 'token-never-set', level: st.level, roleId: st.roleId, token: st.token }; }
     // v2.31-LOGIN-RETRY: under full-battery load the post-login sync
     // (PBKDF2 + store.init) can outrun the wait — if the level and token
     // are already right, the login itself succeeded; accept it instead
@@ -202,11 +214,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v2.31', built.indexOf('v2.31 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.31"') >= 0);
+  check('V228-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
   check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 2.31', health.status === 200 && health.body && health.body.appVersion === '2.31', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -628,8 +640,10 @@ async function run() {
       document.getElementById('tTitle').value = ${J(title)};
       document.getElementById('tDesc').value = 'تست مسیریابی v2.28';
       document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
+      document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = ${J(requesterId)};
-      document.getElementById('tAssignee').value = '';
+      /* v2.33-FIX1: tAssignee از فرم تیکت v2.33 حذف شد (مسیریابی خودکار؛ V233-11) — درایور دیگر مقدار نمی‌گذارد */
       document.getElementById('ticketSaveBtn').click();
       await new Promise(function(r){ setTimeout(r, 900); });
       var tk = tickets.find(function(x){ return x.title === ${J(title)}; });
@@ -1005,10 +1019,15 @@ async function run() {
   const op70 = await loginAs('2442925281', '1234', 'op');
   const opTok70 = op70.token || '';
   // V228-70: as a راهبر the «کاربر تازه» button is hidden in the users view.
-  await ev(`(function(){ showView('users'); return 'ok'; })()`);
+  // v2.32-LOGIN-TOKEN: the check requires a real op login — if the login
+  // flaked (empty token) the session stays sup and the button is visible
+  // for the wrong reason; say so in the detail instead of blaming the
+  // button. refreshUserAddBtn is called explicitly so a slow render
+  // cannot leave a stale display.
+  await ev(`(function(){ showView('users'); refreshUserAddBtn(); return 'ok'; })()`);
   await sleep(600);
   const addBtn70 = await ev(`(function(){ const b = document.getElementById('userAddBtn'); return b ? (b.style.display || '(visible)') : 'missing'; })()`);
-  check('V228-70 as a راهبر the «کاربر تازه» button is hidden', addBtn70 === 'none', 'display=' + addBtn70);
+  check('V228-70 as a راهبر the «کاربر تازه» button is hidden', op70.ok && !!opTok70 && addBtn70 === 'none', 'loginOk=' + op70.ok + ' token=' + (opTok70 ? 'set' : 'EMPTY') + ' display=' + addBtn70);
   // V228-71: as a راهبر no «＋ کاربر تازه…» quick-add option exists in user pickers.
   const qa71 = await evj(`(function(){ const h = userOptionsHtml('', { quickAdd: true }); const hasNew = h.indexOf('__new__') >= 0; return JSON.stringify({ hasNew }); })()`);
   const q71 = qa71; /* evj already parsed */
@@ -1569,9 +1588,18 @@ async function run() {
   let st118 = null;
   for (let i = 0; i < 30; i++) { await sleep(1000); st118 = await lockStatus(); if (st118.safetyLock === false) break; }
   await ev(`window.confirm = null`);
-  const sam118 = '0099887' + String(Date.now() % 1000).padStart(3, '0');
+  // v2.32: the old sam ('0099887' + Date.now()%1000, only 1000 values) could
+  // collide with a test user left in the persistent test LDAP by an
+  // earlier run — a duplicate sam breaks the bulk-import select-all count
+  // (adBulkSel is keyed by sam, so n = imp - 1; V228-123/V229-123 flake).
+  // Use a fresh 009989xxxx range with a random suffix (same as V229-118).
+  const sam118 = '009989' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
   const wr118 = await api('/api/ad/user/create', tokLock, { token: tokLock, cn: 'تست آنلاک ' + sam118, givenName: 'تست', sn: 'آنلاک', samAccountName: sam118, ou: 'OU=People,DC=shahrdari,DC=local', office: 'منطقه ۱', mail: '', ablaghRef: '228-LOCK-2' });
-  const lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 });
+  // v2.32: retry the lookup — a transient LDAP connection hiccup right
+  // after the create ("اتصال AD برقرار نشد") flaked V228-118 in the full
+  // battery even though the user was created (wr118 200).
+  let lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 });
+  for (let _lk = 0; _lk < 3 && !(lk118.body && lk118.body.found === true); _lk++) { await sleep(2000); lk118 = await api('/api/ad/user/lookup', tokLock, { token: tokLock, nationalId: sam118 }); }
   const u118 = adUser228;
   await ev(`(function(){ currentUserId = ${JSON.stringify(u118 ? u118.id : null)}; userDetailList = [${JSON.stringify(u118 ? u118.id : null)}]; renderUserDetail(); })()`);
   await sleep(600);
