@@ -232,6 +232,12 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.RoutingRules = set("routingRules", s.state.RoutingRules, rec.Data, rec.Deleted, rec.ID)
 	case "absences":
 		s.state.Absences = set("absences", s.state.Absences, rec.Data, rec.Deleted, rec.ID)
+	case "mapPositions":
+		s.state.MapPositions = set("mapPositions", s.state.MapPositions, rec.Data, rec.Deleted, rec.ID) /*v2.36-TOPOMAP*/
+	case "sysRefLists":
+		s.state.SysRefLists = set("sysRefLists", s.state.SysRefLists, rec.Data, rec.Deleted, rec.ID) /*v2.36-SYSID*/
+	case "topoPrefs":
+		s.state.TopoPrefs = set("topoPrefs", s.state.TopoPrefs, rec.Data, rec.Deleted, rec.ID) /*v2.36-TOPOVIEW*/
 	case "accessTypes":
 		s.state.AccessTypes = set("accessTypes", s.state.AccessTypes, rec.Data, rec.Deleted, rec.ID)
 	case "userStatuses":

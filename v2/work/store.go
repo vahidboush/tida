@@ -64,6 +64,8 @@ var recordCollections = []string{
 	"departments",                             /*v2.20-DEPT: اداره‌های سازمان فناوری اطلاعات */
 	"employmentTypes",                         /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) */
 	"ticketPools", "routingRules", "absences", /*v2.33-ROUTE */
+	"mapPositions", "sysRefLists", /*v2.36-TOPOMAP/SYSID */
+	"topoPrefs", /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -618,6 +620,8 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"departments":     st.Departments,                                                           /*v2.20-DEPT */
 		"employmentTypes": st.EmploymentTypes,                                                       /*v2.30-EMPTYPE */
 		"ticketPools":     st.TicketPools, "routingRules": st.RoutingRules, "absences": st.Absences, /*v2.33-ROUTE */
+		"mapPositions":    st.MapPositions, "sysRefLists": st.SysRefLists, /*v2.36-TOPOMAP/SYSID */
+		"topoPrefs":       st.TopoPrefs, /*v2.36-TOPOVIEW */
 		"msgSpaces": st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
@@ -653,6 +657,9 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.TicketPools = lists["ticketPools"]
 	st.RoutingRules = lists["routingRules"]
 	st.Absences = lists["absences"]
+	st.MapPositions = lists["mapPositions"] /*v2.36-TOPOMAP*/
+	st.SysRefLists = lists["sysRefLists"] /*v2.36-SYSID*/
+	st.TopoPrefs = lists["topoPrefs"] /*v2.36-TOPOVIEW*/
 	st.MsgSpaces = lists["msgSpaces"]     /*v2.7-MSG: پیام‌رسان — فضاها*/
 	st.MsgMessages = lists["msgMessages"] /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }

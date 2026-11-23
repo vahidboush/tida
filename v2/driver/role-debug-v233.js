@@ -179,7 +179,7 @@ async function main() {
 
   try {
     const title = 'RD-TEST-پورتال-تیکت-' + Date.now();
-    const created = await srvCall('/api/portal/tickets', { title: title, description: 'اینترنت ساختمان قطع است (تست نقش‌محور)', categoryId: 'tc-net', requesterId: 'U-P002' }, pTok);
+    const created = await srvCall('/api/portal/tickets', { title: title, description: 'اینترنت ساختمان قطع است (تست نقش‌محور)', categoryId: 'tc-network', requesterId: 'U-P002' }, pTok);
     rdCode = ((created.body || {}).ticket || {}).code || '';
     const listAfter = await srvCall('/api/portal/tickets', null, pTok);
     const seenAfter = ((listAfter.body || {}).tickets || []).some((t) => t.code === rdCode);

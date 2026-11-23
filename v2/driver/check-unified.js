@@ -313,7 +313,7 @@ async function run() {
   const t1 = await evj(`(function(){
     document.getElementById('tTitle').value = 'پرینتر واحد منطقه ۱ چاپ نمی‌کند';
     document.getElementById('tDesc').value = 'پرینتر از صبح هیچ خروجی نمی‌دهد؛ چراغ خطا روشن است.';
-    document.getElementById('tCategory').value = 'tc-hw';
+    document.getElementById('tCategory').value = 'tc-hardware';
     document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
     document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص */
     document.getElementById('tRequester').value = ${J(rrInfo.rqId)};
@@ -331,7 +331,7 @@ async function run() {
     return new Promise(res => setTimeout(() => {
       document.getElementById('tTitle').value = 'شبکه منطقه ۱ قطع است';
       document.getElementById('tDesc').value = 'اینترنت واحد قطع شده است.';
-      document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').value = 'tc-network';
       document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
       document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = rq2 ? rq2.id : '';

@@ -1,0 +1,5749 @@
+{
+ "viewport": "1920x1080",
+ "zooms": {
+  "1": {
+   "home": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "داشبورد"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 17.55,
+     "weight": "700",
+     "lh": "27.2025px",
+     "text": "نمای زنده یکپارچه"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "واحد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "فرهنگی، اجتماعی و ورزشی"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "AD: آفلاین (بدون سرور)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": {
+     "fam": "Samim",
+     "size": 24,
+     "weight": "700",
+     "lh": "28.8px",
+     "text": "۱۲۴"
+    },
+    "statLbl": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "تجهیزات"
+    },
+    "liveNum": {
+     "fam": "Arial",
+     "size": 26,
+     "weight": "700",
+     "lh": "28.6px",
+     "text": "۸ / ۰"
+    },
+    "liveLbl": {
+     "fam": "Arial",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرورها (در دسترس / قطع)"
+    },
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "users": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دسترسی کاربران"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "ح"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هادر حال کاربازنشسته"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ کاربر تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "جزئیات کامل"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "در حال کار • ۸۸"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "در حال کار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "delivery": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دارایی"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": ""
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه تجهیزاتکیسمانیتورموسکیبورد"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ ثبت تحویل تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعمال"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "کیس • ۱۲"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "جزئی"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "tickets": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "servers": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "سرورها و سامانه‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسرورسامانه"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ سرور / سامانه تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "بررسی اکنون"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "سرور"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(سامانه)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "netequip": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تجهیزات شبکه"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسوییچرادیورکسرورهابر"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "خروجی CSV"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "مشاهده"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۲۴"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "تجهیز"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(اکسس‌پوینت)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "faq": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "پرسش‌های پرتکرار"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "KB-HW-01"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ ورودی تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "▶ قدم‌به‌قدم"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "24.5px",
+     "text": "کابل برق و محافظ را چک کن"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "زمان تقریبی: ۱۵ دقیقه • زمان ص"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "سخت‌افزار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "les": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آموزش‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "قطعه"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "پردازنده (CPU)"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ آموزش تازه"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "book": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کتاب راهبر سیستم"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "فصل صفر — شروع از صفر: راه‌اند"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "پاک‌کردن"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "روی متن کامل، شرح وظایف، چک‌لی"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "نمای فهرست"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "خواندن متن کامل"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "quiz": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آزمون"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرپرست"
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "شروع آزمون"
+    },
+    "btnSm": null,
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نام راهبر"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "۱۰ سؤال چندگزینه‌ای از درس‌های"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "mytasks": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کارهای امروز من"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "T-1405-0001"
+    },
+    "input": null,
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "به‌روزرسانی"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "موردی نیست."
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   },
+   "ticketDrawer": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1920,
+     "docCW": 1920,
+     "hOverflow": false
+    }
+   }
+  },
+  "0.8": {
+   "home": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "داشبورد"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 17.55,
+     "weight": "700",
+     "lh": "27.2025px",
+     "text": "نمای زنده یکپارچه"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "واحد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "فرهنگی، اجتماعی و ورزشی"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "AD: آفلاین (بدون سرور)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": {
+     "fam": "Samim",
+     "size": 24,
+     "weight": "700",
+     "lh": "28.8px",
+     "text": "۱۲۴"
+    },
+    "statLbl": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "تجهیزات"
+    },
+    "liveNum": {
+     "fam": "Arial",
+     "size": 26,
+     "weight": "700",
+     "lh": "28.6px",
+     "text": "۸ / ۰"
+    },
+    "liveLbl": {
+     "fam": "Arial",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرورها (در دسترس / قطع)"
+    },
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "users": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دسترسی کاربران"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "ح"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هادر حال کاربازنشسته"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ کاربر تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "جزئیات کامل"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "در حال کار • ۸۸"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "در حال کار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "delivery": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دارایی"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": ""
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه تجهیزاتکیسمانیتورموسکیبورد"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ ثبت تحویل تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعمال"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "کیس • ۱۲"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "جزئی"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "tickets": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "servers": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "سرورها و سامانه‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسرورسامانه"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ سرور / سامانه تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "بررسی اکنون"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "سرور"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(سامانه)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "netequip": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تجهیزات شبکه"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسوییچرادیورکسرورهابر"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "خروجی CSV"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "مشاهده"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۲۴"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "تجهیز"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(اکسس‌پوینت)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "faq": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "پرسش‌های پرتکرار"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "KB-HW-01"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ ورودی تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "▶ قدم‌به‌قدم"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "24.5px",
+     "text": "کابل برق و محافظ را چک کن"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "زمان تقریبی: ۱۵ دقیقه • زمان ص"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "سخت‌افزار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "les": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آموزش‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "قطعه"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "پردازنده (CPU)"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ آموزش تازه"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "book": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کتاب راهبر سیستم"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "فصل صفر — شروع از صفر: راه‌اند"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "پاک‌کردن"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "روی متن کامل، شرح وظایف، چک‌لی"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "نمای فهرست"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "خواندن متن کامل"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "quiz": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آزمون"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرپرست"
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "شروع آزمون"
+    },
+    "btnSm": null,
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نام راهبر"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "۱۰ سؤال چندگزینه‌ای از درس‌های"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "mytasks": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کارهای امروز من"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "T-1405-0001"
+    },
+    "input": null,
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "به‌روزرسانی"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "موردی نیست."
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   },
+   "ticketDrawer": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 2400,
+     "docCW": 2400,
+     "hOverflow": false
+    }
+   }
+  },
+  "1.25": {
+   "home": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "داشبورد"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 17.55,
+     "weight": "700",
+     "lh": "27.2025px",
+     "text": "نمای زنده یکپارچه"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "واحد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "فرهنگی، اجتماعی و ورزشی"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "گزارش یکپارچه"
+    },
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "AD: آفلاین (بدون سرور)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": {
+     "fam": "Samim",
+     "size": 24,
+     "weight": "700",
+     "lh": "28.8px",
+     "text": "۱۲۴"
+    },
+    "statLbl": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "تجهیزات"
+    },
+    "liveNum": {
+     "fam": "Arial",
+     "size": 26,
+     "weight": "700",
+     "lh": "28.6px",
+     "text": "۸ / ۰"
+    },
+    "liveLbl": {
+     "fam": "Arial",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرورها (در دسترس / قطع)"
+    },
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "users": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دسترسی کاربران"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "ح"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هادر حال کاربازنشسته"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ کاربر تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "جزئیات کامل"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "در حال کار • ۸۸"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "در حال کار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "delivery": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "دارایی"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": ""
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه تجهیزاتکیسمانیتورموسکیبورد"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ ثبت تحویل تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعمال"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "کیس • ۱۲"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "جزئی"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "tickets": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "servers": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "سرورها و سامانه‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسرورسامانه"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ سرور / سامانه تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "بررسی اکنون"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "سرور"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(سامانه)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "netequip": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تجهیزات شبکه"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسوییچرادیورکسرورهابر"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "خروجی CSV"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "مشاهده"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۲۴"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "تجهیز"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(اکسس‌پوینت)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "faq": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "پرسش‌های پرتکرار"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "KB-HW-01"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ ورودی تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "▶ قدم‌به‌قدم"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "24.5px",
+     "text": "کابل برق و محافظ را چک کن"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "زمان تقریبی: ۱۵ دقیقه • زمان ص"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "سخت‌افزار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "les": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آموزش‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "قطعه"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "پردازنده (CPU)"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ آموزش تازه"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "book": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کتاب راهبر سیستم"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "فصل صفر — شروع از صفر: راه‌اند"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "پاک‌کردن"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "روی متن کامل، شرح وظایف، چک‌لی"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "نمای فهرست"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "خواندن متن کامل"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "quiz": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "آزمون"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرپرست"
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "شروع آزمون"
+    },
+    "btnSm": null,
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نام راهبر"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "۱۰ سؤال چندگزینه‌ای از درس‌های"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "mytasks": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "کارهای امروز من"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "T-1405-0001"
+    },
+    "input": null,
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "به‌روزرسانی"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "موردی نیست."
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   },
+   "ticketDrawer": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 19,
+     "weight": "700",
+     "lh": "24.7px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1536,
+     "docCW": 1536,
+     "hOverflow": false
+    }
+   }
+  },
+  "1.5": {
+   "home": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "داشبورد"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 17.55,
+     "weight": "700",
+     "lh": "27.2025px",
+     "text": "نمای زنده یکپارچه"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "واحد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "فرهنگی، اجتماعی و ورزشی"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "گزارش یکپارچه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "گزارش یکپارچه"
+    },
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "AD: آفلاین (بدون سرور)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": {
+     "fam": "Samim",
+     "size": 24,
+     "weight": "700",
+     "lh": "28.8px",
+     "text": "۱۲۴"
+    },
+    "statLbl": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "تجهیزات"
+    },
+    "liveNum": {
+     "fam": "Arial",
+     "size": 26,
+     "weight": "700",
+     "lh": "28.6px",
+     "text": "۸ / ۰"
+    },
+    "liveLbl": {
+     "fam": "Arial",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرورها (در دسترس / قطع)"
+    },
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "users": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "دسترسی کاربران"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "ح"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هادر حال کاربازنشسته"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ کاربر تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "جزئیات کامل"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "در حال کار • ۸۸"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "در حال کار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "delivery": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "دارایی"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": ""
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه تجهیزاتکیسمانیتورموسکیبورد"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ ثبت تحویل تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "اعمال"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در هر صفحه ۱۰۲۵۵۰۱۰۰"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": ""
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "کیس • ۱۲"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "جزئی"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "tickets": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "servers": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "سرورها و سامانه‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسرورسامانه"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ سرور / سامانه تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "بررسی اکنون"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "سرور"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(سامانه)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "netequip": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "تجهیزات شبکه"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه نوع‌هاسوییچرادیورکسرورهابر"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "خروجی CSV"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "مشاهده"
+    },
+    "label": null,
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۲۴"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "تجهیز"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "(اکسس‌پوینت)"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "faq": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "پرسش‌های پرتکرار"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "KB-HW-01"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ ورودی تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "▶ قدم‌به‌قدم"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "24.5px",
+     "text": "کابل برق و محافظ را چک کن"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "زمان تقریبی: ۱۵ دقیقه • زمان ص"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "سخت‌افزار"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "les": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "آموزش‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "700",
+     "lh": "21.7px",
+     "text": "قطعه"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "پردازنده (CPU)"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "+ آموزش تازه"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": null,
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "book": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "کتاب راهبر سیستم"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "فصل صفر — شروع از صفر: راه‌اند"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "پاک‌کردن"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "روی متن کامل، شرح وظایف، چک‌لی"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "نمای فهرست"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "خواندن متن کامل"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "quiz": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "آزمون"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": null,
+    "td": null,
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "سرپرست"
+    },
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "شروع آزمون"
+    },
+    "btnSm": null,
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نام راهبر"
+    },
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "۱۰ سؤال چندگزینه‌ای از درس‌های"
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "mytasks": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "کارهای امروز من"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "T-1405-0001"
+    },
+    "input": null,
+    "select": null,
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "به‌روزرسانی"
+    },
+    "btnSm": null,
+    "label": null,
+    "kpiNum": null,
+    "kpiLbl": null,
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "موردی نیست."
+    },
+    "chip": null,
+    "pill": null,
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   },
+   "ticketDrawer": {
+    "body": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "پایگاه دانش راهبر سیستم شهردار"
+    },
+    "pageTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "23.4px",
+     "text": "تیکت‌ها"
+    },
+    "cardTitle": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "عیب‌یاب سریع"
+    },
+    "th": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "700",
+     "lh": "20.15px",
+     "text": "کد"
+    },
+    "td": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21.7px",
+     "text": "T-1405-0004"
+    },
+    "input": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "select": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "همه وضعیت‌هاجدیدبازدر انتظار ک"
+    },
+    "textarea": {
+     "fam": "monospace",
+     "size": 13.3333,
+     "weight": "400",
+     "lh": "normal",
+     "text": ""
+    },
+    "btn": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "＋ تیکت تازه"
+    },
+    "btnSm": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "21px",
+     "text": "اعلان‌ها ۱"
+    },
+    "label": {
+     "fam": "Samim",
+     "size": 15,
+     "weight": "400",
+     "lh": "23.25px",
+     "text": "نمایش بایگانی‌شده‌ها"
+    },
+    "kpiNum": {
+     "fam": "Samim",
+     "size": 22,
+     "weight": "700",
+     "lh": "34.1px",
+     "text": "۱۲"
+    },
+    "kpiLbl": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "18.6px",
+     "text": "حجم (۷ روز)"
+    },
+    "meta": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "20.15px",
+     "text": "در SLA"
+    },
+    "chip": {
+     "fam": "Samim",
+     "size": 13,
+     "weight": "400",
+     "lh": "19.5px",
+     "text": "همه"
+    },
+    "pill": {
+     "fam": "Samim",
+     "size": 12,
+     "weight": "400",
+     "lh": "19.2px",
+     "text": "باز"
+    },
+    "sidebarItem": {
+     "fam": "Samim",
+     "size": 14,
+     "weight": "400",
+     "lh": "normal",
+     "text": "داشبورد"
+    },
+    "statNum": null,
+    "statLbl": null,
+    "liveNum": null,
+    "liveLbl": null,
+    "drawerTitle": {
+     "fam": "Samim",
+     "size": 17,
+     "weight": "700",
+     "lh": "26.35px",
+     "text": "ثبت تحویل تازه"
+    },
+    "dialogTitle": {
+     "fam": "Samim",
+     "size": 18,
+     "weight": "700",
+     "lh": "27.9px",
+     "text": "ورودی تازه"
+    },
+    "__overflow": {
+     "docSW": 1280,
+     "docCW": 1280,
+     "hOverflow": false
+    }
+   }
+  }
+ }
+}

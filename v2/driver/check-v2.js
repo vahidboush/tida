@@ -383,7 +383,7 @@ async function run() {
       // 'T' + ms + random(0..999); 45 tickets created in one millisecond
       // collide with ~63% probability, and V4 checks archiving by id, so a
       // twin with the same id made the archived ticket look still visible.
-      tickets.push(normalizeTicket({ id: 'T-V2-' + i, code: 'T-V2-' + i, title: 'تیکت v2 ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-sw', priority: 'medium', requesterId: rq, status: 'open', createdAt: new Date().toISOString() }));
+      tickets.push(normalizeTicket({ id: 'T-V2-' + i, code: 'T-V2-' + i, title: 'تیکت v2 ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-software', priority: 'medium', requesterId: rq, status: 'open', createdAt: new Date().toISOString() }));
     }
     showView('tickets');
     return 'ok';

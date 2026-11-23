@@ -1,0 +1,3409 @@
+{
+ "home": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "8777115624",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "7590304635",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "4860865303",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "4504833643",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "1044259782",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "users": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "1389296078",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2101",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1186335116",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2102",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2879326026",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2103",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7264813873",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2104",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9454316877",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2105",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1763506620",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2106",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7621938936",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2107",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1764303208",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2108",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7876579883",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2109",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3682922592",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2110",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9112835459",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2111",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3864722456",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2112",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1390991722",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2113",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "6458049562",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2114",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1719965562",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2115",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3914851821",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2116",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7753294371",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2117",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "4591366470",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2118",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "8105716513",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2119",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2701875728",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2120",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9959345825",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2121",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9118551095",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2122",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "4594354442",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2123",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "8247303795",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2124",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7412478907",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2125",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:25",
+   "tag": "SELECT",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  }
+ ],
+ "delivery": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "8777115624",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "7590304635",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "4860865303",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "4504833643",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "1044259782",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "1157869832",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "7055656439",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "1925596758",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "3775754187",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "9643752846",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "9431361577",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "4098073065",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "8626519802",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "3303056363",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "8454379618",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "6718879722",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "6135572371",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "4542592846",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "4158632181",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "1573254673",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "9432882510",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "2980940635",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "9123211821",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "1122189617",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "5584810464",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  },
+  {
+   "kind": "text",
+   "text": "ایمپورت لیست دارایی: فایل اکسل (.xlsx) یا CSV با همان ستون‌های خروجی (ردیف، نام، نام خانوا",
+   "tag": "P",
+   "cls": "hint",
+   "id": "",
+   "ctx": "#view-delivery"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:25",
+   "tag": "SELECT",
+   "cls": "",
+   "id": "",
+   "ctx": "#delivList"
+  }
+ ],
+ "tickets": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0004",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0007",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0005",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0008",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0003",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0002",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0006",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0009",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0015",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0014",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0013",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0012",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0011",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0010",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "servers": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.19:۸۰۸۰ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.11:۴۴۳ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.15:۲۵ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.21:۲۲ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.14:۳۸۹ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.18:۸۰۸۰ • حراست • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.20:۵۴۳۲ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.13:۴۴۵ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.12:۱۴۳۳ • مالی و اقتصادی • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.22:۳۰۰۰ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.16:۴۴۳ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.17:۸۰ • شهرسازی و معماری • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "netequip": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "اکسس‌پوینت یوبیکیوتی 22",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 4VMDHYHP72 • شماره اموال: 665747128",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "اکسس‌پوینت یوبیکیوتی 23",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 728XEHWN2M • شماره اموال: 661204008",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رادیو لینک بین‌ساختمانی 10",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: L3XQRC3K43 • شماره اموال: 664937805",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رادیو لینک بین‌ساختمانی 12",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 7YZYPLD15X • شماره اموال: 665867978",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رادیو وایرلس نقطه‌به‌نقطه 11",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: JPZEPP4Y7F • شماره اموال: 662186553",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رادیو وایرلس نقطه‌به‌نقطه 9",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: APH09HQ0ML • شماره اموال: 662091312",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رک ۲۷ یونیت 15",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: P8NY7YF69A • شماره اموال: 668767718",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رک دیواری ۹ یونیت 13",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: QGW711UYA5 • شماره اموال: 667279746",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "رک دیواری ۹ یونیت 14",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: X93NQ2A855 • شماره اموال: 663600689",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "روتر سیسکو 21",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: H8X7DHJ742 • شماره اموال: 668970654",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "روتر میکروتیک 20",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: A796A0FVAU • شماره اموال: 660186272",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سرور فیزیکی اچ‌پی 17",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: WH9X4XL7ZQ • شماره اموال: 663685452",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سرور فیزیکی دل 16",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: BV60SVAA00 • شماره اموال: 669326677",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ اچ‌پی ۴۸ پورت 6",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 0AH7H4VAUR • شماره اموال: 663502092",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۲۴ پورت 1",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: HC5NP3G9LR • شماره اموال: 660177270",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۲۴ پورت 3",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: E3QU0B1GU6 • شماره اموال: 661495262",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۲۴ پورت 4",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: HLL4XBAJ9D • شماره اموال: 663946394",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۲۴ پورت 7",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: E8NZJCV4L0 • شماره اموال: 664373086",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۸ پورت 2",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: P61BXYTNLG • شماره اموال: 662901360",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۸ پورت 5",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: PPCYXPWV50 • شماره اموال: 663256611",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سوییچ سیسکو ۸ پورت 8",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 20LYTQJD6W • شماره اموال: 668069026",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "فایروال فورتی‌گیت 24",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: RVSZTHXKA3 • شماره اموال: 663437214",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "هاب ۱۶ پورت 18",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 23TH8D1KWN • شماره اموال: 669740847",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "هاب ۱۶ پورت 19",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "سریال: 5U6TPE7144 • شماره اموال: 663384345",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#netEqList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "trash": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "history": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "supervisorLog": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "mytasks": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "• تیکت T-1405-0008 کمتر از ۴ ساعت تا مهلت حل دارد",
+   "tag": "P",
+   "cls": "",
+   "id": "",
+   "ctx": "#myTasksBody"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "diag": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "faq": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-01",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-02",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-03",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-04",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-05",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-01",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-02",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-03",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-04",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-05",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-01",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-02",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-03",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-04",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-05",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SYS-01",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SYS-02",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SYS-03",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SYS-04",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SEC-01",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SEC-02",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SEC-03",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-06",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-06",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-07",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-07",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-08",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-08",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-NET-06",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SEC-04",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-09",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-SW-09",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "KB-HW-10",
+   "tag": "TD",
+   "cls": "code",
+   "id": "",
+   "ctx": "#list"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "lessons": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "شماره نشانی هر دستگاه در شبکه سازمان، مثل شماره داخلی هر واحد؛ مثل 192.168.1.10",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "نامه اداری A4 است؛ رسید و فرم‌های کوچک معمولاً A5. کاغذ اشتباه در سینی یعنی چاپ کج و هدررف",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "«گزارش عملکرد شهریور ۱۴۰۵ — نسخه نهایی» به‌جای «New Document (3)». تاریخ و موضوع داخل اسم ",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "به هر کاربر فقط دسترسی لازم کارش؛ دسترسی اضافه یعنی ریسک اضافه (هم‌راستا با ISO 27001)",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "IP عجیب 169.254 یعنی DHCP جواب نداده. سامانه با اسم باز نمی‌شود ولی با IP باز می‌شود؟ مشکل",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "IP، گیت‌وی، DNS و MAC سیستم. IP از خانواده 169.254 یعنی DHCP جواب نداده است؛ هر چهار مقدار",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "اول IP خود سیستم ← گیت‌وی ← یک سرور داخلی ← 8.8.8.8 ← اسم یک سامانه. اولین پینگی که جواب ن",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "ساعت ۸:۲۰ چند واحد هم‌زمان تیکت می‌زنند. قدم درست راهبر: (۱) وسعت را ثابت کنید: همه سیستم‌",
+   "tag": "DIV",
+   "cls": "note",
+   "id": "",
+   "ctx": "DIV.note"
+  },
+  {
+   "kind": "text",
+   "text": "ساعت ۱۰ صبح، واحدهای ساختمان تابعه اعلام می‌کنند اتوماسیون و سامانه‌ها باز نمی‌شود ولی فای",
+   "tag": "DIV",
+   "cls": "note",
+   "id": "",
+   "ctx": "DIV.note"
+  },
+  {
+   "kind": "text",
+   "text": "حادثه سراسری: تیکت P1 و ارجاع فوری به",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "همان لحظه سیستم را از شبکه جدا کنید (کابل را بکشید) ولی خاموشش نکنید ← به هیچ فایلی دست نز",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "گزارش حادثه P1",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "☐ خواندن تیکت‌های P1 باز و تیکت‌های باز روز قبل ☐ چک هشدارهای پایش شبکه و سامانه‌ها ☐ کارت",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "TD."
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "book": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "quiz": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "userDetail": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "روتر سیسکو 21",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#udPane-equip"
+  },
+  {
+   "kind": "text",
+   "text": "H8X7DHJ742",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#udPane-equip"
+  },
+  {
+   "kind": "text",
+   "text": "668970654",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#udPane-equip"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "delivDetail": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "مسعود محمدیان (8777115624)",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "SN75716413",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "667470543",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "PF-PFPA4U9",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "666867070",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "SN44668413",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "660226619",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "VHT6KLNYWZ",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "668391631",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddPane-items"
+  },
+  {
+   "kind": "text",
+   "text": "ساختمان منطقه ۱ - طبقه 1 - اتاق 269",
+   "tag": "DD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ddSide"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "ticketDetail": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0004",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0007",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0005",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0008",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0003",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0002",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0006",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0009",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0015",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0014",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0013",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0012",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0011",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0010",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "text",
+   "text": "تیکت T-1405-0001",
+   "tag": "H3",
+   "cls": "",
+   "id": "ticketDetailTitle",
+   "ctx": "#ticketDetailTitle"
+  },
+  {
+   "kind": "text",
+   "text": "لپ‌تاپ و شارژر (667933297)",
+   "tag": "DD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketDetailBody"
+  }
+ ],
+ "serverDetail": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.19:۸۰۸۰ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.11:۴۴۳ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.15:۲۵ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.21:۲۲ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.14:۳۸۹ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.18:۸۰۸۰ • حراست • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.20:۵۴۳۲ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.13:۴۴۵ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.12:۱۴۳۳ • مالی و اقتصادی • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.22:۳۰۰۰ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.16:۴۴۳ • فناوری اطلاعات و ارتباطات • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.17:۸۰ • شهرسازی و معماری • اتاق سرور - ساختمان فناوری اطلاعات",
+   "tag": "DIV",
+   "cls": "meta",
+   "id": "",
+   "ctx": "#serverList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "text",
+   "text": "192.168.10.11:۴۴۳",
+   "tag": "DD",
+   "cls": "",
+   "id": "",
+   "ctx": "#serverDetailBody"
+  }
+ ],
+ "userDrawerNew": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "1389296078",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2101",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1186335116",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2102",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2879326026",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2103",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7264813873",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2104",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9454316877",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2105",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1763506620",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2106",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7621938936",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2107",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1764303208",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2108",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7876579883",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2109",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3682922592",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2110",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9112835459",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2111",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3864722456",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2112",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1390991722",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2113",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "6458049562",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2114",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "1719965562",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2115",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "3914851821",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2116",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7753294371",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2117",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "4591366470",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2118",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "8105716513",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2119",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2701875728",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2120",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9959345825",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2121",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "9118551095",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2122",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "4594354442",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2123",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "8247303795",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2124",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "7412478907",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "2125",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:25",
+   "tag": "SELECT",
+   "cls": "",
+   "id": "",
+   "ctx": "#userList"
+  }
+ ],
+ "ticketDrawerNew": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0004",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0007",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0005",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0008",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0003",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0002",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0006",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0009",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0015",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0014",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0013",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0012",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0011",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0010",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  }
+ ],
+ "settingsDlg": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0004",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0007",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0005",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0008",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0003",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0002",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0006",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0009",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0015",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0014",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0013",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0012",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0011",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0010",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#ticketList"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "text",
+   "text": "هر روز یک بار، اکسل دارایی و اکسل کاربران و JSON کامل داخل یک زیپ رمزدار (AES-256) در پوشه",
+   "tag": "P",
+   "cls": "hint",
+   "id": "",
+   "ctx": "#adminSettings"
+  },
+  {
+   "kind": "text",
+   "text": "a01",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a02",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a03",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a04",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a05",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a06",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a07",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a08",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a09",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a10",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a11",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a12",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a13",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a14",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a15",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a16",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "a17",
+   "tag": "B",
+   "cls": "",
+   "id": "",
+   "ctx": "#accessTypesMgr"
+  },
+  {
+   "kind": "text",
+   "text": "رمز حساب سرویس در سرور رمزنگاری‌شده (AES-256-GCM با کلید مشتق از رمز سرپرست) ذخیره می‌شود ",
+   "tag": "P",
+   "cls": "hint",
+   "id": "",
+   "ctx": "#adSettingsBox"
+  },
+  {
+   "kind": "text",
+   "text": "آدرس سرور (مثل http://192.168.1.10:3000)",
+   "tag": "LABEL",
+   "cls": "",
+   "id": "",
+   "ctx": "#serverDlg"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:4",
+   "tag": "INPUT",
+   "cls": "",
+   "id": "cfgAutoClose",
+   "ctx": "#cfgAutoClose"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:5",
+   "tag": "INPUT",
+   "cls": "",
+   "id": "cfgMonitor",
+   "ctx": "#cfgMonitor"
+  }
+ ],
+ "unifiedReport": [
+  {
+   "kind": "text",
+   "text": "v2 • شبکه‌ای",
+   "tag": "DIV",
+   "cls": "side-ver",
+   "id": "",
+   "ctx": "DIV.side-ver"
+  },
+  {
+   "kind": "text",
+   "text": "8777115624",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "7590304635",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "4860865303",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "4504833643",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "1044259782",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#recentDelivBox"
+  },
+  {
+   "kind": "text",
+   "text": "پایگاه دانش راهبر سیستم سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2 •",
+   "tag": "FOOTER",
+   "cls": "main-footer",
+   "id": "",
+   "ctx": "FOOTER.main-footer"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0001",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0002",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0003",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0004",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0005",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0006",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0007",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0008",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0009",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0010",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0011",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0012",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0013",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0014",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  },
+  {
+   "kind": "text",
+   "text": "T-1405-0015",
+   "tag": "TD",
+   "cls": "",
+   "id": "",
+   "ctx": "#reportBody"
+  }
+ ],
+ "portalLogin": [],
+ "portalApp": [
+  {
+   "kind": "value",
+   "text": "VAL:1389296078",
+   "tag": "INPUT",
+   "cls": "",
+   "id": "nid"
+  },
+  {
+   "kind": "value",
+   "text": "VAL:2101",
+   "tag": "INPUT",
+   "cls": "",
+   "id": "phone"
+  }
+ ]
+}

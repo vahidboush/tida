@@ -661,9 +661,16 @@ func TestC2RolesWriteAndUserDeleteBlockedForOp(t *testing.T) {
 		t.Fatalf("op whole-state POST injected a role: %v", s.state.Roles)
 	}
 	// 5. sup can still delete the user (no regression).
+	// NOTE (v2.36-NIDWHOLE): the delete carries the RECORD's version, not
+	// the state version — a whole-state POST leaves recVer untouched for
+	// byte-identical rows (persistStateLocked bumps it only when the bytes
+	// change), so the state version and the record version diverge after
+	// step 4. The old unconditional reinjectNationalIDs re-marshal used to
+	// bump recVer as a side effect; the byte-preserving IfBlank
+	// replacement does not (v2.9 rule).
 	rec = postJSON(t, s, s.handleRecordsPost, map[string]any{
 		"token":   "test-sup-token",
-		"records": []map[string]any{{"collection": "users", "id": "U-1", "deleted": true, "baseVersion": s.state.Version}},
+		"records": []map[string]any{{"collection": "users", "id": "U-1", "deleted": true, "baseVersion": s.recVer["users\x00U-1"]}},
 	})
 	if rec.Code != 200 {
 		t.Fatalf("sup user delete: status %d, want 200 (%s)", rec.Code, rec.Body.String())

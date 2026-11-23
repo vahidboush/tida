@@ -277,7 +277,8 @@ func supOnlyCollection(coll string) bool {
 		coll == "employmentTypes" /* v2.30-EMPTYPE */ ||
 		// v2.34-REFGATE2: گروه‌های پوشش/قوانین ارجاع/غیبت + گروه‌های تحویل/انواع تجهیز/تگ‌ها هم فقط-سرپرست‌اند (ممیزی دست سرپرست، شکاف ۱) — ویرایشگرهای supOnly در UI فقط پنهان می‌کردند و /api/records برای اپراتور باز بود.
 		coll == "ticketPools" || coll == "routingRules" || coll == "absences" ||
-		coll == "deliveryGroups" || coll == "netEqTypes" || coll == "assetTags"
+		coll == "deliveryGroups" || coll == "netEqTypes" || coll == "assetTags" ||
+		coll == "mapPositions" || coll == "sysRefLists" /* v2.36-TOPOMAP/SYSID */
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -730,6 +731,14 @@ func mergeServersForView(serverRows, clientRows []json.RawMessage, v roleView) [
 // NOTE: findRecordInState returns (data, deleted) — a live record
 // returns deleted=false, so "found" is data != nil, not the boolean.
 func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordPosIndex) bool {
+	/* v2.36-TOPOVIEW-FIX: view-preference records are per-user even for the
+	   supervisor — the sup token carries no OperatorID (main.go:1962), so the
+	   supervisor owns only the fixed record topoview:supervisor. This must
+	   run before the full-view bypass below, or the sup could overwrite
+	   anyone's view record (and their own record would never be checked). */
+	if rec.Collection == "topoPrefs" && v.full {
+		return !rec.Deleted && rec.ID == "topoview:supervisor"
+	}
 	if v.full {
 		return true
 	}
@@ -771,6 +780,14 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		// supervisor-only — a non-supervisor may only edit a record
 		// the server already has.
 		if srv, _ := s.findRecordInState("users", rec.ID, idx); srv == nil {
+			return false
+		}
+		return true
+	case "topoPrefs": /* v2.36-TOPOVIEW: each user owns only their own view record */
+		if rec.Deleted {
+			return false
+		}
+		if v.operatorID == "" || rec.ID != "topoview:"+v.operatorID {
 			return false
 		}
 		return true
@@ -1660,6 +1677,12 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.Absences) > 0 && !jsonValueEqual(rawListJSON(req.Absences), rawListJSON(st.Absences)) {
 		return "absences"
 	}
+	if len(req.MapPositions) > 0 && !jsonValueEqual(rawListJSON(req.MapPositions), rawListJSON(st.MapPositions)) { /* v2.36-TOPOMAP */
+		return "mapPositions"
+	}
+	if len(req.SysRefLists) > 0 && !jsonValueEqual(rawListJSON(req.SysRefLists), rawListJSON(st.SysRefLists)) { /* v2.36-SYSID */
+		return "sysRefLists"
+	}
 	if len(req.BookOverrides) > 0 && !jsonValueEqual(req.BookOverrides, st.BookOverrides) {
 		return "bookOverrides"
 	}
@@ -1681,10 +1704,70 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 // mergeStatePostForView rewrites a whole-state POST body from a filtered
 // client so saving it cannot delete data the client never received.
 // Call after the baseVersion check, before the body is applied. No-op
-// for a full (supervisor-equivalent) view.
+// for a full (supervisor-equivalent) view — EXCEPT the national-ID
+// re-injection below, which runs for every view (v2.36-NIDWHOLE).
 func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
+	// v2.36-NIDWHOLE (V20): بازگرداندن کد ملی خالی در ذخیره کامل، برای همه نقش‌ها.
+	// A supervisor client can carry ID-less user/delivery rows after a
+	// guest/operator session in the same browser profile: _applyState
+	// replaces users wholesale from the role-filtered /api/state, and the
+	// next whole-state save would store the stripped rows verbatim (this
+	// function used to return early for a full view, so nothing protected
+	// them — one such save blanked all 100 nationalIds and portal login
+	// 401'd for every user). Gated on the DATA, not the view — same rule
+	// as the /api/records path (v2.9 V27-52b/53): a blank incoming ID is
+	// restored from the server's copy; a non-empty one always wins;
+	// records the server has never seen keep the client's values.
+	// DATA-gated (v2.36-NIDWHOLE-2): only a blank incoming ID is restored —
+	// a non-empty one always wins, so a deliberate supervisor edit still
+	// applies. (The unconditional reinjectNationalIDs would revert such
+	// edits; the IfBlank twin is the /api/records rule, v2.9 V27-52b/53.)
+	byUserID := map[string]json.RawMessage{}
+	for _, raw := range s.state.Users {
+		byUserID[recordIDOf(raw)] = raw
+	}
+	byDelivID := map[string]json.RawMessage{}
+	for _, raw := range s.state.Deliveries {
+		byDelivID[recordIDOf(raw)] = raw
+	}
+	for i, raw := range req.Users {
+		if srv, ok := byUserID[recordIDOf(raw)]; ok {
+			req.Users[i] = reinjectNationalIDsIfBlank(raw, srv)
+		}
+	}
+	for i, raw := range req.Deliveries {
+		if srv, ok := byDelivID[recordIDOf(raw)]; ok {
+			req.Deliveries[i] = reinjectNationalIDsIfBlank(raw, srv)
+		}
+	}
+	// v2.13-SERVER-FIRST (U26/G13): a NEW delivery with a blank NID and no
+	// server copy is resolved from its custodianId instead.
+	for i, raw := range req.Deliveries {
+		if _, ok := byDelivID[recordIDOf(raw)]; !ok {
+			req.Deliveries[i] = resolveDeliveryNID(raw, s.state.Users)
+		}
+	}
 	if v.full {
 		return
+	}
+	// v2.36-TOPOVIEW: هر کاربر فقط رکورد نمای بوم/ذهن خودش را دارد —
+	// رکوردهای دیگران از سرور برمی‌گردند و اکوی راهبر نمی‌تواند آن‌ها را عوض کند.
+	if v.operatorID != "" {
+		own := "topoview:" + v.operatorID
+		kept := make([]json.RawMessage, 0, len(s.state.TopoPrefs))
+		for _, raw := range s.state.TopoPrefs {
+			if recordIDOf(raw) != own {
+				kept = append(kept, raw)
+			}
+		}
+		for _, raw := range req.TopoPrefs {
+			if recordIDOf(raw) == own {
+				kept = append(kept, raw)
+			}
+		}
+		req.TopoPrefs = kept
+	} else {
+		req.TopoPrefs = s.state.TopoPrefs
 	}
 	if !v.trash {
 		req.Trash = unionRawByID(s.state.Trash, req.Trash)
@@ -1785,6 +1868,8 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.TicketPools = s.state.TicketPools
 		req.RoutingRules = s.state.RoutingRules
 		req.Absences = s.state.Absences
+		req.MapPositions = s.state.MapPositions /* v2.36-TOPOMAP: جای گره‌ها — فقط سرپرست */
+		req.SysRefLists = s.state.SysRefLists /* v2.36-SYSID: فهرست‌های مرجع — فقط سرپرست */
 		req.EmploymentTypes = s.state.EmploymentTypes /* v2.30-EMPTYPE */
 		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
@@ -1840,23 +1925,8 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	if !v.full {
 		req.Users = reinjectUserFieldsForView(req.Users, s.state.Users, v.adFieldPerms)
 	}
-	if !v.nationalID {
-		req.Users = reinjectNationalIDs(req.Users, s.state.Users)
-		req.Deliveries = reinjectNationalIDs(req.Deliveries, s.state.Deliveries)
-		// v2.13-SERVER-FIRST (U26/G13): reinjectNationalIDs only restores
-		// NIDs for records the server already has — a NEW delivery from a
-		// non-supervisor client has a blank NID and no server copy, so
-		// resolve it from the custodianId instead.
-		byDelivID := map[string]bool{}
-		for _, raw := range s.state.Deliveries {
-			byDelivID[recordIDOf(raw)] = true
-		}
-		for i, raw := range req.Deliveries {
-			if !byDelivID[recordIDOf(raw)] {
-				req.Deliveries[i] = resolveDeliveryNID(raw, s.state.Users)
-			}
-		}
-	}
+	// (v2.36-NIDWHOLE: the national-ID re-injection moved to the top of this
+	// function — it runs for every view now, not only for !v.nationalID.)
 	if req.Cleared != nil {
 		if !v.trash {
 			delete(req.Cleared, "trash")

@@ -96,6 +96,9 @@ type State struct {
 	TicketPools      []json.RawMessage `json:"ticketPools"`  /*v2.33-ROUTE: گروه‌های پوشش چرخشی تیکت*/
 	RoutingRules     []json.RawMessage `json:"routingRules"` /*v2.33-ROUTE: قوانین ارجاع عمومی موضوع → مقصد*/
 	Absences         []json.RawMessage `json:"absences"`     /*v2.33-ROUTE: غیبت + جایگزین*/
+	MapPositions     []json.RawMessage `json:"mapPositions"` /*v2.36-TOPOMAP: جای گره‌های نقشه سامانه روی سرور (فقط-سرپرست نوشتن)*/
+	SysRefLists      []json.RawMessage `json:"sysRefLists"`  /*v2.36-SYSID: فهرست‌های مرجع شناسنامه سامانه (فقط-سرپرست نوشتن)*/
+	TopoPrefs        []json.RawMessage `json:"topoPrefs"`    /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر جدا (رکورد topoview:<accountId>)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -136,6 +139,9 @@ type stateRequest struct {
 	TicketPools      []json.RawMessage `json:"ticketPools"`  /*v2.33-ROUTE: گروه‌های پوشش چرخشی تیکت*/
 	RoutingRules     []json.RawMessage `json:"routingRules"` /*v2.33-ROUTE: قوانین ارجاع عمومی موضوع → مقصد*/
 	Absences         []json.RawMessage `json:"absences"`     /*v2.33-ROUTE: غیبت + جایگزین*/
+	MapPositions     []json.RawMessage `json:"mapPositions"` /*v2.36-TOPOMAP: جای گره‌های نقشه سامانه روی سرور (فقط-سرپرست نوشتن)*/
+	SysRefLists      []json.RawMessage `json:"sysRefLists"`  /*v2.36-SYSID: فهرست‌های مرجع شناسنامه سامانه (فقط-سرپرست نوشتن)*/
+	TopoPrefs        []json.RawMessage `json:"topoPrefs"`    /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر جدا (رکورد topoview:<accountId>)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -602,7 +608,7 @@ func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if s.metrics != nil {
 		uptime = int(time.Since(s.metrics.startedAt).Seconds())
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "appVersion": appVersion, "db": "sqlite", "records": records, "uptimeSec": uptime, "tls": s.tlsEnabled, "adDomain": adDomain}) /* v2.21-LIVE: appVersion for the client update banner */
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": v, "appVersion": appVersion, "db": "sqlite", "records": records, "uptimeSec": uptime, "topoMapEnabled": s.getTopoMapEnabled(), "tls": s.tlsEnabled, "adDomain": adDomain}) /* v2.21-LIVE: appVersion for the client update banner */ /*v2.36-TOPOTOGGLE: topoMapEnabled for all clients*/
 }
 
 // هندلر خواندن وضعیت کامل (GET /api/state؛ با توکن وقتی رمز سرپرست هست).
@@ -709,6 +715,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.TicketPools = orEmpty(req.TicketPools) /* v2.34-REFGATE2: whole-state تا اینجا این سه را کلاً نمی‌نوشت — سیم‌کشی می‌شود تا whole-state سرپرست هم کار کند (و re-inject راهبر معنا داشته باشد) */
 	req.RoutingRules = orEmpty(req.RoutingRules)
 	req.Absences = orEmpty(req.Absences)
+	req.MapPositions = orEmpty(req.MapPositions) /* v2.36-TOPOMAP */
+	req.SysRefLists = orEmpty(req.SysRefLists) /* v2.36-SYSID */
+	req.TopoPrefs = orEmpty(req.TopoPrefs) /* v2.36-TOPOVIEW */
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
 	req.NetEqTypes = orEmpty(req.NetEqTypes)
@@ -740,6 +749,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.TicketPools = req.TicketPools
 	s.state.RoutingRules = req.RoutingRules
 	s.state.Absences = req.Absences
+	s.state.MapPositions = req.MapPositions /* v2.36-TOPOMAP */
+	s.state.SysRefLists = req.SysRefLists /* v2.36-SYSID */
+	s.state.TopoPrefs = req.TopoPrefs /* v2.36-TOPOVIEW */
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
 	s.state.NetEqTypes = req.NetEqTypes
@@ -1473,7 +1485,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.34" /*v2.34*/
+const appVersion = "2.37" /*v2.37*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.

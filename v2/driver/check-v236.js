@@ -1,0 +1,618 @@
+// check-v236.js — v2.36 driver: system topology map (n8n-style SVG canvas,
+// canvas|mind view toggle, live-canvas rules) + server/system identity
+// fields (5 groups, Excel names) + automatic ticket-pool membership.
+// Runs in the Electron harness (run-v2.sh: fresh server, pilot state,
+// sup 1234). Usage: node driver/run-one.js check-v236.js.
+// v2.31-FAIL-LOG: every failed check writes one FAIL line with its id.
+const { app, BrowserWindow } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const OUT = path.join(__dirname, '..', 'driver');
+const PROFILE = OUT + '/profile-v236';
+fs.mkdirSync(PROFILE, { recursive: true });
+const SRV = process.env.SRV || 'http://127.0.0.1:3323';
+const HTML = 'file://' + path.join(__dirname, '..', 'work', 'built-v2.html');
+const J = (s) => JSON.stringify(s);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let win, fails = 0, checks = 0;
+const started = Date.now();
+function check(id, ok, detail) {
+  checks++;
+  if (ok) { console.log('PASS ' + id); }
+  else { fails++; console.log('FAIL ' + id + ':: ' + (detail === undefined ? '' : detail)); }
+}
+async function ev(expr) {
+  try {
+    const r = await win.webContents.executeJavaScript(expr);
+    return (r === undefined || r === null) ? '' : String(r);
+  } catch (e) { return 'ERR:' + String(e && e.message || e); }
+}
+async function evj(expr) {
+  try {
+    const r = await ev(expr);
+    return JSON.parse(r || '{}');
+  } catch (e) { return { __err: String(e) }; }
+}
+function errCount() {
+  return ev(`(function(){ try { return (window.__testConsoleErrors||[]).length; } catch(e){ return -1; } })()`);
+}
+function api(path, token, body) {
+  return ev(`(async function(){
+    try {
+      const r = await fetch(${J(SRV)} + ${J(path)}, {
+        method: ${body === undefined ? "'GET'" : "'POST'"},
+        headers: {'Content-Type':'application/json', 'X-KB-Token': ${J(token || '')}},
+        ${body === undefined ? '' : 'body: JSON.stringify(' + J(body) + '),'}
+      });
+      const j = await r.json().catch(() => ({}));
+      return JSON.stringify({status: r.status, data: j});
+    } catch(e) { return JSON.stringify({status: 0, error: String(e)}); }
+  })()`).then((s) => { try { return JSON.parse(s); } catch (e) { return { status: 0, error: String(e) }; } });
+}
+// The server allows at most 10 password verifications per minute per IP
+// (v2 CC6.8); the battery paces logins well under that.
+let lastAuth = 0;
+async function paceAuth(maxPerMin) {
+  maxPerMin = maxPerMin || 8;
+  const gap = Math.ceil(60000 / maxPerMin);
+  const now = Date.now();
+  const wait = lastAuth + gap - now;
+  if (wait > 0) await sleep(wait);
+  lastAuth = Date.now();
+}
+async function waitFor(fn, ms, label) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    try { if (await fn()) return true; } catch (e) {}
+    await sleep(200);
+  }
+  console.log('TIMEOUT waiting for ' + (label || '?'));
+  return false;
+}
+// v2.32-ADACCESS: loginAs locks first (so requireAdmin always shows the
+// dialog even when a higher session is active), then fills the dialog.
+async function loginAs(user, pw, level) {
+  await paceAuth();
+  await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
+  await sleep(600);
+  await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+  const ok = await waitFor(async () => {
+    const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+    return st.level === (level || 'op') && st.ran === true;
+  }, 30000, 'loginAs ' + user);
+  if (!ok) {
+    const err = await ev(`(function(){ var e=document.getElementById('adminErr'); return e ? e.textContent : ''; })()`);
+    return { ok: false, level: '', roleId: '', token: '', err };
+  }
+  let st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', token: admin.token||'', name: admin.name||''}); })()`);
+  if (!st.token) {
+    const gotTok = await waitFor(async () => {
+      const s2 = await evj(`(function(){ return JSON.stringify({token: admin.token||''}); })()`);
+      return !!s2.token;
+    }, 8000, 'loginAs token ' + user);
+    if (gotTok) st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', token: admin.token||'', name: admin.name||''}); })()`);
+  }
+  if (!st.token) return { ok: false, level: st.level, roleId: st.roleId, token: '', err: 'token-never-set' };
+  return { ok: true, level: st.level, roleId: st.roleId, token: st.token, name: st.name };
+}
+async function shot(name) {
+  await ev(`(function(){ return new Promise(function(res){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(res, 600); }); }); }); })()`);
+  try {
+    const img = await win.webContents.capturePage();
+    fs.writeFileSync(path.join(OUT, name), img.toPNG());
+  } catch (e) { console.log('shot failed ' + name + ': ' + e.message); }
+}
+async function openSettings(section) {
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(900);
+  await ev(`(function(){ showSettingsSection(${J(section)}); refreshAdminSettings(); return 'ok'; })()`);
+  await sleep(900);
+}
+async function setTheme(dark) {
+  await ev(`(function(){ try { localStorage.setItem('kb-theme', ${J(dark ? 'dark' : 'light')}); document.documentElement.setAttribute('data-theme', ${J(dark ? 'dark' : 'light')}); } catch(e){} return 'ok'; })()`);
+  await sleep(600);
+}
+
+async function main() {
+  console.log('=== v236 driver start ' + new Date().toISOString() + ' ===');
+  app.commandLine.appendSwitch('no-sandbox');
+  await app.whenReady();
+  app.setPath('userData', PROFILE);
+  const built = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2.html'), 'utf8');
+  const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
+
+  // ---- static checks on the built HTML (no server needed) ----
+  // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
+  // so only code strings + the HTML comment marker are asserted here.
+  check('V236-0 built HTML shows v2.37 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.37"') >= 0 && built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.37"') >= 0));
+  check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
+  check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
+
+  win = new BrowserWindow({ width: 1914, height: 1020, show: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: false, partition: 'persist:v236' } });
+  win.webContents.on('console-message', (e) => {
+    if (e.level === 'error') {
+      try { win.webContents.executeJavaScript(`(function(){ window.__testConsoleErrors=window.__testConsoleErrors||[]; window.__testConsoleErrors.push(${J(e.message || 'console error')}); return 'ok'; })()`); } catch (err) {}
+    }
+  });
+  await win.loadURL(HTML);
+  await sleep(2500);
+
+  // ---- connect to the test server ----
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  const locked = await waitFor(async () => {
+    const s = await ev(`(function(){ var v=document.getElementById('loginView'); return v ? getComputedStyle(v).display : ''; })()`);
+    return s === 'flex';
+  }, 30000, 'login page');
+  check('V236-1 login page shows after connect', locked, 'loginView display');
+  const health = await api('/api/health', '');
+  check('V236-2 /api/health returns appVersion 2.37', health.status === 200 && health.data && health.data.appVersion === '2.37', JSON.stringify(health.data || health));
+
+  // ---- supervisor session ----
+  const sup = await loginAs('supervisor', '1234', 'sup');
+  check('V236-3 supervisor login works', sup.ok && sup.level === 'sup' && !!sup.token, JSON.stringify({ ok: sup.ok, level: sup.level, err: sup.err || '' }));
+
+  // ---- topology map: view renders ----
+  const topo0 = await evj(`(function(){
+    var menu = !!document.querySelector('[data-view="topomap"]');
+    showView('topomap');
+    var wrap = document.getElementById('view-topomap');
+    var nodes = document.querySelectorAll('.topo-node').length;
+    var legends = document.querySelectorAll('.topo-leg-row').length;
+    var chips = document.querySelectorAll('.topo-chip').length;
+    var viewToggle = !!document.getElementById('topoViewCanvasBtn') && !!document.getElementById('topoViewMindBtn');
+    return JSON.stringify({menu: menu, on: wrap ? wrap.classList.contains('on') : false, nodes: nodes, legends: legends, chips: chips, viewToggle: viewToggle});
+  })()`);
+  await sleep(900);
+  check('V236-4 topomap view renders (menu + nodes + 9 legend rows + 4 health chips + view toggle)', topo0.menu === true && topo0.on === true && topo0.nodes > 20 && topo0.legends === 9 && topo0.chips === 4 && topo0.viewToggle === true, JSON.stringify(topo0));
+
+  // ---- graph counts: units 28, categories 9, accesses 17 ----
+  const g = await evj(`(function(){
+    var gr = topoBuildGraph();
+    return JSON.stringify({units: gr.nodes.filter(function(n){ return n.kind === 'unit'; }).length, cats: gr.nodes.filter(function(n){ return n.kind === 'category'; }).length, accs: gr.nodes.filter(function(n){ return n.kind === 'access'; }).length, persons: gr.nodes.filter(function(n){ return n.kind === 'person'; }).length, servers: gr.nodes.filter(function(n){ return n.kind === 'server'; }).length, edges: gr.edges.length});
+  })()`);
+  check('V236-5 graph: 28 units + 9 categories + 17 accesses + persons + servers + edges', g.units === 28 && g.cats === 9 && g.accs === 17 && g.persons > 0 && g.servers > 0 && g.edges > 0, JSON.stringify(g));
+
+  // ---- SYSID: open the server form, set identity fields, save ----
+  const srv0 = await evj(`(function(){
+    var s = servers[0];
+    openServerForm(s.id);
+    var hasCode = !!document.getElementById('sysCode');
+    var hasVer = !!document.getElementById('sysVersion');
+    var hasCat = !!document.getElementById('sysCategory');
+    var hasLife = !!document.getElementById('sysLifecycle');
+    document.getElementById('sysCode').value = 'SYS-V236-1';
+    document.getElementById('sysVersion').value = '2.36';
+    document.getElementById('sysLifecycle').value = sysRefLists.find(function(r){ return r.list === 'lifecycle'; }).id;
+    var rec = saveServerDraft();
+    return JSON.stringify({hasCode: hasCode, hasVer: hasVer, hasCat: hasCat, hasLife: hasLife, code: rec ? rec.sysCode : '', ver: rec ? rec.sysVersion : '', upd: rec ? rec.sysUpdatedAt : '', id: s.id});
+  })()`);
+  await sleep(1500);
+  const today = new Date().toISOString().slice(0, 10);
+  check('V236-6 SYSID: identity fields exist on the server form and save (code + version + updatedAt today)', srv0.hasCode === true && srv0.hasVer === true && srv0.hasCat === true && srv0.hasLife === true && srv0.code === 'SYS-V236-1' && srv0.ver === '2.36' && (srv0.upd || '').slice(0, 10) === today, JSON.stringify(srv0));
+
+  // ---- SYSID: kind filter — version row hidden for kind=server, shown for system ----
+  const kindF = await evj(`(function(){
+    openServerForm(servers[0].id);
+    var k = document.getElementById('sKind');
+    k.value = 'server'; k.dispatchEvent(new Event('change', {bubbles:true}));
+    var hiddenSrv = document.getElementById('sysVersion').closest('.sysid-field').style.display === 'none';
+    k.value = 'system'; k.dispatchEvent(new Event('change', {bubbles:true}));
+    var shownSys = document.getElementById('sysVersion').closest('.sysid-field').style.display !== 'none';
+    var codeShown = document.getElementById('sysCode').closest('.sysid-field').style.display !== 'none';
+    return JSON.stringify({hiddenSrv: hiddenSrv, shownSys: shownSys, codeShown: codeShown});
+  })()`);
+  check('V236-7 SYSID: version row hidden for kind=server, shown for kind=system; code shown for both', kindF.hiddenSrv === true && kindF.shownSys === true && kindF.codeShown === true, JSON.stringify(kindF));
+  await ev(`(function(){ var b=document.getElementById('serverCancel'); if(b) b.click(); return 'ok'; })()`);
+  await sleep(700);
+
+  // ---- SYSID: detail card shows the identity section ----
+  const det = await evj(`(function(){
+    openServerDetail(servers[0].id);
+    var html = document.getElementById('serverDetailBody').innerHTML;
+    return JSON.stringify({hasSection: html.indexOf('شناسنامه سامانه') >= 0, hasCode: html.indexOf('SYS-V236-1') >= 0});
+  })()`);
+  check('V236-8 SYSID: server detail card shows «شناسنامه سامانه» with the saved code', det.hasSection === true && det.hasCode === true, JSON.stringify(det));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(700);
+
+  // ---- SYSID: reference lists manager (sup-only) ----
+  await openSettings('sysref');
+  const ref0 = await evj(`(function(){
+    var rows = document.querySelectorAll('#sysRefMgr .sysref-row, #sysRefMgr tr').length;
+    return JSON.stringify({rows: rows, lists: sysRefLists.length});
+  })()`);
+  check('V236-9 SYSID: reference manager lists the 25 seeded ref rows', ref0.lists === 25, JSON.stringify(ref0));
+  const refAdd = await evj(`(function(){
+    openSysRefEditor('', 'category');
+    var nm = document.getElementById('srName'); if (!nm) return JSON.stringify({err: 'no-srName'});
+    nm.value = 'تست v236';
+    document.getElementById('srSave').click();
+    var n = sysRefLists.filter(function(r){ return r.list === 'category'; }).length;
+    return JSON.stringify({catCount: n});
+  })()`);
+  await sleep(1200);
+  check('V236-10 SYSID: supervisor adds a category ref item (9 -> 10)', refAdd.catCount === 10, JSON.stringify(refAdd));
+  await ev(`(function(){ sysRefLists = sysRefLists.filter(function(r){ return !(r.list === 'category' && r.name === 'تست v236'); }); store.save(); return 'ok'; })()`);
+  await sleep(1200);
+
+  // ---- POOLAUTO: derived membership from scope ----
+  const pool = await evj(`(function(){
+    ticketPools.push(normalizeTicketPool({id: 'POOL-V236', name: 'تست v236', coverage: ['منطقه ۲']}));
+    var op = admin.roster.find(function(r){ return r.id === '1149495006'; });
+    op.scopes = []; /* فیکسچر پایلوت به او همه ۲۸ واحد را داده (V218-32) — اول خالی کن */
+    refreshAllPoolMembers();
+    var before = poolDerivedMembers(ticketPools.find(function(p){ return p.id === 'POOL-V236'; }));
+    op.scopes = ['منطقه ۲'];
+    refreshAllPoolMembers();
+    var derived = poolDerivedMembers(ticketPools.find(function(p){ return p.id === 'POOL-V236'; }));
+    var eff = poolEffectiveMembers(ticketPools.find(function(p){ return p.id === 'POOL-V236'; }));
+    return JSON.stringify({beforeHas: before.indexOf('1149495006') >= 0, derivedHas: derived.indexOf('1149495006') >= 0, effHas: eff.indexOf('1149495006') >= 0, opScopes: op.scopes});
+  })()`);
+  check('V236-11 POOLAUTO: scope change derives membership (op without scope -> in pool after scope=منطقه ۲)', pool.beforeHas === false && pool.derivedHas === true && pool.effHas === true, JSON.stringify(pool));
+
+  // ---- POOLAUTO: manual exception overrides the derived member ----
+  const exc = await evj(`(function(){
+    var p = ticketPools.find(function(x){ return x.id === 'POOL-V236'; });
+    p.memberRemove = ['1149495006'];
+    refreshPoolMembers(p);
+    var afterRemove = poolEffectiveMembers(p);
+    var op = admin.roster.find(function(r){ return r.id === '2442925281'; });
+    p.memberAdd = ['2442925281'];
+    refreshPoolMembers(p);
+    var afterAdd = poolEffectiveMembers(p);
+    return JSON.stringify({removed: afterRemove.indexOf('1149495006') < 0, added: afterAdd.indexOf('2442925281') >= 0});
+  })()`);
+  check('V236-12 POOLAUTO: manual exception beats derived (remove hides, add includes)', exc.removed === true && exc.added === true, JSON.stringify(exc));
+  await ev(`(function(){ var p = ticketPools.find(function(x){ return x.id === 'POOL-V236'; }); p.memberRemove = []; p.memberAdd = []; refreshPoolMembers(p); store.save(); return 'ok'; })()`);
+  await sleep(1200);
+
+  // ---- POOLAUTO: role owner routes to a holder of that role ----
+  const roleR = await evj(`(function(){
+    var cat = ticketCatById('tc-software');
+    var tp = cat.topics[0];
+    tp.ownerRule = { kind: 'role', id: 'role-sw' };
+    store.save();
+    var r = routeTicketFor({ categoryId: 'tc-software', topicId: tp.id }, false);
+    var who = admin.roster.find(function(x){ return x.id === r.assigneeId; });
+    return JSON.stringify({topic: tp.id, assigneeId: r.assigneeId, roleId: who ? who.roleId : '', how: r.how || ''});
+  })()`);
+  check('V236-13 POOLAUTO: topic owner role-sw routes to a role-sw roster member (rotating)', roleR.roleId === 'role-sw' && (roleR.how || '').indexOf('مالک موضوع') >= 0, JSON.stringify(roleR));
+  await ev(`(function(){ var cat = ticketCatById('tc-software'); cat.topics[0].ownerRule = null; store.save(); return 'ok'; })()`);
+  await sleep(1000);
+
+  // ---- topomap: node drag persists position ----
+  const pos = await evj(`(function(){
+    topoSavePos('person:1149495006', 111, 222);
+    var rec = mapPositions.find(function(p){ return p.id === 'person:1149495006'; });
+    var viaLoad = [];
+    try { viaLoad = loadColl(KEY_MAPPOS, []); } catch(e){}
+    return JSON.stringify({inMem: rec ? [rec.x, rec.y] : null, inLs: viaLoad.some(function(p){ return p.id === 'person:1149495006'; })});
+  })()`);
+  check('V236-14 topomap: topoSavePos persists node position (memory + localStorage)', pos.inMem && pos.inMem[0] === 111 && pos.inMem[1] === 222 && pos.inLs === true, JSON.stringify(pos));
+
+  // ---- view toggle: canvas | mind, per-user record on the server ----
+  const vw = await evj(`(function(){
+    topoViewSet('mind');
+    var wrap = document.getElementById('topoWrap');
+    var rec = topoPrefs.find(function(p){ return p.id === topoViewId(); });
+    var mindClass = wrap.className.indexOf('topo-mind') >= 0; /* پیش از برگشت کپچر شود — ارجاع زنده است */
+    var recView = rec ? rec.view : '';
+    topoViewSet('canvas');
+    var back = document.getElementById('topoWrap').className;
+    return JSON.stringify({mindClass: mindClass, recView: recView, backCanvas: back.indexOf('topo-mind') < 0});
+  })()`);
+  await sleep(800);
+  check('V236-15 topomap: mind view toggles class + topoPrefs record (view=mind), back to canvas', vw.mindClass === true && vw.recView === 'mind' && vw.backCanvas === true, JSON.stringify(vw));
+
+  // ---- mind view: a real ticket becomes a moving pulse ----
+  const pulse = await evj(`(function(){
+    var cat = ticketCatById('tc-software');
+    var tp = cat.topics[0];
+    tp.ownerRule = { kind: 'person', id: '3033414540' };
+    tickets.push(normalizeTicket({ id: 'T-V236-PULSE', code: 'T-V236-PULSE', title: 'تیکت پالس v236', desc: 'تست پالس', type: 'incident', categoryId: 'tc-software', topicId: tp.id, priority: 'medium', status: 'open', requesterId: 'U-P023', assigneeId: '3033414540', createdAt: new Date().toISOString() }));
+    topoViewSet('mind');
+    renderTopoMap();
+    var pulses = document.querySelectorAll('.topo-pulse').length;
+    topoViewSet('canvas');
+    renderTopoMap();
+    var pulsesCanvas = document.querySelectorAll('.topo-pulse').length;
+    return JSON.stringify({pulses: pulses, pulsesCanvas: pulsesCanvas});
+  })()`);
+  await sleep(800);
+  check('V236-16 mind view: real ticket = moving pulse (mind > 0, canvas = 0)', pulse.pulses > 0 && pulse.pulsesCanvas === 0, JSON.stringify(pulse));
+  await ev(`(function(){ tickets = tickets.filter(function(t){ return t.id !== 'T-V236-PULSE'; }); var cat = ticketCatById('tc-software'); cat.topics[0].ownerRule = null; store.save(); return 'ok'; })()`);
+  await sleep(1000);
+
+  // ---- health spotlight + group collapse ----
+  const spot = await evj(`(function(){
+    showView('topomap');
+    var chip = document.querySelector('[data-spot="uncovered"]');
+    if (chip) chip.click();
+    var spotlight = topoState.spotlight;
+    var dimmed = document.querySelectorAll('.topo-dim').length;
+    if (chip) chip.click();
+    var cleared = topoState.spotlight;
+    return JSON.stringify({spotlight: spotlight, dimmed: dimmed, cleared: cleared});
+  })()`);
+  check('V236-17 topomap: health chip spotlights uncovered units (dims the rest), second click clears', spot.spotlight === 'uncovered' && spot.dimmed > 0 && spot.cleared === null, JSON.stringify(spot));
+  const grp = await evj(`(function(){
+    var t = document.querySelector('.grp-btn[data-grp="POOL-V236"]');
+    if (!t) return JSON.stringify({err: 'no-toggle'});
+    t.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    var collapsed = !!topoState.collapsed['POOL-V236'];
+    t.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    var reopened = !topoState.collapsed['POOL-V236'];
+    return JSON.stringify({collapsed: collapsed, reopened: reopened});
+  })()`);
+  check('V236-18 topomap: group node collapses and reopens', grp.collapsed === true && grp.reopened === true, JSON.stringify(grp));
+
+  // ---- card: click a person node opens the floating card ----
+  const card = await evj(`(function(){
+    var n = document.querySelector('.topo-node[data-id="person:1149495006"]');
+    if (!n) return JSON.stringify({err: 'no-node'});
+    var r0 = n.getBoundingClientRect();
+    n.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, clientX: r0.x + 20, clientY: r0.y + 20, pointerId: 1}));
+    n.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, clientX: r0.x + 20, clientY: r0.y + 20, pointerId: 1}));
+    var c = document.getElementById('topoCard');
+    var vis = c && c.style.display !== 'none';
+    var txt = c ? c.textContent : '';
+    return JSON.stringify({vis: vis, hasName: txt.indexOf('نیما') >= 0 || txt.indexOf('1149495006') >= 0});
+  })()`);
+  check('V236-19 topomap: clicking a person node opens the floating card with that person', card.vis === true && card.hasName === true, JSON.stringify(card));
+  await ev(`(function(){ topoCloseCard(); return 'ok'; })()`);
+  await sleep(500);
+
+  // ---- wire connect: drag a coverage line writes the scope ----
+  const wire = await evj(`(async function(){
+    var op = admin.roster.find(function(r){ return r.id === '1149495006'; });
+    op.scopes = [];
+    var r = await topoConnect('person:1149495006', 'unit:منطقه ۲', 'coverage');
+    var after = admin.roster.find(function(x){ return x.id === '1149495006'; }).scopes || [];
+    return JSON.stringify({ok: r, scopes: after});
+  })()`);
+  await sleep(1500);
+  check('V236-20 topomap: connecting person -> unit (coverage) writes the scope', wire.ok === true && (wire.scopes || []).indexOf('منطقه ۲') >= 0, JSON.stringify(wire));
+
+  // ---- screenshots: map in both views + both themes ----
+  await ev(`(function(){ showView('topomap'); topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(900);
+  await shot('v236-map-canvas-light.png');
+  await ev(`(function(){ topoViewSet('mind'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(900);
+  await shot('v236-map-mind-light.png');
+  await setTheme(true);
+  await ev(`(function(){ showView('topomap'); topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(900);
+  await shot('v236-map-canvas-dark.png');
+  const darkOk = await evj(`(function(){ return JSON.stringify({nodes: document.querySelectorAll('.topo-node').length}); })()`);
+  check('V236-21 topomap renders in the dark theme', darkOk.nodes > 20, JSON.stringify(darkOk));
+  await setTheme(false);
+  await ev(`(function(){ showView('topomap'); return 'ok'; })()`);
+  await sleep(800);
+
+  // ---- role scope: an operator sees only their own person node ----
+  const op1 = await loginAs('1149495006', '1234', 'op');
+  check('V236-22 operator login (1149495006) lands as role-op', op1.ok && op1.level === 'op' && op1.roleId === 'role-op', JSON.stringify({ ok: op1.ok, level: op1.level, roleId: op1.roleId, err: op1.err || '' }));
+  const opMap = await evj(`(function(){
+    showView('topomap');
+    var persons = document.querySelectorAll('.topo-node.topo-k-person').length;
+    var mine = !!document.querySelector('.topo-node[data-id="person:1149495006"]');
+    var menu = !!document.querySelector('[data-view="topomap"]');
+    return JSON.stringify({persons: persons, mine: mine, menu: menu});
+  })()`);
+  await sleep(900);
+  check('V236-23 op scope: operator sees only their own person node on the map', opMap.persons === 1 && opMap.mine === true && opMap.menu === true, JSON.stringify(opMap));
+  const sup2 = await loginAs('supervisor', '1234', 'sup');
+  check('V236-24 supervisor re-login works after the op pass', sup2.ok && sup2.level === 'sup', JSON.stringify({ ok: sup2.ok, level: sup2.level, err: sup2.err || '' }));
+
+  // ---- unregistered scope name: its own grey node + coverage edge ----
+  const unreg = await evj(`(function(){
+    var op = admin.roster.find(function(r){ return r.id === '1149495006'; });
+    op.scopes = ['کوه مستوفی'];
+    renderTopoMap(); /* وگرنه topoGraph کهنه است و کارت گره تازه را پیدا نمی‌کند */
+    var g = topoBuildGraph();
+    var node = g.nodes.find(function(x){ return x.id === 'unreg:کوه مستوفی'; });
+    var edge = g.edges.find(function(e){ return e.from === 'person:1149495006' && e.to === 'unreg:کوه مستوفی' && e.kind === 'coverage'; });
+    topoOpenCard('unreg:کوه مستوفی');
+    var c = document.getElementById('topoCard');
+    var cardTxt = c ? c.textContent : '';
+    var hasRegBtn = !!c && !!c.querySelector('[data-card-act="unit"]');
+    return JSON.stringify({nodeKind: node ? node.kind : '', hasEdge: !!edge, cardVis: c && c.style.display !== 'none', hasUnreg: cardTxt.indexOf('ثبت نشده') >= 0, hasRegBtn: hasRegBtn, unregCount: (g.unreg || []).length});
+  })()`);
+  check('V236-26 unreg: scope «کوه مستوفی» gets its own grey node + coverage edge + card with «ثبت نشده»', unreg.nodeKind === 'unreg' && unreg.hasEdge === true && unreg.cardVis === true && unreg.hasUnreg === true && unreg.hasRegBtn === true && unreg.unregCount >= 1, JSON.stringify(unreg));
+  await ev(`(function(){ topoCloseCard(); var op = admin.roster.find(function(r){ return r.id === '1149495006'; }); if (op) op.scopes = []; renderTopoMap(); return 'ok'; })()`);
+  await sleep(800);
+
+  // ---- group node lists ALL effective members (no «… و N نفر دیگر») ----
+  const grpAll = await evj(`(function(){
+    var p = ticketPools.find(function(x){ return x.id === 'POOL-V236'; });
+    var ops = admin.roster.filter(function(r){ return r.roleId === 'role-op'; }).map(function(r){ return r.id; }).slice(0, 8);
+    p.memberAdd = ops;
+    refreshPoolMembers(p);
+    renderTopoMap();
+    var svg = document.getElementById('topoNodes').innerHTML;
+    var names = ops.map(function(id){ var r = admin.roster.find(function(x){ return x.id === id; }); return r ? r.name : id; });
+    var shown = names.filter(function(nm){ return svg.indexOf(nm) >= 0; }).length;
+    return JSON.stringify({eff: poolEffectiveMembers(p).length, ops: ops.length, shown: shown, hasMore: svg.indexOf('نفر دیگر') >= 0});
+  })()`);
+  check('V236-27 group node lists ALL effective members (no «نفر دیگر» truncation)', grpAll.eff >= 7 && grpAll.shown === grpAll.ops && grpAll.hasMore === false, JSON.stringify(grpAll));
+
+  // ---- column headers + mind halo + health badges ----
+  const cols = await evj(`(function(){ return JSON.stringify({heads: document.querySelectorAll('.topo-col-head').length, texts: Array.prototype.map.call(document.querySelectorAll('.topo-col-head'), function(e){ return e.textContent; }).join('|')}); })()`);
+  check('V236-28 topomap has 4 column headers (persons | units | servers | categories)', cols.heads === 4 && cols.texts.indexOf('اشخاص') >= 0 && cols.texts.indexOf('واحدها') >= 0 && cols.texts.indexOf('سرورها') >= 0 && cols.texts.indexOf('دسته‌ها') >= 0, JSON.stringify(cols));
+  const mindFx = await evj(`(function(){
+    topoViewSet('mind');
+    renderTopoMap();
+    var halosFar = document.querySelectorAll('.topo-halo').length;
+    var nodesFar = document.querySelectorAll('.topo-node').length;
+    var labelsFar = document.querySelectorAll('.topo-mlabel').length;
+    topoMindZoomTo(2.4);
+    var halosNear = document.querySelectorAll('.topo-halo').length;
+    var labelsNear = document.querySelectorAll('.topo-mlabel').length;
+    topoMindZoomReset();
+    topoViewSet('canvas');
+    renderTopoMap();
+    return JSON.stringify({halosFar: halosFar, nodesFar: nodesFar, labelsFar: labelsFar, halosNear: halosNear, labelsNear: labelsNear});
+  })()`);
+  check('V236-29 semantic zoom: far view halos only on anchors (~20, < nodes); near view halo on every node', mindFx.halosFar >= 10 && mindFx.halosFar <= 40 && mindFx.halosFar < mindFx.nodesFar && mindFx.halosNear === mindFx.nodesFar && mindFx.labelsNear === mindFx.nodesFar, JSON.stringify(mindFx));
+  const badges = await evj(`(function(){ return JSON.stringify({n: document.querySelectorAll('.topo-chip .n').length, chips: document.querySelectorAll('.topo-chip').length}); })()`);
+  check('V236-30 health chips carry count badges (4 badges on 4 chips)', badges.n === 4 && badges.chips === 4, JSON.stringify(badges));
+
+  // ---- semantic zoom tiers (v2.36-MINDZOOM) ----
+  const zoomFar = await evj(`(function(){
+    topoViewSet('mind');
+    topoMindZoomReset();
+    var nodes = document.querySelectorAll('#topoSvg .topo-node').length;
+    var dots = document.querySelectorAll('#topoSvg .topo-dot').length;
+    var labels = document.querySelectorAll('#topoSvg .topo-mlabel').length;
+    return JSON.stringify({nodes: nodes, dots: dots, labels: labels, z: topoMindZoom.z});
+  })()`);
+  check('V236-46 far zoom (fit): ~20 labeled anchors, every other node present as a dot (nothing hidden)', zoomFar.nodes >= 90 && zoomFar.labels >= 15 && zoomFar.labels <= 30 && zoomFar.dots === zoomFar.nodes - zoomFar.labels && zoomFar.z === 1, JSON.stringify(zoomFar));
+  const zoomNear = await evj(`(function(){
+    topoMindZoomTo(2.4);
+    var nodes = document.querySelectorAll('#topoSvg .topo-node').length;
+    var labels = Array.prototype.map.call(document.querySelectorAll('#topoSvg .topo-mlabel'), function(e){ var r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; });
+    var overlap = 0;
+    for (var i = 0; i < labels.length; i++) for (var j = i + 1; j < labels.length; j++) {
+      var a = labels[i], b = labels[j];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) overlap++;
+    }
+    var subs = document.querySelectorAll('#topoSvg .topo-msub').length;
+    topoMindZoomReset();
+    topoViewSet('canvas');
+    renderTopoMap();
+    return JSON.stringify({nodes: nodes, labels: labels.length, overlap: overlap, subs: subs, z: topoMindZoom.z});
+  })()`);
+  check('V236-47 near zoom (z=2.4): every node labeled, zero label overlaps', zoomNear.labels === zoomNear.nodes && zoomNear.nodes >= 90 && zoomNear.overlap === 0, JSON.stringify(zoomNear));
+  const zoomCtl = await evj(`(function(){
+    topoViewSet('mind');
+    renderTopoMap();
+    var visMind = document.getElementById('topoZoomCtl').style.display !== 'none';
+    var hasBtns = !!document.getElementById('topoZoomIn') && !!document.getElementById('topoZoomOut') && !!document.getElementById('topoZoomFit');
+    topoMindZoomTo(2);
+    var z2 = topoMindZoom.z, pct2 = document.getElementById('topoZoomPct').textContent;
+    topoMindZoomReset();
+    var z1 = topoMindZoom.z, pct1 = document.getElementById('topoZoomPct').textContent;
+    topoViewSet('canvas');
+    renderTopoMap();
+    var visCanvas = document.getElementById('topoZoomCtl').style.display !== 'none';
+    return JSON.stringify({visMind: visMind, hasBtns: hasBtns, z2: z2, pct2: pct2, z1: z1, pct1: pct1, visCanvas: visCanvas});
+  })()`);
+  check('V236-48 zoom controls: visible only in mind view; zoomTo(2) sets z=2 + pct; reset returns to 100%', zoomCtl.visMind === true && zoomCtl.hasBtns === true && zoomCtl.z2 === 2 && zoomCtl.z1 === 1 && zoomCtl.visCanvas === false, JSON.stringify(zoomCtl));
+
+  // ---- TOPOVISUAL: thin/faint edges + soft halos like the mockups ----
+  check('V236-49 static: dot-halo + topo toggle symbols present in build', built.indexOf('topo-dot-halo') >= 0 && built.indexOf('__v2TopoEnabled') >= 0 && built.indexOf('apTopoMap') >= 0 && built.indexOf('topoMapEnabled') >= 0, 'halo=' + built.indexOf('topo-dot-halo'));
+  const cv = await evj(`(function(){
+    showView('topomap'); topoViewSet('canvas'); renderTopoMap();
+    var e = document.querySelector('#topoSvg .topo-edge');
+    if (!e) return JSON.stringify({n: 0});
+    var cs = getComputedStyle(e);
+    return JSON.stringify({n: document.querySelectorAll('#topoSvg .topo-edge').length, w: cs.strokeWidth, o: cs.strokeOpacity});
+  })()`);
+  check('V236-50 canvas edges are thin + faint like the mockup (1.5px / 0.55)', cv.n > 0 && cv.w === '1.5px' && cv.o === '0.55', JSON.stringify(cv));
+  const mv = await evj(`(function(){
+    topoViewSet('mind'); topoMindZoomReset(); renderTopoMap();
+    var dots = document.querySelectorAll('#topoSvg .topo-dot').length;
+    var halos = document.querySelectorAll('#topoSvg .topo-dot-halo').length;
+    var e = document.querySelector('#topoSvg .topo-edge');
+    var cs = e ? getComputedStyle(e) : null;
+    var stroke = cs ? cs.stroke : '', w = cs ? cs.strokeWidth : ''; /* snapshot NOW: getComputedStyle is live — after the view switches back the element is detached and reads "" */
+    var op0 = 0, emptyStroke = 0, greenStroke = 0;
+    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ if (p.getAttribute('opacity') === '0.15') op0++; var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(138, 163, 147)') greenStroke++; });
+    var viewGet = (typeof topoViewGet === 'function' ? topoViewGet() : '?');
+    topoViewSet('canvas'); renderTopoMap();
+    return JSON.stringify({dots: dots, halos: halos, stroke: stroke, w: w, op0: op0, viewGet: viewGet, emptyStroke: emptyStroke, greenStroke: greenStroke});
+  })()`);
+  check('V236-51 mind: soft halo on every dot; edges mockup green (#8aa393, 1.4px); weight-0 edges faint (0.15)', mv.dots > 0 && mv.halos === mv.dots && mv.stroke === 'rgb(138, 163, 147)' && mv.w === '1.4px' && mv.op0 > 0, JSON.stringify(mv));
+
+  // ---- TOPOTOGGLE: map on/off switch (supervisor-only, server-wide) ----
+  const offApi = await api('/api/admin/server-config', sup2.token, { token: sup2.token, topoMapEnabled: false });
+  check('V236-52a toggle off via API as supervisor returns 200', offApi.status === 200 && offApi.data && offApi.data.ok === true, JSON.stringify(offApi.data || offApi));
+  const offHealth = await api('/api/health', '');
+  check('V236-52b /api/health reports topoMapEnabled=false', offHealth.status === 200 && offHealth.data && offHealth.data.topoMapEnabled === false, JSON.stringify(offHealth.data || offHealth));
+  await ev(`(async function(){ const j = await (await fetch(${J(SRV)} + '/api/health')).json(); if (typeof j.topoMapEnabled === 'boolean') __v2TopoEnabled = j.topoMapEnabled; updateSupLogNav(); return 'ok'; })()`);
+  await sleep(400);
+  const offUi = await evj(`(function(){
+    var li = document.querySelector('.sidebar-menu [data-view="topomap"]');
+    var hidden = li ? li.closest('li').style.display === 'none' : false;
+    var cv = canView('topomap');
+    showView('topomap');
+    var landed = view;
+    var home = topoHomeView('home');
+    return JSON.stringify({hidden: hidden, canView: cv, landed: landed, home: home});
+  })()`);
+  check('V236-52 toggle off: menu hidden, canView false, direct nav lands on home, landing is home', offUi.hidden === true && offUi.canView === false && offUi.landed === 'home' && offUi.home === 'home', JSON.stringify(offUi));
+  await openSettings('appearance');
+  const onRow = await evj(`(function(){
+    var cb = document.getElementById('apTopoMap');
+    return JSON.stringify({exists: !!cb, checked: cb ? cb.checked : null, disabled: cb ? cb.disabled : null});
+  })()`);
+  check('V236-53a appearance shows the map toggle, unchecked + enabled for supervisor', onRow.exists === true && onRow.checked === false && onRow.disabled === false, JSON.stringify(onRow));
+  await ev(`(function(){ var cb = document.getElementById('apTopoMap'); cb.checked = true; cb.dispatchEvent(new Event('change')); return 'ok'; })()`);
+  await sleep(1500);
+  const onHealth = await api('/api/health', '');
+  const onUi = await evj(`(function(){
+    updateSupLogNav();
+    var li = document.querySelector('.sidebar-menu [data-view="topomap"]');
+    var visible = li ? li.closest('li').style.display !== 'none' : false;
+    showView('topomap');
+    return JSON.stringify({flag: __v2TopoEnabled, visible: visible, landed: view, canView: canView('topomap'), home: topoHomeView('home')});
+  })()`);
+  check('V236-53 toggle on via UI: health true, menu visible, nav + landing go to the map', onHealth.data && onHealth.data.topoMapEnabled === true && onUi.flag === true && onUi.visible === true && onUi.landed === 'topomap' && onUi.canView === true && onUi.home === 'topomap', JSON.stringify({health: onHealth.data, ui: onUi}));
+  const op2 = await loginAs('1149495006', '1234', 'op');
+  check('V236-54a operator login works', op2.ok && !!op2.token, JSON.stringify({ ok: op2.ok, level: op2.level, err: op2.err || '' }));
+  const opPost = await api('/api/admin/server-config', op2.token, { token: op2.token, topoMapEnabled: false });
+  check('V236-54b operator toggle POST is refused', opPost.status !== 200, JSON.stringify(opPost));
+  const opUi = await evj(`(function(){
+    var li = document.querySelector('.sidebar-menu [data-view="topomap"]');
+    return JSON.stringify({menuVisible: li ? li.closest('li').style.display !== 'none' : false, canView: canView('topomap'), canSettings: canView('settings'), isSup: isSupervisor()});
+  })()`);
+  check('V236-54 operator: map visible while on, settings unreachable, not supervisor', opUi.menuVisible === true && opUi.canView === true && opUi.canSettings === false && opUi.isSup === false, JSON.stringify(opUi));
+  const offApi2 = await api('/api/admin/server-config', sup2.token, { token: sup2.token, topoMapEnabled: false });
+  await ev(`(async function(){ const j = await (await fetch(${J(SRV)} + '/api/health')).json(); if (typeof j.topoMapEnabled === 'boolean') __v2TopoEnabled = j.topoMapEnabled; updateSupLogNav(); return 'ok'; })()`);
+  await sleep(400);
+  const opOff = await evj(`(function(){ var li = document.querySelector('.sidebar-menu [data-view="topomap"]'); return JSON.stringify({menuVisible: li ? li.closest('li').style.display !== 'none' : false, canView: canView('topomap')}); })()`);
+  check('V236-55 toggle off hides the map menu for the operator too', offApi2.status === 200 && opOff.menuVisible === false && opOff.canView === false, JSON.stringify(opOff));
+  await api('/api/admin/server-config', sup2.token, { token: sup2.token, topoMapEnabled: true });
+  await ev(`(async function(){ const j = await (await fetch(${J(SRV)} + '/api/health')).json(); if (typeof j.topoMapEnabled === 'boolean') __v2TopoEnabled = j.topoMapEnabled; updateSupLogNav(); return 'ok'; })()`);
+  await sleep(400);
+  await setTheme(true);
+  const darkUi = await evj(`(function(){
+    showView('topomap'); topoViewSet('mind'); renderTopoMap();
+    var e = document.querySelector('#topoSvg .topo-edge');
+    var cs = e ? getComputedStyle(e) : null;
+    var stroke = cs ? cs.stroke : '', w = cs ? cs.strokeWidth : ''; /* snapshot before switching back — live declaration on a detached element reads "" */
+    var emptyStroke = 0, greenStroke = 0, otherStroke = {};
+    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(77, 122, 99)') greenStroke++; else otherStroke[s] = (otherStroke[s] || 0) + 1; });
+    var viewGet = (typeof topoViewGet === 'function' ? topoViewGet() : '?');
+    var li = document.querySelector('.sidebar-menu [data-view="topomap"]');
+    var menuVisible = li ? li.closest('li').style.display !== 'none' : false;
+    topoViewSet('canvas'); renderTopoMap();
+    return JSON.stringify({menuVisible: menuVisible, stroke: stroke, w: w, theme: document.documentElement.getAttribute('data-theme'), viewGet: viewGet, emptyStroke: emptyStroke, greenStroke: greenStroke, otherStroke: otherStroke});
+  })()`);
+  check('V236-56 dark theme: map on + menu visible, mind edges mockup green (#4d7a63)', darkUi.theme === 'dark' && darkUi.menuVisible === true && darkUi.stroke === 'rgb(77, 122, 99)', JSON.stringify(darkUi));
+  await setTheme(false);
+
+  // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
+  await ev(`(function(){
+    ticketPools = ticketPools.filter(function(p){ return p.id !== 'POOL-V236'; });
+    var s = servers[0]; if (s) { s.sysCode = ''; s.sysVersion = ''; s.sysUpdatedAt = ''; }
+    var op = admin.roster.find(function(r){ return r.id === '1149495006'; }); if (op) op.scopes = [];
+    store.save();
+    return 'ok';
+  })()`);
+  await sleep(1500);
+
+  // ---- console errors ----
+  const nErr = await errCount();
+  check('V236-25 zero console errors during the whole section', Number(nErr) === 0, 'errors=' + nErr);
+  const secs = Math.round((Date.now() - started) / 1000);
+  console.log(`RESULT v236 checks=${checks} failures=${fails} seconds=${secs}`);
+  console.log('=== v236 driver done ===');
+  await app.quit();
+}
+
+main().catch((e) => { console.error('DRIVER CRASH: ' + (e && e.stack || e)); app.quit(); });

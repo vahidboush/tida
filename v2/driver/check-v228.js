@@ -87,7 +87,20 @@ async function loginAs(user, pw, level) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     await paceAuth(8);
     await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
-    await sleep(600);
+    /* v2.36-V228FIX: the login dialog opens only after requireAdmin's async
+       syncWithServer finishes — on a cold server that can take >600ms, so
+       the fixed sleep flaked 'nodlg' on the first login of the run while
+       later logins in the same run passed. Poll for the dialog instead. */
+    /* v2.36-V228FIX-2: ev سکشن مقدار خام برمی‌گرداند (boolean true)، نه
+       رشته — مقایسه با 'true' رشته‌ای همیشه false بود و poll با وجود
+       بازبودن دیالوگ تایم‌اوت می‌خورد (باگ خودِ فیکس اول، در اجرای
+       تشخیصی با ۲۰ نمونه has=true ثابت شد). */
+    const dlgShown = await waitFor(async () => {
+      let has = '';
+      try { has = await ev(`(function(){ return !!document.getElementById('adminUser'); })()`); } catch (e) { has = 'THROW:' + (e && e.message); }
+      return has === true || has === 'true';
+    }, 5000, 'login dialog for ' + user + ' (attempt ' + attempt + ')');
+    if (!dlgShown) { log('loginAs ' + user + ' dialog never appeared; retrying'); if (attempt < 3) { await sleep(2000); continue; } return { ok: false, reason: 'nodlg' }; }
     const filled = await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
     if (filled !== 'ok') return { ok: false, reason: filled };
     const ok = await waitFor(async () => {
@@ -214,11 +227,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
+  check('V228-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.37"') >= 0);
   check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -639,7 +652,7 @@ async function run() {
     const t = await evj(`(async function(){
       document.getElementById('tTitle').value = ${J(title)};
       document.getElementById('tDesc').value = 'تست مسیریابی v2.28';
-      document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').value = 'tc-network';
       document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
       document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = ${J(requesterId)};
@@ -969,7 +982,13 @@ async function run() {
   })()`);
   check('V228-67b ablagh move: access ticket CCs the destination راهبر only; the source gets exactly one departure notice', abMoved === true && abTickets === true && abT.acc[0] && abT.acc[0].key === 'a05' && (abT.acc[0].cc || []).length === 1 && abT.acc[0].cc[0] === '0000000002' && abT.notes[0] && abT.notes[0].assignee === '0000000001' && abT.notes[0].desc === 'تست انتقال از منطقه ۱ داره می‌ره به منطقه ۲', JSON.stringify(abT));
   const t67 = await createTicketViaUI(mvId, 'تست مسیریابی ابلاغ');
-  check('V228-67c routing after the ablagh move: new ticket goes to the منطقه ۲ operator', t67 && t67.assignee === '0000000002' && t67.status === 'open', JSON.stringify(t67));
+  /* v2.36-V228FIX: since v2.33 the save path routes via routeTicketFor
+     stage 4 — pool first (pool-r2 covers منطقه ۲), legacy RR only as a
+     fallback — and v2.36 POOLAUTO rotates over poolEffectiveMembers in
+     roster order (seed ops first, fixture 0000000002 last), so the first
+     pool pick is نیما, not the fixture. Assert pool-r2 membership. */
+  const t67Pool = await evj(`(function(){ var p = (ticketPools || []).find(function(x){ return x.id === 'pool-r2'; }); return JSON.stringify({ members: p ? poolEffectiveMembers(p) : [] }); })()`);
+  check('V228-67c routing after the ablagh move: new ticket goes to a منطقه ۲ pool member', t67 && t67.status === 'open' && (t67Pool.members || []).indexOf(t67.assignee) >= 0, JSON.stringify({ ticket: t67, poolMembers: t67Pool.members }));
 
   // V228-68: governing rule, manual-edit path — change Office/OU by hand
   // WITHOUT touching the unit field; routing must still follow the new Office/OU.
@@ -991,7 +1010,11 @@ async function run() {
   }, 15000, 'manual edit saved (Office/OU = منطقه ۲)');
   const manVals = await evj(`(function(){ var x = users.find(function(y){ return (y.nationalId||'') === '0099887741'; }); return JSON.stringify({ unit: x ? (x.unit || '') : '', ou: x ? (x.ou || '') : '', office: x ? (x.office || '') : '' }); })()`);
   const t68 = await createTicketViaUI(manId, 'تست مسیریابی ویرایش دستی');
-  check('V228-68b routing after a manual Office/OU edit: new ticket goes to the منطقه ۲ operator even though the stored unit is still منطقه ۱', manRec === true && manVals.unit === 'منطقه ۱' && t68 && t68.assignee === '0000000002' && t68.status === 'open', JSON.stringify({ vals: manVals, ticket: t68 }));
+  /* v2.36-V228FIX: same pool routing as 67c (see above) — the governing
+     rule is proved by the assignee being a pool-r2 (منطقه ۲) member while
+     the stored unit is still منطقه ۱, not by an exact fixture id. */
+  const t68Pool = await evj(`(function(){ var p = (ticketPools || []).find(function(x){ return x.id === 'pool-r2'; }); return JSON.stringify({ members: p ? poolEffectiveMembers(p) : [] }); })()`);
+  check('V228-68b routing after a manual Office/OU edit: new ticket goes to a منطقه ۲ pool member even though the stored unit is still منطقه ۱', manRec === true && manVals.unit === 'منطقه ۱' && t68 && t68.status === 'open' && (t68Pool.members || []).indexOf(t68.assignee) >= 0 && t68.assignee !== '0000000001', JSON.stringify({ vals: manVals, ticket: t68, poolMembers: t68Pool.members }));
 
   // V228-69: fallback — when no operator covers the unit, the ticket goes
   // to the supervisor queue (assignee "").

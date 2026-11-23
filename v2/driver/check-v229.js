@@ -203,11 +203,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
+  check('V229-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.37"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -636,7 +636,7 @@ async function run() {
     const t = await evj(`(async function(){
       document.getElementById('tTitle').value = ${J(title)};
       document.getElementById('tDesc').value = 'تست مسیریابی v2.28';
-      document.getElementById('tCategory').value = 'tc-net';
+      document.getElementById('tCategory').value = 'tc-network';
       document.getElementById('tCategory').dispatchEvent(new Event('change', {bubbles: true})); /* v2.33-FIX1: دسته تازه → موضوع‌ها را پر کن (fillTicketTopics) */
       document.getElementById('tTopic').value = ''; /* v2.33-FIX1: بدون موضوع خاص — مسیریابی فقط دسته + مکان */
       document.getElementById('tRequester').value = ${J(requesterId)};
@@ -747,7 +747,11 @@ async function run() {
   // V229-61: editing a record without a DN still saves (required fields
   // are new-users-only). Every seed user HAS a DN, so first create one
   // without a DN (DN is optional), then edit that record.
-  const nid61 = '00998877' + String(Date.now() % 100).padStart(2, '0');
+  /* v2.36-V229FIX: base '00998866', not '00998877' — the old base could
+     collide with the AD fixture nationalId '0099887721' (Date.now()%100
+     == 21) and the AD lookup would fill adDn, failing the dn==='' assert.
+     No AD test user lives in the 00998866xx range. */
+  const nid61 = '00998866' + String(Date.now() % 100).padStart(2, '0');
   await ev(`(function(){ document.getElementById('userAddBtn').click(); return 'ok'; })()`);
   await sleep(700);
   await ev(`(function(){
@@ -966,7 +970,13 @@ async function run() {
   })()`);
   check('V229-67b ablagh move: access ticket CCs the destination راهبر only; the source gets exactly one departure notice', abMoved === true && abTickets === true && abT.acc[0] && abT.acc[0].key === 'a05' && (abT.acc[0].cc || []).length === 1 && abT.acc[0].cc[0] === '0000000002' && abT.notes[0] && abT.notes[0].assignee === '0000000001' && abT.notes[0].desc === 'تست انتقال از منطقه ۱ داره می‌ره به منطقه ۲', JSON.stringify(abT));
   const t67 = await createTicketViaUI(mvId, 'تست مسیریابی ابلاغ');
-  check('V229-67c routing after the ablagh move: new ticket goes to the منطقه ۲ operator', t67 && t67.assignee === '0000000002' && t67.status === 'open', JSON.stringify(t67));
+  /* v2.36-V229FIX: same as V228-67c — since v2.33 the save path routes via
+     routeTicketFor stage 4, pool first (pool-r2 covers منطقه ۲), and v2.36
+     POOLAUTO rotates over poolEffectiveMembers in roster order (seed ops
+     first, fixture 0000000002 last), so the first pool pick is نیما, not
+     the fixture. Assert pool-r2 membership. */
+  const t67Pool = await evj(`(function(){ var p = (ticketPools || []).find(function(x){ return x.id === 'pool-r2'; }); return JSON.stringify({ members: p ? poolEffectiveMembers(p) : [] }); })()`);
+  check('V229-67c routing after the ablagh move: new ticket goes to a منطقه ۲ pool member', t67 && t67.status === 'open' && (t67Pool.members || []).indexOf(t67.assignee) >= 0, JSON.stringify({ ticket: t67, poolMembers: t67Pool.members }));
 
   // V229-68: governing rule, manual-edit path — change Office/OU by hand
   // WITHOUT touching the unit field; routing must still follow the new Office/OU.
@@ -988,7 +998,11 @@ async function run() {
   }, 15000, 'manual edit saved (Office/OU = منطقه ۲)');
   const manVals = await evj(`(function(){ var x = users.find(function(y){ return (y.nationalId||'') === '0099887741'; }); return JSON.stringify({ unit: x ? (x.unit || '') : '', ou: x ? (x.ou || '') : '', office: x ? (x.office || '') : '' }); })()`);
   const t68 = await createTicketViaUI(manId, 'تست مسیریابی ویرایش دستی');
-  check('V229-68b routing after a manual Office/OU edit: new ticket goes to the منطقه ۲ operator even though the stored unit is still منطقه ۱', manRec === true && manVals.unit === 'منطقه ۱' && t68 && t68.assignee === '0000000002' && t68.status === 'open', JSON.stringify({ vals: manVals, ticket: t68 }));
+  /* v2.36-V229FIX: same pool routing as 67c (see above) — the governing
+     rule is proved by the assignee being a pool-r2 (منطقه ۲) member while
+     the stored unit is still منطقه ۱, not by an exact fixture id. */
+  const t68Pool = await evj(`(function(){ var p = (ticketPools || []).find(function(x){ return x.id === 'pool-r2'; }); return JSON.stringify({ members: p ? poolEffectiveMembers(p) : [] }); })()`);
+  check('V229-68b routing after a manual Office/OU edit: new ticket goes to a منطقه ۲ pool member even though the stored unit is still منطقه ۱', manRec === true && manVals.unit === 'منطقه ۱' && t68 && t68.status === 'open' && (t68Pool.members || []).indexOf(t68.assignee) >= 0 && t68.assignee !== '0000000001', JSON.stringify({ vals: manVals, ticket: t68, poolMembers: t68Pool.members }));
 
   // V229-69: fallback — when no operator covers the unit, the ticket goes
   // to the supervisor queue (assignee "").

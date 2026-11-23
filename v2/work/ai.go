@@ -468,9 +468,11 @@ func (s *server) aiCategoryNames() map[string]string {
 		}
 	}
 	if len(out) == 0 {
+		// v2.35-CATS: fallback تریاژ با ۹ دسته سامانه قدیمی (فقط وقتی state هیچ دسته‌ای ندارد).
 		for id, name := range map[string]string{
-			"tc-hw": "سخت‌افزار", "tc-sw": "نرم‌افزار", "tc-net": "شبکه",
-			"tc-sys": "سامانه‌های شهرداری", "tc-acc": "دسترسی", "tc-sec": "امنیت",
+			"tc-internet": "اینترنت", "tc-saman": "سامان شهر", "tc-hardware": "سخت افزار",
+			"tc-network": "شبکه", "tc-software": "نرم افزار", "tc-timecard": "کارت ساعت",
+			"tc-training": "آموزش", "tc-suggest": "نظام پیشنهادات", "tc-sibna": "سیبنا",
 		} {
 			out[id] = name
 		}
