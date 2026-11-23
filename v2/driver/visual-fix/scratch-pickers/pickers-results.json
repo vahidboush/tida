@@ -1,0 +1,91 @@
+{
+ "shots": [
+  "01-ticket-requester-hossein.png",
+  "02-ticket-requester-nid-fa.png",
+  "03-transfer-target.png",
+  "04-delivery-unit-mali.png",
+  "05-delivery-benuser.png",
+  "06-myunit-picker.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 19,
+ "failures": 0,
+ "checks": {
+  "login supervisor": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "boot: helpers + static wraps": {
+   "ok": true,
+   "extra": "{\"wraps\":44,\"helper\":true,\"personHelper\":true,\"tReqWrapped\":true,\"tReqHidden\":true,\"users\":100}"
+  },
+  "boot: no picker on roster/short selects": {
+   "ok": true,
+   "extra": "wrapped-short="
+  },
+  "ticket #tRequester: type حسین finds results": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":3,\"texts\":[\"حسین محمدی (خدمات شهری)\",\"حسین همدانی (مالی و اقتصادی)\",\"طاها حسینی (برنامه‌ریزی و توسعه سرمایه انسانی)\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"حسین\"}"
+  },
+  "ticket #tRequester: pick sets sel.value to a user id": {
+   "ok": true,
+   "extra": "{\"found\":true,\"label\":\"حسین محمدی (خدمات شهری)\",\"selValue\":\"U-P089\",\"inputVal\":\"حسین محمدی (خدمات شهری)\"}"
+  },
+  "ticket #tRequester: Persian-digit nationalId finds حسین همدانی": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":1,\"texts\":[\"حسین همدانی (مالی و اقتصادی)\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"۱۳۸۹۲۹۶۰۷۸\"}"
+  },
+  "transfer dialog opens": {
+   "ok": true,
+   "extra": "{\"found\":true,\"src\":\"D-P01\",\"srcName\":\"مسعود محمدیان\"}"
+  },
+  "transfer #transferTarget: type محمد finds delivery records": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":3,\"texts\":[\"شبنم محمدی — ۱۹۲۵۵۹۶۷۵۸ (۳ قلم)\",\"محمدرضا یوسفی — ۳۷۷۵۷۵۴۱۸۷ (۴ قلم)\",\"مجید محمدی — ۴۱۵۸۶۳۲۱۸۱ (۵ قلم)\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"محمد\"}"
+  },
+  "transfer #transferTarget: pick sets sel.value to a delivery id": {
+   "ok": true,
+   "extra": "{\"found\":true,\"label\":\"شبنم محمدی — ۱۹۲۵۵۹۶۷۵۸ (۳ قلم)\",\"selValue\":\"D-P08\",\"inputVal\":\"شبنم محمدی — ۱۹۲۵۵۹۶۷۵۸ (۳ قلم)\"}"
+  },
+  "delivery #dUnit: type مالی finds units": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":1,\"texts\":[\"مالی و اقتصادی\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"مالی\"}"
+  },
+  "delivery .dbenuser rows wrapped": {
+   "ok": true,
+   "extra": "{\"rows\":21,\"wrapped\":21}"
+  },
+  "delivery .dbenuser: type حسین finds users": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":3,\"texts\":[\"حسین محمدی (خدمات شهری)\",\"حسین همدانی (مالی و اقتصادی)\",\"طاها حسینی (برنامه‌ریزی و توسعه سرمایه انسانی)\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"حسین\"}"
+  },
+  "delivery .dbenuser: pick sets benUserId + hidden ben fields": {
+   "ok": true,
+   "extra": "{\"found\":true,\"label\":\"حسین محمدی (خدمات شهری)\",\"selValue\":\"U-P089\",\"inputVal\":\"حسین محمدی (خدمات شهری)\"}"
+  },
+  "delivery .dbenuser: hidden benFirst/benLast/benNid filled from pick": {
+   "ok": true,
+   "extra": "{\"first\":\"حسین\",\"last\":\"محمدی\",\"nid\":\"9220352033\"}"
+  },
+  "filter #delivTypeSel: type لپ finds equipment types": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":1,\"texts\":[\"لپ‌تاپ و شارژر\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"لپ\"}"
+  },
+  "filter #delivTypeSel: pick applies filter value": {
+   "ok": true,
+   "extra": "{\"found\":true,\"label\":\"لپ‌تاپ و شارژر\",\"selValue\":\"لپ‌تاپ و شارژر\",\"inputVal\":\"لپ‌تاپ و شارژر\"}"
+  },
+  "header #myUnitSel: type منطقه finds units": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":6,\"texts\":[\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\"],\"more\":\"\",\"empty\":false,\"inputVal\":\"منطقه\"}"
+  },
+  "picker: no-match shows empty state": {
+   "ok": true,
+   "extra": "{\"found\":true,\"n\":0,\"texts\":[],\"more\":\"\",\"empty\":true,\"inputVal\":\"zzzqqq\"}"
+  },
+  "no console errors during pickers run (app)": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

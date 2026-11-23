@@ -1,0 +1,107 @@
+{
+  "size": "1914x1020",
+  "passes": 23,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V215-1 negotiate without a ticket: 401 + WWW-Authenticate Negotiate": {
+      "ok": true,
+      "extra": "status=401 www-auth=Negotiate"
+    },
+    "V215-2 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V215-3 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=ac487ae8"
+    },
+    "V215-4 roster: Kerberos user 2222222222 added": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"rosterVersion\":16}"
+    },
+    "V215-4b roster: m.mhmdian added for manual AD SSO": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"rosterVersion\":17}"
+    },
+    "V215-5 kinit as 2222222222 works": {
+      "ok": true,
+      "extra": ""
+    },
+    "V215-6 curl --negotiate: token for the roster user": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"username\":\"2222222222\",\"name\":\"راهبر کربرس\",\"via\":\"kerberos\",\"hasToken\":true}"
+    },
+    "V215-7 browser auto-login: lands on the Windows user page, no dialog": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":false,\"kerbBtn\":true,\"kerbVisible\":true,\"headName\":\"راهبر کربرس\",\"tried\":true,\"avail\":true,\"mode\":\"network\",\"online\":true,\"net\":\"متصل به سرور\",\"netOn\":true}"
+    },
+    "V215-8 logout: manual login dialog opens, no auto re-login": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":true,\"kerbBtn\":true,\"kerbVisible\":true,\"headName\":\"راهبر کربرس\",\"tried\":true,\"avail\":true,\"mode\":\"network\",\"online\":true,\"net\":\"متصل به سرور\",\"netOn\":true}"
+    },
+    "V215-9 dialog has the «ورود خودکار ویندوزی» button": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":true,\"kerbBtn\":true,\"kerbVisible\":true,\"headName\":\"راهبر کربرس\",\"tried\":true,\"avail\":true,\"mode\":\"network\",\"online\":true,\"net\":\"متصل به سرور\",\"netOn\":true}"
+    },
+    "V215-10 manual login as another user (1149495006) works": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\"}"
+    },
+    "V215-11 «ورود خودکار ویندوزی» button logs back in as the Windows user": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":false,\"kerbBtn\":true,\"kerbVisible\":true,\"headName\":\"راهبر کربرس\",\"tried\":true,\"avail\":true,\"mode\":\"offline\",\"online\":false,\"net\":\"سرور در دسترس نیست\",\"netOn\":false}"
+    },
+    "V215-12 fallback without a ticket: manual dialog appears": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":true,\"kerbBtn\":true,\"kerbVisible\":true,\"headName\":\"راهبر کربرس\",\"tried\":true,\"avail\":true,\"mode\":\"network\",\"online\":true,\"net\":\"متصل به سرور\",\"netOn\":true}"
+    },
+    "V215-13 old path: supervisor 1234 login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V215-14 old path: manual AD SSO still works": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"fromAD\":true}"
+    },
+    "V215-15 old path: manual AD SSO refuses a wrong password": {
+      "ok": true,
+      "extra": "{\"code\":\"ad_auth_failed\",\"fallback\":false,\"messageFa\":\"نام کاربری یا رمز AD اشتباه است.\",\"ok\":false}"
+    },
+    "V215-16 supervisor re-login (to disable the Kerberos user)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V215-17 disabling the Kerberos user sets disabled:true on the server": {
+      "ok": true,
+      "extra": "{\"id\":\"op-krb-test\",\"name\":\"راهبر کربرس\",\"mustChange\":false,\"username\":\"2222222222\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":[],\"responsibilities\":[],\"adLinked\":false,\"disabled\":true,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+    },
+    "V215-18 kinit again works": {
+      "ok": true,
+      "extra": ""
+    },
+    "V215-19 negotiate refuses the disabled operator": {
+      "ok": true,
+      "extra": "{\"code\":\"kerberos_failed\",\"fallback\":true,\"messageFa\":\"ورود خودکار ویندوزی ناموفق بود.\",\"ok\":false}"
+    },
+    "V215-20 re-enabling the Kerberos user clears disabled on the server": {
+      "ok": true,
+      "extra": "see v215-console.log"
+    },
+    "V215-21 kinit as 3333333333 works": {
+      "ok": true,
+      "extra": ""
+    },
+    "V215-22 negotiate refuses a principal not in the roster (generic code)": {
+      "ok": true,
+      "extra": "{\"code\":\"kerberos_failed\",\"fallback\":true,\"messageFa\":\"ورود خودکار ویندوزی ناموفق بود.\",\"ok\":false}"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v215-auto-login.png",
+    "v215-manual-after-logout.png",
+    "v215-kerb-button.png",
+    "v215-fallback.png"
+  ]
+}

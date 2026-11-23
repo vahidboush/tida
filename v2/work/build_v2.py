@@ -68,6 +68,7 @@ def main():
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
     assert 'v2.9 • شبکه‌ای' in tpl  # v2.9
+    assert "const APP_VERSION = '2.36';" in tpl  # v2.36: بامپ نسخه باید قالب را هم بگیرد (درس v2.22)
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {

@@ -1,0 +1,92 @@
+{
+  "checks": [
+    {
+      "name": "units loaded in memory",
+      "ok": true,
+      "extra": "28"
+    },
+    {
+      "name": "supervisor login",
+      "ok": true,
+      "extra": "{\"level\":\"sup\"}"
+    },
+    {
+      "name": "sup/new uOu: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 more=\"＋ ۲۱ مورد دیگر — دقیق‌تر جست‌وجو کن\" first=\"— انتخاب —\" options=29"
+    },
+    {
+      "name": "sup/new uOu: placeholder text is not stuffed into the input",
+      "ok": true,
+      "extra": "\"\""
+    },
+    {
+      "name": "sup/new uOffice: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 more=\"＋ ۲۱ مورد دیگر — دقیق‌تر جست‌وجو کن\" first=\"— انتخاب —\" options=29"
+    },
+    {
+      "name": "sup/new uOffice: placeholder text is not stuffed into the input",
+      "ok": true,
+      "extra": "\"\""
+    },
+    {
+      "name": "sup/new uUnit: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 more=\"＋ ۲۱ مورد دیگر — دقیق‌تر جست‌وجو کن\" first=\"— انتخاب واحد —\" options=29"
+    },
+    {
+      "name": "sup/new uUnit: placeholder text is not stuffed into the input",
+      "ok": true,
+      "extra": "\"\""
+    },
+    {
+      "name": "sup/new uOu: typing \"منطقه\" filters to the 6 regions",
+      "ok": true,
+      "extra": "items=6 [\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\"]"
+    },
+    {
+      "name": "sup/edit uOu: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 input=\"مالی و اقتصادی\" first=\"— انتخاب —\""
+    },
+    {
+      "name": "sup/edit uOffice: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 input=\"\" first=\"— انتخاب —\""
+    },
+    {
+      "name": "sup/edit uOu: input still shows the current unit",
+      "ok": true,
+      "extra": "\"مالی و اقتصادی\""
+    },
+    {
+      "name": "operator login",
+      "ok": true,
+      "extra": "{\"level\":\"op\"}"
+    },
+    {
+      "name": "op/new uOu: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 options=29"
+    },
+    {
+      "name": "op/new uOffice: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 options=29"
+    },
+    {
+      "name": "op/new uUnit: picker opens the full unit list",
+      "ok": true,
+      "extra": "items=8 options=29"
+    }
+  ],
+  "shots": [
+    "01-sup-new-ou-picker.png",
+    "02-sup-edit-ou-picker.png",
+    "03-op-new-ou-picker.png"
+  ],
+  "consoleErrors": 1,
+  "passes": 16,
+  "failures": 0
+}

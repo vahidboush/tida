@@ -1,0 +1,12 @@
+{
+  "shots": [
+    "01-tickets-sup.png",
+    "02-ticket-detail.png",
+    "03-users-pencil.png",
+    "04-units-links.png",
+    "05-faq-pencil.png"
+  ],
+  "consoleErrors": 0,
+  "passes": 30,
+  "failures": 0
+}

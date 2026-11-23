@@ -111,7 +111,7 @@ async function run() {
   if (!SRV) { check('V223-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V223-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0);
+  check('V223-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0);
   const pi = built.indexOf('v2StartRecPull=function');
   const pullBlock = pi >= 0 ? built.slice(pi, pi + 3000) : '';
   // NOTE: build_v2.py minifies JS — 5000 -> 5e3, 30000 -> 3e4, and the
@@ -141,7 +141,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V223-8 footer + sidebar show v2.33', ver.side.indexOf('v2.34') >= 0 && ver.foot.indexOf('v2.34') >= 0, JSON.stringify(ver));
+  check('V223-8 footer + sidebar show v2.33', ver.side.indexOf('v2.37') >= 0 && ver.foot.indexOf('v2.37') >= 0, JSON.stringify(ver));
   const timerOn = await evj(`(function(){ return JSON.stringify({ has: !!window.__v2PullTimer, mode: store.mode, online: store.online }); })()`);
   check('V223-9 records pull timer is running (network mode)', timerOn.has === true && timerOn.mode === 'network' && timerOn.online === true, JSON.stringify(timerOn));
 
@@ -154,8 +154,8 @@ async function run() {
 
   // ---- item 16: health appVersion + update banner ----
   const health = await api('/api/health', '');
-  check('V223-11 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.34'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  check('V223-11 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.37'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
   check('V223-12 update banner stays off for appVersion 2.34', bannerOff.on === false, JSON.stringify(bannerOff));
 
   // ---- visual pass (dark, 1914x1020) ----

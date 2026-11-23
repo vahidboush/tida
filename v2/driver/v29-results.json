@@ -1,0 +1,118 @@
+{
+  "size": "1914x1020",
+  "passes": 26,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V29-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V29-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=9aa1339b"
+    },
+    "V29 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V29-2b fixtures created (R-P02/R-P03/R-P09/R-P12/R-P15)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V29 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V29-3 roster synced (19 entries), R-P02 covers منطقه ۱": {
+      "ok": true,
+      "extra": "status=200 n=19"
+    },
+    "V29-3b seed operators narrowed to حراست (routing root cause A)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V29-3c narrowed scopes synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V29-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V29-5 enable AI with mock Ollama -> 200": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V29-6 health reachable with mock": {
+      "ok": true,
+      "extra": "{\"enabled\":true,\"latencyMs\":1,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+    },
+    "V29-7 org.chart command: units include منطقه ۱ (live)": {
+      "ok": true,
+      "extra": "[{\"count\":7,\"name\":\"حوزه شهردار و امور شورای شهر\"},{\"count\":7,\"name\":\"منطقه ۱\"},{\"count\":5,\"name\":\"ارتباطات و امور بین‌الملل\"}]"
+    },
+    "V29-8 org.coverage command: راهبر منطقه ۱ = وحید اصفهانی, experts include عبدالله صادقی": {
+      "ok": true,
+      "extra": "rahebaran=[\"وحید اصفهانی\"] experts=[\"مریم رستمی\",\"الهه زارعی\",\"آرش نظری\",\"جواد کاظمی\",\"عبدالله صادقی\",\"سودابه سلطانی\"]"
+    },
+    "V29-9 ablagh command: confirm card with person + expert + راهبر (v2.28: source راهبر NOT CC'd)": {
+      "ok": true,
+      "extra": "ابلاغ ۱۴۰۵-۹۹۹ (۱۴۰۵/۰۸/۲۱) — حسین همدانی → نقش «کارشناس فناوری اطلاعات» در «منطقه ۱»\nدسترسی‌ها: 1 تیکت ساخته می‌شود:\n• a05 سامان‌شهر — اضافه شود → عبدالله صادقی (کپی: وحید اصفهانی)\nبا تأیید، واحد/نقش"
+    },
+    "V29-10 before confirm: no ticket created yet (human in the loop)": {
+      "ok": true,
+      "extra": "before=15 during=15"
+    },
+    "V29-11 confirm ابلاغ: 200 + 1 ticket code": {
+      "ok": true,
+      "extra": "{\"ablaghId\":\"A88597425b4fe\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"Tb8c9e0622665\"]}"
+    },
+    "V29-12 a05 ticket → assignee R-P12 + CC destination only (R-P02, مالی->منطقه ۱) + single departure notice to R-P09, user post/unit updated": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P02\"],\"post\":\"post-6\",\"postName\":\"کارشناس فناوری اطلاعات\",\"unit\":\"منطقه ۱\",\"notice\":true,\"noticeAssignee\":\"R-P09\",\"noticeDesc\":\"حسین همدانی از مالی و اقتصادی داره می‌ره به منطقه ۱\"}"
+    },
+    "V29-13 UI command box: ابلاغ preview card for نسرین هاشمی (a05 + a03)": {
+      "ok": true,
+      "extra": "see v29-console.log"
+    },
+    "V29-14 UI confirm: 2 ابلاغ tickets for نسرین هاشمی (a05 expert + a03 supervisor queue)": {
+      "ok": true,
+      "extra": "see v29-console.log"
+    },
+    "V29-15 a03 → R-P15 (a03 expert) + CC R-P02, a05 → R-P12 + CC R-P02": {
+      "ok": true,
+      "extra": "{\"n\":2,\"a03assignee\":\"R-P15\",\"a03cc\":[\"R-P02\"],\"a05assignee\":\"R-P12\",\"a05cc\":[\"R-P02\"]}"
+    },
+    "V29-16 triage T-P10 (منطقه ۱): assigneeHint = وحید اصفهانی, assigneeId = R-P02": {
+      "ok": true,
+      "extra": "{\"assigneeHint\":\"وحید اصفهانی\",\"assigneeId\":\"R-P02\",\"category\":\"نرم افزار\",\"categoryId\":\"tc-software\",\"confidence\":0.9,\"priority\":\"medium\",\"summary\":\"عنوان: درخواست دسترسی به سامانه GIS\\nشرح: شرح تیکت پایلوت: درخواست دسترسی به ساما\",\"ticketId\":\"T-P10\",\"topic\":\"\",\"topicId\":\"\"}"
+    },
+    "V29-17 triage UI shows راهبر پیشنهادی وحید اصفهانی": {
+      "ok": true,
+      "extra": "see v29-console.log"
+    },
+    "V29-18 apply triage: T-P10 assignee becomes R-P02": {
+      "ok": true,
+      "extra": "{\"immediate\":{\"assignee\":\"R-P02\",\"ver\":10},\"afterSave\":{\"assignee\":\"R-P02\",\"ver\":11},\"serverAssignee\":\"R-P02\"}"
+    },
+    "V29-19 audit log contains ai.command.exec + ablagh.create": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "V29-20 move منطقه ۱->منطقه ۲: a05 ticket CC destination only (R-P03) + single departure notice to R-P02": {
+      "ok": true,
+      "extra": "{\"status\":200,\"assignee\":\"R-P12\",\"cc\":[\"R-P03\"],\"notice\":\"حسین همدانی از منطقه ۱ داره می‌ره به منطقه ۲\"}"
+    },
+    "V29-21 same unit (منطقه ۱): a02 ticket CC is exactly one (R-P02)": {
+      "ok": true,
+      "extra": "{\"status\":200,\"n\":1,\"key\":\"a02\",\"assignee\":\"\",\"cc\":[\"R-P02\"]}"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v29-ai-view.png",
+    "v29-ablagh-preview.png",
+    "v29-triage.png"
+  ]
+}

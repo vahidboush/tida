@@ -1,0 +1,521 @@
+{
+ "size": "1914x1020",
+ "shots": [
+  "dark/01-home.png 149152B",
+  "dark/01b-home-search.png 149151B",
+  "dark/02-delivery.png 207787B",
+  "dark/02b-delivery-filtered.png 207900B",
+  "dark/03-delivery-add.png 247539B",
+  "dark/04-delivery-detail.png 188066B",
+  "dark/05-agents.png 121297B",
+  "dark/06-users.png 243419B",
+  "dark/06b-users-filtered.png 243503B",
+  "dark/07-user-add.png 302035B",
+  "dark/08-user-detail.png 171649B",
+  "dark/09-ablagh.png 228363B",
+  "dark/10-mizito-board.png 156234B",
+  "dark/10b-mizito-list.png 154922B",
+  "dark/10c-mizito-gantt.png 154927B",
+  "dark/11-mizito-task-add.png 197921B",
+  "dark/12-tickets-chat.png 181765B",
+  "dark/12b-tickets-table.png 232594B",
+  "dark/13-ticket-new.png 185860B",
+  "dark/14-ticket-detail.png 231411B",
+  "dark/15-messenger.png 108653B",
+  "dark/15b-messenger-add.png 141372B",
+  "dark/16-servers.png 176946B",
+  "dark/17-server-add.png 164639B",
+  "dark/18-server-detail.png 164639B",
+  "dark/19-netequip.png 225897B",
+  "dark/20-netequip-add.png 208900B",
+  "dark/21-mytasks.png 134305B",
+  "dark/22-ai.png 134723B",
+  "dark/23-trash.png 128514B",
+  "dark/24-diag.png 132754B",
+  "dark/24b-diag-step.png 100656B",
+  "dark/25-faq.png 203914B",
+  "dark/25b-faq-cat.png 158683B",
+  "dark/25c-faq-add.png 193790B",
+  "dark/26-lessons.png 180218B",
+  "dark/26b-lessons-cat.png 191781B",
+  "dark/26c-lesson-add.png 208976B",
+  "dark/27-quiz.png 137662B",
+  "dark/27b-quiz-running.png 124485B",
+  "dark/28-book.png 177627B",
+  "dark/28b-book-full.png 323777B",
+  "dark/29-history.png 136112B",
+  "dark/29b-history-chip.png 136285B",
+  "dark/30-supervisor-log.png 135608B",
+  "dark/31-settings-cards.png 168214B",
+  "dark/32-set-admins.png 260368B",
+  "dark/32-set-backup.png 230272B",
+  "dark/32-set-users.png 245948B",
+  "dark/32-set-tickets.png 255462B",
+  "dark/32-set-ad.png 250229B",
+  "dark/32-set-server.png 202013B",
+  "dark/32-set-config.png 198808B",
+  "dark/32-set-ai.png 233582B",
+  "dark/32-set-agents.png 207378B",
+  "dark/32-set-appearance.png 199051B",
+  "dark/32-set-delivery.png 207512B",
+  "dark/32-set-security.png 224337B",
+  "dark/32-set-debug.png 205344B",
+  "dark/32b-set-admins-pick.png 260584B",
+  "dark/32c-set-server-conn.png 201507B",
+  "dark/32d-set-cat-add.png 271825B",
+  "dark/32e-set-login-log.png 232462B",
+  "dark/32f-set-units.png 318501B",
+  "dark/33-search-results.png 172525B",
+  "dark/33b-search-nav.png 170535B",
+  "dark/34-report.png 199912B",
+  "dark/35-op-home.png 145885B",
+  "dark/36-op-mytasks.png 129388B",
+  "dark/37-op-tickets.png 172243B",
+  "light/L-home.png 144197B",
+  "light/L-delivery.png 199863B",
+  "light/L-agents.png 118832B",
+  "light/L-users.png 237309B",
+  "light/L-mizito.png 152411B",
+  "light/L-tickets.png 174873B",
+  "light/L-messenger.png 105393B",
+  "light/L-servers.png 170484B",
+  "light/L-netequip.png 213768B",
+  "light/L-mytasks.png 129698B",
+  "light/L-ai.png 131996B",
+  "light/L-trash.png 125773B",
+  "light/L-diag.png 125101B",
+  "light/L-faq.png 154792B",
+  "light/L-les.png 174949B",
+  "light/L-quiz.png 159512B",
+  "light/L-book.png 330594B",
+  "light/L-history.png 132332B",
+  "light/L-supervisorLog.png 131700B",
+  "light/L-settings.png 168349B",
+  "light/L-settings-cards.png 170007B"
+ ],
+ "passes": 105,
+ "failures": 0,
+ "consoleErrors": 0,
+ "tests": {
+  "audit: connected to server": {
+   "ok": true,
+   "extra": "http://127.0.0.1:3323"
+  },
+  "audit: supervisor login": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "home: renders content": {
+   "ok": true,
+   "extra": "len=1437"
+  },
+  "delivery: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=delivStatusSel val=delivered before=25 after=23 ok=true"
+  },
+  "delivery: search filters rows": {
+   "ok": true,
+   "extra": "input=delivQ q=لپ before=25 after=19"
+  },
+  "delivery: page-size 10 limits rows": {
+   "ok": true,
+   "extra": "rows=10"
+  },
+  "delivery: select-all shows bulk bar": {
+   "ok": true,
+   "extra": "true"
+  },
+  "delivery: add drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"delivDrawer\",\"dialog\":null}"
+  },
+  "delivery: detail view opens": {
+   "ok": true,
+   "extra": "view=view-delivdetail"
+  },
+  "agents: search on empty list keeps empty state, no error": {
+   "ok": true,
+   "extra": "موجودی سیستم‌ها\n\nسیستم‌هایی که کلاینت گزارش داده‌اند — تطابق با Computer Name (یکتا، از خرید تا اسقاط)، مالک از کد ملی +"
+  },
+  "agents: refresh keeps view": {
+   "ok": true,
+   "extra": ""
+  },
+  "users: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=userStatusSel val=بازنشسته before=25 after=3 ok=true"
+  },
+  "users: search filters rows": {
+   "ok": true,
+   "extra": "input=userQ q=حسین before=25 after=3"
+  },
+  "users: add drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"userDrawer\",\"dialog\":null}"
+  },
+  "users: detail view opens": {
+   "ok": true,
+   "extra": "view=view-userdetail"
+  },
+  "users: ablagh drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"ablaghDrawer\",\"dialog\":null}"
+  },
+  "mizito: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=mzStatusSel val=done before=21 after=14 ok=true"
+  },
+  "mizito: priority filter changes rows": {
+   "ok": true,
+   "extra": "sel=mzPrioSel val=high before=21 after=15 ok=true"
+  },
+  "mizito: project filter changes rows": {
+   "ok": true,
+   "extra": "sel=mzProjectSel val=PJT-1405-001 before=21 after=16 ok=true"
+  },
+  "mizito: search filters rows": {
+   "ok": true,
+   "extra": "input=mzQ q=تست before=21 after=15"
+  },
+  "mizito: task add drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"taskDrawer\",\"dialog\":null}"
+  },
+  "tickets: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=ticketStatusSel val=open before=13 after=4 ok=true"
+  },
+  "tickets: priority filter changes rows": {
+   "ok": true,
+   "extra": "sel=ticketPrioSel val=high before=13 after=4 ok=true"
+  },
+  "tickets: category filter changes rows": {
+   "ok": true,
+   "extra": "sel=ticketCatSel val=tc-hw before=13 after=4 ok=true"
+  },
+  "tickets: search filters rows": {
+   "ok": true,
+   "extra": "input=ticketQ q=شبکه before=13 after=0"
+  },
+  "tickets: new drawer opens": {
+   "ok": true,
+   "extra": "{\"open\":true}"
+  },
+  "tickets: detail drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"ticketDetailDrawer\",\"dialog\":null}"
+  },
+  "messenger: add space form shows": {
+   "ok": true,
+   "extra": "visible=true"
+  },
+  "servers: kind filter changes rows": {
+   "ok": true,
+   "extra": "sel=serverKindSel val=webserver before=20 after=0 ok=true"
+  },
+  "servers: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=serverStatusSel val=down before=20 after=0 ok=true"
+  },
+  "servers: search filters rows": {
+   "ok": true,
+   "extra": "input=serverQ q=اتوماسیون before=20 after=2"
+  },
+  "servers: add drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"serverDrawer\",\"dialog\":null}"
+  },
+  "servers: detail drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"serverDetailDrawer\",\"dialog\":null}"
+  },
+  "netequip: type filter changes rows": {
+   "ok": true,
+   "extra": "sel=netEqTypeSel val=سوییچ before=24 after=8 ok=true"
+  },
+  "netequip: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=netEqStatusSel val=active before=24 after=17 ok=true"
+  },
+  "netequip: search filters rows": {
+   "ok": true,
+   "extra": "input=netEqQ q=سوئیچ before=24 after=0"
+  },
+  "netequip: add drawer opens": {
+   "ok": true,
+   "extra": "{\"drawer\":\"netEqDrawer\",\"dialog\":null}"
+  },
+  "ai: off-state renders text": {
+   "ok": true,
+   "extra": "len=548"
+  },
+  "diag: category step advances": {
+   "ok": true,
+   "extra": "len=96"
+  },
+  "faq: search filters rows": {
+   "ok": true,
+   "extra": "input=q q=شبکه before=33 after=13"
+  },
+  "faq: add dialog opens": {
+   "ok": true,
+   "extra": "{\"drawer\":null,\"dialog\":\"dlg\"}"
+  },
+  "lessons: search filters rows": {
+   "ok": true,
+   "extra": "input=q2 q=ویندوز before=190 after=77"
+  },
+  "lessons: add dialog opens": {
+   "ok": true,
+   "extra": "{\"drawer\":null,\"dialog\":\"dlg\"}"
+  },
+  "quiz: starts and shows a question": {
+   "ok": true,
+   "extra": "len=315"
+  },
+  "book: search filters rows": {
+   "ok": true,
+   "extra": "input=bookQ q=تیکت before=7 after=30"
+  },
+  "history: search on empty log keeps empty state, no error": {
+   "ok": true,
+   "extra": "len=358"
+  },
+  "history: action chip filters (empty state with filter text)": {
+   "ok": true,
+   "extra": "len=358"
+  },
+  "supervisor log: search does not error": {
+   "ok": true,
+   "extra": "len=364"
+  },
+  "settings: cards render": {
+   "ok": true,
+   "extra": "cards=13"
+  },
+  "settings: section admins renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section backup renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section users renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section tickets renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section tickets box filled": {
+   "ok": true,
+   "extra": "boxLen=1944"
+  },
+  "settings: section ad renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section server renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section config renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section config box filled": {
+   "ok": true,
+   "extra": "boxLen=237"
+  },
+  "settings: section ai renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section ai box filled": {
+   "ok": true,
+   "extra": "boxLen=1219"
+  },
+  "settings: section agents renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section agents box filled": {
+   "ok": true,
+   "extra": "boxLen=605"
+  },
+  "settings: section appearance renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section appearance box filled": {
+   "ok": true,
+   "extra": "boxLen=1278"
+  },
+  "settings: section delivery renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section delivery box filled": {
+   "ok": true,
+   "extra": "boxLen=920"
+  },
+  "settings: section security renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: section debug renders": {
+   "ok": true,
+   "extra": "len=434"
+  },
+  "settings: roster pick changes selection": {
+   "ok": true,
+   "extra": "before=1149495006 after=2442925281"
+  },
+  "settings: check-conn updates status": {
+   "ok": true,
+   "extra": "اتصال برقرار است."
+  },
+  "settings: add-category dialog opens": {
+   "ok": true,
+   "extra": "{\"drawer\":null,\"dialog\":\"adminDlg\"}"
+  },
+  "settings: login history box toggles visible": {
+   "ok": true,
+   "extra": "visible=true"
+  },
+  "settings: dev-tag toggle saves": {
+   "ok": true,
+   "extra": "before=true after=false"
+  },
+  "settings: units dialog opens": {
+   "ok": true,
+   "extra": "{\"drawer\":null,\"dialog\":\"unitsDlg\"}"
+  },
+  "global search: typing shows results": {
+   "ok": true,
+   "extra": "{\"vis\":true,\"txt\":\"نتایج سرور (۶)\\nحسین همدانی مالی و اقتصادی · 2101\\nطاها حسینی برنامه‌ریزی و توسعه سرمایه انسانی · 2187\\nحسین محمدی خدمات شهری · 2189\\nسرور دامین (AD) 192.168.10.14 · server\\nسرور GI"
+  },
+  "global search: clicking a result navigates/opens": {
+   "ok": true,
+   "extra": "{\"view\":\"view-userdetail\",\"drawer\":false,\"dlg\":false}"
+  },
+  "global search: Enter jumps to delivery with delivQ set": {
+   "ok": true,
+   "extra": "view ->view-delivery delivQ=حسین boxVis=false"
+  },
+  "global search: Enter hides the results box (Q-SEARCH-02)": {
+   "ok": true,
+   "extra": "boxVis=false"
+  },
+  "report dialog opens": {
+   "ok": true,
+   "extra": "{\"open\":true}"
+  },
+  "operator login": {
+   "ok": true,
+   "extra": "{\"level\":\"op\"}"
+  },
+  "operator: trash + supervisor log hidden": {
+   "ok": true,
+   "extra": "trash=false supLog=false"
+  },
+  "supervisor re-login for light pass": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "light: home renders": {
+   "ok": true,
+   "extra": "len=1437"
+  },
+  "light: delivery renders": {
+   "ok": true,
+   "extra": "len=5175"
+  },
+  "light: agents renders": {
+   "ok": true,
+   "extra": "len=313"
+  },
+  "light: users renders": {
+   "ok": true,
+   "extra": "len=4606"
+  },
+  "light: mizito renders": {
+   "ok": true,
+   "extra": "len=4115"
+  },
+  "light: tickets renders": {
+   "ok": true,
+   "extra": "len=2907"
+  },
+  "light: messenger renders": {
+   "ok": true,
+   "extra": "len=207"
+  },
+  "light: servers renders": {
+   "ok": true,
+   "extra": "len=3497"
+  },
+  "light: netequip renders": {
+   "ok": true,
+   "extra": "len=2696"
+  },
+  "light: mytasks renders": {
+   "ok": true,
+   "extra": "len=350"
+  },
+  "light: ai renders": {
+   "ok": true,
+   "extra": "len=548"
+  },
+  "light: trash renders": {
+   "ok": true,
+   "extra": "len=375"
+  },
+  "light: diag renders": {
+   "ok": true,
+   "extra": "len=336"
+  },
+  "light: faq renders": {
+   "ok": true,
+   "extra": "len=532"
+  },
+  "light: les renders": {
+   "ok": true,
+   "extra": "len=24693"
+  },
+  "light: quiz renders": {
+   "ok": true,
+   "extra": "len=2420"
+  },
+  "light: book renders": {
+   "ok": true,
+   "extra": "len=1075"
+  },
+  "light: history renders": {
+   "ok": true,
+   "extra": "len=358"
+  },
+  "light: supervisorLog renders": {
+   "ok": true,
+   "extra": "len=364"
+  },
+  "light: settings renders": {
+   "ok": true,
+   "extra": "len=893"
+  },
+  "light tickets: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=ticketStatusSel val=open before=13 after=4 ok=true"
+  },
+  "light delivery: status filter changes rows": {
+   "ok": true,
+   "extra": "sel=delivStatusSel val=delivered before=25 after=23 ok=true"
+  },
+  "no console errors during audit run": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

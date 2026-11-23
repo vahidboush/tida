@@ -1,0 +1,109 @@
+{
+ "shots": [
+  "neteq.png",
+  "neteq-switch.png",
+  "servers.png",
+  "servers-system.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 24,
+ "failures": 0,
+ "checks": {
+  "supervisor login": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "neteq type cards = 9 (همه + 8 types with data)": {
+   "ok": true,
+   "extra": "[{\"label\":\"همه\",\"num\":\"۲۴\",\"active\":true},{\"label\":\"سوییچ\",\"num\":\"۸\",\"active\":false},{\"label\":\"رادیو\",\"num\":\"۴\",\"active\":false},{\"label\":\"رک\",\"num\":\"۳\",\"active\":false},{\"label\":\"سرور\",\"num\":\"۲\",\"active\":false},{\"label\":\"هاب\",\"num\":\"۲\",\"active\":false},{\"label\":\"روتر\",\"num\":\"۲\",\"active\":false},{\"label\":\"اکسس‌پوینت\",\"num\":\"۲\",\"active\":false},{\"label\":\"فایروال\",\"num\":\"۱\",\"active\":false}]"
+  },
+  "neteq card counts (همه ۲۴، سوییچ ۸، رادیو ۴، رک ۳، سرور ۲، هاب ۲، روتر ۲، اکسس‌پوینت ۲، فایروال ۱)": {
+   "ok": true,
+   "extra": "{\"همه\":\"۲۴\",\"سوییچ\":\"۸\",\"رادیو\":\"۴\",\"رک\":\"۳\",\"سرور\":\"۲\",\"هاب\":\"۲\",\"روتر\":\"۲\",\"اکسس‌پوینت\":\"۲\",\"فایروال\":\"۱\"}"
+  },
+  "neteq table rows = 24": {
+   "ok": true,
+   "extra": "rows=24"
+  },
+  "neteq table headers": {
+   "ok": true,
+   "extra": "[\"نام\",\"نوع\",\"سریال\",\"شماره اموال\",\"محل\",\"وضعیت\",\"عملیات\"]"
+  },
+  "neteq rows visible in one 1020px viewport (table scrolled to top) >= 15": {
+   "ok": true,
+   "extra": "visible=23 rows=24"
+  },
+  "neteq no horizontal overflow": {
+   "ok": true,
+   "extra": "sw=1913 cw=1913"
+  },
+  "neteq summary KPIs intact (تجهیز ۲۴، فعال ۱۷، در انبار ۳، در تعمیر ۱، اسقاط‌شده ۳)": {
+   "ok": true,
+   "extra": "[{\"l\":\"تجهیز\",\"n\":\"۲۴\"},{\"l\":\"فعال\",\"n\":\"۱۷\"},{\"l\":\"در انبار\",\"n\":\"۳\"},{\"l\":\"در تعمیر\",\"n\":\"۱\"},{\"l\":\"اسقاط‌شده\",\"n\":\"۳\"}]"
+  },
+  "neteq click سوییچ card -> 8 rows + select synced": {
+   "ok": true,
+   "extra": "{\"rows\":8,\"sel\":\"سوییچ\",\"active\":\"سوییچ\"}"
+  },
+  "neteq click سوییچ again -> back to 24 rows, filter cleared": {
+   "ok": true,
+   "extra": "{\"rows\":24,\"sel\":\"\"}"
+  },
+  "neteq KPI فعال still filters -> 17 rows": {
+   "ok": true,
+   "extra": "{\"rows\":17,\"sel\":\"active\"}"
+  },
+  "neteq row مشاهده opens drawer": {
+   "ok": true,
+   "extra": "{\"drawerOpen\":true,\"title\":\"ویرایش تجهیز شبکه\"}"
+  },
+  "server kind cards = 3 (همه/سرور/سامانه)": {
+   "ok": true,
+   "extra": "[{\"label\":\"همه\",\"num\":\"۲۰\",\"active\":true},{\"label\":\"سرور\",\"num\":\"۱۲\",\"active\":false},{\"label\":\"سامانه\",\"num\":\"۸\",\"active\":false}]"
+  },
+  "server kind card counts (همه ۲۰، سرور ۱۲، سامانه ۸)": {
+   "ok": true,
+   "extra": "{\"همه\":\"۲۰\",\"سرور\":\"۱۲\",\"سامانه\":\"۸\"}"
+  },
+  "server table rows = 20": {
+   "ok": true,
+   "extra": "rows=20"
+  },
+  "server table headers": {
+   "ok": true,
+   "extra": "[\"نام\",\"نوع\",\"وضعیت\",\"واحد\",\"IP / محل\",\"عملیات\"]"
+  },
+  "server rows visible in one 1020px viewport (table scrolled to top) >= 15": {
+   "ok": true,
+   "extra": "visible=20 rows=20"
+  },
+  "server no horizontal overflow": {
+   "ok": true,
+   "extra": "sw=1913 cw=1913"
+  },
+  "server summary KPIs intact (سرور ۱۲، سامانه ۸، در دسترس ۸، قطع ۰، خارج از سرویس ۰)": {
+   "ok": true,
+   "extra": "[{\"l\":\"سرور\",\"n\":\"۱۲\"},{\"l\":\"سامانه\",\"n\":\"۸\"},{\"l\":\"در دسترس\",\"n\":\"۸\"},{\"l\":\"قطع\",\"n\":\"۰\"},{\"l\":\"خارج از سرویس\",\"n\":\"۰\"}]"
+  },
+  "server row actions intact (detail/check/edit/retire) + status badge": {
+   "ok": true,
+   "extra": "{\"acts\":[\"detail:مشاهده کارت\",\"check:بررسی الان\",\"edit:ویرایش\",\"retire:خارج از سرویس\"],\"badge\":\"در دسترس\"}"
+  },
+  "server click سامانه card -> 8 rows + select synced": {
+   "ok": true,
+   "extra": "{\"rows\":8,\"sel\":\"system\",\"active\":\"سامانه\"}"
+  },
+  "server click سامانه again -> back to 20 rows, filter cleared": {
+   "ok": true,
+   "extra": "{\"rows\":20,\"sel\":\"\"}"
+  },
+  "server row مشاهده کارت opens detail drawer": {
+   "ok": true,
+   "extra": "{\"open\":true}"
+  },
+  "no console errors during run (app)": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

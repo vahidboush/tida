@@ -1,0 +1,146 @@
+{
+  "size": "1914x1020",
+  "passes": 33,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V211-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V211-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=544d678d"
+    },
+    "V211 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V211-2b fixtures created (R-P02)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V211 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V211-3 roster synced (15 entries), R-P02 covers منطقه ۱": {
+      "ok": true,
+      "extra": "len=15"
+    },
+    "V211-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V211-5 stats cards: \"کلیه کاربران\" (no retirees) + \"با احتساب بازنشسته‌ها\" present": {
+      "ok": true,
+      "extra": "{\"txt\":\"۸۸در حال کار۳بازنشسته۴مرخصی بلندمدت۳مأموریت۲تعلیق از خدمت۹افراد غیرفعال با دسترسی۹۷کلیه کاربران۱۰۰با احتساب بازنشسته‌ها\",\"total\":100,\"retired\":3,\"active\":97}"
+    },
+    "V211-6 \"کلیه کاربران\" card filters out retirees": {
+      "ok": true,
+      "extra": "{\"filter\":\"__active__\",\"hasRetired\":false,\"n\":97}"
+    },
+    "V211-7 \"با احتساب بازنشسته‌ها\" card clears the filter": {
+      "ok": true,
+      "extra": "{\"filter\":\"\"}"
+    },
+    "V211-8 ablagh search by name finds حسین همدانی": {
+      "ok": true,
+      "extra": "see v211-console.log"
+    },
+    "V211-9 ablagh search pick fills the form (U-P001)": {
+      "ok": true,
+      "extra": "{\"nid\":\"1389296078\",\"fn\":\"حسین\",\"ln\":\"همدانی\"}"
+    },
+    "V211-10 diff box shows the removed access before submit": {
+      "ok": true,
+      "extra": "تغییر نسبت به وضع فعلی:− حذف می‌شود: یوزر شبکه (AD)"
+    },
+    "V211-11 name-match warning shows for a fresh nid + existing name": {
+      "ok": true,
+      "extra": "کد ملی تازه است ولی نام «حسین همدانی» با کارمند موجود (واحد مالی و اقتصادی) می‌خواند؛ اگر شخص تازه‌ا"
+    },
+    "V211-12 user detail shows the \"ابلاغ جدید\" button (sup)": {
+      "ok": true,
+      "extra": "see v211-console.log"
+    },
+    "V211-13 userdetail ablagh button opens the form for that person": {
+      "ok": true,
+      "extra": "{\"nid\":\"1389296078\"}"
+    },
+    "V211-14 employment type defaults to et-rasmi (رسمی) with the \"پیش‌فرض\" badge (seed record)": {
+      "ok": true,
+      "extra": "{\"val\":\"et-rasmi\",\"badge\":true,\"note\":true}"
+    },
+    "V211-15 choosing a type hides the default badge": {
+      "ok": true,
+      "extra": "{\"badge\":false}"
+    },
+    "V211-16 saved: U-P001 is et-sherkati (شرکتی) + explicit": {
+      "ok": true,
+      "extra": "{\"t\":\"et-sherkati\",\"set\":true}"
+    },
+    "V211-17 GET /api/delivery-settings: 200 + safe defaults, removed keys absent (v2.30)": {
+      "ok": true,
+      "extra": "{\"beneficiaryRequired\":false,\"warnOfficialBeneficiary\":true,\"warnOfficialBeneficiaryText\":\"این بهره‌بردار خودش امکان تحویل گرفتن کالا را دارد؛ ادامه بدهی؟\",\"warnRetiredCustodian\":true,\"warnRetiredCustodianText\":\"تحویل‌گیرنده بازنشسته یا تعلیق‌شده است؛ ادامه بدهی؟\"}"
+    },
+    "V211-18 POST /api/delivery-settings as sup -> 200": {
+      "ok": true,
+      "extra": "{\"ok\":true}"
+    },
+    "V211-19 settings round-trip (custom texts persisted)": {
+      "ok": true,
+      "extra": "{\"beneficiaryRequired\":false,\"warnOfficialBeneficiary\":true,\"warnOfficialBeneficiaryText\":\"متن تستی رسمی\",\"warnRetiredCustodian\":true,\"warnRetiredCustodianText\":\"متن تستی بازنشسته\"}"
+    },
+    "V211-20 beneficiary is a personnel select (not free text)": {
+      "ok": true,
+      "extra": "{\"tag\":\"SELECT\",\"val\":\"U-P003\",\"opts\":101}"
+    },
+    "V211-21 delivery saved with eligible custodian + official-beneficiary warning confirmed (human confirm stubbed)": {
+      "ok": true,
+      "extra": "{\"n\":31,\"cust\":\"U-P002\",\"benId\":\"U-P003\",\"ben\":\"مهسا شیرازی\"}"
+    },
+    "V211-22 beneficiary-required: save without a beneficiary shows the error": {
+      "ok": true,
+      "extra": "{\"err\":\"بهره‌بردار را از لیست پرسنل انتخاب کن.\"}"
+    },
+    "V211-23 appearance card renders (palette defaults to blue)": {
+      "ok": true,
+      "extra": "see v211-console.log"
+    },
+    "V211-24 green palette + large font apply live (CSS vars + class)": {
+      "ok": true,
+      "extra": "{\"accent\":\"#00c292\",\"fsLg\":true,\"stored\":\"{\\\"theme\\\":\\\"dark\\\",\\\"palette\\\":\\\"green\\\",\\\"fontSize\\\":\\\"large\\\",\\\"density\\\":\\\"normal\\\",\\\"radius\\\":\\\"round\\\",\\\"bg\\\":\\\"white\\\",\\\"animations\\\":true,\\\"hints\\\":true}\"}"
+    },
+    "V211-25 appearance resets to blue / normal": {
+      "ok": true,
+      "extra": "{\"accent\":\"#4aa3d8\",\"fsLg\":false}"
+    },
+    "V211-26 settings cards: appearance + delivery present": {
+      "ok": true,
+      "extra": "{\"ap\":true,\"dl\":true}"
+    },
+    "V211-27 mz project cards carry data-mzproject": {
+      "ok": true,
+      "extra": "{\"has\":true,\"id\":\"PJT-1405-001\"}"
+    },
+    "V211-28 clicking a project card filters the board to that project": {
+      "ok": true,
+      "extra": "{\"filter\":\"PJT-1405-001\",\"sel\":\"PJT-1405-001\"}"
+    },
+    "V211-29 duplicate nationalId via API: conflict with the owner as serverData, nothing applied": {
+      "ok": true,
+      "extra": "{\"applied\":[],\"conflicts\":[{\"collection\":\"users\",\"id\":\"U-2X\",\"serverVersion\":0,\"serverData\":{\"id\":\"U-P001\",\"adDn\":\"CN=حسین همدانی,OU=People,DC=shahrdari,DC=local\",\"adSam\":\"h.hmdani\",\"nationalId\":\"1389"
+    },
+    "V211-30 merge: 2 synthetic dupes -> 1 record, accesses + name kept": {
+      "ok": true,
+      "extra": "{\"merged\":1,\"left\":1,\"keptId\":\"U-DUP1\",\"checked\":2,\"firstName\":\"تست\"}"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v211-stats.png",
+    "v211-ablagh-search.png",
+    "v211-appearance.png"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "passes": 4,
+  "failures": 1,
+  "tests": {
+    "login supervisor": {
+      "ok": true,
+      "extra": "{\"hasUser\":true,\"level\":\"sup\",\"roleId\":\"role-sup\",\"err\":\"\",\"rosterN\":31,\"hasR12\":true}"
+    },
+    "§21 retire server by data-id": {
+      "ok": true,
+      "extra": "{\"click\":{\"clicked\":true},\"after\":{\"retired\":true}}"
+    },
+    "§21 scrap netequip by data-id": {
+      "ok": true,
+      "extra": "{\"pick\":{\"id\":\"NE-P01\"},\"click\":{\"clicked\":true},\"after\":{\"status\":\"retired\"}}"
+    },
+    "login as sw R-P12 (adminUser dialog)": {
+      "ok": true,
+      "extra": "{\"hasUser\":true,\"level\":\"op\",\"roleId\":\"role-sw\",\"err\":\"\",\"rosterN\":31,\"hasR12\":true}"
+    },
+    "serverScope round-trip: sw sees SV-P01+SV-P02 only": {
+      "ok": false,
+      "extra": "{\"rows\":2,\"ids\":[\"SV-P01\",\"SV-P02\",\"SV-P03\",\"SV-P04\",\"SV-P05\",\"SV-P06\",\"SV-P07\",\"SV-P08\",\"SV-P09\",\"SV-P10\",\"SV-P11\",\"SV-P12\",\"SV-P13\",\"SV-P14\",\"SV-P15\",\"SV-P16\",\"SV-P17\",\"SV-P18\",\"SV-P19\",\"SV-P20\"]}"
+    }
+  },
+  "consoleErrors": 0
+}

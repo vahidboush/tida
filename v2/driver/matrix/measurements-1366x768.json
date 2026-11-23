@@ -1,0 +1,141 @@
+{
+ "size": "1366x768",
+ "W": 1366,
+ "H": 768,
+ "views": {
+  "home": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 1605,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "delivery": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 3223,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "users": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 2736,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "mizito": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 2806,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "tickets": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 1579,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "servers": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 1435,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "netequip": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 919,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "mytasks": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 135,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  },
+  "trash": {
+   "docOver": 0,
+   "docHOver": 0,
+   "bodyOver": 0,
+   "wrapOver": 0,
+   "sideOver": 0,
+   "winW": 1366,
+   "winH": 740
+  }
+ },
+ "consoleErrors": 0,
+ "passes": 12,
+ "failures": 0,
+ "tests": {
+  "matrix: connected to the server before login": {
+   "ok": true,
+   "extra": "http://127.0.0.1:3323"
+  },
+  "matrix: supervisor login for full views": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "scroll home: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":1605,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=1605"
+  },
+  "scroll delivery: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":3223,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=3223"
+  },
+  "scroll users: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":2736,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=2736"
+  },
+  "scroll mizito: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":2806,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=2806"
+  },
+  "scroll tickets: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":1579,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=1579"
+  },
+  "scroll servers: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":1435,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=1435"
+  },
+  "scroll netequip: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":919,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=919"
+  },
+  "scroll mytasks: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":135,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=135"
+  },
+  "scroll trash: no outer page scrollbar (v+h), sidebar fits (1366x768)": {
+   "ok": true,
+   "extra": "{\"docOver\":0,\"docHOver\":0,\"bodyOver\":0,\"wrapOver\":0,\"sideOver\":0,\"winW\":1366,\"winH\":740} wrapOver=0"
+  },
+  "no console errors during run": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

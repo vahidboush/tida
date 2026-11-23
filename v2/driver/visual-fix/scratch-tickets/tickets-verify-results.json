@@ -1,0 +1,114 @@
+{
+ "shots": [
+  "30-tickets-overview.png",
+  "31-tickets-central-empty.png",
+  "32-tickets-org-view.png",
+  "33-ticket-detail-from-edit.png",
+  "34-units-dialog-building.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 25,
+ "failures": 0,
+ "checks": {
+  "supervisor login": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "seed b=شهرداری مرکز on 5 معاونت + حراست": {
+   "ok": true,
+   "extra": "{\"central\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"حراست\"],\"total\":28}"
+  },
+  "regionOfUnit maps central units + regions": {
+   "ok": true,
+   "extra": ""
+  },
+  "region view: 7 cards": {
+   "ok": true,
+   "extra": "[{\"label\":\"منطقه ۱\",\"n\":\"۰\",\"active\":false},{\"label\":\"منطقه ۲\",\"n\":\"۱\",\"active\":false},{\"label\":\"منطقه ۳\",\"n\":\"۰\",\"active\":false},{\"label\":\"منطقه ۴\",\"n\":\"۰\",\"active\":false},{\"label\":\"منطقه ۵\",\"n\":\"۰\",\"active\":false},{\"label\":\"منطقه ۶\",\"n\":\"۱\",\"active\":false},{\"label\":\"شهرداری مرکز\",\"n\":\"۰\",\"active\":false}]"
+  },
+  "region counts: منطقه ۲=۱، منطقه ۶=۱، شهرداری مرکز=۰": {
+   "ok": true,
+   "extra": "{\"منطقه ۱\":\"۰\",\"منطقه ۲\":\"۱\",\"منطقه ۳\":\"۰\",\"منطقه ۴\":\"۰\",\"منطقه ۵\":\"۰\",\"منطقه ۶\":\"۱\",\"شهرداری مرکز\":\"۰\"}"
+  },
+  "region counts: منطقه ۱/۳/۴/۵ = ۰": {
+   "ok": true,
+   "extra": "{\"منطقه ۱\":\"۰\",\"منطقه ۲\":\"۱\",\"منطقه ۳\":\"۰\",\"منطقه ۴\":\"۰\",\"منطقه ۵\":\"۰\",\"منطقه ۶\":\"۱\",\"شهرداری مرکز\":\"۰\"}"
+  },
+  "status summary: 5 cards": {
+   "ok": true,
+   "extra": "[{\"label\":\"باز\",\"n\":\"۸\",\"active\":false},{\"label\":\"در حال انجام\",\"n\":\"۵\",\"active\":false},{\"label\":\"حل‌شده\",\"n\":\"۱\",\"active\":false},{\"label\":\"بسته\",\"n\":\"۶\",\"active\":false},{\"label\":\"نقض SLA\",\"n\":\"۲\",\"active\":false}]"
+  },
+  "status counts: باز=۸، در حال انجام=۵، حل‌شده=۱، بسته=۶ (auto-close sweep: 2 resolved older than 4 days close on load)": {
+   "ok": true,
+   "extra": "{\"باز\":\"۸\",\"در حال انجام\":\"۵\",\"حل‌شده\":\"۱\",\"بسته\":\"۶\",\"نقض SLA\":\"۲\"}"
+  },
+  "table header has واحد / منطقه": {
+   "ok": true,
+   "extra": "[\"کد\",\"عنوان\",\"درخواست‌کننده\",\"واحد / منطقه\",\"دسته\",\"اولویت\",\"وضعیت\",\"مسئول\",\"SLA\",\"تاریخ\",\"اقدامات\"]"
+  },
+  "15 ticket rows on first load": {
+   "ok": true,
+   "extra": "rows=15"
+  },
+  "unit select has options": {
+   "ok": true,
+   "extra": "options=29"
+  },
+  "every row has an edit button": {
+   "ok": true,
+   "extra": "editBtns=15"
+  },
+  "SLA timer text present (ساعت/دقیقه مانده or —)": {
+   "ok": true,
+   "extra": "[\"۴ ساعت مانده\",\"۲۰ ساعت مانده\",\"۳ ساعت مانده\",\"۱۸ ساعت مانده\",\"نقض‌شده\"]"
+  },
+  "unit cell shows unit + region": {
+   "ok": true,
+   "extra": "[\"مدیریت پسماند\",\"خزانه‌داری\",\"منطقه ۲\",\"آتش‌نشانی و خدمات ایمنی\",\"بازرسی\"]"
+  },
+  "click منطقه ۲ -> 1 row + unit select synced": {
+   "ok": true,
+   "extra": "rows=1 sel=منطقه ۲"
+  },
+  "click منطقه ۲ again -> cleared, 15 rows": {
+   "ok": true,
+   "extra": "rows=15"
+  },
+  "click شهرداری مرکز -> 0 rows": {
+   "ok": true,
+   "extra": "rows=0 empty=تیکتی نیست.فیلتر را عوض کن."
+  },
+  "org view: 22 cards": {
+   "ok": true,
+   "extra": "cards=22"
+  },
+  "org click مدیریت پسماند -> 2 rows": {
+   "ok": true,
+   "extra": "rows=2 counts={\"مدیریت پسماند\":\"۲\",\"خزانه‌داری\":\"۱\",\"بازرسی\":\"۱\"}"
+  },
+  "status حل‌شده -> 1 row": {
+   "ok": true,
+   "extra": "rows=1"
+  },
+  "status حل‌شده again -> cleared, 15 rows": {
+   "ok": true,
+   "extra": "rows=15"
+  },
+  "row edit opens detail drawer": {
+   "ok": true,
+   "extra": "{\"drawerOpenClass\":\"drawer wide open\",\"hasStatusSel\":true,\"title\":\"تیکت T-1405-0004\"}"
+  },
+  "units dialog has building input": {
+   "ok": true,
+   "extra": "{\"dlgOpen\":true,\"addBuildingInput\":true,\"rows\":28}"
+  },
+  "edit row shows building شهرداری مرکز for حراست": {
+   "ok": true,
+   "extra": "{\"found\":true,\"value\":\"شهرداری مرکز\"}"
+  },
+  "no console errors during tickets run (app)": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

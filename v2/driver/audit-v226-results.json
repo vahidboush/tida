@@ -1,0 +1,68 @@
+{
+ "size": "1914x1020",
+ "shots": [
+  "dark/00-login.png 2422514B",
+  "dark/01-home-dashboard.png 147629B",
+  "dark/02-tickets-chat.png 181224B",
+  "dark/03-ticket-new-drawer.png 185799B",
+  "dark/04-delivery-list.png 208672B",
+  "dark/05-users-list.png 243410B",
+  "dark/06-servers-list.png 177021B",
+  "dark/07-server-card.png 211145B",
+  "dark/08-netequip-list.png 225910B",
+  "dark/09-settings-cards.png 168214B",
+  "dark/10-settings-admins.png 265902B",
+  "dark/11-units-dlg.png 323418B",
+  "dark/12-report-dlg.png 199757B",
+  "dark/13-mizito-board.png 154844B",
+  "dark/14-book.png 177627B",
+  "dark/15-diag.png 132754B",
+  "dark/16-home-operator.png 146325B",
+  "dark/17-mytasks-operator.png 129388B",
+  "light/01-home-dashboard.png 146557B",
+  "light/02-tickets-chat.png 174855B",
+  "light/03-delivery-list.png 199843B",
+  "light/04-users-list.png 237298B",
+  "light/05-servers-list.png 170531B",
+  "light/06-settings-cards.png 245857B",
+  "light/07-mizito-board.png 152395B",
+  "light/08-book.png 171745B"
+ ],
+ "passes": 8,
+ "failures": 0,
+ "consoleErrors": 0,
+ "tests": {
+  "audit: connected to server": {
+   "ok": true,
+   "extra": "http://127.0.0.1:3323"
+  },
+  "audit: login page captured": {
+   "ok": true,
+   "extra": ""
+  },
+  "audit: supervisor login": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "audit: units dialog opens": {
+   "ok": true,
+   "extra": "{\"open\":true}"
+  },
+  "audit: unified report opens": {
+   "ok": true,
+   "extra": "{\"open\":true}"
+  },
+  "audit: operator login": {
+   "ok": true,
+   "extra": "{\"level\":\"op\"}"
+  },
+  "audit: supervisor re-login for light pass": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "no console errors during audit run": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

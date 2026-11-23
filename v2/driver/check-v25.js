@@ -114,7 +114,7 @@ async function run() {
   check('V25-8 triage/draft/command/alerts when off: all 503 ai disabled', trOff.status === 503 && drOff.status === 503 && cmdOff.status === 503 && alOff.status === 503, [trOff.status, drOff.status, cmdOff.status, alOff.status].join('/'));
   await ev(`(async function(){ await refreshAIState(true); return 'ok'; })()`);
   const offUI = await evj(`(function(){ return JSON.stringify({ menu: (document.getElementById('aiMenuBtn')||{style:{}}).style.display, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, footer: (document.querySelector('.main-footer')||{textContent:''}).textContent }); })()`);
-  check('V25-9 AI off: menu hidden, alerts box hidden, footer shows v2.33', offUI.menu === 'none' && offUI.alerts === 'none' && offUI.footer.indexOf('v2.34') >= 0, JSON.stringify(offUI));
+  check('V25-9 AI off: menu hidden, alerts box hidden, footer shows v2.33', offUI.menu === 'none' && offUI.alerts === 'none' && offUI.footer.indexOf('v2.37') >= 0, JSON.stringify(offUI));
 
   // ================= 2. Enable AI (mock Ollama) + model change =================
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
@@ -144,7 +144,7 @@ async function run() {
 
   // ================= 3. Ticket panel: triage + draft =================
   const t0 = await evj(`(function(){ var t=tickets.find(function(x){return x.id==='T-P01';}); return JSON.stringify({id: t.id, code: t.code, cat: t.categoryId, prio: t.priority}); })()`);
-  check('V25-16 pilot ticket T-P01 present (tc-hw/high)', t0.id === 'T-P01' && t0.code === 'T-1405-0001', JSON.stringify(t0));
+  check('V25-16 pilot ticket T-P01 present (tc-hardware/high)', t0.id === 'T-P01' && t0.code === 'T-1405-0001', JSON.stringify(t0));
   await ev(`(function(){ openTicketDetail('T-P01'); return 'ok'; })()`);
   await sleep(800);
   const panelVis = await evj(`(function(){ return JSON.stringify({ disp: (document.getElementById('aiTicketPanel')||{style:{}}).style.display }); })()`);
@@ -152,13 +152,13 @@ async function run() {
   await ev(`(function(){ document.getElementById('aiTriageBtn').click(); return 'ok'; })()`);
   const tri = await waitFor(async () => {
     const r = await evj(`(function(){ return JSON.stringify({ hasApply: !!document.getElementById('aiApplyTriageBtn'), txt: (document.getElementById('aiTicketResult')||{textContent:''}).textContent }); })()`);
-    return r.hasApply && r.txt.indexOf('سخت‌افزار') >= 0;
+    return r.hasApply && r.txt.indexOf('سخت افزار') >= 0;
   }, 20000, 'triage suggestion');
-  check('V25-18 triage suggests سخت‌افزار with an apply button', tri, 'see v25-console.log');
+  check('V25-18 triage suggests سخت افزار with an apply button', tri, 'see v25-console.log');
   await ev(`(function(){ document.getElementById('aiApplyTriageBtn').click(); return 'ok'; })()`);
   await sleep(800);
   const t1 = await evj(`(function(){ var t=tickets.find(function(x){return x.id==='T-P01';}); return JSON.stringify({cat: t.categoryId, prio: t.priority}); })()`);
-  check('V25-19 apply triage: ticket priority becomes medium (mock: no فوری), category stays tc-hw', t1.cat === 'tc-hw' && t1.prio === 'medium', JSON.stringify(t1));
+  check('V25-19 apply triage: ticket priority becomes medium (mock: no فوری), category stays tc-hardware', t1.cat === 'tc-hardware' && t1.prio === 'medium', JSON.stringify(t1));
   await ev(`(function(){ document.getElementById('aiDraftBtn').click(); return 'ok'; })()`);
   const drf = await waitFor(async () => {
     const r = await evj(`(function(){ return JSON.stringify({ hasInsert: !!document.getElementById('aiInsertDraftBtn'), txt: (document.getElementById('aiTicketResult')||{textContent:''}).textContent }); })()`);

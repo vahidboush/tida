@@ -1,0 +1,126 @@
+{
+  "size": "1914x1020",
+  "passes": 28,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V214-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V214-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=a524899d"
+    },
+    "V214-3 roster synced incl. first realistic op (1149495006)": {
+      "ok": true,
+      "extra": "see v214-console.log"
+    },
+    "V214 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V214-3b fixture created (R-P02)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V214 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V214-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V214-5 test subject found (first plain role-op)": {
+      "ok": true,
+      "extra": "{\"id\":\"R-P02\",\"name\":\"وحید اصفهانی\",\"scopes\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"]}"
+    },
+    "V214-6 row has «انتخاب محدوده» button, no flat scope <details>": {
+      "ok": true,
+      "extra": "{\"found\":true,\"hasPickBtn\":true,\"hasFlatDetails\":false,\"summary\":\"محدوده: ۳ واحد انتخاب شده\",\"checked\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"]}"
+    },
+    "V214-7 row summary matches the entry scopes": {
+      "ok": true,
+      "extra": "{\"summary\":\"محدوده: ۳ واحد انتخاب شده\",\"expected\":\"محدوده: ۳ واحد انتخاب شده\"}"
+    },
+    "V214-8 picker opens with the operator name in the title": {
+      "ok": true,
+      "extra": "{\"title\":\"انتخاب محدوده «وحید اصفهانی»\",\"open\":true}"
+    },
+    "V214-9 picker groups: 7 regions + «سایر واحدها» (8 groups, 28 units)": {
+      "ok": true,
+      "extra": "{\"heads\":[\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"شهرداری مرکز\",\"سایر واحدها\"],\"visible\":28}"
+    },
+    "V214-10 picker pre-checks the entry scopes (3)": {
+      "ok": true,
+      "extra": "{\"checked\":[\"منطقه ۱\",\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\"]}"
+    },
+    "V214-11 picker summary counts the selection": {
+      "ok": true,
+      "extra": "{\"summary\":\"۳ از ۲۸ واحد انتخاب شده\"}"
+    },
+    "V214-12 search «پسماند» shows exactly 1 unit": {
+      "ok": true,
+      "extra": "{\"visible\":1,\"heads\":[\"سایر واحدها\"]}"
+    },
+    "V214-13 search «منطقه» matches the region names (6 units)": {
+      "ok": true,
+      "extra": "{\"visible\":6,\"heads\":[\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\"]}"
+    },
+    "V214-14 search with no match shows the empty message": {
+      "ok": true,
+      "extra": "{\"visible\":0}"
+    },
+    "V214-15 clearing the search restores all 28 units": {
+      "ok": true,
+      "extra": "{\"visible\":28}"
+    },
+    "V214-16 select-all «شهرداری مرکز»: 6 in the group, 9 total (3 + 6, no overlap)": {
+      "ok": true,
+      "extra": "{\"checked\":9,\"summary\":\"۹ از ۲۸ واحد انتخاب شده\"}"
+    },
+    "V214-17 manual check «منطقه ۳»: 10 total": {
+      "ok": true,
+      "extra": "{\"checked\":10,\"summary\":\"۱۰ از ۲۸ واحد انتخاب شده\"}"
+    },
+    "V214-18 picker save closes the dialog and stages 10 units in the row": {
+      "ok": true,
+      "extra": "{\"open\":false,\"summary\":\"محدوده: ۱۰ واحد انتخاب شده\",\"checked\":10}"
+    },
+    "V214-19 row save writes the 10-unit scope to the server": {
+      "ok": true,
+      "extra": "{\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"عمران و بازآفرینی فضاهای شهری\",\"حراست\",\"خزانه‌داری\",\"منطقه ۱\",\"منطقه ۳\"]}"
+    },
+    "V214-20 reopening the picker shows the saved 10 units checked": {
+      "ok": true,
+      "extra": "{\"checked\":10}"
+    },
+    "V214-21 cancel discards the change (still 10 checked)": {
+      "ok": true,
+      "extra": "{\"checked\":10}"
+    },
+    "V214-22 clear-all in every group empties the selection": {
+      "ok": true,
+      "extra": "{\"checked\":0,\"summary\":\"۰ از ۲۸ واحد انتخاب شده (خالی = هیچ واحدی)\"}"
+    },
+    "V214-23 after clear-all save the row summary is «محدوده: تعیین نشده»": {
+      "ok": true,
+      "extra": "{\"summary\":\"محدوده: تعیین نشده\"}"
+    },
+    "V214-24 row save writes the empty scope to the server": {
+      "ok": true,
+      "extra": "see v214-console.log"
+    },
+    "V214-25 original scopes restored on the server": {
+      "ok": true,
+      "extra": "{\"orig\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"]}"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v214-scope-dialog.png",
+    "v214-scope-search.png",
+    "v214-scope-summary.png"
+  ]
+}

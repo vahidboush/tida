@@ -1,0 +1,170 @@
+{
+  "size": "1914x1020",
+  "passes": 39,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V216-1 built HTML has zero «یوزرنیم»": {
+      "ok": true,
+      "extra": "count=0"
+    },
+    "V216-2 login dialog label is «نام کاربری» (not «یوزرنیم»)": {
+      "ok": true,
+      "extra": "{\"open\":true,\"labels\":[\"نام کاربری\",\"رمز\"]}"
+    },
+    "V216-3 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"token\":\"053b0cac2f7b344b1bc1b443f924e077\"}"
+    },
+    "V216-4 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=053b0cac"
+    },
+    "V216 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V216-4b fixtures created (R-P07/R-P22/R-P12/R-P03/R-P13)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V216 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V216-5 footer + sidebar show v2.33": {
+      "ok": true,
+      "extra": "{\"side\":\"v2.37 • شبکه‌ای\",\"foot\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.37 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+    },
+    "V216-6 settings security card subtitle says «نام کاربری»": {
+      "ok": true,
+      "extra": "رمز سرپرست، کد بازیابی، نام کاربری و تاریخچه ورود "
+    },
+    "V216-7 supervisor user manager label «نام کاربری سرپرست»": {
+      "ok": true,
+      "extra": "\n\nهمه تنظیمات سامانه در یک صفحه — امنیت، کارشناسان و راهبرها، پشتیبان‌گیری، تیکت‌ها، اکتیو دایرکتوری، اتصال به سرور، هوش"
+    },
+    "V216-8 header badge is a <button> (was a <span>)": {
+      "ok": true,
+      "extra": "{\"tag\":\"BUTTON\",\"type\":\"button\",\"text\":\"متصل به سرور\",\"title\":\"وضعیت اتصال به سرور — برای بررسی تازه کلیک کن\"}"
+    },
+    "V216-9 clicking the badge announces «متصل به سرور» + the address": {
+      "ok": true,
+      "extra": "{\"toast\":\"متصل به سرور — http://127.0.0.1:3323\",\"badge\":{\"text\":\"متصل به سرور\",\"on\":true}}"
+    },
+    "V216-10 scope test subject found (first plain role-op)": {
+      "ok": true,
+      "extra": "{\"id\":\"1149495006\",\"name\":\"نیما عسگری\"}"
+    },
+    "V216-11 picker is two-column compact (grid 2 cols, dialog ~880px, 8 groups, 28 units)": {
+      "ok": true,
+      "extra": "{\"display\":\"grid\",\"cols\":\"413px 413px\",\"width\":\"880px\",\"heads\":8,\"visible\":28}"
+    },
+    "V216-12 seed person U-P003 (مهسا شیرازی) has the AD DN": {
+      "ok": true,
+      "extra": "{\"found\":true,\"dn\":\"CN=مهسا شیرازی,OU=People,DC=shahrdari,DC=local\",\"sam\":\"m.shirazi\"}"
+    },
+    "V216-13 editing مهسا شیرازی fills the DN fields (the stale source)": {
+      "ok": true,
+      "extra": "{\"dn\":\"CN=مهسا شیرازی,OU=People,DC=shahrdari,DC=local\",\"sam\":\"m.shirazi\"}"
+    },
+    "V216-14 «کاربر تازه» opens with EMPTY DN/SAM (no stale مهسا شیرازی)": {
+      "ok": true,
+      "extra": "{\"title\":\"کاربر تازه\",\"dn\":\"\",\"sam\":\"\"}"
+    },
+    "V216-15 seed ticket T-P07 exists, pending, assignee R-P07": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P07\",\"status\":\"pending\",\"hist0\":\"تیکت ثبت شد.\",\"inScope\":true,\"canRefer\":true}"
+    },
+    "V216-16 ticket detail opens for the supervisor with the refer box": {
+      "ok": true,
+      "extra": "{\"open\":true,\"hasReferBox\":true,\"toast\":\"متصل به سرور — http://127.0.0.1:3323\"}"
+    },
+    "V216-17 refer box inputs use Samim + the app input box (6px 10px, 1px border)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"font\":\"Samim, Tahoma, sans-serif\",\"pad\":\"6px 10px\",\"border\":\"1px solid\",\"fontSel\":\"Samim, Tahoma, sans-serif\",\"padSel\":\"6px 10px\"}"
+    },
+    "V216-18 inline thread referral input (person timeline) matches too": {
+      "ok": true,
+      "extra": "{\"found\":true,\"font\":\"Samim, Tahoma, sans-serif\",\"pad\":\"6px 10px\",\"border\":\"1px solid\"}"
+    },
+    "V216-19 login as R-P07 (راهبر, assignee of T-P07)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P07\",\"token\":\"704a1aba5cf1d985297ad6dacb231975\"}"
+    },
+    "V216-20 R-P07 sees T-P07 in scope (assignee) despite unit خارج از پوشش": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P07\",\"status\":\"pending\",\"hist0\":\"تیکت ثبت شد.\",\"inScope\":true,\"canRefer\":true}"
+    },
+    "V216-21 R-P07 opens T-P07 with the refer box": {
+      "ok": true,
+      "extra": "{\"open\":true,\"hasReferBox\":true,\"toast\":\"فقط سرپرست می‌تواند فهرست‌های مرجع را تغییر بدهد.\"}"
+    },
+    "V216-22 op->net: R-P07 refers T-P07 to R-P22 (UI)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P22\",\"status\":\"pending\",\"hist0\":\"ارجاع شد: از «محمود رضوی» به «نسرین هاشمی» • توضیح: ارجاع به کارشناس شبکه — v216\",\"inScope\":false,\"canRefer\":false}"
+    },
+    "V216-23 login as R-P22 (کارشناس شبکه)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"token\":\"b5c9439811600866d5fa31b039e74416\"}"
+    },
+    "V216-24 R-P22 opens T-P07 (referred to them) with the refer box": {
+      "ok": true,
+      "extra": "{\"open\":true,\"hasReferBox\":true,\"toast\":\"فقط سرپرست می‌تواند فهرست‌های مرجع را تغییر بدهد.\"}"
+    },
+    "V216-26 login as R-P12 (کارشناس نرم‌افزار)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"token\":\"df73fb368e086bcd76c0613777c8f428\"}"
+    },
+    "V216-25 net->sw: R-P22 referred T-P07 to R-P12 (UI, seen by the destination)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P12\",\"status\":\"pending\",\"hist0\":\"ارجاع شد: از «نسرین هاشمی» به «عبدالله صادقی» • توضیح: ارجاع به کارشناس نرم‌افزار — v216\",\"inScope\":true,\"canRefer\":true}"
+    },
+    "V216-27 R-P12 opens T-P07 (referred to them) with the refer box": {
+      "ok": true,
+      "extra": "{\"open\":true,\"hasReferBox\":true,\"toast\":\"فقط سرپرست می‌تواند فهرست‌های مرجع را تغییر بدهد.\"}"
+    },
+    "V216-29 login as R-P03 (راهبر, covers منطقه ۲)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"token\":\"932680f5ec08ee66f50830e66341c581\"}"
+    },
+    "V216-28 sw->op: R-P12 referred T-P07 to R-P03 (UI, in coverage, seen by the destination)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P03\",\"status\":\"pending\",\"hist0\":\"ارجاع شد: از «عبدالله صادقی» به «مهسا شیرازی» • توضیح: ارجاع به راهبر — v216\",\"inScope\":true,\"canRefer\":true}"
+    },
+    "V216-30 R-P03 opens T-P07 (referred to them) with the refer box": {
+      "ok": true,
+      "extra": "{\"open\":true,\"hasReferBox\":true,\"toast\":\"فقط سرپرست می‌تواند فهرست‌های مرجع را تغییر بدهد.\"}"
+    },
+    "V216-31 op->sw: R-P03 refers T-P07 to R-P13 (UI)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P13\",\"status\":\"pending\",\"hist0\":\"ارجاع شد: از «مهسا شیرازی» به «میلاد کرمانی» • توضیح: ارجاع به کارشناس نرم‌افزار — v216\",\"inScope\":true,\"canRefer\":false}"
+    },
+    "V216-32 API: a non-assignee (R-P03, ex-assignee) cannot refer (403)": {
+      "ok": true,
+      "extra": "status=403 {\"error\":\"only the assignee or a supervisor may refer this ticket\"}"
+    },
+    "V216-33 login as R-P13 (کارشناس نرم‌افزار, current assignee)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P13\",\"token\":\"4beb17cd03de4fc2b319d3cf78534f30\"}"
+    },
+    "V216-34 API: referring to an op outside the requester coverage is refused (400)": {
+      "ok": true,
+      "extra": "status=400 {\"error\":\"unknown destination\"}"
+    },
+    "V216-35 final: T-P07 still assigned to R-P13 after the refused referral": {
+      "ok": true,
+      "extra": "{\"found\":true,\"assigneeId\":\"R-P13\",\"status\":\"pending\",\"hist0\":\"ارجاع شد: از «مهسا شیرازی» به «میلاد کرمانی» • توضیح: ارجاع به کارشناس نرم‌افزار — v216\",\"inScope\":true,\"canRefer\":true}"
+    },
+    "V216-36 no console errors during the whole run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v216-login-dialog.png",
+    "v216-scope-dialog.png",
+    "v216-refer-box.png"
+  ]
+}

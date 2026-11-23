@@ -1,0 +1,137 @@
+{
+  "size": "1914x1020",
+  "passes": 32,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V243-1 /api/admin/status (no token): 200 + hasSup, NO roster key": {
+      "ok": true,
+      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":3}\n"
+    },
+    "V243-2 /api/admin/status (no token): no pilot name in body": {
+      "ok": true,
+      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":3}\n"
+    },
+    "V243-3 GET /api/admin/roster (no token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V243-4 GET /api/admin/roster (bogus token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V243-5 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V243-6 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"accountId\":\"\",\"scopes\":[],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V243-7 supervisor session token issued": {
+      "ok": true,
+      "extra": "token=701ccf00..."
+    },
+    "V243-8 authenticated GET /api/admin/roster: 200 + 32 entries": {
+      "ok": true,
+      "extra": "roster pushed by sup login"
+    },
+    "V243-9 roster response carries no salt/hash": {
+      "ok": true,
+      "extra": "keys=id,name,mustChange,username,roleId,scopes,serverScope"
+    },
+    "V243-10 after login: admin blob is an encrypted envelope": {
+      "ok": true,
+      "extra": "{\"v\":1,\"iv\":\"3"
+    },
+    "V243-11 after login: no plaintext data value in localStorage": {
+      "ok": true,
+      "extra": "leaks=[] env=22/26"
+    },
+    "V243-12 after login: no pilot name in raw localStorage dump": {
+      "ok": true,
+      "extra": "dump hasPilotName=false"
+    },
+    "V243-13 after login: IndexedDB big collections are envelopes": {
+      "ok": true,
+      "extra": "{\"entries\":\"{\\\"v\\\":1,\\\"iv\",\"lessons\":\"{\\\"v\\\":1,\\\"iv\",\"deliveries\":\"{\\\"v\\\":1,\\\"iv\",\"users\":\"{\\\"v\\\":1,\\\"iv\",\"tickets\":\"{\\\"v\\\":1,\\\"iv\",\"servers\":\"{\\\"v\\\":1,\\\"iv\",\"netEquip\":\"{\\\"v\\\":1,\\\"iv\"}"
+    },
+    "V243-14 marker ticket created locally": {
+      "ok": true,
+      "extra": "tickets=17"
+    },
+    "V243-15 marker ticket synced to the server": {
+      "ok": true,
+      "extra": "server state has marker"
+    },
+    "V243-16 after reload (no login): gate is locked, cache key is null": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"dlgOpen\":true,\"hasUser\":true,\"keyNull\":true,\"markerInMem\":false}"
+    },
+    "V243-17 after reload (no login): marker NOT in memory (seed only)": {
+      "ok": true,
+      "extra": "markerInMem=false"
+    },
+    "V243-18 after reload (no login): admin blob still an envelope": {
+      "ok": true,
+      "extra": "{\"v\":1,\"iv\":\"3"
+    },
+    "V243-19 after reload (no login): no plaintext data value in localStorage": {
+      "ok": true,
+      "extra": "leaks=[]"
+    },
+    "V243-20 after reload (no login): no marker / pilot name in raw dump": {
+      "ok": true,
+      "extra": "marker=false pilotName=false"
+    },
+    "V243-21 after reload (no login): kbCacheRead of the admin blob is null": {
+      "ok": true,
+      "extra": "read=null"
+    },
+    "V243-22 second login as supervisor via UI": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"accountId\":\"\",\"scopes\":[],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V243-23 after re-login: marker ticket is back (decrypted)": {
+      "ok": true,
+      "extra": "{\"marker\":true,\"users\":100,\"tickets\":17}"
+    },
+    "V243-24 offline edit after re-login works": {
+      "ok": true,
+      "extra": "{\"edited\":true,\"title\":\"تست-رمزنگاری-243-ویرایش\"}"
+    },
+    "V243-25 after re-login + edit: cache still fully encrypted": {
+      "ok": true,
+      "extra": "leaks=[] env=22"
+    },
+    "V243-26 lock(): level none + cache key null + blob unreadable": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"keyNull\":true,\"readNull\":true}"
+    },
+    "V243-27 after lock: localStorage still ciphertext only": {
+      "ok": true,
+      "extra": "leaks=[]"
+    },
+    "V243-28 fresh-machine operator login by username (server-resolved)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\",\"accountId\":\"R-P02\",\"scopes\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V243-29 operator identity from server: role + scopes applied": {
+      "ok": true,
+      "extra": "scopes=[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"]"
+    },
+    "V243-30 after operator login: roster synced (32) + entry has salt": {
+      "ok": true,
+      "extra": "roster synced with token"
+    },
+    "V243-31 operator session keeps role/scopes (no regression)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\"}"
+    },
+    "V243-32 /api/admin/status still has no roster after all logins": {
+      "ok": true,
+      "extra": "status=200"
+    }
+  },
+  "notes": []
+}

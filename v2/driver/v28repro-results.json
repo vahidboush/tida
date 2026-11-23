@@ -1,0 +1,18 @@
+{
+  "size": "1914x1020",
+  "passes": 2,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "repro-1 sup login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "repro-7 refer box present": {
+      "ok": true,
+      "extra": "{\"box\":true,\"dests\":[\"R-P02\",\"R-P03\",\"R-P04\",\"R-P05\",\"R-P06\",\"R-P07\",\"R-P08\",\"R-P09\",\"R-P10\",\"R-P11\",\"R-P13\",\"R-P14\",\"R-P15\",\"R-P16\",\"R-P17\",\"R-P18\",\"R-P19\",\"R-P20\",\"R-P21\",\"R-P22\",\"R-P23\",\"R-P24\",\"R-P25\",\"R-P26\",\"R-P27\",\"R-P28\",\"R-P29\",\"R-P30\",\"R-P31\"]}"
+    }
+  },
+  "notes": [],
+  "shots": []
+}

@@ -1,0 +1,19 @@
+{
+ "shots": [
+  "00-gate.png",
+  "01-neteq-switch.png",
+  "02-servers-system.png",
+  "03-tickets-region2.png",
+  "04-tickets-org.png",
+  "05-users-inactive.png",
+  "06-user-detail-groups.png",
+  "07-delivery-network.png",
+  "08-settings-cards.png",
+  "09-settings-security.png",
+  "10-picker-ticket.png",
+  "11-picker-delivery.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 34,
+ "failures": 0
+}

@@ -1,0 +1,77 @@
+{
+ "size": "1914x1020",
+ "passes": 17,
+ "failures": 0,
+ "consoleErrors": 0,
+ "tests": {
+  "R0a connected to the test server before login": {
+   "ok": true,
+   "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\"}"
+  },
+  "R0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq": {
+   "ok": true,
+   "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"posts\":8,\"roles\":7}"
+  },
+  "R7 import behind supervisor gate: locked out -> login dialog opens": {
+   "ok": true,
+   "extra": "{\"dlgOpen\":true,\"level\":\"none\"}"
+  },
+  "R0b supervisor login": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"ran\":true,\"err\":\"\"}"
+  },
+  "R1 new delivery saves 21 fixed rows with serials/assets intact": {
+   "ok": true,
+   "extra": "{\"n\":31,\"items\":21,\"serial2\":\"SN-RG-20261110-001\"}"
+  },
+  "R1b reopening the new delivery shows all 21 items exactly": {
+   "ok": true,
+   "extra": "{\"ok\":true,\"rows\":21}"
+  },
+  "R2 edit pilot delivery: one serial changed, all other items byte-identical": {
+   "ok": true,
+   "extra": "{\"ok\":true,\"n\":4,\"before\":4}"
+  },
+  "R3 JSON export -> import round-trip is idempotent (counts unchanged)": {
+   "ok": true,
+   "extra": "{\"before\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":7,\"trash\":0},\"after\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":7,\"trash\":0},\"same\":true}"
+  },
+  "R4 invalid JSON import rejected with alert, state unchanged": {
+   "ok": true,
+   "extra": "{\"alert\":\"فایل JSON معتبر نیست.\",\"after\":146,\"before\":146}"
+  },
+  "R5 CSV text to import rejected gracefully, state unchanged": {
+   "ok": true,
+   "extra": "{\"alert\":\"فایل JSON معتبر نیست.\",\"after\":146,\"before\":146}"
+  },
+  "R6b new delivery with custodian lacking nationalId rejected; saves once nid is set": {
+   "ok": true,
+   "extra": "{\"rejected\":true,\"saved\":true,\"err\":\"\"}"
+  },
+  "R6a edit delivery whose custodian has no nationalId saves (NID-EDIT rule)": {
+   "ok": true,
+   "extra": "{\"saved\":true,\"err\":\"\"}"
+  },
+  "R9 edit user with empty nationalId saves (NID-EDIT-v1)": {
+   "ok": true,
+   "extra": "{\"saved\":true,\"err\":\"\"}"
+  },
+  "R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)": {
+   "ok": true,
+   "extra": "{\"names\":[\"دارایی-1405-09-02.xlsx\",\"کاربران-1405-09-02.xlsx\",\"داده-کامل-1405-09-02.json\"],\"colls\":{\"tickets\":15,\"servers\":20,\"netEquip\":24,\"posts\":8,\"roles\":7,\"ticketCategories\":9,\"accessTypes\":17,\"userStatuses\":5,\"cannedReplies\":3,\"loginLog\":1,\"accessReviews\":0,\"trash\":0,\"deliveries\":33,\"users\":101},\"pk\":true,\"files\":3}"
+  },
+  "R10 CSV round-trip: export -> CSV -> clear -> re-import restores every checked item": {
+   "ok": true,
+   "extra": "{\"exportRows\":127,\"parsedRows\":127,\"checkedBefore\":126,\"recsWithChecked\":32,\"addedRecords\":32,\"addedItems\":126,\"invalid\":0,\"duplicates\":0,\"n\":32,\"checkedTotal\":126,\"allHave21\":true}"
+  },
+  "R11 user-drawer OU/Office/Unit pickers open the full unit list (OU-PICKER-v2.3)": {
+   "ok": true,
+   "extra": "{\"ou\":{\"id\":\"uOu\",\"optCount\":29,\"inputValue\":\"\",\"items\":[\"— انتخاب —\",\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\"],\"more\":true},\"off\":{\"id\":\"uOffice\",\"optCount\":29,\"inputValue\":\"\",\"items\":[\"— انتخاب —\",\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\"],\"more\":true},\"unit\":{\"id\":\"uUnit\",\"optCount\":29,\"inputValue\":\"\",\"items\":[\"— انتخاب واحد —\",\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\"],\"more\":true},\"typed\":[\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\"]}"
+  },
+  "R12 mizito seed: 3 projects / 8 tasks, kanban 5/2/1 + overdue KPI": {
+   "ok": true,
+   "extra": "{\"projects\":3,\"tasks\":8,\"cols\":3,\"cards\":8,\"todo\":5,\"doing\":2,\"done\":1,\"overdue\":true}"
+  }
+ },
+ "notes": []
+}

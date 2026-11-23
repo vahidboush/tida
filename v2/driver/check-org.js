@@ -176,7 +176,7 @@ async function run() {
     const before = await evj(`(function(){ return JSON.stringify({n: tickets.length}); })()`);
     await ev(`(function(){
       resetTicketForm();
-      document.getElementById('tCategory').value = 'tc-sw'; /* tc-hw (default) requires a linked asset */
+      document.getElementById('tCategory').value = 'tc-software'; /* tc-hardware (default) requires a linked asset */
       document.getElementById('tTitle').value = 'تست سازمانی: پرینتر طبقه دوم چاپ نمی‌کند';
       document.getElementById('tDesc').value = 'از صبح چاپ نمی‌کند؛ چراغ خطا روشن است.';
       var rq = document.getElementById('tRequester');

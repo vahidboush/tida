@@ -1,0 +1,301 @@
+{
+ "role": "admin",
+ "shots": [
+  "00-menu-admin.png",
+  "01-tickets-admin.png",
+  "03-home-admin.png",
+  "04-book-admin.png",
+  "05-faq-admin.png",
+  "06-lessons-admin.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 17,
+ "failures": 0,
+ "checks": [
+  {
+   "name": "admin: login as حسین همدانی",
+   "ok": true,
+   "extra": "{\"level\":\"sup\",\"roleId\":\"role-admin\",\"accountId\":null,\"view\":\"home\"}"
+  },
+  {
+   "name": "admin: landing is home",
+   "ok": true,
+   "extra": "view=home"
+  },
+  {
+   "name": "admin: all menu items visible",
+   "ok": true,
+   "extra": "hidden=[]"
+  },
+  {
+   "name": "admin: serverBtn visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "admin: navSearch visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "admin: #trash opens",
+   "ok": true,
+   "extra": "view=trash"
+  },
+  {
+   "name": "admin: #supervisorLog opens",
+   "ok": true,
+   "extra": "view=supervisorLog"
+  },
+  {
+   "name": "admin: ticket list is all 15",
+   "ok": true,
+   "extra": "filtered=15"
+  },
+  {
+   "name": "admin: dashboard boxes visible",
+   "ok": true,
+   "extra": "{\"statRow\":\"\",\"activity\":\"\",\"units\":\"\",\"cats\":\"\",\"recent\":\"\",\"homeQ\":\"\",\"liveCards\":4,\"foot\":\"۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+  },
+  {
+   "name": "admin: book edit buttons exist (sup)",
+   "ok": true,
+   "extra": "{\"toc\":0,\"duties\":63,\"checklists\":29,\"glossary\":113,\"full\":0}"
+  },
+  {
+   "name": "admin: direct openEntryDlg opens (sup)",
+   "ok": true,
+   "extra": "{\"entryDlg\":true,\"lessonDlg\":true,\"bookDlg\":true}"
+  },
+  {
+   "name": "admin: direct bookAddDuty opens (sup)",
+   "ok": true,
+   "extra": "{\"entryDlg\":true,\"lessonDlg\":true,\"bookDlg\":true}"
+  },
+  {
+   "name": "admin: FAQ edit buttons exist (sup)",
+   "ok": true,
+   "extra": "{\"edit\":33,\"del\":33,\"addVisible\":true}"
+  },
+  {
+   "name": "admin: lesson edit buttons exist (sup)",
+   "ok": true,
+   "extra": "{\"edit\":28,\"del\":28,\"addVisible\":true}"
+  },
+  {
+   "name": "admin: report counts are full",
+   "ok": true,
+   "extra": "{\"servers\":20,\"systems\":8,\"serversUp\":8,\"serversDown\":0,\"serversRetired\":0,\"netEquip\":24,\"users\":100,\"tickets\":15,\"ticketsOpen\":8,\"ticketsBreached\":3,\"deliveries\":30,\"items\":133}"
+  },
+  {
+   "name": "admin: xlsx has all 9 sheets",
+   "ok": true,
+   "extra": "[\"خلاصه\",\"کاربران\",\"دارایی\",\"تیکت‌ها\",\"سرورها و سامانه‌ها\",\"تجهیزات شبکه\",\"عملکرد راهبرها\",\"ورودها\",\"تغییرات\"]"
+  },
+  {
+   "name": "no console errors during role run (app)",
+   "ok": true,
+   "extra": "errors=0"
+  }
+ ],
+ "menu": {
+  "items": [
+   {
+    "v": "home",
+    "visible": true
+   },
+   {
+    "v": "delivery",
+    "visible": true
+   },
+   {
+    "v": "users",
+    "visible": true
+   },
+   {
+    "v": "tickets",
+    "visible": true
+   },
+   {
+    "v": "servers",
+    "visible": true
+   },
+   {
+    "v": "netequip",
+    "visible": true
+   },
+   {
+    "v": "mytasks",
+    "visible": true
+   },
+   {
+    "v": "trash",
+    "visible": true
+   },
+   {
+    "v": "diag",
+    "visible": true
+   },
+   {
+    "v": "faq",
+    "visible": true
+   },
+   {
+    "v": "les",
+    "visible": true
+   },
+   {
+    "v": "quiz",
+    "visible": true
+   },
+   {
+    "v": "book",
+    "visible": true
+   },
+   {
+    "v": "history",
+    "visible": true
+   },
+   {
+    "v": "supervisorLog",
+    "visible": true
+   }
+  ],
+  "navSearchVisible": true,
+  "serverBtnVisible": true,
+  "sections": [
+   {
+    "t": "پایگاه دانش",
+    "visible": true
+   },
+   {
+    "t": "کتاب",
+    "visible": true
+   },
+   {
+    "t": "مدیریت",
+    "visible": true
+   }
+  ]
+ },
+ "tickets": {
+  "filtered": 15,
+  "scoped": 15,
+  "backlog": 8,
+  "breached": 3,
+  "week": 12,
+  "codes": [
+   "T-1405-0004",
+   "T-1405-0001",
+   "T-1405-0007",
+   "T-1405-0005",
+   "T-1405-0008",
+   "T-1405-0003",
+   "T-1405-0002",
+   "T-1405-0006",
+   "T-1405-0009",
+   "T-1405-0015",
+   "T-1405-0014",
+   "T-1405-0013",
+   "T-1405-0012",
+   "T-1405-0011",
+   "T-1405-0010"
+  ]
+ },
+ "dashboard": {
+  "statRow": "",
+  "activity": "",
+  "units": "",
+  "cats": "",
+  "recent": "",
+  "homeQ": "",
+  "liveCards": 4,
+  "foot": "۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر"
+ },
+ "bookBtns": {
+  "toc": 0,
+  "duties": 63,
+  "checklists": 29,
+  "glossary": 113,
+  "full": 0
+ },
+ "bookDirect": {
+  "entryDlg": true,
+  "lessonDlg": true,
+  "bookDlg": true
+ },
+ "report": {
+  "counts": {
+   "servers": 20,
+   "systems": 8,
+   "serversUp": 8,
+   "serversDown": 0,
+   "serversRetired": 0,
+   "netEquip": 24,
+   "users": 100,
+   "tickets": 15,
+   "ticketsOpen": 8,
+   "ticketsBreached": 3,
+   "deliveries": 30,
+   "items": 133
+  },
+  "sla": 100,
+  "loginN": 3,
+  "changesN": 0,
+  "reviewsN": 0,
+  "perfN": 31,
+  "perfNames": [
+   "آریا حسنی",
+   "سیاوش عابدی",
+   "غزل شیرازی",
+   "عبدالله صادقی",
+   "میلاد کرمانی",
+   "سمیرا سلطانی",
+   "سودابه سلطانی",
+   "حسین همدانی",
+   "وحید اصفهانی",
+   "مهسا شیرازی",
+   "مهدی فرجی",
+   "رادین گیلانی",
+   "مجید خانی",
+   "محمود رضوی",
+   "غلامرضا رحمتی",
+   "جعفر سلطانی",
+   "نیما مازندرانی",
+   "طاها عزیزی",
+   "فرید توکلی",
+   "بهار خانی",
+   "حسن نعمتی",
+   "نسرین هاشمی",
+   "نرگس علوی",
+   "سهراب هاشمی",
+   "سیاوش مازندرانی",
+   "سیاوش خانی",
+   "نگین توکلی",
+   "فرشته تبریزی",
+   "نیما رستمی",
+   "آیدا جلالی",
+   "حمید رضایی"
+  ],
+  "sheets": [
+   "خلاصه",
+   "کاربران",
+   "دارایی",
+   "تیکت‌ها",
+   "سرورها و سامانه‌ها",
+   "تجهیزات شبکه",
+   "عملکرد راهبرها",
+   "ورودها",
+   "تغییرات"
+  ],
+  "serversN": 20,
+  "ticketsN": 15
+ },
+ "exports": {
+  "ticketRows": 15,
+  "serverRows": 20,
+  "userRows": 1700,
+  "delivRows": 124,
+  "neteqRows": 24
+ }
+}

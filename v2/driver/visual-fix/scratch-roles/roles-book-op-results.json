@@ -1,0 +1,296 @@
+{
+ "role": "op",
+ "shots": [
+  "00-menu-op.png",
+  "01-tickets-op.png",
+  "03-home-op.png",
+  "04-book-op.png",
+  "05-faq-op.png",
+  "06-lessons-op.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 24,
+ "failures": 0,
+ "checks": [
+  {
+   "name": "op: login as مهسا شیرازی",
+   "ok": true,
+   "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"view\":\"mytasks\"}"
+  },
+  {
+   "name": "op: landing is mytasks",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "op: trash+supervisorLog hidden",
+   "ok": true,
+   "extra": "hidden=[trash,supervisorLog]"
+  },
+  {
+   "name": "op: only trash+supervisorLog hidden",
+   "ok": true,
+   "extra": "hidden=[trash,supervisorLog]"
+  },
+  {
+   "name": "op: serverBtn hidden (op)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "op: navSearch visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "op: #trash rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "op: #supervisorLog rejected",
+   "ok": true,
+   "extra": "view=home"
+  },
+  {
+   "name": "op: #delivery opens",
+   "ok": true,
+   "extra": "view=delivery"
+  },
+  {
+   "name": "op: #servers opens",
+   "ok": true,
+   "extra": "view=servers"
+  },
+  {
+   "name": "op: #netequip opens",
+   "ok": true,
+   "extra": "view=netequip"
+  },
+  {
+   "name": "op: #book opens",
+   "ok": true,
+   "extra": "view=book"
+  },
+  {
+   "name": "op: ticket list is scoped (not all 15)",
+   "ok": true,
+   "extra": "filtered=5"
+  },
+  {
+   "name": "op: dashboard boxes visible",
+   "ok": true,
+   "extra": "{\"statRow\":\"\",\"activity\":\"\",\"units\":\"\",\"cats\":\"\",\"recent\":\"\",\"homeQ\":\"\",\"liveCards\":4,\"foot\":\"۳۳ پرسش • ۲۸ آموزش • ۴ تحویل • ۱۵ کاربر\"}"
+  },
+  {
+   "name": "op: no book edit/add buttons in any book tab",
+   "ok": true,
+   "extra": "{\"toc\":0,\"duties\":0,\"checklists\":0,\"glossary\":0,\"full\":0}"
+  },
+  {
+   "name": "op: direct openEntryDlg refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "op: direct openLessonDlg refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "op: direct bookAddDuty refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "op: no FAQ edit/del buttons, add hidden",
+   "ok": true,
+   "extra": "{\"edit\":0,\"del\":0,\"addVisible\":false}"
+  },
+  {
+   "name": "op: no lesson edit/del buttons, add hidden",
+   "ok": true,
+   "extra": "{\"edit\":0,\"del\":0,\"addVisible\":false}"
+  },
+  {
+   "name": "op: report users/deliveries scoped (not 100/30)",
+   "ok": true,
+   "extra": "{\"servers\":14,\"systems\":5,\"serversUp\":5,\"serversDown\":0,\"serversRetired\":0,\"netEquip\":3,\"users\":15,\"tickets\":5,\"ticketsOpen\":2,\"ticketsBreached\":1,\"deliveries\":4,\"items\":16}"
+  },
+  {
+   "name": "op: performance is own row only",
+   "ok": true,
+   "extra": "[\"مهسا شیرازی\"]"
+  },
+  {
+   "name": "op: export rows match filtered lists",
+   "ok": true,
+   "extra": "{\"ticketRows\":5,\"serverRows\":14,\"userRows\":255,\"delivRows\":16,\"neteqRows\":3}"
+  },
+  {
+   "name": "no console errors during role run (app)",
+   "ok": true,
+   "extra": "errors=0"
+  }
+ ],
+ "menu": {
+  "items": [
+   {
+    "v": "home",
+    "visible": true
+   },
+   {
+    "v": "delivery",
+    "visible": true
+   },
+   {
+    "v": "users",
+    "visible": true
+   },
+   {
+    "v": "tickets",
+    "visible": true
+   },
+   {
+    "v": "servers",
+    "visible": true
+   },
+   {
+    "v": "netequip",
+    "visible": true
+   },
+   {
+    "v": "mytasks",
+    "visible": true
+   },
+   {
+    "v": "trash",
+    "visible": false
+   },
+   {
+    "v": "diag",
+    "visible": true
+   },
+   {
+    "v": "faq",
+    "visible": true
+   },
+   {
+    "v": "les",
+    "visible": true
+   },
+   {
+    "v": "quiz",
+    "visible": true
+   },
+   {
+    "v": "book",
+    "visible": true
+   },
+   {
+    "v": "history",
+    "visible": true
+   },
+   {
+    "v": "supervisorLog",
+    "visible": false
+   }
+  ],
+  "navSearchVisible": true,
+  "serverBtnVisible": false,
+  "sections": [
+   {
+    "t": "پایگاه دانش",
+    "visible": true
+   },
+   {
+    "t": "کتاب",
+    "visible": true
+   },
+   {
+    "t": "مدیریت",
+    "visible": true
+   }
+  ]
+ },
+ "tickets": {
+  "filtered": 5,
+  "scoped": 5,
+  "backlog": 2,
+  "breached": 1,
+  "week": 4,
+  "codes": [
+   "T-1405-0007",
+   "T-1405-0008",
+   "T-1405-0009",
+   "T-1405-0013",
+   "T-1405-0012"
+  ]
+ },
+ "dashboard": {
+  "statRow": "",
+  "activity": "",
+  "units": "",
+  "cats": "",
+  "recent": "",
+  "homeQ": "",
+  "liveCards": 4,
+  "foot": "۳۳ پرسش • ۲۸ آموزش • ۴ تحویل • ۱۵ کاربر"
+ },
+ "bookBtns": {
+  "toc": 0,
+  "duties": 0,
+  "checklists": 0,
+  "glossary": 0,
+  "full": 0
+ },
+ "bookDirect": {
+  "entryDlg": false,
+  "lessonDlg": false,
+  "bookDlg": false
+ },
+ "report": {
+  "counts": {
+   "servers": 14,
+   "systems": 5,
+   "serversUp": 5,
+   "serversDown": 0,
+   "serversRetired": 0,
+   "netEquip": 3,
+   "users": 15,
+   "tickets": 5,
+   "ticketsOpen": 2,
+   "ticketsBreached": 1,
+   "deliveries": 4,
+   "items": 16
+  },
+  "sla": 100,
+  "loginN": 3,
+  "changesN": 0,
+  "reviewsN": 0,
+  "perfN": 1,
+  "perfNames": [
+   "مهسا شیرازی"
+  ],
+  "sheets": [
+   "خلاصه",
+   "کاربران",
+   "دارایی",
+   "تیکت‌ها",
+   "سرورها و سامانه‌ها",
+   "تجهیزات شبکه",
+   "عملکرد راهبرها",
+   "ورودها",
+   "تغییرات"
+  ],
+  "serversN": 14,
+  "ticketsN": 5
+ },
+ "exports": {
+  "ticketRows": 5,
+  "serverRows": 14,
+  "userRows": 255,
+  "delivRows": 16,
+  "neteqRows": 3
+ }
+}

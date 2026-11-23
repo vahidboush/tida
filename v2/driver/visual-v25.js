@@ -114,7 +114,7 @@ async function run() {
 
   // 1. AI off by default: no AI menu item, no alerts box (classic behavior)
   const off = await evj(`(function(){ return JSON.stringify({ menu: (document.getElementById('aiMenuBtn')||{style:{}}).style.display, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('visual-v25: AI off — menu hidden, alerts hidden, side version v2.34', off.menu === 'none' && off.alerts === 'none' && off.ver.indexOf('v2.34') >= 0, JSON.stringify(off));
+  check('visual-v25: AI off — menu hidden, alerts hidden, side version v2.36', off.menu === 'none' && off.alerts === 'none' && off.ver.indexOf('v2.37') >= 0, JSON.stringify(off));
   const s1 = await shot('30-v25-dashboard-ai-off.png');
   check('visual-v25: shot 30 dashboard (AI off) captured', s1 > 30000, s1 + ' bytes');
 
@@ -129,7 +129,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('aiTriageBtn').click(); return 'ok'; })()`);
   const sug = await waitFor(async () => {
     const r = await evj(`(function(){ return JSON.stringify({ hasApply: !!document.getElementById('aiApplyTriageBtn'), txt: (document.getElementById('aiTicketResult')||{textContent:''}).textContent }); })()`);
-    return r.hasApply && r.txt.indexOf('سخت‌افزار') >= 0;
+    return r.hasApply && r.txt.indexOf('سخت افزار') >= 0; /*v2.35-MOCK: نام تازه دسته*/
   }, 20000, 'triage suggestion for screenshot');
   check('visual-v25: triage suggestion rendered in ticket panel', sug, 'see visual-v25-console.log');
   await sleep(400);

@@ -1,0 +1,31 @@
+{
+  "passes": 2,
+  "failures": 4,
+  "tests": {
+    "login supervisor": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\"}"
+    },
+    "§21 close ticket from row (row-targeted)": {
+      "ok": true,
+      "extra": "{\"click\":{\"clicked\":true,\"via\":\"row\"},\"after\":{\"status\":\"closed\"}}"
+    },
+    "§21 retire server (row-targeted)": {
+      "ok": false,
+      "extra": "{\"click\":{\"clicked\":true,\"via\":\"first-btn\"},\"after\":{\"retired\":false,\"kpiHasRetired\":true}}"
+    },
+    "§21 scrap netequip (row-targeted)": {
+      "ok": false,
+      "extra": "{\"click\":{\"clicked\":true,\"via\":\"first-btn\"},\"after\":{\"status\":\"stock\"}}"
+    },
+    "login as sw R-P12 via #adminWho": {
+      "ok": false,
+      "extra": "{\"hasWho\":false,\"level\":\"none\",\"roleId\":\"\",\"err\":\"\"}"
+    },
+    "serverScope round-trip: sw sees only SV-P02 (SV-P01 trashed)": {
+      "ok": false,
+      "extra": "{\"rows\":20,\"ids\":[\"SV-P01\",\"SV-P02\",\"SV-P03\",\"SV-P04\",\"SV-P05\",\"SV-P06\",\"SV-P07\",\"SV-P08\",\"SV-P09\",\"SV-P10\",\"SV-P11\",\"SV-P12\",\"SV-P13\",\"SV-P14\",\"SV-P15\",\"SV-P16\",\"SV-P17\",\"SV-P18\",\"SV-P19\",\"SV-P20\"]}"
+    }
+  },
+  "consoleErrors": 0
+}

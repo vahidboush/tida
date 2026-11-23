@@ -1,0 +1,14 @@
+{
+  "size": "1914x1020",
+  "passes": 0,
+  "failures": 1,
+  "consoleErrors": 0,
+  "tests": {
+    "v28: driver crashed": {
+      "ok": false,
+      "extra": "Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.\n    at node:electron/js2c/sandbox_bundle:2:127259\n    at IpcRendererInternal.<anonymous> (node:electron/js2c/sandbox_bundle:2:121504)\n    at IpcRendererInternal.emit (node:electron/js2c/sandbox_bundle:2:45997)\n    at Object.onMessage (node:electron/js2c/sandbox_bundle:2:119481)"
+    }
+  },
+  "notes": [],
+  "shots": []
+}

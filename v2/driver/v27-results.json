@@ -1,0 +1,355 @@
+{
+  "size": "1914x1020",
+  "passes": 77,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "v27-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=f4a2e2e7"
+    },
+    "v27 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27-2b fixtures created (R-P12/R-P22/R-P09)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27-3 roster synced to server (17 entries)": {
+      "ok": true,
+      "extra": "status=200 n=17"
+    },
+    "v27-4 R-P12 responsibilities [a04,a05] on server": {
+      "ok": true,
+      "extra": "[\"a04\",\"a05\"]"
+    },
+    "v27-5 seed pc1042 linked (حسین همدانی)": {
+      "ok": true,
+      "extra": "{\"alert\":{\"pending\":false},\"boardChanged\":false,\"computerName\":\"pc1042\",\"hostnameOk\":true,\"matched\":\"created\",\"ok\":true,\"owner\":{\"found\":true,\"name\":\"حسین همدانی\",\"office\":\"ساختمان منطقه ۲\",\"unit\":\"مالی و اقتصادی\"},\"warnings\":[]}"
+    },
+    "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
+      "ok": true,
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-23T05:40:43.570315392Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Afff6ba707f62\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T7b8f96300600\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T7b8f96300600\",\"status\":\"open\"}]}"
+    },
+    "v27-7 GET /api/ablagh → 1 record": {
+      "ok": true,
+      "extra": "status=200 n=1"
+    },
+    "v27-8 a05 ticket → assignee R-P12 (عبدالله صادقی) + راهبر CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"1149495006\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-9 user post updated to post-6 by ابلاغ": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"1149495006\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-10 «ابلاغ جدید» button in Users view, next to «کاربر تازه», sup-only": {
+      "ok": true,
+      "extra": "{\"exists\":true,\"shown\":true,\"n\":1,\"inUsers\":true,\"label\":\"ابلاغ جدید\"}"
+    },
+    "v27-10a shot 45 users view captured": {
+      "ok": true,
+      "extra": "238886 bytes"
+    },
+    "v27-11 ابلاغ drawer opens": {
+      "ok": true,
+      "extra": "{\"open\":true}"
+    },
+    "v27-12 lookup by کد ملی fills name + post": {
+      "ok": true,
+      "extra": "{\"first\":\"حسین\",\"last\":\"همدانی\",\"post\":\"post-6\"}"
+    },
+    "v27-13 shot 39 ابلاغ form captured": {
+      "ok": true,
+      "extra": "283176 bytes"
+    },
+    "v27-14 form save closes drawer + 2 ابلاغs in state": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-15 a08 ticket → assignee راهبر (role-op) + کارشناس شبکه CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"1149495006\",\"assigneeRole\":\"role-op\",\"cc\":[\"R-P22\"]}"
+    },
+    "v27-16 ابلاغ list shows 2 records": {
+      "ok": true,
+      "extra": "{\"n\":2}"
+    },
+    "v27-17 chat view lists حسین همدانی conversation": {
+      "ok": true,
+      "extra": "{\"n\":14,\"hasHossein\":true,\"wrapShown\":true}"
+    },
+    "v27-18 shot 40 chat view captured": {
+      "ok": true,
+      "extra": "239672 bytes"
+    },
+    "v27-19 search by کد ملی → 1 conversation": {
+      "ok": true,
+      "extra": "{\"n\":1}"
+    },
+    "v27-20 timeline thread opens on conversation click": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-21 timeline: title حسین + ابلاغ ۹۰۰۱ + تیکت سامان‌شهر + لاگین PC1042": {
+      "ok": true,
+      "extra": "{\"title\":\"شخصحسین همدانی (۱۳۸۹۲۹۶۰۷۸)واحد / محلمالی و اقتصادی / ساختمان منطقه ۲نقش سازمانیکارشناس فناوری اطلاعاتوضعیتدر حال کار\",\"hasAblagh9001\":true,\"hasSaman\":true,\"hasLogin\":true,\"summary\":\"۲تیکت۲ابلاغ۱لاگین روی سیستمخط زمانی کل دوره خدمت — تازه‌ترین رویداد بالا.\"}"
+    },
+    "v27-22 shot 41 timeline captured": {
+      "ok": true,
+      "extra": "239672 bytes"
+    },
+    "v27-23 operator login (عبدالله صادقی)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-24 detail shows تأیید/قطع دسترسی box + «کپی:» label": {
+      "ok": true,
+      "extra": "{\"confirm\":true,\"cut\":true,\"hasCcLabel\":true,\"hasBoxTitle\":true}"
+    },
+    "v27-25 shot 42 ticket confirm captured": {
+      "ok": true,
+      "extra": "230072 bytes"
+    },
+    "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-27 second confirm → 400": {
+      "ok": true,
+      "extra": "status=400"
+    },
+    "v27-28 supervisor re-login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
+      "ok": true,
+      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":13},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/T63a024a958d2/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v13\"}"
+    },
+    "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
+      "ok": true,
+      "extra": "{\"hasStamp\":true,\"hasUnknown\":true}"
+    },
+    "v27-31 agents table shows PC1042 (uppercase)": {
+      "ok": true,
+      "extra": "{\"pcs\":[\"PC1042\"]}"
+    },
+    "v27-32 shot 43 agents view captured": {
+      "ok": true,
+      "extra": "227312 bytes"
+    },
+    "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
+      "ok": true,
+      "extra": "{\"row\":true,\"a04\":true,\"a05\":true,\"a08\":false}"
+    },
+    "v27-34 shot 44 settings admins captured": {
+      "ok": true,
+      "extra": "343438 bytes"
+    },
+    "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
+      "ok": true,
+      "extra": "{\"bell\":true,\"urgent\":true,\"theme\":true,\"themeInView\":true,\"headerOverflow\":0}"
+    },
+    "v27-37 «ثبت تازه» header button + menu removed": {
+      "ok": true,
+      "extra": "{\"btn\":false,\"menu\":false}"
+    },
+    "v27-38 messenger view opens (menu + view + create button)": {
+      "ok": true,
+      "extra": "{\"on\":true,\"list\":true,\"add\":true}"
+    },
+    "v27-39a API create group space → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-39b group appears in the spaces list": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-39c send row visible for supervisor": {
+      "ok": true,
+      "extra": "{\"shown\":true}"
+    },
+    "v27-39d message sent via UI appears in chat": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-40a API create channel (writers R-P22) → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-42a status card sets only the status filter": {
+      "ok": true,
+      "extra": "{\"status\":\"down\",\"kind\":\"all\",\"sel\":\"down\"}"
+    },
+    "v27-42b kind card clears the status filter": {
+      "ok": true,
+      "extra": "{\"status\":\"\",\"kind\":\"server\",\"ksel\":\"server\",\"ssel\":\"\"}"
+    },
+    "v27-42c re-clicking the active kind card clears it": {
+      "ok": true,
+      "extra": "{\"status\":\"\",\"kind\":\"all\"}"
+    },
+    "v27-43 tickets order: search, area, list, KPIs, output": {
+      "ok": true,
+      "extra": "{\"titles\":[\"جست‌وجو و فیلتر\",\"منطقه / سازمان\",\"خلاصه وضعیت\",\"تیکت‌ها\",\"شاخص‌های تیکت\",\"خروجی\"],\"search\":0,\"region\":1,\"list\":3,\"kpis\":4,\"out\":5}"
+    },
+    "v27-44a timeline opens from chat": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-44b timeline items collapse/expand on click": {
+      "ok": true,
+      "extra": "{\"found\":true,\"before\":\"none\",\"after\":\"\",\"after2\":\"none\"}"
+    },
+    "v27-45a refer box with destinations in ticket detail": {
+      "ok": true,
+      "extra": "{\"box\":true,\"dests\":[\"1149495006\",\"2442925281\",\"2585187594\",\"8919691061\",\"2233846060\",\"4360181833\",\"3904267566\",\"2697053107\",\"1753895707\",\"3640751744\",\"3033414540\",\"2152417372\",\"R-P22\",\"R-P09\"]}"
+    },
+    "v27-45b refer → assignee R-P22 + history «ارجاع شد»": {
+      "ok": true,
+      "extra": "see v27-console.log"
+    },
+    "v27-46a accesses start collapsed in the new-user form": {
+      "ok": true,
+      "extra": "{\"hidden\":true,\"toggle\":\"▸ نمایش دسترسی‌ها\"}"
+    },
+    "v27-46b .anote input is hit at its center (not covered by the stamp)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"hit\":true,\"tag\":\"INPUT.anote\"}"
+    },
+    "v27-46c real key events type into .anote": {
+      "ok": true,
+      "extra": "{\"val\":\"تست\"}"
+    },
+    "v27-52a second tick shown in access rows": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-52b edit+save keeps the confirmed second tick": {
+      "ok": true,
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T7b8f96300600\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-23T05:40:56.83316863Z\"}"
+    },
+    "v27-53 suggestion diff marks changed rows (a05)": {
+      "ok": true,
+      "extra": "{\"n\":2,\"badges\":2,\"a05diff\":true,\"badgeText\":\"تغییر می‌کند\"}"
+    },
+    "v27-50 no «کتاب» refs in access help texts": {
+      "ok": true,
+      "extra": "{\"m17\":false,\"acc\":false}"
+    },
+    "v27-51a ablagh form says «نقش سازمانی جدید»": {
+      "ok": true,
+      "extra": "{\"has\":true,\"noOld\":true}"
+    },
+    "v27-51b user form says «نقش سازمانی»": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-47a dev-tag switch visible + checked (default on) for sup": {
+      "ok": true,
+      "extra": "{\"row\":true,\"shown\":true,\"checked\":true}"
+    },
+    "v27-47b sup turns the switch off → tags hidden": {
+      "ok": true,
+      "extra": "{\"a\":true,\"b\":true}"
+    },
+    "v27-47c sup turns it back on → tags shown": {
+      "ok": true,
+      "extra": "{\"a\":true}"
+    },
+    "v27-48a bell opens the notif panel": {
+      "ok": true,
+      "extra": "{\"shown\":true}"
+    },
+    "v27-48b «خوانده‌شدن همه» clears the bell badge": {
+      "ok": true,
+      "extra": "{\"hidden\":true}"
+    },
+    "v27-48c urgent button opens the urgent panel": {
+      "ok": true,
+      "extra": "{\"shown\":true,\"hasList\":true}"
+    },
+    "v27-48d shot 47 header panels captured": {
+      "ok": true,
+      "extra": "265702 bytes"
+    },
+    "v27-54 shot 46 messenger captured": {
+      "ok": true,
+      "extra": "125540 bytes"
+    },
+    "v27-40b operator login (عبدالله صادقی)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-40c channel: non-writer member POST → 403": {
+      "ok": true,
+      "extra": "status=403"
+    },
+    "v27-40d group: member POST → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-41 messenger badge shows unread for operator": {
+      "ok": true,
+      "extra": "{\"shown\":true,\"n\":\"۱\"}"
+    },
+    "v27-47d dev-tag row hidden for operator": {
+      "ok": true,
+      "extra": "{\"hidden\":true}"
+    },
+    "v27-35 footer version v2.33": {
+      "ok": true,
+      "extra": "v2.37 • شبکه‌ای"
+    }
+  },
+  "notes": [],
+  "shots": [
+    {
+      "name": "45-v27-users-view.png",
+      "bytes": 238886
+    },
+    {
+      "name": "39-v27-ablagh-form.png",
+      "bytes": 283176
+    },
+    {
+      "name": "40-v27-chat-view.png",
+      "bytes": 239672
+    },
+    {
+      "name": "41-v27-timeline.png",
+      "bytes": 239672
+    },
+    {
+      "name": "42-v27-ticket-confirm.png",
+      "bytes": 230072
+    },
+    {
+      "name": "43-v27-agents-pc.png",
+      "bytes": 227312
+    },
+    {
+      "name": "44-v27-settings-admins.png",
+      "bytes": 343438
+    },
+    {
+      "name": "47-v27-header-panels.png",
+      "bytes": 265702
+    },
+    {
+      "name": "46-v27-messenger.png",
+      "bytes": 125540
+    }
+  ]
+}

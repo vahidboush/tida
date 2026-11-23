@@ -1,0 +1,98 @@
+{
+  "size": "1914x1020",
+  "passes": 21,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V212-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V212-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=81b83d20"
+    },
+    "V212-3 roster synced (14 entries)": {
+      "ok": true,
+      "extra": "len=14"
+    },
+    "V212-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V212-5 offline add: temp dialog warns \"روی سرور ثبت نشد\"": {
+      "ok": true,
+      "extra": "tempPwLen=12"
+    },
+    "V212-6 offline add: toast warns \"روی سرور ثبت نشد\"": {
+      "ok": true,
+      "extra": "«راهبر آفلاین» اضافه شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود."
+    },
+    "V212-7 offline add: roster row shows the «فقط محلی» badge": {
+      "ok": true,
+      "extra": "localOnly=true"
+    },
+    "V212-8 login as local-only operator: precise \"روی سرور ثبت نشده است\" message": {
+      "ok": true,
+      "extra": "{\"err\":\"این راهبر روی سرور ثبت نشده است (فقط روی این دستگاه ذخیره شده)؛ از سرپرست بخواهید با اتصال به سرور همگام‌سازی کند.\",\"level\":\"none\",\"forceChange\":false}"
+    },
+    "V212-9 login as a truly unknown user: old \"در لیست راهبرها نیست\" message": {
+      "ok": true,
+      "extra": "{\"err\":\"چنین نام کاربری‌ای در لیست راهبرها نیست؛ از سرپرست بپرسید.\",\"level\":\"none\",\"forceChange\":false}"
+    },
+    "V212-10 supervisor re-login (triggers sync)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V212-11 after supervisor sync the operator IS on the server": {
+      "ok": true,
+      "extra": "len=15"
+    },
+    "V212-12 after sync the «فقط محلی» badge is gone": {
+      "ok": true,
+      "extra": "{\"localOnly\":0,\"badge\":false}"
+    },
+    "V212-13 operator login after sync: force-change dialog opens": {
+      "ok": true,
+      "extra": "{\"err\":\"\",\"level\":\"none\",\"forceChange\":true}"
+    },
+    "V212-14 operator completes the forced password change and is op": {
+      "ok": true,
+      "extra": "see v212-console.log"
+    },
+    "V212-15 supervisor login again": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V212-16 offline username edit: warning toast + «فقط محلی» badge": {
+      "ok": true,
+      "extra": "{\"user\":\"raahbar-test\",\"localOnly\":true,\"toast\":\"«راهبر آفلاین» ذخیره شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود.\",\"listTxt\":\"\\n      \\n        راهبر آفل"
+    },
+    "V212-17 supervisor re-login (syncs the edit)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V212-18 after sync the server has the new username": {
+      "ok": true,
+      "extra": "{\"id\":\"891f085df93a553e\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+    },
+    "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
+      "ok": true,
+      "extra": "{\"gone\":true,\"toast\":\"«راهبر آفلاین» حذف شد (به سطل بازیافت رفت) ولی روی سرور ثبت نشد؛ او هنوز می‌تواند وارد شود — بعد از اتصال به سرور همگام می‌شود.\"}"
+    },
+    "V212-20 supervisor re-login (syncs the removal)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V212-21 after sync the server no longer has the operator": {
+      "ok": true,
+      "extra": "len=14"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v212-offline-add.png",
+    "v212-roster-badge.png",
+    "v212-login-precise.png"
+  ]
+}

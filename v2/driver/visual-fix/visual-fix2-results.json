@@ -1,0 +1,61 @@
+{
+ "shots": [
+  "f2-01-dashboard.png",
+  "f2-02-tickets.png",
+  "f2-03-ticket-new-drawer.png",
+  "f2-04-ticket-detail.png",
+  "f2-05-servers.png",
+  "f2-06-server-detail.png",
+  "f2-07-netequip.png",
+  "f2-08-trash.png",
+  "f2-09-delivery-drawer.png",
+  "f2-09b-delivery-drawer-delayed.png",
+  "f2-10-user-drawer.png",
+  "f2-10b-user-drawer-delayed.png",
+  "f2-11-settings-scopes.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 13,
+ "failures": 1,
+ "measures": {
+  "tDesc": {
+   "found": true,
+   "w": 408,
+   "x": 16
+  },
+  "tMsgText": {
+   "found": true,
+   "w": 518,
+   "x": -562
+  },
+  "tDetailSolution": {
+   "found": true,
+   "w": 518,
+   "x": -595
+  },
+  "dNote": {
+   "found": true,
+   "w": 398,
+   "x": 26
+  },
+  "uNote": {
+   "found": true,
+   "w": 398,
+   "x": 26
+  }
+ },
+ "overflow": [
+  {
+   "view": "home",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "tickets",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  }
+ ]
+}

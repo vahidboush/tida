@@ -1,0 +1,110 @@
+{
+  "size": "1914x1020",
+  "passes": 24,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V213-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V213-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=97bbd110"
+    },
+    "V213-3b client learns the first realistic op on sync": {
+      "ok": true,
+      "extra": "see v213-console.log"
+    },
+    "V213-3 roster synced (14 entries) incl. first realistic op": {
+      "ok": true,
+      "extra": "len=14 op1={\"id\":\"1149495006\",\"name\":\"نیما عسگری\",\"mustChange\":false,\"username\":\"1149495006\",\"roleId\":\"role-op\",\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"],\"serverScope\":[],\"responsibilities\":[],\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+    },
+    "V213-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V213-5 realistic op row shows NO «تستی» badge": {
+      "ok": true,
+      "extra": "{\"found\":true,\"test\":false,\"rowTxt\":\"\\n        نیما عسگریرمز تعیین شده است\\n        نام کاربری \\n        نقش مدیرسرپرستکارشناس شبکه و سخت افزارکارشناس نرم افزارراهبرمسئول موضوعمهمان\\n        اداره — ب"
+    },
+    "V213-6 op (1149495006) login with 1234 works (no forced change)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\"}"
+    },
+    "V213-7 supervisor re-login (to disable op 1149495006)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V213-8 disabling op (1149495006) sets disabled:true on the server": {
+      "ok": true,
+      "extra": "{\"id\":\"1149495006\",\"name\":\"نیما عسگری\",\"mustChange\":false,\"username\":\"1149495006\",\"roleId\":\"role-op\",\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"],\"serverScope\":[],\"responsibilities\":[],\"adLinked\":false,\"disabled\":true,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+    },
+    "V213-9 disabled op login: exact \"غیرفعال شده است\" message": {
+      "ok": true,
+      "extra": "{\"err\":\"این حساب غیرفعال شده است؛ از سرپرست بپرسید.\",\"level\":\"none\",\"forceChange\":false}"
+    },
+    "V213-10 supervisor re-login (to enable op 1149495006)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V213-11 enabling op (1149495006) clears disabled on the server": {
+      "ok": true,
+      "extra": "see v213-console.log"
+    },
+    "V213-12 re-enabled op (1149495006) logs in again": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\"}"
+    },
+    "V213-13 supervisor re-login (AD pick)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V213-14 AD search finds the seed user": {
+      "ok": true,
+      "extra": "see shot v213-ad-pick.png"
+    },
+    "V213-15 AD pick adds the operator (username=SAM, adLinked)": {
+      "ok": true,
+      "extra": "{\"id\":\"e19a85fbe18f4c21\",\"name\":\"مسعود محمدیان\",\"mustChange\":false,\"username\":\"m.mhmdian\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":true,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
+    },
+    "V213-16 AD operator row shows the «AD» badge + \"ورود با رمز AD\"": {
+      "ok": true,
+      "extra": "{\"found\":true,\"rowTxt\":\"\\n        مسعود محمدیان ADورود با رمز AD — بدون رمز موقت\\n        نام کاربری \\n        نقش مدیرسرپرستکارشناس شبکه و سخت افزارکارشناس نرم افزارراهبرمسئول موضوعمهمان\\n        ادا"
+    },
+    "V213-17 password login as AD operator: exact \"با رمز AD وارد می‌شود\" message": {
+      "ok": true,
+      "extra": "{\"err\":\"این حساب با رمز AD وارد می‌شود؛ از «ورود با حساب سازمانی» استفاده کن.\",\"level\":\"none\",\"forceChange\":false}"
+    },
+    "V213-18 SSO login as the AD operator works (token + role-op)": {
+      "ok": true,
+      "extra": "status=200 {\"fromAD\":true,\"insecureTransport\":true,\"level\":\"op\",\"name\":\"مسعود محمدیان\",\"ok\":true,\"roleId\":\"role-op\",\"token\":\"6c3a01894357b795c7f710b368770ca4\",\"username\":\""
+    },
+    "V213-19 dead server URL: store stays offline (no local fall-back)": {
+      "ok": true,
+      "extra": "{\"online\":false,\"url\":\"\",\"netTxt\":\"سرور در دسترس نیست\"}"
+    },
+    "V213-20 server-down dialog opens with the exact title": {
+      "ok": true,
+      "extra": "{\"open\":true,\"txt\":\"سرور در دسترس نیستاپ بدون سرور کار نمی‌کند. آدرس سرور را بررسی کنید یا دوباره تلاش کنید.آدرس امتحان‌شده: http://127.0.0.1:3999تغییر آدرس سرورتلاش دوباره\"}"
+    },
+    "V213-21 login with the server down: exact \"سرور در دسترس نیست\" message (not wrong password)": {
+      "ok": true,
+      "extra": "{\"err\":\"سرور در دسترس نیست؛ بدون سرور ورود ممکن نیست.\",\"level\":\"none\",\"forceChange\":false}"
+    },
+    "V213-22 retry after the server is back: online again": {
+      "ok": true,
+      "extra": "{\"online\":true}"
+    },
+    "V213-23 origin-first: stale saved address ignored, connected via origin": {
+      "ok": true,
+      "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\",\"origin\":\"http://127.0.0.1:3323\"}"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v213-op-row.png",
+    "v213-ad-pick.png",
+    "v213-server-down.png"
+  ]
+}

@@ -73,13 +73,13 @@ func aiTestSeedTicket(t *testing.T, s *server) {
 	s.state.Tickets = []json.RawMessage{json.RawMessage(`{
 		"id":"T-1","code":"T-1405-0001","title":"پرینتر طبقه دوم چاپ نمی‌کند",
 		"desc":"پرینتر اتاق ۲۰۱ از صبح چاپ نمی‌کند؛ فوری نیاز است؛ کد ملی 1234567890 و موبایل 09123456789 را هم دارم",
-		"type":"incident","categoryId":"tc-hw","priority":"medium","status":"new",
+		"type":"incident","categoryId":"tc-hardware","priority":"medium","status":"new",
 		"requesterId":"U-1","assigneeId":"","createdAt":"2026-11-12T06:00:00.000Z",
 		"updatedAt":"2026-11-12T06:00:00.000Z","messages":[],"history":[]}`)}
 	s.state.TicketCategories = []json.RawMessage{
-		json.RawMessage(`{"id":"tc-hw","name":"سخت‌افزار","slaFirstH":4,"slaResolveH":24}`),
-		json.RawMessage(`{"id":"tc-sw","name":"نرم‌افزار","slaFirstH":4,"slaResolveH":24}`),
-		json.RawMessage(`{"id":"tc-net","name":"شبکه","slaFirstH":2,"slaResolveH":8}`),
+		json.RawMessage(`{"id":"tc-hardware","name":"سخت افزار","slaFirstH":4,"slaResolveH":24}`), /*v2.35-GOTEST*/
+		json.RawMessage(`{"id":"tc-software","name":"نرم افزار","slaFirstH":4,"slaResolveH":24}`),
+		json.RawMessage(`{"id":"tc-network","name":"شبکه","slaFirstH":2,"slaResolveH":8}`),
 	}
 	s.admin.Roster = []adminRosterEntry{
 		{ID: "R-T1", Name: "علی رضایی", RoleID: "role-op"},
@@ -316,8 +316,8 @@ func TestAITriageAndDraft(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &tr); err != nil {
 		t.Fatalf("triage decode: %v", err)
 	}
-	if tr.Category != "سخت‌افزار" || tr.CategoryID != "tc-hw" || tr.Priority != "urgent" {
-		t.Errorf("triage = %+v, want سخت‌افزار/tc-hw/urgent", tr)
+	if tr.Category != "سخت افزار" || tr.CategoryID != "tc-hardware" || tr.Priority != "urgent" { /*v2.35-GOTEST*/
+		t.Errorf("triage = %+v, want سخت افزار/tc-hardware/urgent", tr)
 	}
 	if tr.Confidence < 0 || tr.Confidence > 1 {
 		t.Errorf("confidence out of range: %v", tr.Confidence)

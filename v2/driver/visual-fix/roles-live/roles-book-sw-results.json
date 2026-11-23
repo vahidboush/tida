@@ -1,0 +1,339 @@
+{
+ "role": "sw",
+ "shots": [
+  "00-menu-sw.png",
+  "01-tickets-sw.png",
+  "02-servers-sw.png",
+  "03-home-sw.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 37,
+ "failures": 0,
+ "checks": [
+  {
+   "name": "sw: login as عبدالله صادقی",
+   "ok": true,
+   "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"view\":\"mytasks\"}"
+  },
+  {
+   "name": "sw: landing is mytasks",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: menu is only home/servers/tickets/mytasks",
+   "ok": true,
+   "extra": "visible=[home,mytasks,servers,tickets]"
+  },
+  {
+   "name": "sw: no orphan section header (all hidden)",
+   "ok": true,
+   "extra": "[{\"t\":\"پایگاه دانش\",\"visible\":false},{\"t\":\"کتاب\",\"visible\":false},{\"t\":\"مدیریت\",\"visible\":false}]"
+  },
+  {
+   "name": "sw: serverBtn hidden",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sw: navSearch hidden",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sw: #delivery rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #netequip rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #diag rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #faq rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #lessons rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #quiz rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #book rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #history rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #trash rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "sw: #supervisorLog rejected",
+   "ok": true,
+   "extra": "view=home"
+  },
+  {
+   "name": "sw: #servers opens",
+   "ok": true,
+   "extra": "view=servers"
+  },
+  {
+   "name": "sw: #tickets opens",
+   "ok": true,
+   "extra": "view=tickets"
+  },
+  {
+   "name": "sw: ticket list is exactly his 1 referred ticket",
+   "ok": true,
+   "extra": "[\"T-1405-0012\"]"
+  },
+  {
+   "name": "sw: ticket KPIs count only his ticket",
+   "ok": true,
+   "extra": "backlog=0"
+  },
+  {
+   "name": "sw: server list is all 20 (serverScope empty)",
+   "ok": true,
+   "extra": "{\"filtered\":20,\"scoped\":20,\"cards\":20,\"scopeIds\":[]}"
+  },
+  {
+   "name": "sw: manual serverScope narrows list to 2",
+   "ok": true,
+   "extra": "{\"ids\":[\"SV-P01\",\"SV-P02\"],\"names\":[\"سرور اتوماسیون اداری\",\"سرور مالی و ذی‌حسابی\"],\"filtered\":2,\"scoped\":2,\"cards\":2}"
+  },
+  {
+   "name": "sw: clearing serverScope restores 20",
+   "ok": true,
+   "extra": "{\"filtered\":20}"
+  },
+  {
+   "name": "sw: asset/activity/units/cats/recent/search boxes hidden",
+   "ok": true,
+   "extra": "{\"statRow\":\"none\",\"activity\":\"none\",\"units\":\"none\",\"cats\":\"none\",\"recent\":\"none\",\"homeQ\":\"none\",\"liveCards\":4,\"foot\":\"۲۰ سرور/سامانه • ۱ تیکت\"}"
+  },
+  {
+   "name": "sw: live box keeps 4 cards",
+   "ok": true,
+   "extra": "liveCards=4"
+  },
+  {
+   "name": "sw: footer shows only servers/tickets (20 servers, 1 ticket)",
+   "ok": true,
+   "extra": "۲۰ سرور/سامانه • ۱ تیکت"
+  },
+  {
+   "name": "sw: canView denies faq/les/book/diag/quiz/history",
+   "ok": true,
+   "extra": "{\"faq\":false,\"les\":false,\"book\":false,\"diag\":false,\"quiz\":false,\"history\":false,\"home\":true,\"servers\":true,\"tickets\":true,\"mytasks\":true}"
+  },
+  {
+   "name": "sw: canView allows home/servers/tickets/mytasks",
+   "ok": true,
+   "extra": "{\"faq\":false,\"les\":false,\"book\":false,\"diag\":false,\"quiz\":false,\"history\":false,\"home\":true,\"servers\":true,\"tickets\":true,\"mytasks\":true}"
+  },
+  {
+   "name": "sw: global search returns only servers (+own tickets)",
+   "ok": true,
+   "extra": "{\"users\":0,\"deliveries\":0,\"tickets\":0,\"servers\":5,\"neteq\":0}"
+  },
+  {
+   "name": "sw: report counts — users/deliveries/neteq 0, servers 20, tickets 1",
+   "ok": true,
+   "extra": "{\"servers\":20,\"systems\":8,\"serversUp\":8,\"serversDown\":0,\"serversRetired\":0,\"netEquip\":0,\"users\":0,\"tickets\":1,\"ticketsOpen\":0,\"ticketsBreached\":0,\"deliveries\":0,\"items\":0}"
+  },
+  {
+   "name": "sw: report hides changes+reviews, own login only",
+   "ok": true,
+   "extra": "changes=0 reviews=0"
+  },
+  {
+   "name": "sw: xlsx sheets are only summary/tickets/servers/performance/logins",
+   "ok": true,
+   "extra": "[\"تیکت‌ها\",\"خلاصه\",\"سرورها و سامانه‌ها\",\"عملکرد راهبرها\",\"ورودها\"]"
+  },
+  {
+   "name": "sw: performance is own row only",
+   "ok": true,
+   "extra": "[\"عبدالله صادقی\"]"
+  },
+  {
+   "name": "sw: ticket export rows = 1, server export rows = 20",
+   "ok": true,
+   "extra": "{\"ticketRows\":1,\"serverRows\":20,\"userRows\":204,\"delivRows\":12,\"neteqRows\":0}"
+  },
+  {
+   "name": "sw: neteq export rows = 0",
+   "ok": true,
+   "extra": "{\"ticketRows\":1,\"serverRows\":20,\"userRows\":204,\"delivRows\":12,\"neteqRows\":0}"
+  },
+  {
+   "name": "sw: exportUsers/exportDeliveries refuse (0 downloads)",
+   "ok": true,
+   "extra": "{\"downloads\":0}"
+  },
+  {
+   "name": "no console errors during role run (app)",
+   "ok": true,
+   "extra": "errors=0"
+  }
+ ],
+ "menu": {
+  "items": [
+   {
+    "v": "home",
+    "visible": true
+   },
+   {
+    "v": "delivery",
+    "visible": false
+   },
+   {
+    "v": "users",
+    "visible": false
+   },
+   {
+    "v": "tickets",
+    "visible": true
+   },
+   {
+    "v": "servers",
+    "visible": true
+   },
+   {
+    "v": "netequip",
+    "visible": false
+   },
+   {
+    "v": "mytasks",
+    "visible": true
+   },
+   {
+    "v": "trash",
+    "visible": false
+   },
+   {
+    "v": "diag",
+    "visible": false
+   },
+   {
+    "v": "faq",
+    "visible": false
+   },
+   {
+    "v": "les",
+    "visible": false
+   },
+   {
+    "v": "quiz",
+    "visible": false
+   },
+   {
+    "v": "book",
+    "visible": false
+   },
+   {
+    "v": "history",
+    "visible": false
+   },
+   {
+    "v": "supervisorLog",
+    "visible": false
+   }
+  ],
+  "navSearchVisible": false,
+  "serverBtnVisible": false,
+  "sections": [
+   {
+    "t": "پایگاه دانش",
+    "visible": false
+   },
+   {
+    "t": "کتاب",
+    "visible": false
+   },
+   {
+    "t": "مدیریت",
+    "visible": false
+   }
+  ]
+ },
+ "tickets": {
+  "filtered": 1,
+  "scoped": 1,
+  "backlog": 0,
+  "breached": 0,
+  "week": 0,
+  "codes": [
+   "T-1405-0012"
+  ]
+ },
+ "dashboard": {
+  "statRow": "none",
+  "activity": "none",
+  "units": "none",
+  "cats": "none",
+  "recent": "none",
+  "homeQ": "none",
+  "liveCards": 4,
+  "foot": "۲۰ سرور/سامانه • ۱ تیکت"
+ },
+ "report": {
+  "counts": {
+   "servers": 20,
+   "systems": 8,
+   "serversUp": 8,
+   "serversDown": 0,
+   "serversRetired": 0,
+   "netEquip": 0,
+   "users": 0,
+   "tickets": 1,
+   "ticketsOpen": 0,
+   "ticketsBreached": 0,
+   "deliveries": 0,
+   "items": 0
+  },
+  "sla": 100,
+  "loginN": 1,
+  "changesN": 0,
+  "reviewsN": 0,
+  "perfN": 1,
+  "perfNames": [
+   "عبدالله صادقی"
+  ],
+  "sheets": [
+   "تیکت‌ها",
+   "خلاصه",
+   "سرورها و سامانه‌ها",
+   "عملکرد راهبرها",
+   "ورودها"
+  ],
+  "serversN": 20,
+  "ticketsN": 1
+ },
+ "exports": {
+  "ticketRows": 1,
+  "serverRows": 20,
+  "userRows": 204,
+  "delivRows": 12,
+  "neteqRows": 0
+ }
+}

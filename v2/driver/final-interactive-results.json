@@ -1,0 +1,27 @@
+{
+  "passes": 0,
+  "failures": 0,
+  "tests": {
+    "login supervisor": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"ran\":true}"
+    },
+    "re-login after reload": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"ran\":true}"
+    },
+    "§7 activity probe row survives reload (POST /api/history)": {
+      "ok": false,
+      "extra": "{\"has\":false,\"len\":1}"
+    },
+    "§21 close ticket from row: stays listed with status closed": {
+      "ok": false,
+      "extra": "{\"before\":{\"id\":\"T-P02\",\"code\":\"T-1405-0002\",\"open\":5},\"click\":{\"clicked\":false},\"after\":{\"status\":\"open\",\"stillListed\":true}}"
+    },
+    "§21 retire user: status retired, access count unchanged": {
+      "ok": false,
+      "extra": "{\"before\":{\"id\":\"U-P001\",\"access\":4},\"after\":{\"status\":\"در حال کار\",\"access\":4}}"
+    }
+  },
+  "consoleErrors": 0
+}

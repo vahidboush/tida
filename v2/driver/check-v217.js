@@ -138,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -180,7 +180,7 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.33', ver.side.indexOf('v2.34') >= 0 && ver.foot.indexOf('v2.34') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.33', ver.side.indexOf('v2.37') >= 0 && ver.foot.indexOf('v2.37') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));

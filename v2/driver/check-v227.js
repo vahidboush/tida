@@ -123,7 +123,7 @@ async function run() {
 
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V227-1 built HTML shows v2.33', built.indexOf('v2.34 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.34"') >= 0);
+  check('V227-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.37"') >= 0);
   check('V227-2 radius default is 12px (no 3px left)', built.indexOf('--radius:12px') >= 0 && built.indexOf('--radius:3px') < 0, '12px=' + (built.split('--radius:12px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V227-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V227-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
@@ -140,7 +140,7 @@ async function run() {
 
   // ---- health ----
   const health = await api('/api/health', '');
-  check('V227-9 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.34', JSON.stringify(health.body));
+  check('V227-9 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
 
   // ---- item 16: login page (winB, fresh, no session) ----
   await ev(winB, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -148,7 +148,7 @@ async function run() {
   const lp = await evj(winB, `(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), viewDisplay: cs ? cs.display : '', sso: !!document.getElementById('loginSsoBtn'), sup: !!document.getElementById('loginSupBtn'), ver: (document.getElementById('loginVer')||{}).textContent || '' }); })()`);
   check('V227-10 login page is shown while locked', lp.locked === true && lp.viewDisplay === 'flex', JSON.stringify(lp));
   check('V227-11 login page has SSO + supervisor entry', lp.sso === true && lp.sup === true, JSON.stringify(lp));
-  check('V227-12 login page footer shows v2.33', lp.ver.indexOf('2.34') >= 0, lp.ver);
+  check('V227-12 login page footer shows v2.33', lp.ver.indexOf('2.37') >= 0, lp.ver);
   await ev(winB, `(function(){ document.getElementById('loginAdToggle').click(); return 'ok'; })()`);
   await sleep(400);
   const ad = await evj(winB, `(function(){ var f=document.getElementById('loginAdForm'); return JSON.stringify({ formVisible: f ? f.style.display !== 'none' : false, domain: (document.getElementById('loginAdDomain')||{}).value || '', remember: !!(document.getElementById('loginRemember')||{}).checked }); })()`);
@@ -253,7 +253,7 @@ async function run() {
     check('V227-30 resreq ticket is visible in the chat view (bug 10)', chatSeen);
     // An ownerless ticket groups under «بدون درخواست‌کننده» (bug 10 core).
     const nowIso = new Date().toISOString();
-    const ghostPost = await api('/api/records', supTok, { token: supTok, records: [{ collection: 'tickets', id: 'T-V225-NONE', data: { id: 'T-V225-NONE', code: 'T-V225-NONE', title: 'تیکت بی‌صاحب v225', desc: 'تیکت آزمایشی v225 برای گروه «بدون درخواست‌کننده»', origin: 'manual', requesterId: 'ghost-v225', assigneeId: '', categoryId: 'tc-net', priority: 'medium', status: 'open', createdAt: nowIso, updatedAt: nowIso, messages: [], history: [] }, baseVersion: 0 }] });
+    const ghostPost = await api('/api/records', supTok, { token: supTok, records: [{ collection: 'tickets', id: 'T-V225-NONE', data: { id: 'T-V225-NONE', code: 'T-V225-NONE', title: 'تیکت بی‌صاحب v225', desc: 'تیکت آزمایشی v225 برای گروه «بدون درخواست‌کننده»', origin: 'manual', requesterId: 'ghost-v225', assigneeId: '', categoryId: 'tc-network', priority: 'medium', status: 'open', createdAt: nowIso, updatedAt: nowIso, messages: [], history: [] }, baseVersion: 0 }] });
     check('V227-31 ownerless ticket lands on the server (200)', ghostPost.status === 200, 'status=' + ghostPost.status + ' ' + JSON.stringify(ghostPost.body).slice(0, 150));
     const noneSeen = await waitFor(async () => {
       const t = await ev(winB, `(function(){ var l=document.getElementById('ticketChatList'); return l ? l.textContent : ''; })()`);

@@ -1,0 +1,147 @@
+{
+  "checks": [
+    {
+      "name": "sup level",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "header box visible for sup",
+      "ok": true,
+      "extra": "name=سرپرست role= — سرپرست"
+    },
+    {
+      "name": "no adminBadge element",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "no navLoginBtn element",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "sup myUnit default = همه واحدها",
+      "ok": true,
+      "extra": "[\"همه واحدها\",\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"]"
+    },
+    {
+      "name": "attention bar: total == sum of named parts",
+      "ok": true,
+      "extra": "نیازمند توجه: ۳ مورد • ۲ تیکت نقض SLA • ۱ تیکت تازه بدون مسئول :: nums=[3,2,1]"
+    },
+    {
+      "name": "dashboard label تجهیزات تحویل‌شده = ۱۲۴",
+      "ok": true,
+      "extra": "[{\"n\":\"۱۲۴\",\"l\":\"تجهیزات تحویل‌شده\"},{\"n\":\"۳۰\",\"l\":\"تحویل‌ها\"},{\"n\":\"۲۱\",\"l\":\"لپ‌تاپ\"},{\"n\":\"۲۳\",\"l\":\"تبلت\"}]"
+    },
+    {
+      "name": "loading placeholders only in unvisited views",
+      "ok": true,
+      "extra": "left=5 els=[\"ticketKpis\",\"ticketList\",\"serverKpis\",\"serverList\"]"
+    },
+    {
+      "name": "sup servers: 20 cards",
+      "ok": true,
+      "extra": "filter=20 dom=20"
+    },
+    {
+      "name": "sup server KPIs show counts",
+      "ok": true,
+      "extra": "۱۲سرور۸سامانه۸در دسترس۰قطع۰خارج از سرویس"
+    },
+    {
+      "name": "server placeholders replaced after render",
+      "ok": true,
+      "extra": "els=[\"ticketKpis\",\"ticketList\"]"
+    },
+    {
+      "name": "logout re-locks gate + login dialog",
+      "ok": true,
+      "extra": "{\"locked\":true,\"dlgOpen\":true}"
+    },
+    {
+      "name": "logged out: ورود visible, box hidden",
+      "ok": true,
+      "extra": "login=true box=false"
+    },
+    {
+      "name": "head ورود opens login dialog",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "op level",
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"role\":\"راهبر\",\"actor\":\"مهسا شیرازی\"}"
+    },
+    {
+      "name": "op myUnit options = همه تحت پوشش + 4 units",
+      "ok": true,
+      "extra": "[\"همه تحت پوشش\",\"برنامه و بودجه\",\"بازرسی\",\"منطقه ۲\",\"فناوری اطلاعات و ارتباطات\"]"
+    },
+    {
+      "name": "op name/role in header",
+      "ok": true,
+      "extra": "مهسا شیرازی /  — راهبر"
+    },
+    {
+      "name": "op baseline counts (all covered)",
+      "ok": true,
+      "extra": "{\"users\":15,\"tickets\":5,\"servers\":14,\"neteq\":3,\"delivs\":4}"
+    },
+    {
+      "name": "scope=فناوری: counts narrow",
+      "ok": true,
+      "extra": "{\"users\":3,\"tickets\":0,\"servers\":14,\"neteq\":3,\"delivs\":1}"
+    },
+    {
+      "name": "scope note names the place",
+      "ok": true,
+      "extra": "نمایش محدود به محل شما: فناوری اطلاعات و ارتباطات"
+    },
+    {
+      "name": "scope=فناوری: servers DOM 14 cards",
+      "ok": true,
+      "extra": "dom=14"
+    },
+    {
+      "name": "scope=منطقه ۲: servers 0 + empty message",
+      "ok": true,
+      "extra": "{\"users\":4,\"tickets\":1,\"servers\":0,\"neteq\":0,\"delivs\":1}"
+    },
+    {
+      "name": "scope=منطقه ۲: tickets 1",
+      "ok": true,
+      "extra": "{\"users\":4,\"tickets\":1,\"servers\":0,\"neteq\":0,\"delivs\":1}"
+    },
+    {
+      "name": "back to همه تحت پوشش = baseline",
+      "ok": true,
+      "extra": "{\"users\":15,\"tickets\":5,\"servers\":14,\"neteq\":3,\"delivs\":4}"
+    },
+    {
+      "name": "scope note cleared",
+      "ok": true,
+      "extra": "نمایش محدود به واحدهای شما: برنامه و بودجه، بازرسی، منطقه ۲، فناوری اطلاعات و ارتباطات"
+    },
+    {
+      "name": "op2 baseline (13/2/0/3/1)",
+      "ok": true,
+      "extra": "{\"users\":13,\"tickets\":2,\"servers\":0,\"neteq\":1,\"delivs\":3}"
+    },
+    {
+      "name": "op2 scope=منطقه ۱ (7/1/0/1/1)",
+      "ok": true,
+      "extra": "{\"users\":7,\"tickets\":1,\"servers\":0,\"neteq\":1,\"delivs\":1}"
+    },
+    {
+      "name": "op2 tickets DOM shows the 1 scoped ticket",
+      "ok": true,
+      "extra": "rows=1"
+    }
+  ],
+  "consoleErrors": 0,
+  "passes": 28,
+  "failures": 0
+}

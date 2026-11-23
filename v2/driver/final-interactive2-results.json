@@ -1,0 +1,59 @@
+{
+  "passes": 8,
+  "failures": 5,
+  "tests": {
+    "login supervisor": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"ran\":true}"
+    },
+    "§7 probe row reached the server (POST /api/history or whole-state)": {
+      "ok": true,
+      "extra": "{\"n\":1,\"has\":true}"
+    },
+    "re-login after reload": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"ran\":true}"
+    },
+    "§7 activity probe row survives reload in #activityBox": {
+      "ok": true,
+      "extra": "{\"has\":true,\"text\":\"زمانراهبراقدامهدف۱۴۰۵/۰۸/۱۹ — ۲۱:۳۳سرپرستtestپروب فعالیت e2e\"}"
+    },
+    "§21 close ticket from row: stays listed with status closed": {
+      "ok": false,
+      "extra": "{\"before\":{\"id\":\"T-P02\",\"code\":\"T-1405-0002\"},\"click\":{\"clicked\":true,\"label\":\"بستن تیکت (حذف نمی‌شود)\"},\"after\":{\"status\":\"open\",\"stillListed\":true}}"
+    },
+    "§21 retire user: status retired, access count unchanged": {
+      "ok": true,
+      "extra": "{\"before\":{\"id\":\"U-P001\",\"access\":4},\"click\":{\"clicked\":true,\"label\":\"بازنشسته کردن (حذف نمی‌شود)\"},\"after\":{\"status\":\"بازنشسته\",\"access\":4}}"
+    },
+    "§21 retire server: retired flag + KPI خارج از سرویس": {
+      "ok": false,
+      "extra": "{\"before\":{\"id\":\"SV-P01\",\"name\":\"سرور اتوماسیون اداری\"},\"click\":{\"clicked\":true,\"label\":\"خارج از سرویس\"},\"after\":{\"retired\":false,\"kpiHasRetired\":true}}"
+    },
+    "§21 scrap netequip: status retired": {
+      "ok": false,
+      "extra": "{\"before\":{\"id\":\"NE-P01\"},\"click\":{\"clicked\":true,\"label\":\"اسقاط\"},\"after\":{\"status\":\"active\"}}"
+    },
+    "§21 mistaken delete: server goes to trash (recoverable)": {
+      "ok": true,
+      "extra": "{\"before\":{\"n\":0},\"click\":{\"clicked\":true,\"label\":\"حذف رکورد اشتباه\"},\"after\":{\"n\":1}}"
+    },
+    "§8 servers KPI در دسترس filters the list": {
+      "ok": true,
+      "extra": "{\"k\":{\"found\":true},\"rows\":{\"rows\":7,\"up\":7}}"
+    },
+    "§8 tickets KPI نقض SLA filters to breached queue": {
+      "ok": true,
+      "extra": "{\"k\":{\"found\":true},\"rows\":{\"rows\":3,\"queue\":\"breached\"}}"
+    },
+    "login as sw (R-P12)": {
+      "ok": false,
+      "extra": "{\"level\":\"none\",\"roleId\":\"\",\"ran\":false}"
+    },
+    "serverScope round-trip: sw sees only SV-P01/SV-P02": {
+      "ok": false,
+      "extra": "{\"rows\":0,\"ids\":[\"SV-P02\",\"SV-P03\",\"SV-P04\",\"SV-P05\",\"SV-P06\",\"SV-P07\",\"SV-P08\",\"SV-P09\",\"SV-P10\",\"SV-P11\",\"SV-P12\",\"SV-P13\",\"SV-P14\",\"SV-P15\",\"SV-P16\",\"SV-P17\",\"SV-P18\",\"SV-P19\",\"SV-P20\"]}"
+    }
+  },
+  "consoleErrors": 0
+}

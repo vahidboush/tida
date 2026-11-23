@@ -1,0 +1,157 @@
+{
+  "size": "1914x1020",
+  "passes": 37,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V25-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V25-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V25-3 supervisor session token issued": {
+      "ok": true,
+      "extra": "token=efd928ff..."
+    },
+    "V25-4 GET /api/ai/settings (no token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V25-5 GET /api/ai/health (no token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V25-6 settings default: enabled=false, model=qwen3.5:4b, ollamaUrl=localhost:11434": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":false,\"model\":\"qwen3.5:4b\",\"ollamaUrl\":\"http://localhost:11434\",\"timeoutSec\":120,\"whisperCmd\":\"\"}"
+    },
+    "V25-7 health when off: enabled=false, reachable=false": {
+      "ok": true,
+      "extra": "{\"enabled\":false,\"error\":\"ai disabled\",\"model\":\"qwen3.5:4b\",\"reachable\":false}"
+    },
+    "V25-8 triage/draft/command/alerts when off: all 503 ai disabled": {
+      "ok": true,
+      "extra": "503/503/503/503"
+    },
+    "V25-9 AI off: menu hidden, alerts box hidden, footer shows v2.33": {
+      "ok": true,
+      "extra": "{\"menu\":\"none\",\"alerts\":\"none\",\"footer\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.37 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+    },
+    "V25-10 POST /api/ai/settings (sup): enable with mock URL -> 200": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V25-11 health when on: reachable=true, model=qwen3.5:4b, latencyMs present": {
+      "ok": true,
+      "extra": "{\"enabled\":true,\"latencyMs\":1,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+    },
+    "V25-12 AI on: menu visible, aiAvailable()=true, model=qwen3.5:4b": {
+      "ok": true,
+      "extra": "{\"menu\":\"\",\"avail\":true,\"model\":\"qwen3.5:4b\"}"
+    },
+    "V25-13 model change via settings: health reports llama3.2:3b": {
+      "ok": true,
+      "extra": "{\"enabled\":true,\"latencyMs\":1,\"model\":\"llama3.2:3b\",\"reachable\":true}"
+    },
+    "V25-14 model restored to qwen3.5:4b": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V25-15 settings card: model input=qwen3.5:4b, enabled checked, save button (sup)": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-16 pilot ticket T-P01 present (tc-hardware/high)": {
+      "ok": true,
+      "extra": "{\"id\":\"T-P01\",\"code\":\"T-1405-0001\",\"cat\":\"tc-hardware\",\"prio\":\"high\"}"
+    },
+    "V25-17 AI panel visible in ticket detail when AI is on": {
+      "ok": true,
+      "extra": "{\"disp\":\"\"}"
+    },
+    "V25-18 triage suggests سخت افزار with an apply button": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-19 apply triage: ticket priority becomes medium (mock: no فوری), category stays tc-hardware": {
+      "ok": true,
+      "extra": "{\"cat\":\"tc-hardware\",\"prio\":\"medium\"}"
+    },
+    "V25-20 draft reply renders with an insert button": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-21 insert draft: reply textarea filled with the draft": {
+      "ok": true,
+      "extra": "سلام و وقت بخیر،\nموضوع «عنوان: پرینتر طبقه دوم چاپ نمی‌کند» "
+    },
+    "V25-22 AI view: health line shows model qwen3.5:4b, command input present": {
+      "ok": true,
+      "extra": "{\"health\":\"متصل — مدل qwen3.5:4b • ۳ میلی‌ثانیه\",\"input\":true}"
+    },
+    "V25-23 command create: preview card shows the scanner ticket (urgent), nothing executed yet": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-24 before confirm: ticket count unchanged (human in the loop)": {
+      "ok": true,
+      "extra": "before=15 during=15"
+    },
+    "V25-25 after confirm: the scanner ticket exists in the client": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-26 confirmed ticket reached the server (records sync)": {
+      "ok": true,
+      "extra": "records status=200"
+    },
+    "V25-27 weekly report command returns byStatus JSON": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-28 vague sentence gets a clarifying question, no action": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-29 cancel: confirm card shown, then no ticket created": {
+      "ok": true,
+      "extra": "before=16 after=16"
+    },
+    "V25-30 dashboard AI alerts box visible with >=1 alert (pilot overdue task)": {
+      "ok": true,
+      "extra": "see v25-console.log"
+    },
+    "V25-31 /api/ai/alerts includes an overdue-task alert": {
+      "ok": true,
+      "extra": "[\"overdue-task\",\"overdue-task\",\"overdue-task\",\"overdue-task\"]"
+    },
+    "V25-32 dismiss alert with reason: count drops by 1": {
+      "ok": true,
+      "extra": "before=4"
+    },
+    "V25-33 Ollama down: health reachable=false": {
+      "ok": true,
+      "extra": "{\"enabled\":true,\"error\":\"ollama unreachable\",\"latencyMs\":0,\"model\":\"qwen3.5:4b\",\"reachable\":false}"
+    },
+    "V25-34 Ollama down: menu + alerts hidden again (classic behavior)": {
+      "ok": true,
+      "extra": "{\"menu\":\"none\",\"alerts\":\"none\"}"
+    },
+    "V25-35 triage with Ollama down: 503 ollama unreachable": {
+      "ok": true,
+      "extra": "status=503"
+    },
+    "V25-36 Ollama back: health reachable, menu visible again": {
+      "ok": true,
+      "extra": "{\"h\":{\"enabled\":true,\"latencyMs\":1,\"model\":\"qwen3.5:4b\",\"reachable\":true},\"ui\":{\"menu\":\"\"}}"
+    },
+    "V25-37 audit log contains ai.triage/draft/command/exec/settings/dismiss": {
+      "ok": true,
+      "extra": "status=200"
+    }
+  },
+  "notes": []
+}

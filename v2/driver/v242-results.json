@@ -1,0 +1,64 @@
+{
+  "size": "1914x1020",
+  "passes": 13,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V242-1 seed: 3 pilot project descs say «پروژه پایلوت میزکار»": {
+      "ok": true,
+      "extra": "found 3"
+    },
+    "V242-2 seed: no «میزیتو» left in project descriptions": {
+      "ok": true,
+      "extra": "found 0"
+    },
+    "V242-3 unlock as role-sw": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V242-4 myTasks alerts: in-scope ticket alert visible": {
+      "ok": true,
+      "extra": "T-1405-0012"
+    },
+    "V242-5 myTasks alerts: out-of-scope ticket alert hidden": {
+      "ok": true,
+      "extra": "T-1405-0002"
+    },
+    "V242-6 ticket-notif box: in-scope alert visible": {
+      "ok": true,
+      "extra": "T-1405-0012"
+    },
+    "V242-7 ticket-notif box: out-of-scope alert hidden": {
+      "ok": true,
+      "extra": "T-1405-0002"
+    },
+    "V242-8 openTicketDetail: out-of-scope ticket blocked": {
+      "ok": true,
+      "extra": "{\"blocked\":true,\"allowed\":true}"
+    },
+    "V242-9 openTicketDetail: own ticket still opens": {
+      "ok": true,
+      "extra": "{\"blocked\":true,\"allowed\":true}"
+    },
+    "V242-10 openUserDetail: out-of-scope user blocked": {
+      "ok": true,
+      "extra": "مالی و اقتصادی"
+    },
+    "V242-12 openDelivDetail: out-of-scope delivery blocked": {
+      "ok": true,
+      "extra": "برنامه‌ریزی و توسعه سرمایه انسانی"
+    },
+    "V242-14 openServerDetail: out-of-scope server blocked": {
+      "ok": true,
+      "extra": "{\"blocked\":true,\"allowed\":false}"
+    },
+    "V242-13 supervisor: first ticket still opens": {
+      "ok": true,
+      "extra": "sup"
+    }
+  },
+  "notes": [
+    "sw fixture: عبدالله صادقی scopes=[درآمدهای عمومی,سرمایه‌گذاری و مشارکت‌های مردمی,امور زیربنایی و حمل‌ونقل شهری,خدمات شهری] serverScope=[] mine=T-1405-0012 other=T-1405-0002",
+    "V242-11 server gate: sw has empty serverScope (sees all) — skipped"
+  ]
+}

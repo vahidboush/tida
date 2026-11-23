@@ -1,0 +1,112 @@
+{
+ "shots": [
+  "01-users.png",
+  "02-users-inactive9.png",
+  "03-users-expanded-grouped.png",
+  "04-user-detail-access.png",
+  "05-delivery.png",
+  "06-delivery-group-hamrah.png",
+  "07-delivery-beneficiary0.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 24,
+ "failures": 0,
+ "checks": {
+  "login supervisor": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "users: status-cards box exists with 6 cards": {
+   "ok": true,
+   "extra": "{\"found\":true,\"cards\":[{\"n\":\"۸۸\",\"l\":\"در حال کار\",\"active\":false,\"kpi\":\"ustatus:در حال کار\"},{\"n\":\"۳\",\"l\":\"بازنشسته\",\"active\":false,\"kpi\":\"ustatus:بازنشسته\"},{\"n\":\"۴\",\"l\":\"مرخصی بلندمدت\",\"active\":false,\"kpi\":\"ustatus:مرخصی بلندمدت\"},{\"n\":\"۳\",\"l\":\"مأموریت\",\"active\":false,\"kpi\":\"ustatus:مأموریت\"},{\"n\":\"۲\",\"l\":\"تعلیق از خدمت\",\"active\":false,\"kpi\":\"ustatus:تعلیق از خدمت\"},{\"n\":\"۹\",\"l\":\"دسترسی فعال افراد غیرفعال\",\"active\":false,\"kpi\":\"ustatus:__inactive_access__\"}]}"
+  },
+  "users: counts 88/3/4/3/2 + inactive 9": {
+   "ok": true,
+   "extra": "{\"در حال کار\":\"۸۸\",\"بازنشسته\":\"۳\",\"مرخصی بلندمدت\":\"۴\",\"مأموریت\":\"۳\",\"تعلیق از خدمت\":\"۲\",\"دسترسی فعال افراد غیرفعال\":\"۹\"}"
+  },
+  "users: chips unchanged (5 status chips)": {
+   "ok": true,
+   "extra": ""
+  },
+  "users: inactive card filters to 9": {
+   "ok": true,
+   "extra": "{\"n\":9,\"names\":[\"مجید خانی\",\"آریا حسنی\",\"سمیرا سلطانی\",\"نیما رستمی\",\"ترانه گیلانی\",\"عباس هاشمی\",\"کیان نجفی\",\"سام فلاحی\",\"محمد شریفی\"],\"sel\":\"\",\"flag\":true}"
+  },
+  "users: inactive 9 names match pilot list": {
+   "ok": true,
+   "extra": "[\"مجید خانی\",\"آریا حسنی\",\"سمیرا سلطانی\",\"نیما رستمی\",\"ترانه گیلانی\",\"عباس هاشمی\",\"کیان نجفی\",\"سام فلاحی\",\"محمد شریفی\"]"
+  },
+  "users: inactive card toggles off (100)": {
+   "ok": true,
+   "extra": ""
+  },
+  "users: status card بازنشسته -> 3 + sel sync": {
+   "ok": true,
+   "extra": "{\"n\":3,\"sel\":\"بازنشسته\"}"
+  },
+  "users: status card toggles off (100)": {
+   "ok": true,
+   "extra": ""
+  },
+  "users: access cell has .acc-bar/.acc-fill with width %": {
+   "ok": true,
+   "extra": "{\"found\":true,\"text\":\"۴ از ۱۷\",\"width\":\"24%\"}"
+  },
+  "users: expanded row access table grouped (4 groups, 17 rows)": {
+   "ok": true,
+   "extra": "{\"found\":true,\"groups\":[\"شبکه و دسترسی پایه\",\"سامانه‌های سازمانی\",\"ایمیل، چاپ و فایل\",\"امنیت و واحد\"],\"dataRows\":17}"
+  },
+  "users: detail tab access pane grouped (4 groups, 17 rows)": {
+   "ok": true,
+   "extra": "{\"found\":true,\"groups\":[\"شبکه و دسترسی پایه\",\"سامانه‌های سازمانی\",\"ایمیل، چاپ و فایل\",\"امنیت و واحد\"],\"dataRows\":17}"
+  },
+  "users: edit form stays flat (17 rows, 0 groups)": {
+   "ok": true,
+   "extra": "{\"rows\":17,\"groups\":0}"
+  },
+  "delivery: KPI box 3 cards 30/124/0": {
+   "ok": true,
+   "extra": "{\"تحویل‌ها\":\"۳۰\",\"اقلام تحویل‌شده\":\"۱۲۴\",\"افراد دارای تجهیز\":\"۰\"}"
+  },
+  "delivery: 7 group cards 35/52/7/9/13/6/2": {
+   "ok": true,
+   "extra": "{\"سیستم و متعلقات\":\"۳۵\",\"همراه\":\"۵۲\",\"تلفن و صدا\":\"۷\",\"چاپ و اسکن\":\"۹\",\"شبکه\":\"۱۳\",\"ذخیره‌سازی\":\"۶\",\"دسترسی\":\"۲\"}"
+  },
+  "delivery: headers include بهره‌بردار + محل استقرار": {
+   "ok": true,
+   "extra": "[\"\",\"نام و نام خانوادگی\",\"بهره‌بردار\",\"کد ملی\",\"تاریخ\",\"واحد\",\"محل استقرار\",\"اقلام تحویل‌شده\",\"دسته\",\"وضعیت\",\"تحویل / بازگشت\",\"اقدامات\",\"\"]"
+  },
+  "delivery: name cell is custodian, beneficiary —, location set": {
+   "ok": true,
+   "extra": "[\"\",\"مسعود محمدیان\",\"—\",\"۸۷۷۷۱۱۵۶۲۴\",\"۱۴۰۵/۰۵/۱۵\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"ساختمان منطقه ۱ - طبقه 1 - اتاق 269\",\"۲ از ۴\",\"لپ‌تاپ و شارژر +۱\",\"جزئی\",\"تحویل\",\"\",\"▼\"]"
+  },
+  "delivery: detail colspan 13": {
+   "ok": true,
+   "extra": "colspan=13"
+  },
+  "delivery: group card همراه -> 29 + info line": {
+   "ok": true,
+   "extra": "{\"n\":29,\"g\":\"همراه\",\"t\":\"\",\"info\":\"۲۹ تحویل • ۵۲ قلم گروه همراه — فقط تحویل‌های دارای قلم این گروه نشان داده می‌شوند.\",\"infoShown\":true}"
+  },
+  "delivery: type chip clears group filter (لپ‌تاپ -> 18)": {
+   "ok": true,
+   "extra": "{\"n\":18,\"g\":\"\",\"t\":\"لپ‌تاپ و شارژر\"}"
+  },
+  "delivery: KPI افراد دارای تجهیز -> 0 rows + empty state": {
+   "ok": true,
+   "extra": "{\"n\":0,\"flag\":true,\"empty\":true}"
+  },
+  "delivery: KPI اقلام -> 30 (all pilot deliveries)": {
+   "ok": true,
+   "extra": "{\"n\":30,\"flag\":true}"
+  },
+  "delivery: KPI تحویل‌ها clears all filters (30)": {
+   "ok": true,
+   "extra": "{\"n\":30,\"g\":\"\",\"t\":\"\",\"s\":\"\",\"fi\":false,\"fb\":false,\"q\":\"\"}"
+  },
+  "no console errors during verify run": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

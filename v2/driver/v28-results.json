@@ -1,0 +1,491 @@
+{
+  "size": "1914x1020",
+  "passes": 106,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "v27-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=6df57052"
+    },
+    "v27-3 roster synced to server (33 entries)": {
+      "ok": true,
+      "extra": "status=200 n=33"
+    },
+    "v27-4 R-P12 responsibilities [a04,a05] on server": {
+      "ok": true,
+      "extra": "[\"a04\",\"a05\"]"
+    },
+    "v27-5 seed pc1042 linked (حسین همدانی)": {
+      "ok": true,
+      "extra": "{\"alert\":{\"pending\":false},\"boardChanged\":false,\"computerName\":\"pc1042\",\"hostnameOk\":true,\"matched\":\"created\",\"ok\":true,\"owner\":{\"found\":true,\"name\":\"حسین همدانی\",\"office\":\"ساختمان منطقه ۲\",\"unit\":\"مالی و اقتصادی\"},\"warnings\":[]}"
+    },
+    "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
+      "ok": true,
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-13T21:19:03.759463721Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"firstName\":\"حسین\",\"id\":\"Ac4ba7d2c6d02\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"Tc2e8361500f2\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"R-P09\"],\"code\":\"T-1405-0016\",\"id\":\"Tc2e8361500f2\",\"status\":\"open\"}]}"
+    },
+    "v27-7 GET /api/ablagh → 1 record": {
+      "ok": true,
+      "extra": "status=200 n=1"
+    },
+    "v27-8 a05 ticket → assignee R-P12 (عبدالله صادقی) + راهبر CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-9 user post updated to post-6 by ابلاغ": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-10 «ابلاغ جدید» button in Users view, next to «کاربر تازه», sup-only": {
+      "ok": true,
+      "extra": "{\"exists\":true,\"shown\":true,\"n\":1,\"inUsers\":true,\"label\":\"ابلاغ جدید\"}"
+    },
+    "v27-10a shot 45 users view captured": {
+      "ok": true,
+      "extra": "239699 bytes"
+    },
+    "v27-11 ابلاغ drawer opens": {
+      "ok": true,
+      "extra": "{\"open\":true}"
+    },
+    "v27-12 lookup by کد ملی fills name + post": {
+      "ok": true,
+      "extra": "{\"first\":\"حسین\",\"last\":\"همدانی\",\"post\":\"post-6\"}"
+    },
+    "v27-13 shot 39 ابلاغ form captured": {
+      "ok": true,
+      "extra": "281659 bytes"
+    },
+    "v27-14 form save closes drawer + 2 ابلاغs in state": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-15 a08 ticket → assignee راهبر (role-op) + کارشناس شبکه CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P09\",\"assigneeRole\":\"role-op\",\"cc\":[\"R-P22\"]}"
+    },
+    "v27-16 ابلاغ list shows 2 records": {
+      "ok": true,
+      "extra": "{\"n\":2}"
+    },
+    "v27-17 chat view lists حسین همدانی conversation": {
+      "ok": true,
+      "extra": "{\"n\":14,\"hasHossein\":true,\"wrapShown\":true}"
+    },
+    "v27-18 shot 40 chat view captured": {
+      "ok": true,
+      "extra": "240574 bytes"
+    },
+    "v27-19 search by کد ملی → 1 conversation": {
+      "ok": true,
+      "extra": "{\"n\":1}"
+    },
+    "v28-20 timeline thread opens inline on conversation click": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-21 timeline: head حسین + ابلاغ ۹۰۰۱ + تیکت سامان‌شهر + لاگین PC1042": {
+      "ok": true,
+      "extra": "{\"head\":\"شخصحسین همدانی (۱۳۸۹۲۹۶۰۷۸)واحد / محلمالی و اقتصادی / ساختمان منطقه ۲نقش سازمانیکارشناس فناوری اطلاعاتوضعیتدر حال کار\",\"hasAblagh9001\":true,\"hasSaman\":true,\"hasLogin\":true,\"summary\":\"۲تیکت۲ابلاغ۱لاگین روی سیستمخط زمانی کل دوره خدمت — تازه‌ترین رویداد بالا.\"}"
+    },
+    "v27-22 shot 41 timeline captured": {
+      "ok": true,
+      "extra": "240574 bytes"
+    },
+    "v27-23 operator login (عبدالله صادقی)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-24 detail shows تأیید/قطع دسترسی box + «کپی:» label": {
+      "ok": true,
+      "extra": "{\"confirm\":true,\"cut\":true,\"hasCcLabel\":true,\"hasBoxTitle\":true}"
+    },
+    "v27-25 shot 42 ticket confirm captured": {
+      "ok": true,
+      "extra": "226634 bytes"
+    },
+    "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-27 second confirm → 400": {
+      "ok": true,
+      "extra": "status=400"
+    },
+    "v27-28 supervisor re-login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
+      "ok": true,
+      "extra": "{\"hasStamp\":true,\"hasUnknown\":true}"
+    },
+    "v27-31 agents table shows PC1042 (uppercase)": {
+      "ok": true,
+      "extra": "{\"pcs\":[\"PC1042\"]}"
+    },
+    "v27-32 shot 43 agents view captured": {
+      "ok": true,
+      "extra": "207036 bytes"
+    },
+    "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
+      "ok": true,
+      "extra": "{\"row\":true,\"a04\":true,\"a05\":true,\"a08\":false}"
+    },
+    "v27-34 shot 44 settings admins captured": {
+      "ok": true,
+      "extra": "303584 bytes"
+    },
+    "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
+      "ok": true,
+      "extra": "{\"bell\":true,\"urgent\":true,\"theme\":true,\"themeInView\":true,\"headerOverflow\":0}"
+    },
+    "v27-37 «ثبت تازه» header button + menu removed": {
+      "ok": true,
+      "extra": "{\"btn\":false,\"menu\":false}"
+    },
+    "v27-38 messenger view opens (menu + view + create button)": {
+      "ok": true,
+      "extra": "{\"on\":true,\"list\":true,\"add\":true}"
+    },
+    "v27-39a API create group space → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-39b group appears in the spaces list": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-39c send row visible for supervisor": {
+      "ok": true,
+      "extra": "{\"shown\":true}"
+    },
+    "v27-39d message sent via UI appears in chat": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-40a API create channel (writers R-P22) → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-42a status card sets only the status filter": {
+      "ok": true,
+      "extra": "{\"status\":\"down\",\"kind\":\"all\",\"sel\":\"down\"}"
+    },
+    "v27-42b kind card clears the status filter": {
+      "ok": true,
+      "extra": "{\"status\":\"\",\"kind\":\"server\",\"ksel\":\"server\",\"ssel\":\"\"}"
+    },
+    "v27-42c re-clicking the active kind card clears it": {
+      "ok": true,
+      "extra": "{\"status\":\"\",\"kind\":\"all\"}"
+    },
+    "v27-43 tickets order: search, area, list, KPIs, output": {
+      "ok": true,
+      "extra": "{\"titles\":[\"جست‌وجو و فیلتر\",\"منطقه / سازمان\",\"خلاصه وضعیت\",\"تیکت‌ها\",\"شاخص‌های تیکت\",\"خروجی\"],\"search\":0,\"region\":1,\"list\":3,\"kpis\":4,\"out\":5}"
+    },
+    "v28-44a timeline thread opens from chat": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-44b timeline items collapse/expand on click": {
+      "ok": true,
+      "extra": "{\"found\":true,\"before\":\"none\",\"after\":\"\",\"after2\":\"none\"}"
+    },
+    "v27-45a refer box with destinations in ticket detail": {
+      "ok": true,
+      "extra": "{\"box\":true,\"dests\":[\"R-P02\",\"R-P03\",\"R-P04\",\"R-P05\",\"R-P06\",\"R-P07\",\"R-P08\",\"R-P09\",\"R-P10\",\"R-P11\",\"R-P13\",\"R-P14\",\"R-P15\",\"R-P16\",\"R-P17\",\"R-P18\",\"R-P19\",\"R-P20\",\"R-P21\",\"R-P22\",\"R-P23\",\"R-P24\",\"R-P25\",\"R-P26\",\"R-P27\",\"R-P28\",\"R-P29\",\"R-P30\",\"R-P31\",\"test-op\"]}"
+    },
+    "v27-45b refer → assignee R-P22 + history «ارجاع شد»": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v27-46a accesses start collapsed in the new-user form": {
+      "ok": true,
+      "extra": "{\"hidden\":true,\"toggle\":\"▸ نمایش دسترسی‌ها\"}"
+    },
+    "v27-46b .anote input is hit at its center (not covered by the stamp)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"hit\":true,\"tag\":\"INPUT.anote\"}"
+    },
+    "v27-46c real key events type into .anote": {
+      "ok": true,
+      "extra": "{\"val\":\"تست\"}"
+    },
+    "v27-52a second tick shown in access rows": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-52b edit+save keeps the confirmed second tick": {
+      "ok": true,
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"Tc2e8361500f2\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-13T21:19:14.824646711Z\"}"
+    },
+    "v27-53 suggestion diff marks changed rows (a05)": {
+      "ok": true,
+      "extra": "{\"n\":2,\"badges\":2,\"a05diff\":true,\"badgeText\":\"تغییر می‌کند\"}"
+    },
+    "v27-50 no «کتاب» refs in access help texts": {
+      "ok": true,
+      "extra": "{\"m17\":false,\"acc\":false}"
+    },
+    "v27-51a ablagh form says «نقش سازمانی جدید»": {
+      "ok": true,
+      "extra": "{\"has\":true,\"noOld\":true}"
+    },
+    "v27-51b user form says «نقش سازمانی»": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "v27-47a dev-tag switch visible + checked (default on) for sup": {
+      "ok": true,
+      "extra": "{\"row\":true,\"shown\":true,\"checked\":true}"
+    },
+    "v27-47b sup turns the switch off → tags hidden": {
+      "ok": true,
+      "extra": "{\"a\":true,\"b\":true}"
+    },
+    "v27-47c sup turns it back on → tags shown": {
+      "ok": true,
+      "extra": "{\"a\":true}"
+    },
+    "v27-48a bell opens the notif panel": {
+      "ok": true,
+      "extra": "{\"shown\":true}"
+    },
+    "v27-48b «خوانده‌شدن همه» clears the bell badge": {
+      "ok": true,
+      "extra": "{\"hidden\":true}"
+    },
+    "v27-48c urgent button opens the urgent panel": {
+      "ok": true,
+      "extra": "{\"shown\":true,\"hasList\":true}"
+    },
+    "v27-48d shot 47 header panels captured": {
+      "ok": true,
+      "extra": "245475 bytes"
+    },
+    "v27-54 shot 46 messenger captured": {
+      "ok": true,
+      "extra": "119574 bytes"
+    },
+    "v27-40b operator login (عبدالله صادقی)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-40c channel: non-writer member POST → 403": {
+      "ok": true,
+      "extra": "status=403"
+    },
+    "v27-40d group: member POST → 200": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "v27-41 messenger badge shows unread for operator": {
+      "ok": true,
+      "extra": "{\"shown\":true,\"n\":\"۱\"}"
+    },
+    "v27-47d dev-tag row hidden for operator": {
+      "ok": true,
+      "extra": "{\"hidden\":true}"
+    },
+    "v28-1 supervisor re-login for v2.8 checks": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v28-2 «لیست پرسنل» (menu + title + breadcrumb) + row ablagh button for حسین": {
+      "ok": true,
+      "extra": "{\"menuHas\":true,\"menuNoOld\":true,\"h2\":\"لیست پرسنل\",\"bcHas\":true,\"rowBtn\":true}"
+    },
+    "v28-2a shot 48 users list captured": {
+      "ok": true,
+      "extra": "233903 bytes"
+    },
+    "v28-3 row ablagh button opens the form prefilled (کد ملی + نام)": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-4 «ابلاغ تازه» button in the edit form": {
+      "ok": true,
+      "extra": "{\"shown\":true}"
+    },
+    "v28-5 no ablagh button on the new-user form": {
+      "ok": true,
+      "extra": "{\"hidden\":true}"
+    },
+    "v28-6 tickets open in chat mode by default": {
+      "ok": true,
+      "extra": "{\"mode\":\"chat\",\"wrapShown\":true}"
+    },
+    "v28-6b precondition: a10 revoked from حسین before ابلاغ ۹۰۰۳": {
+      "ok": true,
+      "extra": "{\"key\":\"a10\",\"title\":\"چهره، اثر انگشت و کارت ساعت\",\"checked\":false,\"note\":\"\",\"ablaghDate\":\"\",\"ablaghRef\":\"\",\"reqAction\":\"\",\"reqRef\":\"\",\"reqDate\":\"\",\"reqTicketId\":\"\",\"confirmed\":false,\"confirmedBy\":\"\",\"confirmedAt\":\"\"}"
+    },
+    "v28-7 API ابلاغ ۹۰۰۳ → 200 + a10 ticket routed to R-P22": {
+      "ok": true,
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-13T21:19:58.507180505Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"firstName\":\"حسین\",\"id\":\"Ab7156cf84bb5\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۳\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevPost\":\"post-6\",\"ticketIds\":[\"Tdfa6b3539b56\",\"Te5ad11dc97ec\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"revoke\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"R-P09\"],\"code\":\"T-1405-0018\",\"id\":\"Tdfa6b3539b56\",\"status\":\"open\"},{\"accessKey\":\"a10\",\"action\":\"grant\",\"assigneeId\":\"R-P22\",\"ccIds\":[\"R-P09\"],\"code\":\"T-1405-0019\",\"id\":\"Te5ad11dc97ec\",\"status\":\"open\"}]}"
+    },
+    "v28-8 conversation row like the mockup (avatar + unread dot on the row owning a new ticket)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"person\":\"U-P001\",\"avatar\":true,\"avText\":\"ح\",\"dot\":true}"
+    },
+    "v28-9 thread inline (chips + «کپی: راهبر» + agent note «کلاینت سیستم‌ها» + back + refer)": {
+      "ok": true,
+      "extra": "{\"thread\":true,\"chip\":true,\"cc\":true,\"agentNote\":true,\"back\":true,\"refer\":true}"
+    },
+    "v28-9a shot 49 thread captured": {
+      "ok": true,
+      "extra": "174775 bytes"
+    },
+    "v28-10 first line expands the ticket details": {
+      "ok": true,
+      "extra": "{\"found\":true,\"before\":\"none\",\"after\":\"\"}"
+    },
+    "v28-11 pending a10 ticket found": {
+      "ok": true,
+      "extra": "{\"id\":\"Te5ad11dc97ec\",\"st\":\"open\"}"
+    },
+    "v28-23 a10 ticket routes to the hardware expert (R-P22 نسرین هاشمی, role-net)": {
+      "ok": true,
+      "extra": "{\"assignee\":\"R-P22\",\"role\":\"role-net\",\"name\":\"نسرین هاشمی\"}"
+    },
+    "v28-12 inline «تأیید» in the thread → ticket resolved + a10 checked + second tick": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-13 back button returns to the conversation list": {
+      "ok": true,
+      "extra": "{\"list\":true,\"threadHidden\":true}"
+    },
+    "v28-24a accessTitle(a10) is «چهره، اثر انگشت و کارت ساعت»": {
+      "ok": true,
+      "extra": "{\"t\":\"چهره، اثر انگشت و کارت ساعت\"}"
+    },
+    "v28-24b ablagh form a10 row shows the new title": {
+      "ok": true,
+      "extra": "{\"has\":true,\"txt\":\" چهره، اثر انگشت و کارت ساعت\"}"
+    },
+    "v28-24c responsibilities checkbox a10 shows the new title": {
+      "ok": true,
+      "extra": "{\"has\":true,\"txt\":\" چهره، اثر انگشت و کارت ساعت\"}"
+    },
+    "v28-14 «موجودی سیستم‌ها» (menu + title + hint) + no «اینونتری» in visible text": {
+      "ok": true,
+      "extra": "{\"menuHas\":true,\"menuNoOld\":true,\"h2\":\"موجودی سیستم‌ها\",\"hintOk\":true,\"noInv\":true}"
+    },
+    "v28-14a shot 50 agents view captured": {
+      "ok": true,
+      "extra": "137672 bytes"
+    },
+    "v28-15 settings card «توکن ایجنت سیستم‌ها»": {
+      "ok": true,
+      "extra": "{\"has\":true,\"noOld\":true}"
+    },
+    "v28-16 no «کتاب» in users/agents view texts": {
+      "ok": true,
+      "extra": "{\"users\":true,\"agents\":true}"
+    },
+    "v28-17 «من کجام» options short (no « / » in labels) + shortUnitLabel works": {
+      "ok": true,
+      "extra": "{\"n\":29,\"anySlash\":false,\"fn1\":\"فناوری اطلاعات\",\"fn2\":\"فناوری اطلاعات\"}"
+    },
+    "v28-18 header AI button visible + outline while AI is off": {
+      "ok": true,
+      "extra": "{\"exists\":true,\"shown\":true,\"off\":true,\"label\":\"هوش مصنوعی\"}"
+    },
+    "v28-19 AI off → header button opens the AI settings card": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-19a shot 51 AI settings captured": {
+      "ok": true,
+      "extra": "241738 bytes"
+    },
+    "v28-20 AI settings box renders (checkbox present)": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-21 enabling AI (mock Ollama) → menu visible + header button solid": {
+      "ok": true,
+      "extra": "see v28-console.log"
+    },
+    "v28-22 AI on → header button opens the command assistant": {
+      "ok": true,
+      "extra": "{\"on\":true,\"cmd\":true}"
+    },
+    "v28-22a shot 52 AI assistant captured": {
+      "ok": true,
+      "extra": "148542 bytes"
+    },
+    "v28-35 footer version v2.17": {
+      "ok": true,
+      "extra": "v2.17 • شبکه‌ای"
+    }
+  },
+  "notes": [],
+  "shots": [
+    {
+      "name": "45-v28-users-view.png",
+      "bytes": 239699
+    },
+    {
+      "name": "39-v28-ablagh-form.png",
+      "bytes": 281659
+    },
+    {
+      "name": "40-v28-chat-view.png",
+      "bytes": 240574
+    },
+    {
+      "name": "41-v28-timeline.png",
+      "bytes": 240574
+    },
+    {
+      "name": "42-v28-ticket-confirm.png",
+      "bytes": 226634
+    },
+    {
+      "name": "43-v28-agents-pc.png",
+      "bytes": 207036
+    },
+    {
+      "name": "44-v28-settings-admins.png",
+      "bytes": 303584
+    },
+    {
+      "name": "47-v28-header-panels.png",
+      "bytes": 245475
+    },
+    {
+      "name": "46-v28-messenger.png",
+      "bytes": 119574
+    },
+    {
+      "name": "48-v28-users-list.png",
+      "bytes": 233903
+    },
+    {
+      "name": "49-v28-thread.png",
+      "bytes": 174775
+    },
+    {
+      "name": "50-v28-agents.png",
+      "bytes": 137672
+    },
+    {
+      "name": "51-v28-ai-settings.png",
+      "bytes": 241738
+    },
+    {
+      "name": "52-v28-ai-assistant.png",
+      "bytes": 148542
+    }
+  ]
+}

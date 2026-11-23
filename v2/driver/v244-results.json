@@ -1,0 +1,171 @@
+{
+  "size": "1914x1020",
+  "passes": 40,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V244-1 /api/admin/status (no token): 200 + hasSup, NO roster key": {
+      "ok": true,
+      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":14}\n"
+    },
+    "V244-2 /api/admin/status (no token): no pilot name in body": {
+      "ok": true,
+      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":14}\n"
+    },
+    "V244-3 GET /api/admin/roster (no token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V244-4 GET /api/admin/roster (bogus token): 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V244-5 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V244-6 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"accountId\":\"\",\"scopes\":[],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V244-7 supervisor session token issued": {
+      "ok": true,
+      "extra": "token=948e0fa8..."
+    },
+    "V244-8 authenticated GET /api/admin/roster: 200 + 14 entries": {
+      "ok": true,
+      "extra": "roster pushed by sup login"
+    },
+    "V244-9 roster response carries no salt/hash": {
+      "ok": true,
+      "extra": "keys=id,name,mustChange,username,roleId,scopes,serverScope,responsibilities,adLinked,disabled,test,allowKeyEdit,allowAblagh,departmentId,permGrant,permDeny"
+    },
+    "V244-10 after login: admin blob is an encrypted envelope": {
+      "ok": true,
+      "extra": "{\"v\":2,\"iv\":\"9"
+    },
+    "V244-11 after login: no plaintext data value in localStorage": {
+      "ok": true,
+      "extra": "leaks=[] env=25/32"
+    },
+    "V244-12 after login: no pilot name in raw localStorage dump": {
+      "ok": true,
+      "extra": "dump hasPilotName=false"
+    },
+    "V244-13 after login: IndexedDB big collections are envelopes": {
+      "ok": true,
+      "extra": "{\"entries\":\"{\\\"v\\\":2,\\\"iv\",\"lessons\":\"{\\\"v\\\":2,\\\"iv\",\"deliveries\":\"{\\\"v\\\":2,\\\"iv\",\"users\":\"{\\\"v\\\":2,\\\"iv\",\"tickets\":\"{\\\"v\\\":2,\\\"iv\",\"servers\":\"{\\\"v\\\":2,\\\"iv\",\"netEquip\":\"{\\\"v\\\":2,\\\"iv\"}"
+    },
+    "V244-33 after login: admin blob is a v2 (GCM) envelope": {
+      "ok": true,
+      "extra": "{\"v\":2,\"iv\":\"9"
+    },
+    "V244-34 after login: every LS envelope is v2 (bulk migrated)": {
+      "ok": true,
+      "extra": "v2=25/25"
+    },
+    "V244-35 after login: all 7 IndexedDB envelopes are v2 (GCM)": {
+      "ok": true,
+      "extra": "v2=7/7 {\"entries\":\"{\\\"v\\\":2,\\\"iv\",\"lessons\":\"{\\\"v\\\":2,\\\"iv\",\"deliveries\":\"{\\\"v\\\":2,\\\"iv\",\"users\":\"{\\\"v\\\":2,\\\"iv\",\"tickets\":\"{\\\"v\\\":2,\\\"iv\",\"servers\":\"{\\\"v\\\":2,\\\"iv\",\"netEquip\":\"{\\\"v\\\":2,\\\"iv\"}"
+    },
+    "V244-36 v1 envelope migrates to v2 on persist (data intact)": {
+      "ok": true,
+      "extra": "{\"wasV1\":true,\"nowV2\":true,\"nowStart\":\"{\\\"v\\\":2,\\\"iv\",\"has\":true,\"gone\":true,\"mirror\":42}"
+    },
+    "V244-37 GCM encrypt is >10x faster than v1 on 360KB in-page (median of 5)": {
+      "ok": true,
+      "extra": "{\"bytes\":368825,\"gcmEncMs\":41.1,\"v1EncMs\":544.3,\"gcmDecMs\":1.3,\"v1DecMs\":569,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
+    },
+    "V244-14 marker ticket created locally": {
+      "ok": true,
+      "extra": "tickets=16"
+    },
+    "V244-15 marker ticket synced to the server": {
+      "ok": true,
+      "extra": "server state has marker"
+    },
+    "V244-16 after reload (no login): gate is locked, cache key is null": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"dlgOpen\":false,\"hasUser\":false,\"loginPage\":true,\"keyNull\":true,\"markerInMem\":false}"
+    },
+    "V244-17 after reload (no login): marker NOT in memory (seed only)": {
+      "ok": true,
+      "extra": "markerInMem=false"
+    },
+    "V244-18 after reload (no login): admin blob still an envelope": {
+      "ok": true,
+      "extra": "{\"v\":2,\"iv\":\"9"
+    },
+    "V244-19 after reload (no login): no plaintext data value in localStorage": {
+      "ok": true,
+      "extra": "leaks=[]"
+    },
+    "V244-20 after reload (no login): no marker / pilot name in raw dump": {
+      "ok": true,
+      "extra": "marker=false pilotName=false"
+    },
+    "V244-21 after reload (no login): kbCacheRead of the admin blob is null": {
+      "ok": true,
+      "extra": "read=null"
+    },
+    "V244-22 second login as supervisor via UI": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"accountId\":\"\",\"scopes\":[],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V244-23 after re-login: marker ticket is back (decrypted)": {
+      "ok": true,
+      "extra": "{\"marker\":true,\"users\":100,\"tickets\":16,\"mirror\":33}"
+    },
+    "V244-38 after re-login: plaintext mirror is populated (sync reads work)": {
+      "ok": true,
+      "extra": "mirror=33"
+    },
+    "V244-24 offline edit after re-login works": {
+      "ok": true,
+      "extra": "{\"edited\":true,\"title\":\"تست-رمزنگاری-244-ویرایش\"}"
+    },
+    "V244-25 after re-login + edit: cache still fully encrypted": {
+      "ok": true,
+      "extra": "leaks=[] env=25"
+    },
+    "V244-26 lock(): level none + cache key null + blob unreadable": {
+      "ok": true,
+      "extra": "{\"level\":\"none\",\"keyNull\":true,\"mirror\":0,\"readNull\":true}"
+    },
+    "V244-39 lock(): plaintext mirror is dropped with the key": {
+      "ok": true,
+      "extra": "mirror=0"
+    },
+    "V244-27 after lock: localStorage still ciphertext only": {
+      "ok": true,
+      "extra": "leaks=[]"
+    },
+    "V244-28 fresh-machine operator login by username (server-resolved)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"2442925281\",\"accountId\":\"2442925281\",\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"],\"err\":\"\",\"ran\":true,\"key\":true}"
+    },
+    "V244-29 operator identity from server: role + scopes applied": {
+      "ok": true,
+      "extra": "scopes=[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"]"
+    },
+    "V244-30 after operator login: roster synced (14) + entry has salt": {
+      "ok": true,
+      "extra": "roster synced with token"
+    },
+    "V244-31 operator session keeps role/scopes (no regression)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"2442925281\"}"
+    },
+    "V244-32 /api/admin/status still has no roster after all logins": {
+      "ok": true,
+      "extra": "status=200"
+    },
+    "V244-40 V8 regression: malformed post/role from sync is normalized on load, settings render does not throw": {
+      "ok": true,
+      "extra": "{\"sup\":\"sup\",\"normed\":true,\"adOk\":true,\"gone\":true,\"threw\":false}"
+    }
+  },
+  "notes": [
+    "V244-37 in-page 360KB benchmark: {\"bytes\":368825,\"gcmEncMs\":41.1,\"v1EncMs\":544.3,\"gcmDecMs\":1.3,\"v1DecMs\":569,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
+  ]
+}

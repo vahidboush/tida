@@ -1,0 +1,98 @@
+{
+  "size": "1914x1020",
+  "passes": 21,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V210-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V210-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=c11795f5"
+    },
+    "V210 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V210-2b fixtures created (R-P02)": {
+      "ok": true,
+      "extra": ""
+    },
+    "V210 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V210-3 roster synced (15 entries), R-P02 covers منطقه ۱": {
+      "ok": true,
+      "extra": "status=200 n=15"
+    },
+    "V210-4 footer shows v2.33": {
+      "ok": true,
+      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+    },
+    "V210-5 enable AI with mock Ollama + whisperCmd -> 200": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"python3 /home/hatch/workspace/kb-app/v2/work/mock_whisper.py {file}\"}"
+    },
+    "V210-6 health reachable with mock": {
+      "ok": true,
+      "extra": "{\"enabled\":true,\"latencyMs\":1,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+    },
+    "V210-7 /api/ai/index: 200, chunks>50, all embedded, 0 failed": {
+      "ok": true,
+      "extra": "{\"chunks\":339,\"embedded\":339,\"failed\":0,\"hash\":\"95778b840d101165b9226f793b7ac3be2de23ad5a120f7a426da6e39dd6a821a\",\"ok\":true}"
+    },
+    "V210-8 RAG command: kind answer + book sources attached": {
+      "ok": true,
+      "extra": "[{\"kind\":\"book\",\"ref\":\"فصل ۵ — آموزش (عمومی و تخصصی)\",\"score\":0.561,\"title\":\"فصل ۵ — آموزش (عمومی و تخصصی)\"},{\"kind\":\"ticket\",\"ref\":\"T-1405-0003\",\"score\":0.5,\"title\":\"نصب نرم‌افزار اتوماسیون روی لپ‌تاپ تازه\"}]"
+    },
+    "V210-9 voice-intake API: transcript + ablagh.create confirm card": {
+      "ok": true,
+      "extra": "ابلاغ حسین همدانی به منطقه ۱ با نقش کارشناس فناوری اطلاعات :: ابلاغ ۱۴۰۵-۹۹۹ (۱۴۰۵/۰۸/۲۱) — حسین همدانی → نقش «کارشناس فناوری اطلاعات» در «منطقه ۱»\nدسترسی‌ها: 1 تیکت ساخته می‌شود:\n• "
+    },
+    "V210-10 before voice confirm: no ticket created yet (human in the loop)": {
+      "ok": true,
+      "extra": "before=15 during=15"
+    },
+    "V210-11 confirm voice ابلاغ: 200 + 1 ticket code": {
+      "ok": true,
+      "extra": "{\"ablaghId\":\"A6ac99749d64f\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"Tb7383cd40ce2\"]}"
+    },
+    "V210-12 voice ابلاغ ticket in UI (a05, U-P001)": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"\",\"cc\":[\"1149495006\"]}"
+    },
+    "V210-13 voice-intake with bad token -> 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V210-14 UI: mic button in the command box": {
+      "ok": true,
+      "extra": "{\"hasBtn\":true,\"btnText\":\"ضبط صدا\"}"
+    },
+    "V210-15 UI: settings dialog AI section shows embedModel + whisperCmd (values from server)": {
+      "ok": true,
+      "extra": "{\"hasEmbed\":true,\"embedVal\":\"bge-m3\",\"hasWhisper\":true,\"whisperVal\":\"python3 /home/hatch/workspace/kb-app/v2/work/mock_whisper.py {file}\"}"
+    },
+    "V210-16 UI command box: RAG answer shows منابع with کتاب ref": {
+      "ok": true,
+      "extra": "see v210-console.log"
+    },
+    "V210-17 mic click without microphone: no console errors, button intact": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    },
+    "V210-18 audit log contains ai.voice + ai.rag.index": {
+      "ok": true,
+      "extra": "status=200"
+    }
+  },
+  "notes": [],
+  "shots": [
+    "v210-ai-view.png",
+    "v210-ai-settings.png",
+    "v210-rag-answer.png"
+  ]
+}

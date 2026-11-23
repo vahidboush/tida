@@ -23,9 +23,9 @@
 #     returns {"answer": "..."}.
 #   * otherwise      -> short Persian text answer.
 #
-# Triage keywords (title+desc): پرینتر/چاپ/پرینت -> سخت‌افزار,
-# شبکه/اینترنت/وای‌فای -> شبکه, نرم‌افزار/سامانه/ویندوز/ورود -> نرم‌افزار,
-# دسترسی -> دسترسی, امنیت/هک -> امنیت, else سخت‌افزار.
+# Triage keywords (title+desc): پرینتر/چاپ/پرینت -> سخت افزار,
+# شبکه/اینترنت/وای‌فای -> شبکه, نرم‌افزار/سامانه/ویندوز/ورود/امنیت -> نرم افزار,
+# دسترسی -> سامان شهر, else سخت افزار. (v2.35-MOCK: نام‌ها عین سید v2.35)
 # Priority: فوری/قطع/از کار افتاده -> urgent, زیاد/مهم -> high, else medium.
 # Draft: a polite Persian reply quoting the ticket title.
 # Command keywords: ثبت تیکت/تیکت تازه/تیکت جدید -> ticket.create;
@@ -54,11 +54,10 @@ MODEL = "qwen3.5:4b"  # the stub's advertised default only. The stub echoes
 LAST_REQ = {"model": None, "path": None}
 
 CATEGORIES = [
-    ("سخت‌افزار", ["پرینتر", "چاپ", "پرینت", "لپ‌تاپ", "مانیتور", "کیبورد", "موس"]),
+    ("سخت افزار", ["پرینتر", "چاپ", "پرینت", "لپ‌تاپ", "مانیتور", "کیبورد", "موس"]),  # v2.35-MOCK
     ("شبکه", ["شبکه", "اینترنت", "وای‌فای", "وای فای", "لن", "سوییچ"]),
-    ("نرم‌افزار", ["نرم‌افزار", "نرم افزار", "سامانه", "ویندوز", "ورود", "لاگین", "برنامه"]),
-    ("دسترسی", ["دسترسی", "یوزر", "رمز عبور"]),
-    ("امنیت", ["امنیت", "هک", "ویروس", "بدافزار"]),
+    ("نرم افزار", ["نرم‌افزار", "نرم افزار", "سامانه", "ویندوز", "ورود", "لاگین", "برنامه", "امنیت", "هک", "ویروس", "بدافزار"]),  # v2.35-MOCK: امنیت هم اینجا (آنتی ویروس زیر نرم افزار است)
+    ("سامان شهر", ["دسترسی", "یوزر", "رمز عبور"]),  # v2.35-MOCK: حساب کاربری زیر سامان شهر است
 ]
 
 CODE_RE = re.compile(r"T-\d+-\d+")
@@ -76,7 +75,7 @@ def triage_category(text):
         for kw in kws:
             if kw in text:
                 return name
-    return "سخت‌افزار"
+    return "سخت افزار"  # v2.35-MOCK
 
 
 def triage_priority(text):
@@ -184,8 +183,9 @@ def match_command(text):
         title = title.strip(" :،-")
         if not title:
             return None
-        cat = {"سخت‌افزار": "tc-hw", "شبکه": "tc-net", "نرم‌افزار": "tc-sw",
-               "دسترسی": "tc-acc", "امنیت": "tc-sec", "سامانه‌های شهرداری": "tc-sys"}[
+        # v2.35-MOCK: شناسه‌های دسته با ۹ دسته سامانه قدیمی (v2.35-CATS).
+        cat = {"سخت افزار": "tc-hardware", "شبکه": "tc-network", "نرم افزار": "tc-software",
+               "سامان شهر": "tc-saman"}[
             triage_category(t)]
         return ("ticket.create", {
             "title": title[:200], "desc": "",

@@ -58,6 +58,9 @@ section_spec() {
     v231)       echo "check-v231.js profile-v231 1500 0" ;;
     v232)       echo "check-v232.js profile-v232 1500 0" ;;
     v234)       echo "check-v234.js profile-v234 1500 0" ;;
+    v235)       echo "check-v235.js profile-v235 1500 0" ;;
+    v236)       echo "check-v236.js profile-v236 1500 0" ;;
+    v237)       echo "check-v237.js profile-v237 1500 0" ;;
     *)          return 1 ;;
   esac
 }

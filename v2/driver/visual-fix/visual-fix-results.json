@@ -1,0 +1,195 @@
+{
+ "shots": [
+  "00-login-gate.png",
+  "13-user-detail.png",
+  "14-trash.png",
+  "15-history.png",
+  "16-supervisor-log.png",
+  "17-diag.png",
+  "18-faq.png",
+  "19-lessons.png",
+  "20-book.png",
+  "21-quiz.png",
+  "22-settings.png",
+  "23-delivery-drawer.png",
+  "24-user-drawer.png",
+  "25-ticket-detail.png",
+  "26-ticket-new-drawer.png",
+  "27-portal-login.png",
+  "28-portal-list.png",
+  "29-portal-new-ticket.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 5,
+ "failures": 0,
+ "overflow": [
+  {
+   "view": "userDetail",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "trash",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "history",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "supervisorLog",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "diag",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "faq",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "les",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "book",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "quiz",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "settingsDlg",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": [
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "مالی و اقتصادی"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "خدمات شهری"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "امور زیربنایی و حمل‌ونقل شهری"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "برنامه‌ریزی و توسعه سرمایه انسانی"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "شهرسازی و معماری"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "فرهنگی، اجتماعی و ورزشی"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "آتش‌نشانی و خدمات ایمنی"
+    },
+    {
+     "tag": "LABEL",
+     "cls": "",
+     "id": "",
+     "sw": 108,
+     "cw": 101,
+     "text": "عمران و بازآفرینی فضاهای شهری"
+    }
+   ]
+  },
+  {
+   "view": "deliveryDrawer",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": [
+    {
+     "tag": "INPUT",
+     "cls": "ditem",
+     "id": "",
+     "sw": 107,
+     "cw": 103,
+     "text": ""
+    },
+    {
+     "tag": "INPUT",
+     "cls": "ditem",
+     "id": "",
+     "sw": 109,
+     "cw": 103,
+     "text": ""
+    },
+    {
+     "tag": "INPUT",
+     "cls": "ditem",
+     "id": "",
+     "sw": 139,
+     "cw": 103,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "view": "userDrawer",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  },
+  {
+   "view": "ticketDetail",
+   "docSW": 1913,
+   "docCW": 1913,
+   "bad": []
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "shots": [
+  "00-gate-first-frame.png",
+  "01-gate-after-load.png",
+  "02-after-login.png",
+  "03-settings-cards.png",
+  "04-sec-security.png",
+  "05-sec-admins.png",
+  "06-sec-backup.png",
+  "07-sec-users.png",
+  "08-sec-tickets.png",
+  "09-sec-ad.png",
+  "10-sec-server.png",
+  "11-sec-config.png",
+  "12-settings-reopen.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 26,
+ "failures": 0,
+ "checks": {
+  "gate: first frame (dom-ready) shell hidden, body v2-locked": {
+   "ok": true,
+   "extra": "{\"locked\":true,\"bodyClass\":\"v2-locked\",\"header\":\"none\",\"sidebar\":\"none\",\"content\":\"none\",\"footer\":\"none\",\"adminDlgOpen\":false,\"adminUserPresent\":false,\"homeVisible\":false}"
+  },
+  "gate: after load only the login dialog is shown": {
+   "ok": true,
+   "extra": "{\"locked\":true,\"bodyClass\":\"v2-locked\",\"header\":\"none\",\"sidebar\":\"none\",\"content\":\"none\",\"footer\":\"none\",\"adminDlgOpen\":true,\"adminUserPresent\":true,\"homeVisible\":false}"
+  },
+  "login: supervisor/1234": {
+   "ok": true,
+   "extra": "{\"level\":\"sup\"}"
+  },
+  "gate: unlock removes v2-locked after login": {
+   "ok": true,
+   "extra": "{\"locked\":false}"
+  },
+  "settings: dialog opens on 8 cards, no section open": {
+   "ok": true,
+   "extra": "{\"dlgOpen\":true,\"cards\":8,\"sections\":8,\"sectionsOn\":0,\"loosePanels\":0,\"movedPanels\":4,\"titles\":[\"امنیت\",\"راهبرها و نقش‌ها\",\"پشتیبان‌گیری\",\"کاربران و واحدها\",\"تیکت‌ها\",\"اکتیو دایرکتوری\",\"اتصال به سرور\",\"پیکربندی یکپارچه\"]}"
+  },
+  "settings: dynamic supervisor panels moved into card groups (4, none loose)": {
+   "ok": true,
+   "extra": "{\"dlgOpen\":true,\"cards\":8,\"sections\":8,\"sectionsOn\":0,\"loosePanels\":0,\"movedPanels\":4,\"titles\":[\"امنیت\",\"راهبرها و نقش‌ها\",\"پشتیبان‌گیری\",\"کاربران و واحدها\",\"تیکت‌ها\",\"اکتیو دایرکتوری\",\"اتصال به سرور\",\"پیکربندی یکپارچه\"]}"
+  },
+  "settings: moved panels land in the right groups": {
+   "ok": true,
+   "extra": "{\"security\":[],\"admins\":[],\"backup\":[\"سیاست نگهداری داده\"],\"users\":[],\"tickets\":[],\"ad\":[\"مدیریت اکتیو دایرکتوری\"],\"config\":[],\"server\":[\"وضعیت سرور و پایش\",\"دانلود نسخه دسکتاپ\"]}"
+  },
+  "settings: all 16 blocks present (37 control ids)": {
+   "ok": true,
+   "extra": "{\"total\":37,\"missing\":[]}"
+  },
+  "settings: card security opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"security\",\"cardOn\":true,\"vis\":[\"supPwBtn:vis\",\"supRecBtn:vis\",\"supUserMgr:vis\",\"supUserSaveBtn:vis\",\"loginLogBtn:vis\"]}"
+  },
+  "settings: back from security returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card admins opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"admins\",\"cardOn\":true,\"vis\":[\"adminRosterList:vis\",\"adminAddBtn:vis\",\"rolesMgr:vis\",\"roleAddBtn:vis\",\"postsMgr:vis\",\"postAddBtn:vis\"]}"
+  },
+  "settings: back from admins returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card backup opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"backup\",\"cardOn\":true,\"vis\":[\"bkPwInput:vis\",\"bkPwSetBtn:vis\",\"bkNowBtn:vis\",\"bkOpenDirBtn:vis\"]}"
+  },
+  "settings: back from backup returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card users opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"users\",\"cardOn\":true,\"vis\":[\"unitsMgrBtn2:vis\",\"userStatusesMgr:vis\",\"userStatusAddBtn:vis\",\"accessReviewsMgr:vis\",\"accessTypesMgr:vis\"]}"
+  },
+  "settings: back from users returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card tickets opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"tickets\",\"cardOn\":true,\"vis\":[\"catsMgr:vis\",\"catAddBtn:vis\",\"cannedMgr:vis\",\"cannedAddBtn:vis\"]}"
+  },
+  "settings: back from tickets returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card ad opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"ad\",\"cardOn\":true,\"vis\":[\"adSettingsBox:vis\"]}"
+  },
+  "settings: back from ad returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card server opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"server\",\"cardOn\":true,\"vis\":[\"serverUrl:vis\",\"actorName:vis\"]}"
+  },
+  "settings: back from server returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: card config opens only its section, controls visible": {
+   "ok": true,
+   "extra": "{\"onCount\":1,\"onKey\":\"config\",\"cardOn\":true,\"vis\":[\"configMgr:vis\",\"configSaveBtn:vis\"]}"
+  },
+  "settings: back from config returns to cards-only": {
+   "ok": true,
+   "extra": "{\"on\":0,\"cardsOn\":0}"
+  },
+  "settings: reopen resets to cards-only": {
+   "ok": true,
+   "extra": "{\"open\":true,\"on\":0}"
+  },
+  "no console errors during verify run": {
+   "ok": true,
+   "extra": "errors=0"
+  }
+ }
+}

@@ -364,6 +364,28 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ui ]; then
   kill_server
   setup_server
   TIMEOUT=1500 run_driver v234 check-v234.js "$DRIVER/profile-v234" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.35: ticket categories = legacy system structure (9 cats / 52 topics,
+  # راه ب) + migration of old tickets, searchable requester combo in the
+  # ticket list. Fresh server; the driver mutates routing fixtures and
+  # stages old-category data for the migration test, so it must NOT share
+  # v234's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v235 check-v235.js "$DRIVER/profile-v235" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+  # v2.36: system topology map (canvas|mind views, live-canvas rules) +
+  # server/system identity fields (5 Excel groups) + automatic pool
+  # membership. Fresh server; the driver mutates routing fixtures,
+  # a server record and one roster scope, so it must NOT share v235's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v236 check-v236.js "$DRIVER/profile-v236" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+fi
+if [ "$WHAT" = all ] || [ "$WHAT" = v237 ]; then
+  # v2.37-NAV: fresh server — the v237 driver moves a roster scope (org drag)
+  # and restores it, so it must NOT share v236's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v237 check-v237.js "$DRIVER/profile-v237" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes

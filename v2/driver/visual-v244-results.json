@@ -1,0 +1,10 @@
+{
+  "shots": [
+    "27-v244-login-fresh.png",
+    "28-v244-dashboard.png",
+    "29-v244-mizkar.png"
+  ],
+  "consoleErrors": 0,
+  "passes": 6,
+  "failures": 0
+}

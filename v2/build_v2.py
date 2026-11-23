@@ -92,8 +92,8 @@ def main():
         print('clean build: pilot demo data SKIPPED (users/servers/deliveries/tickets/netequip/projects/tasks/sup stay empty)')
     tpl = read_text(TPL)
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.34 • شبکه‌ای' in tpl  # v2.34
-    assert "const APP_VERSION = '2.34';" in tpl  # v2.34 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.37 • شبکه‌ای' in tpl  # v2.37
+    assert "const APP_VERSION = '2.37';" in tpl  # v2.37 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {

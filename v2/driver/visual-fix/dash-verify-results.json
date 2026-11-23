@@ -1,0 +1,87 @@
+{
+  "checks": [
+    {
+      "name": "supervisor login",
+      "ok": true,
+      "extra": "{\"level\":\"sup\"}"
+    },
+    {
+      "name": "activity: fresh state shows empty-state text (seed history is empty)",
+      "ok": true,
+      "extra": "{\"changeLogLen\":0,\"boxText\":\"هنوز فعالیتی ثبت نشده است.\",\"hasTable\":false}"
+    },
+    {
+      "name": "activity: after logChange+save the feed shows the row",
+      "ok": true,
+      "extra": "{\"changeLogLen\":1,\"boxText\":\"زمانراهبراقدامهدف۱۴۰۵/۰۸/۱۹ — ۱۹:۵۴سرپرستویرایشتیکت پروب فعالیت\",\"hasTable\":true}"
+    },
+    {
+      "name": "activity: probe row survives reload (server round-trip)",
+      "ok": false,
+      "extra": "{\"changeLogLen\":0,\"boxText\":\"هنوز فعالیتی ثبت نشده است.\"}"
+    },
+    {
+      "name": "dash: 4 operational live cards",
+      "ok": true,
+      "extra": "[\"۸۱ نقض SLAتیکت‌های باز\",\"۰سرورهای قطع\",\"۰سامانه‌های مشکل‌دار\",\"۱تیکت‌های بدون مسئول\"]"
+    },
+    {
+      "name": "dash: card labels are the 4 operational ones",
+      "ok": true,
+      "extra": "[\"۸۱ نقض SLAتیکت‌های باز\",\"۰سرورهای قطع\",\"۰سامانه‌های مشکل‌دار\",\"۱تیکت‌های بدون مسئول\"]"
+    },
+    {
+      "name": "dash: no users/deliveries/solutions/people cards in live grid",
+      "ok": true,
+      "extra": "[\"۸۱ نقض SLAتیکت‌های باز\",\"۰سرورهای قطع\",\"۰سامانه‌های مشکل‌دار\",\"۱تیکت‌های بدون مسئول\"]"
+    },
+    {
+      "name": "dash: live grid is 4 columns",
+      "ok": true,
+      "extra": "cols=4"
+    },
+    {
+      "name": "dash: assets box has 4 stats only",
+      "ok": true,
+      "extra": "[\"۱۲۴تجهیزاتمشاهده همه ←\",\"۳۰تحویل‌هامشاهده همه ←\",\"۲۱لپ‌تاپمشاهده همه ←\",\"۲۳تبلتمشاهده همه ←\"]"
+    },
+    {
+      "name": "dash: donut is inside the assets box",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "dash: topBox element is gone",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "dash: attention bar is prominent (15px bold)",
+      "ok": true,
+      "extra": "15px/700"
+    },
+    {
+      "name": "nav: unassigned card -> tickets view, queue=unassigned",
+      "ok": true,
+      "extra": "{\"view\":\"view-tickets\",\"queue\":\"unassigned\",\"rows\":2}"
+    },
+    {
+      "name": "nav: open-tickets card -> tickets view, queue=open",
+      "ok": true,
+      "extra": "{\"view\":\"view-tickets\",\"queue\":\"open\"}"
+    },
+    {
+      "name": "nav: down-servers card -> servers view, status=down, select synced",
+      "ok": true,
+      "extra": "{\"view\":\"view-servers\",\"statusFilter\":\"down\",\"selVal\":\"down\"}"
+    },
+    {
+      "name": "nav: problem-systems card -> servers view, kind=system, select synced",
+      "ok": true,
+      "extra": "{\"view\":\"view-servers\",\"kindFilter\":\"system\",\"selVal\":\"system\"}"
+    }
+  ],
+  "consoleErrors": 2,
+  "passes": 15,
+  "failures": 1
+}

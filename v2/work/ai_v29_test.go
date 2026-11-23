@@ -48,13 +48,13 @@ func aiV29Seed(t *testing.T, s *server) {
 		{ID: "R-T4", Name: "عبدالله صادقی", RoleID: "role-sw", Responsibilities: []string{"a04", "a05"}},
 	}
 	s.state.TicketCategories = []json.RawMessage{
-		json.RawMessage(`{"id":"tc-hw","name":"سخت‌افزار","slaFirstH":4,"slaResolveH":24}`),
-		json.RawMessage(`{"id":"tc-sw","name":"نرم‌افزار","slaFirstH":4,"slaResolveH":24}`),
-		json.RawMessage(`{"id":"tc-net","name":"شبکه","slaFirstH":2,"slaResolveH":8}`),
+		json.RawMessage(`{"id":"tc-hardware","name":"سخت افزار","slaFirstH":4,"slaResolveH":24}`), /*v2.35-GOTEST*/
+		json.RawMessage(`{"id":"tc-software","name":"نرم افزار","slaFirstH":4,"slaResolveH":24}`),
+		json.RawMessage(`{"id":"tc-network","name":"شبکه","slaFirstH":2,"slaResolveH":8}`),
 	}
 	mkTicket := func(id, code, title, desc, requester string) json.RawMessage {
 		return json.RawMessage(`{"id":"` + id + `","code":"` + code + `","title":"` + title +
-			`","desc":"` + desc + `","type":"incident","categoryId":"tc-hw","priority":"medium","status":"new",` +
+			`","desc":"` + desc + `","type":"incident","categoryId":"tc-hardware","priority":"medium","status":"new",` +
 			`"requesterId":"` + requester + `","assigneeId":"","createdAt":"2026-11-12T06:00:00.000Z",` +
 			`"updatedAt":"2026-11-12T06:00:00.000Z","messages":[],"history":[]}`)
 	}

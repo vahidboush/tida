@@ -1,0 +1,151 @@
+{
+  "size": "1914x1020",
+  "passes": 30,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "v27-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=0fc25831"
+    },
+    "v27-3 roster synced to server (32 entries)": {
+      "ok": true,
+      "extra": "status=200 n=32"
+    },
+    "v27-4 R-P12 responsibilities [a04,a05] on server": {
+      "ok": true,
+      "extra": "[\"a04\",\"a05\"]"
+    },
+    "v27-5 seed pc1042 linked (حسین همدانی)": {
+      "ok": true,
+      "extra": "{\"alert\":{\"pending\":false},\"boardChanged\":false,\"computerName\":\"pc1042\",\"hostnameOk\":true,\"matched\":\"created\",\"ok\":true,\"owner\":{\"found\":true,\"name\":\"حسین همدانی\",\"office\":\"ساختمان منطقه ۲\",\"unit\":\"مالی و اقتصادی\"},\"warnings\":[]}"
+    },
+    "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
+      "ok": true,
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-12T23:23:19.16452949Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"firstName\":\"حسین\",\"id\":\"A75e6cd3f2be5\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"Tb9cbbf7ad036\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"R-P09\"],\"code\":\"T-1405-0016\",\"id\":\"Tb9cbbf7ad036\",\"status\":\"open\"}]}"
+    },
+    "v27-7 GET /api/ablagh → 1 record": {
+      "ok": true,
+      "extra": "status=200 n=1"
+    },
+    "v27-8 a05 ticket → assignee R-P12 (عبدالله صادقی) + راهبر CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-9 user post updated to post-6 by ابلاغ": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+    },
+    "v27-10 «ابلاغ جدید» button in Users view, next to «کاربر تازه», sup-only": {
+      "ok": true,
+      "extra": "{\"exists\":true,\"shown\":true,\"n\":1,\"inUsers\":true,\"label\":\"ابلاغ جدید\"}"
+    },
+    "v27-10a shot 45 users view captured": {
+      "ok": true,
+      "extra": "256026 bytes"
+    },
+    "v27-11 ابلاغ drawer opens": {
+      "ok": true,
+      "extra": "{\"open\":true}"
+    },
+    "v27-12 lookup by کد ملی fills name + post": {
+      "ok": true,
+      "extra": "{\"first\":\"حسین\",\"last\":\"همدانی\",\"post\":\"post-6\"}"
+    },
+    "v27-13 shot 39 ابلاغ form captured": {
+      "ok": true,
+      "extra": "288687 bytes"
+    },
+    "v27-14 form save closes drawer + 2 ابلاغs in state": {
+      "ok": true,
+      "extra": "see v28repro15-console.log"
+    },
+    "v27-15 a08 ticket → assignee راهبر (role-op) + کارشناس شبکه CC": {
+      "ok": true,
+      "extra": "{\"has\":true,\"assignee\":\"R-P09\",\"assigneeRole\":\"role-op\",\"cc\":[\"R-P22\"]}"
+    },
+    "v27-16 ابلاغ list shows 2 records": {
+      "ok": true,
+      "extra": "{\"n\":2}"
+    },
+    "v27-17 chat view lists حسین همدانی conversation": {
+      "ok": true,
+      "extra": "{\"n\":14,\"hasHossein\":true,\"wrapShown\":true}"
+    },
+    "v27-18 shot 40 chat view captured": {
+      "ok": true,
+      "extra": "257393 bytes"
+    },
+    "v27-19 search by کد ملی → 1 conversation": {
+      "ok": true,
+      "extra": "{\"n\":1}"
+    },
+    "v28-20 timeline thread opens inline on conversation click": {
+      "ok": true,
+      "extra": "see v28repro15-console.log"
+    },
+    "v28-21 timeline: head حسین + ابلاغ ۹۰۰۱ + تیکت سامان‌شهر + لاگین PC1042": {
+      "ok": true,
+      "extra": "{\"head\":\"شخصحسین همدانی (۱۳۸۹۲۹۶۰۷۸)واحد / محلمالی و اقتصادی / ساختمان منطقه ۲نقش سازمانیکارشناس فناوری اطلاعاتوضعیتدر حال کار\",\"hasAblagh9001\":true,\"hasSaman\":true,\"hasLogin\":true,\"summary\":\"۲تیکت۲ابلاغ۱لاگین روی سیستمخط زمانی کل دوره خدمت — تازه‌ترین رویداد بالا.\"}"
+    },
+    "v27-22 shot 41 timeline captured": {
+      "ok": true,
+      "extra": "257393 bytes"
+    },
+    "v27-23 operator login (عبدالله صادقی)": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-24 detail shows تأیید/قطع دسترسی box + «کپی:» label": {
+      "ok": true,
+      "extra": "{\"confirm\":true,\"cut\":true,\"hasCcLabel\":true,\"hasBoxTitle\":true}"
+    },
+    "v27-25 shot 42 ticket confirm captured": {
+      "ok": true,
+      "extra": "236886 bytes"
+    },
+    "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
+      "ok": true,
+      "extra": "see v28repro15-console.log"
+    },
+    "v27-27 second confirm → 400": {
+      "ok": true,
+      "extra": "status=400"
+    },
+    "repro3 dialog opens after requireAdmin": {
+      "ok": true,
+      "extra": "see probes above"
+    },
+    "repro7 steps complete": {
+      "ok": true,
+      "extra": "see steps above"
+    }
+  },
+  "notes": [],
+  "shots": [
+    {
+      "name": "45-v28-users-view.png",
+      "bytes": 256026
+    },
+    {
+      "name": "39-v28-ablagh-form.png",
+      "bytes": 288687
+    },
+    {
+      "name": "40-v28-chat-view.png",
+      "bytes": 257393
+    },
+    {
+      "name": "41-v28-timeline.png",
+      "bytes": 257393
+    },
+    {
+      "name": "42-v28-ticket-confirm.png",
+      "bytes": 236886
+    }
+  ]
+}

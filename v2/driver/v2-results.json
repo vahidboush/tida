@@ -1,0 +1,291 @@
+{
+  "passes": 71,
+  "failures": 0,
+  "tests": {
+    "V26a connected to the test server before the boot gate": {
+      "ok": true,
+      "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\"}"
+    },
+    "V26 boot shows the login gate only (shell hidden, login gate open, no data visible)": {
+      "ok": true,
+      "extra": "{\"locked\":true,\"dlgOpen\":false,\"hasUser\":true,\"loginPage\":true,\"cwDisplay\":\"none\",\"level\":\"none\"}"
+    },
+    "V27 wrong password keeps the gate locked": {
+      "ok": true,
+      "extra": "{\"wrong\":{\"dlg\":\"ok\",\"level\":\"none\",\"roleId\":\"\",\"username\":\"\",\"err\":\"رمز اشتباه است. (۴ تلاش مانده)\",\"ran\":false},\"still\":{\"locked\":true,\"level\":\"none\"}}"
+    },
+    "V28 supervisor login opens the gate (shell visible, level sup)": {
+      "ok": true,
+      "extra": "{\"ok\":{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true},\"open\":{\"locked\":false,\"level\":\"sup\",\"cwDisplay\":\"flex\"}}"
+    },
+    "v2 server roster is the 14 test accounts + client pulled them": {
+      "ok": true,
+      "extra": ""
+    },
+    "V2b fixtures created (R-P02/R-P12/R-GUEST)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v2 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "V0 version label is v2 (sidebar + footer)": {
+      "ok": true,
+      "extra": "{\"side\":\"v2.37 • شبکه‌ای\",\"foot\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.37 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+    },
+    "V1 KPI \"حجم (۷ روز)\" carries the explicit definition": {
+      "ok": true,
+      "extra": "{\"title\":\"تیکت‌های ساخته‌شده در ۷ روز گذشته\",\"label\":\"۰حجم (۷ روز)\"}"
+    },
+    "V2 ticket-drawer solution label is nowrap": {
+      "ok": true,
+      "extra": "{\"ws\":\"nowrap\"}"
+    },
+    "MZ1 mizito menu under users; board renders 3 columns / 8 seed tasks; KPIs in Persian digits": {
+      "ok": true,
+      "extra": "{\"menu\":true,\"underUsers\":true,\"cols\":3,\"cards\":8,\"projects\":3,\"tasks\":8,\"faDigits\":true}"
+    },
+    "MZ7a op (وحید اصفهانی): mizito visible, only P1 in scope (member), 3 tasks, can create projects": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"menuVis\":true,\"prjs\":[\"PJT-1405-001\"],\"tasks\":3,\"canCreate\":true}"
+    },
+    "MZ7b sw (عبدالله صادقی): P1+P2 in scope (task + member), 5 tasks, cannot create projects": {
+      "ok": true,
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"prjs\":[\"PJT-1405-001\",\"PJT-1405-002\"],\"tasks\":5,\"canCreate\":false}"
+    },
+    "MZ2a supervisor re-login for mizito writes": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "MZ2 project created from the drawer (code PJT-*-004, member + unit saved)": {
+      "ok": true,
+      "extra": "{\"n\":4,\"code\":\"PJT-1405-004\",\"members\":[\"U-P002\"],\"units\":[\"فناوری اطلاعات و ارتباطات\"]}"
+    },
+    "MZ3 task created from the drawer (code, Jalali due, priority, label, 2-item checklist with 1 done)": {
+      "ok": true,
+      "extra": "{\"n\":9,\"code\":\"TSK-1405-009\",\"due\":\"1405/09/25\",\"prio\":\"high\",\"assignee\":\"U-P001\",\"labels\":[\"فنی\"],\"chk\":[{\"text\":\"مورد یک\",\"done\":true},{\"text\":\"مورد دو\",\"done\":false}]}"
+    },
+    "MZ4 kanban status button moves the task (todo->doing, 3 in doing); list view shows 9 rows": {
+      "ok": true,
+      "extra": "{\"status\":\"doing\",\"doingCards\":3,\"listRows\":9}"
+    },
+    "MZ5 archive hides the project + its task (8 cards); toggle shows them with the archived badge (9); unarchive restores": {
+      "ok": true,
+      "extra": "{\"samples\":[{\"ms\":0,\"status\":\"archived\",\"sameObj\":true,\"cards\":8}],\"boardHidden\":8,\"boardShown\":9,\"badge\":true,\"unarchived\":\"active\"}"
+    },
+    "MZ6 supervisor edits task labels (pencil dialog adds one)": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "MZ6b label pencil is hidden for operators (supervisor-only)": {
+      "ok": true,
+      "extra": "{\"pencil\":\"none\"}"
+    },
+    "V3 tickets paginated: 25 rows on page 1 of 60": {
+      "ok": true,
+      "extra": "{\"rows\":25,\"pager\":true,\"pagerText\":\"‹ قبلیصفحه ۱ از ۳ — ۶۰ موردبعدی ›\",\"total\":60}"
+    },
+    "V3 pager next goes to page 2 (25 rows)": {
+      "ok": true,
+      "extra": "{\"rows\":25,\"text\":\"‹ قبلیصفحه ۲ از ۳ — ۶۰ موردبعدی ›\"}"
+    },
+    "V3 page 3 has the remaining 10 rows": {
+      "ok": true,
+      "extra": "{\"rows\":10}"
+    },
+    "V4 archived ticket is hidden, archive toggle shows it": {
+      "ok": true,
+      "extra": "{\"hidden\":true,\"shown\":true,\"toggleExists\":true}"
+    },
+    "V5 IndexedDB holds users (encrypted envelope) and localStorage key is freed": {
+      "ok": true,
+      "extra": "{\"lsUsersGone\":true,\"idbIsEnv\":true,\"idbOn\":true}"
+    },
+    "V5 100 users survive a reload via IndexedDB": {
+      "ok": true,
+      "extra": "{\"users\":100,\"tickets\":60}"
+    },
+    "V6 supervisor login works offline (pilot 1234)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "V6 new roster admin gets a random 12-char one-time password": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"pwLen\":12,\"inPage\":false}"
+    },
+    "V7a server roster learned before force-change": {
+      "ok": true,
+      "extra": ""
+    },
+    "V7 password policy: 6 chars rejected, 10 chars accepted (dialog closes, mustChange cleared)": {
+      "ok": true,
+      "extra": "{\"err6\":\"رمز تازه باید حداقل ۱۰ نویسه باشد.\",\"err10\":\"رمز تازه باید حداقل ۱۰ نویسه باشد.\",\"dlgOpen\":false,\"mustCleared\":true}"
+    },
+    "V9 login dialog has \"ورود با حساب سازمانی (AD)\"": {
+      "ok": true,
+      "extra": "{\"btn\":true}"
+    },
+    "V10 supervisor panels: status + retention + AD mgmt render": {
+      "ok": true,
+      "extra": "{\"panels\":true,\"status\":true,\"retention\":true,\"adQ\":true,\"adCreate\":true,\"batch\":true}"
+    },
+    "MZ11 task drawer: start/phase/dependsOn/approver saved (relative +1 task; phase added to the project first)": {
+      "ok": true,
+      "extra": "{\"before\":9,\"after\":10,\"phases\":[\"آماده‌سازی\"],\"start\":\"1405/09/01\",\"due\":\"1405/09/20\",\"phase\":\"آماده‌سازی\",\"deps\":[\"TSK-1405-001\"],\"appr\":\"U-P001\",\"asg\":\"U-P002\",\"err\":\"\"}"
+    },
+    "MZ11b new task fields survive a reload (start/phase/dependsOn/approver + project phases)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"start\":\"1405/09/01\",\"phase\":\"آماده‌سازی\",\"deps\":[\"TSK-1405-001\"],\"appr\":\"U-P001\",\"phases\":[\"آماده‌سازی\"]}"
+    },
+    "MZ12 task saved as a template (+1 template, fields copied); a task built from it is pre-filled (relative +1 task)": {
+      "ok": true,
+      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmwsu12k017\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
+    },
+    "MZ13 project copy: +1 project \"(کپی)\", fresh code, same members/units/phases, tasks copied with fresh codes, all todo, no reports, dependsOn remapped, original untouched": {
+      "ok": true,
+      "extra": "{\"beforeP\":4,\"afterP\":5,\"beforeT\":11,\"afterT\":16,\"srcN\":5,\"cp\":{\"name\":\"سامان‌دهی اتاق سرور شهرداری مرکز (کپی)\",\"code\":\"PJT-1405-005\",\"status\":\"active\",\"membersOk\":true,\"unitsOk\":true,\"phasesOk\":true},\"src\":{\"name\":\"سامان‌دهی اتاق سرور شهرداری مرکز\",\"code\":\"PJT-1405-001\"},\"cpN\":5,\"allTodo\":true,\"codesNew\":true,\"noReports\":true,\"hist\":true,\"depOk\":true,\"origDep\":[\"TSK-1405-001\"],\"origName\":\"سامان‌دهی اتاق سرور شهرداری مرکز\"}"
+    },
+    "MZ14a supervisor login for Gantt": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "MZ14 Gantt: bars = dated filtered tasks; phase header visible; dependency line or label; zoom month narrows bars; print button; no status buttons; read-only note hidden for supervisor": {
+      "ok": true,
+      "extra": "{\"dated\":14,\"bars\":14,\"wDay\":36,\"wMonth\":16,\"phaseOk\":true,\"depLine\":3,\"depLabel\":true,\"ganttVis\":true,\"boardHidden\":true,\"noStatusBtns\":true,\"printBtn\":true,\"readonlyHidden\":true}"
+    },
+    "MZ15a supervisor login for monitoring": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "MZ15 monitoring: per-project progress/overdue/member counts match scoped data; overdue list (top 10, by due) matches": {
+      "ok": true,
+      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwstztq5395\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwsu304v628\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwstztq5395\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwsu304v628\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
+    },
+    "MZ16a guest sign-in lands on Mizito and only the Mizito menu is visible; tickets view is rejected": {
+      "ok": true,
+      "extra": "{\"login\":{\"level\":\"op\",\"roleId\":\"role-guest\",\"view\":\"mizito\"},\"menu\":{\"view\":\"mizito\",\"visible\":[\"mizito\"]},\"rej\":{\"view\":\"mizito\"}}"
+    },
+    "MZ16b supervisor re-login to add the guest to P1": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "MZ16c supervisor adds the guest (U-P046) as a member of P1": {
+      "ok": true,
+      "extra": "{\"member\":true}"
+    },
+    "MZ16d supervisor assigns one P1 task (TSK-1405-001) to the guest": {
+      "ok": true,
+      "extra": "{\"assignee\":\"U-P046\"}"
+    },
+    "MZ16e guest sees only P1 and only his own task (1 board card); no new-project button": {
+      "ok": true,
+      "extra": "{\"login\":{\"level\":\"op\",\"roleId\":\"role-guest\",\"view\":\"mizito\"},\"scope\":{\"view\":\"mizito\",\"prjs\":[\"PJT-1405-001\"],\"tasks\":[\"TSK-1405-001\"],\"own\":true,\"myId\":\"U-P046\",\"cards\":1,\"addHidden\":true}}"
+    },
+    "MZ16f guest can open his own task (edit button visible) but another member task is refused": {
+      "ok": true,
+      "extra": "{\"ownEdit\":true,\"stillOwn\":true}"
+    },
+    "MZ17a supervisor re-login for org-title write": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "MZ17b supervisor writes the org title in the drawer; it is saved and shown in user detail": {
+      "ok": true,
+      "extra": "{\"saved\":\"مدیر اجرایی\",\"shown\":true,\"supDisabled\":false}"
+    },
+    "MZ17c org-title field is editable for a non-supervisor (v2.32 §2(د) default: orgTitle is one of the three editable fields; value preserved)": {
+      "ok": true,
+      "extra": "{\"field\":true,\"disabled\":false,\"value\":\"مدیر اجرایی\"}"
+    },
+    "V11 server is up (health)": {
+      "ok": true,
+      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"2.37\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":242,\"version\":24}"
+    },
+    "V11 client connects to the v2 server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true,\"version\":24,\"users\":100}"
+    },
+    "V11 supervisor login works against the server": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+    },
+    "V8 AD connection form offers only LDAPS/StartTLS (no plain)": {
+      "ok": true,
+      "extra": "{\"vals\":[\"ldaps\",\"starttls\"]}"
+    },
+    "V12 record sync: edited user reaches the server": {
+      "ok": true,
+      "extra": "server lastName=همدانی-تست-v2"
+    },
+    "MZ9 mizito record sync: UI-created project + task reach the server": {
+      "ok": true,
+      "extra": "{\"project\":\"PJT-1405-006\",\"task\":\"TSK-1405-017\",\"p\":true,\"t\":true}"
+    },
+    "V13 conflict: server wins, conflict bar offers restore": {
+      "ok": true,
+      "extra": "{\"bar\":true,\"lastName\":\"سرور-تازه\"}"
+    },
+    "MZ10 task conflict: server wins, conflict bar offers restore": {
+      "ok": true,
+      "extra": "{\"bar\":true,\"title\":\"سرور-تازه-وظیفه\"}"
+    },
+    "V14 server search returns results for \"علی\"": {
+      "ok": true,
+      "extra": "{\"text\":\"نتایج سرور (۶)نیما رستمی مالی و اقتصادی · 2129علی قمی عمران و بازآفرینی فضاهای شهری · 2165سام فلاحی برنامه و بودجه · 2177علی شعبانی منطقه ۲ · 2193T-1405-0007 — عدم دسترسی به پوشه اشتراکی pend"
+    },
+    "V15a roster: m.mhmdian added for SSO (SEC-AUDIT-C4)": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"rosterVersion\":20}"
+    },
+    "V15 SSO: AD bind for m.mhmdian succeeds": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"fromAD\":true}"
+    },
+    "V15b SSO: valid AD user NOT in roster gets no token (SEC-AUDIT-C4)": {
+      "ok": true,
+      "extra": "{\"code\":\"ad_auth_failed\",\"fallback\":false,\"messageFa\":\"نام کاربری یا رمز AD اشتباه است.\",\"ok\":false}"
+    },
+    "V16 AD mgmt search finds m.mhmdian in the UI": {
+      "ok": true,
+      "extra": "{\"text\":\"نامنام کاربریOfficeOUاقداماتمسعود محمدیانm.mhmdianبرنامه‌ریزی و توسعه سرمایه انسانیou=People,dc=shahrdari,dc=localغیرفعال‌کردنآنلاکریست رمزگروه‌ها\"}"
+    },
+    "V17 /api/directory: no q = 0 entries, q=مسعود > 0, no national IDs": {
+      "ok": true,
+      "extra": "count=0 qCount=1 leak=false"
+    },
+    "V18 encrypted backup (.db.enc) is written": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"encBackup\":true}"
+    },
+    "V19 /portal serves the employee portal page": {
+      "ok": true,
+      "extra": "{\"status\":200}"
+    },
+    "V20 portal login: wrong phone 401, right credentials return a token + name": {
+      "ok": true,
+      "extra": "{\"bad\":401,\"ok\":true,\"name\":\"حسین سرور-تازه\",\"cats\":9}"
+    },
+    "V21 portal ticket list returns only own tickets, no other national IDs": {
+      "ok": true,
+      "extra": "{\"n\":45}"
+    },
+    "V22 portal ticket is created, visible to the employee, requester forced to session user": {
+      "ok": true,
+      "extra": "{\"createdCode\":\"T-1405-0016\",\"seenAfter\":true,\"stAfter\":{\"found\":true,\"requester\":\"U-P001\"}}"
+    },
+    "V23 desktop download: unconfigured -> supervisor link -> local desktop.zip wins": {
+      "ok": true,
+      "extra": "{\"dl0\":{\"local\":false,\"ok\":true,\"url\":\"\"},\"dl1\":{\"local\":false,\"ok\":true,\"url\":\"https://example.invalid/kb-desktop.zip\"},\"dl2\":{\"local\":true,\"ok\":true,\"url\":\"\"},\"dlFile\":200}"
+    },
+    "V24 GET / serves the operator web app": {
+      "ok": true,
+      "extra": "{\"status\":200}"
+    },
+    "V25 browser mode: served app auto-connects to its own origin (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true,\"version\":0,\"hasDl\":true}"
+    }
+  },
+  "notes": []
+}

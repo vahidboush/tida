@@ -389,6 +389,19 @@ func (s *server) getSessionTimeoutMin() int {
 	return adminSessionMin
 }
 
+// getTopoMapEnabled reads the server-side system-map toggle (meta key
+// server.topoMapEnabled); default true — the map shows unless a supervisor turns it off. /*v2.36-TOPOTOGGLE*/
+func (s *server) getTopoMapEnabled() bool {
+	if s.db == nil {
+		return true
+	}
+	var v string
+	if err := s.db.QueryRow(`SELECT value FROM meta WHERE key=?`, "server.topoMapEnabled").Scan(&v); err == nil {
+		return v != "0"
+	}
+	return true
+}
+
 // handleServerConfig reads/writes the server config (supervisor only).
 func (s *server) handleServerConfig(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
@@ -399,11 +412,12 @@ func (s *server) handleServerConfig(w http.ResponseWriter, r *http.Request) {
 			writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "sessionTimeoutMin": s.getSessionTimeoutMin()})
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "sessionTimeoutMin": s.getSessionTimeoutMin(), "topoMapEnabled": s.getTopoMapEnabled()}) /*v2.36-TOPOTOGGLE*/
 	case http.MethodPost:
 		var req struct {
 			Token             string `json:"token"`
-			SessionTimeoutMin int    `json:"sessionTimeoutMin"`
+			SessionTimeoutMin *int   `json:"sessionTimeoutMin"`
+			TopoMapEnabled    *bool  `json:"topoMapEnabled"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeAdminErr(w, http.StatusBadRequest, "bad json")
@@ -415,14 +429,23 @@ func (s *server) handleServerConfig(w http.ResponseWriter, r *http.Request) {
 			writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 			return
 		}
-		if req.SessionTimeoutMin < 5 || req.SessionTimeoutMin > 480 {
+		if req.SessionTimeoutMin != nil && (*req.SessionTimeoutMin < 5 || *req.SessionTimeoutMin > 480) {
 			writeAdminErr(w, http.StatusBadRequest, "sessionTimeoutMin out of range (5-480)")
 			return
 		}
 		if s.db != nil {
-			_, _ = s.db.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, "server.sessionTimeoutMin", strconv.Itoa(req.SessionTimeoutMin))
+			if req.SessionTimeoutMin != nil {
+				_, _ = s.db.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, "server.sessionTimeoutMin", strconv.Itoa(*req.SessionTimeoutMin))
+			}
+			if req.TopoMapEnabled != nil { /*v2.36-TOPOTOGGLE*/
+				v := "0"
+				if *req.TopoMapEnabled {
+					v = "1"
+				}
+				_, _ = s.db.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, "server.topoMapEnabled", v)
+			}
 		}
-		s.audit("sup", "server-config.set", fmt.Sprintf("sessionTimeoutMin=%d", req.SessionTimeoutMin))
+		s.audit("sup", "server-config.set", fmt.Sprintf("sessionTimeoutMin=%v topoMapEnabled=%v", req.SessionTimeoutMin, req.TopoMapEnabled))
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

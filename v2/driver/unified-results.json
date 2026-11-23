@@ -1,0 +1,269 @@
+{
+  "size": "1914x1020",
+  "passes": 65,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "U0a connected to the test server before login": {
+      "ok": true,
+      "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\"}"
+    },
+    "U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 7 roles + 9 cats": {
+      "ok": true,
+      "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"roster\":0,\"posts\":8,\"roles\":7,\"cats\":9,\"canned\":3}"
+    },
+    "U1 pilot supervisor seeded (no first-run setup)": {
+      "ok": true,
+      "extra": "{\"hasSup\":true,\"supUser\":\"supervisor\",\"noSetupDlg\":true}"
+    },
+    "U2 supervisor login via UI (username+password) -> level sup, role-sup": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true,\"logLen\":1}"
+    },
+    "U3 loginLog records name + role + time + caps snapshot": {
+      "ok": true,
+      "extra": "{\"n\":1,\"name\":\"سرپرست\",\"role\":\"سرپرست\",\"caps\":9,\"ts\":true,\"mode\":\"network\"}"
+    },
+    "U2b server roster is the 14 test accounts + client pulled them": {
+      "ok": true,
+      "extra": ""
+    },
+    "U2b fixtures created (R-P02)": {
+      "ok": true,
+      "extra": ""
+    },
+    "U2b fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "U2b roster row R-P02 shows the key-edit checkbox (unchecked)": {
+      "ok": true,
+      "extra": "{\"row\":true,\"hasKeyEdit\":true,\"checked\":false}"
+    },
+    "U2b supervisor grants key-field edit to the test operator (save toast)": {
+      "ok": true,
+      "extra": ""
+    },
+    "U2b server roster has allowKeyEdit=true for R-P02": {
+      "ok": true,
+      "extra": "{\"id\":\"R-P02\",\"name\":\"وحید اصفهانی\",\"mustChange\":false,\"username\":\"وحید اصفهانی\",\"roleId\":\"role-op\",\"scopes\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":true,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+    },
+    "U4 wrong password rejected, stays locked out of the action": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"none\",\"roleId\":\"\",\"username\":\"\",\"err\":\"رمز اشتباه است. (۴ تلاش مانده)\",\"ran\":false,\"logLen\":1}"
+    },
+    "U5 operator login via UI -> level op, role-op, username kept": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\",\"err\":\"\",\"ran\":true,\"logLen\":2}"
+    },
+    "U6 cap gate: op without delete cap gets the escalation login, action does not run": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlgOpen\":true}"
+    },
+    "U7 operator login logged with role + caps": {
+      "ok": true,
+      "extra": "{\"found\":true,\"role\":\"راهبر\",\"caps\":[\"addEdit\",\"tickets\",\"servers\"]}"
+    },
+    "U8a supervisor login for the new-user section (v2.28)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true,\"logLen\":3}"
+    },
+    "U8 post template: choosing post-1 checks exactly a01/a04/a10": {
+      "ok": true,
+      "extra": "{\"rows\":[\"a01\",\"a04\",\"a10\"],\"n\":17}"
+    },
+    "U9 new user saves post + OU + Office + internalPhone; manual deviation from template kept": {
+      "ok": true,
+      "extra": "{\"post\":\"post-1\",\"ou\":\"مالی و اقتصادی\",\"office\":\"مالی و اقتصادی\",\"phone\":\"2999\",\"a02\":true,\"a01\":true}"
+    },
+    "U9b ablagh prompt dismissed after the new-user save (v2.18)": {
+      "ok": true,
+      "extra": "{\"open\":false}"
+    },
+    "U10 deviation from post template logged as an exception": {
+      "ok": true,
+      "extra": "{\"found\":true,\"text\":\"استثنا از قالب پست «کارشناس»: تراست مک‌آدرس دستگاه\"}"
+    },
+    "U10b operator login again after the supervisor section (v2.28)": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\",\"err\":\"\",\"ran\":true,\"logLen\":4}"
+    },
+    "U11 edit user with empty nationalId saves (like NID-EDIT)": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"nid\":\"\",\"err\":\"\"}"
+    },
+    "U12 user list shows post / OU / Office / internalPhone columns": {
+      "ok": true,
+      "extra": "[\"\",\"نام و نام خانوادگی\",\"کد ملی\",\"واحد\",\"پست سازمانی\",\"OU\",\"Office\",\"تلفن داخلی\",\"وضعیت\",\"دسترسی‌ها\",\"تاریخ تغییر وضعیت\",\"اقدامات\",\"\"]"
+    },
+    "U13 ticket created via UI: asset required in hw category, RR assigns an eligible op, status open": {
+      "ok": true,
+      "extra": "{\"code\":\"T-1405-0016\",\"status\":\"open\",\"assignee\":\"1149495006\",\"cat\":\"tc-hardware\",\"asset\":true,\"rq\":\"U-P022\"} elig=[\"1149495006\",\"2442925281\",\"2585187594\",\"8919691061\",\"2233846060\",\"4360181833\",\"3904267566\",\"2697053107\",\"1753895707\",\"3640751744\",\"3033414540\",\"2152417372\",\"7950095938\",\"R-P02\"]"
+    },
+    "U14 round-robin rotates: second ticket goes to the other eligible op": {
+      "ok": true,
+      "extra": "{\"assignee\":\"1753895707\"} first=1149495006"
+    },
+    "U15 smart round-robin skips operators on long leave / retired + never the guest (10 picks)": {
+      "ok": true,
+      "extra": "{\"aria\":\"\",\"majid\":\"\",\"guest\":\"7950095938\",\"picks\":[\"2152417372\",\"2233846060\",\"2442925281\",\"2585187594\",\"2697053107\",\"3033414540\",\"3640751744\",\"3904267566\",\"4360181833\",\"8919691061\"],\"bad\":[]}"
+    },
+    "U16 KB suggestion appears while typing the ticket title": {
+      "ok": true,
+      "extra": "<div class=\"srv-sec\"><h4>شاید این راه‌حل‌ها مشکل را حل کنند:</h4><p>• <a href=\"javascript:void(0)\" data-kb=\"KB-HW-05\">پر"
+    },
+    "U17 public reply on ticket sets firstResponseAt": {
+      "ok": true,
+      "extra": "{\"msgs\":1,\"first\":true,\"status\":\"open\"}"
+    },
+    "U18 internal note + canned reply fills the message box": {
+      "ok": true,
+      "extra": "{\"msgs\":2,\"internal\":true,\"cannedFilled\":true}"
+    },
+    "U19 resolve ticket with a solution -> resolved": {
+      "ok": true,
+      "extra": "{\"status\":\"resolved\",\"solution\":\"درایور پرینتر دوباره نصب شد.\"}"
+    },
+    "U20 reply to a resolved ticket reopens it": {
+      "ok": true,
+      "extra": "{\"status\":\"open\"}"
+    },
+    "U21 auto-close: resolved 5 days ago closes (default 4 days)": {
+      "ok": true,
+      "extra": "{\"status\":\"closed\"}"
+    },
+    "U22 ticket dashboard KPIs computed (volume, backlog, first response, breached)": {
+      "ok": true,
+      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5003150925925925,\"slaPct\":100}"
+    },
+    "U23 scope filter: op with scopes sees only his units (fewer than 100 users)": {
+      "ok": true,
+      "extra": "{\"all\":101,\"vis\":13,\"hasM1\":true,\"hasM2unit\":false,\"active\":true}"
+    },
+    "U24 scope filter also applies to tickets": {
+      "ok": true,
+      "extra": "{\"n\":5,\"all\":17}"
+    },
+    "U25 pilot migration: seed items got the custodian as beneficiary": {
+      "ok": true,
+      "extra": "{\"cust\":\"مسعود محمدیان\",\"benFirst\":\"مسعود\",\"benLast\":\"محمدیان\",\"benAuto\":true,\"custId\":true}"
+    },
+    "U26 new delivery: custodian chosen from users list; item beneficiary auto-filled from custodian": {
+      "ok": true,
+      "extra": "{\"custId\":\"U-P046\",\"name\":\"اصغر نجفی\",\"ben\":\"اصغر\",\"benAuto\":true}"
+    },
+    "U27 post/unit change creates a manager review (no auto access change) with assets listed": {
+      "ok": true,
+      "extra": "{\"user\":\"مجید محمدی\",\"oldPost\":\"\",\"newPost\":\"مدیر واحد\",\"oldUnit\":\"منطقه ۱\",\"newUnit\":\"منطقه ۳\",\"assets\":5,\"status\":\"pending\",\"accs\":4}"
+    },
+    "U28 accesses NOT auto-changed by the post change (review workflow)": {
+      "ok": true,
+      "extra": "{\"post\":\"post-2\",\"unit\":\"منطقه ۳\",\"accCount\":4}"
+    },
+    "U29 supervisor re-login for review": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true,\"logLen\":5}"
+    },
+    "U30 supervisor applies the review from My Tasks (asset decision kept)": {
+      "ok": true,
+      "extra": "{\"card\":true,\"status\":\"decided\",\"assetDec\":\"keep\"}"
+    },
+    "U31 supervisor adds a post with its own access template": {
+      "ok": true,
+      "extra": "{\"id\":\"Pmwstxpmz\",\"keys\":[\"a01\",\"a03\"]}"
+    },
+    "U32 deleting a post in use is refused (users named)": {
+      "ok": true,
+      "extra": "{\"before\":9,\"after\":9,\"toast\":\"پست «کارشناس» را نمی‌شود حذف کرد؛ ۱ کاربر آن را دارند: تست قالب‌پست\"}"
+    },
+    "U33 role editor opens with current caps": {
+      "ok": true,
+      "extra": "{\"name\":\"راهبر\",\"caps\":[\"addEdit\",\"tickets\",\"servers\"]}"
+    },
+    "U34 server created via UI with PAM + remote rows": {
+      "ok": true,
+      "extra": "{\"id\":\"SVmwstxrwp362\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
+    },
+    "U35 live probe (offline fetch): reachable server -> up with lastCheck": {
+      "ok": true,
+      "extra": "{\"status\":\"up\",\"lastCheck\":true,\"checks\":1}"
+    },
+    "U36 unreachable server -> down + auto-ticket from monitoring": {
+      "ok": true,
+      "extra": "{\"status\":\"down\",\"autoTicket\":true,\"ticketFor\":\"T-1405-0018\"}"
+    },
+    "U37 system links to its server; address + backup fields saved": {
+      "ok": true,
+      "extra": "{\"linked\":\"SVmwstxrwp362\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
+    },
+    "U38 home shows the live unified dashboard (4 cards)": {
+      "ok": true,
+      "extra": "{\"has\":true,\"cards\":4,\"text\":\"نمای زنده یکپارچهگزارش یکپارچهAD: پیکربندی شده (127.0.0.1)نیازمند توجه: ۱۰ مورد • ۸ تیکت نقض SLA • ۱ سرور قطع • ۱ تیکت تازه بدون مسئول۱۰۸ نقض SLAتیکت‌های باز۱سرورهای قطع۱سامانه‌های مشکل‌دار۱تیکت‌های ب\"}"
+    },
+    "U39 unified report dialog + multi-sheet xlsx (9 sheets, ZIP magic PK)": {
+      "ok": true,
+      "extra": "{\"open\":true,\"bodyLen\":11989,\"pk\":true,\"sheets\":9}"
+    },
+    "U40 network equipment created via UI with custodian from users": {
+      "ok": true,
+      "extra": "{\"id\":\"NEmwstxzvi441\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
+    },
+    "U41 duplicate serial rejected (owner named in the message)": {
+      "ok": true,
+      "extra": "{\"n\":1,\"toast\":\"سریال/شماره اموال تکراری است (قبلاً برای «نسرین هاشمی» ثبت شده).\"}"
+    },
+    "U42 network equipment visible in the custodian asset tab": {
+      "ok": true,
+      "extra": "{\"has\":true}"
+    },
+    "U43 trash: delete moves ticket to trash; restore brings it back": {
+      "ok": true,
+      "extra": "{\"inTrash\":true,\"gone\":true,\"back\":true,\"removedFromTrash\":true}"
+    },
+    "U44 supervisor can permanently delete from trash": {
+      "ok": true,
+      "extra": "{\"gone\":true,\"trashGone\":true}"
+    },
+    "U45 operator re-login for My Tasks": {
+      "ok": true,
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\",\"err\":\"\",\"ran\":true,\"logLen\":6}"
+    },
+    "U46 My Tasks shows my own tickets after explicit login": {
+      "ok": true,
+      "extra": "{\"myCode\":\"T-1405-0018\",\"shown\":true,\"text\":\"\\n    \\n      کارهای امروز — وحید اصفهانی\\n      به‌روزرسانی\\n    \\n    تیکت‌های خودت، هشدارهای خودت و بررسی‌های منتظر خودت — در یک جا.\\n    تیکت‌های من (۲)کدعنوانوضعیتاولویتمهلت حلT-1405-0018قطع سرور «سرور\"}"
+    },
+    "U47 printable delivery receipt (header, items, signature lines)": {
+      "ok": true,
+      "extra": "{\"printed\":1,\"hasReceipt\":true,\"hasSign\":true,\"cust\":true}"
+    },
+    "U48 operator confirms receipt of delivery (loop closed)": {
+      "ok": true,
+      "extra": "{\"receivedAt\":true,\"receivedBy\":\"وحید اصفهانی\"}"
+    },
+    "U49 global search dropdown shows grouped results": {
+      "ok": true,
+      "extra": "{\"open\":true,\"len\":1660,\"groups\":1}"
+    },
+    "U50 supervisor log shows login history (who/when/role)": {
+      "ok": true,
+      "extra": "{\"hasLogin\":true,\"hasSup\":true}"
+    },
+    "U51 per-record history lists who changed what (before/after)": {
+      "ok": true,
+      "extra": "{\"n\":2,\"hasEdit\":true}"
+    },
+    "U52 export/import round-trip keeps all unified collections": {
+      "ok": true,
+      "extra": "{\"before\":{\"t\":18,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"after\":{\"t\":18,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"same\":true}"
+    },
+    "U53 regression: quiz 96, delivItemType intact, printDelivery works": {
+      "ok": true,
+      "extra": "{\"quiz\":96,\"itemType\":\"لپ‌تاپ و شارژر\",\"printHas\":true,\"entries\":33}"
+    },
+    "U54 zero console errors during the whole run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

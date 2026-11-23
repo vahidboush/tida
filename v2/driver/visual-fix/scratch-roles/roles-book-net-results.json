@@ -1,0 +1,325 @@
+{
+ "role": "net",
+ "shots": [
+  "00-menu-net.png",
+  "01-tickets-net.png",
+  "03-home-net.png",
+  "04-book-net.png",
+  "05-faq-net.png",
+  "06-lessons-net.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 25,
+ "failures": 0,
+ "checks": [
+  {
+   "name": "net: login as نسرین هاشمی",
+   "ok": true,
+   "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"view\":\"mytasks\"}"
+  },
+  {
+   "name": "net: landing is mytasks",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "net: trash+supervisorLog hidden",
+   "ok": true,
+   "extra": "hidden=[trash,supervisorLog]"
+  },
+  {
+   "name": "net: only trash+supervisorLog hidden",
+   "ok": true,
+   "extra": "hidden=[trash,supervisorLog]"
+  },
+  {
+   "name": "net: serverBtn hidden (op)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "net: navSearch visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "net: #trash rejected",
+   "ok": true,
+   "extra": "view=mytasks"
+  },
+  {
+   "name": "net: #supervisorLog rejected",
+   "ok": true,
+   "extra": "view=home"
+  },
+  {
+   "name": "net: #delivery opens",
+   "ok": true,
+   "extra": "view=delivery"
+  },
+  {
+   "name": "net: #servers opens",
+   "ok": true,
+   "extra": "view=servers"
+  },
+  {
+   "name": "net: #netequip opens",
+   "ok": true,
+   "extra": "view=netequip"
+  },
+  {
+   "name": "net: #book opens",
+   "ok": true,
+   "extra": "view=book"
+  },
+  {
+   "name": "net: ticket list is 0 (no pilot ticket referred to R-P22)",
+   "ok": true,
+   "extra": "{\"filtered\":0,\"scoped\":0,\"backlog\":0,\"breached\":0,\"week\":0,\"codes\":[]}"
+  },
+  {
+   "name": "net: ticket KPIs are 0",
+   "ok": true,
+   "extra": "backlog=0 breached=0"
+  },
+  {
+   "name": "net: dashboard boxes visible",
+   "ok": true,
+   "extra": "{\"statRow\":\"\",\"activity\":\"\",\"units\":\"\",\"cats\":\"\",\"recent\":\"\",\"homeQ\":\"\",\"liveCards\":4,\"foot\":\"۳۳ پرسش • ۲۸ آموزش • ۳ تحویل • ۱۲ کاربر\"}"
+  },
+  {
+   "name": "net: no book edit/add buttons in any book tab",
+   "ok": true,
+   "extra": "{\"toc\":0,\"duties\":0,\"checklists\":0,\"glossary\":0,\"full\":0}"
+  },
+  {
+   "name": "net: direct openEntryDlg refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "net: direct openLessonDlg refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "net: direct bookAddDuty refused",
+   "ok": true,
+   "extra": "{\"entryDlg\":false,\"lessonDlg\":false,\"bookDlg\":false}"
+  },
+  {
+   "name": "net: no FAQ edit/del buttons, add hidden",
+   "ok": true,
+   "extra": "{\"edit\":0,\"del\":0,\"addVisible\":false}"
+  },
+  {
+   "name": "net: no lesson edit/del buttons, add hidden",
+   "ok": true,
+   "extra": "{\"edit\":0,\"del\":0,\"addVisible\":false}"
+  },
+  {
+   "name": "net: report tickets 0, users/deliveries unit-scoped (like op)",
+   "ok": true,
+   "extra": "{\"servers\":14,\"systems\":5,\"serversUp\":5,\"serversDown\":0,\"serversRetired\":0,\"netEquip\":3,\"users\":12,\"tickets\":0,\"ticketsOpen\":0,\"ticketsBreached\":0,\"deliveries\":3,\"items\":12}"
+  },
+  {
+   "name": "net: xlsx has all sheets",
+   "ok": true,
+   "extra": "[\"خلاصه\",\"کاربران\",\"دارایی\",\"تیکت‌ها\",\"سرورها و سامانه‌ها\",\"تجهیزات شبکه\",\"عملکرد راهبرها\",\"ورودها\",\"تغییرات\"]"
+  },
+  {
+   "name": "net: ticket export rows = 0",
+   "ok": true,
+   "extra": "{\"ticketRows\":0,\"serverRows\":14,\"userRows\":204,\"delivRows\":12,\"neteqRows\":3}"
+  },
+  {
+   "name": "no console errors during role run (app)",
+   "ok": true,
+   "extra": "errors=0"
+  }
+ ],
+ "menu": {
+  "items": [
+   {
+    "v": "home",
+    "visible": true
+   },
+   {
+    "v": "delivery",
+    "visible": true
+   },
+   {
+    "v": "users",
+    "visible": true
+   },
+   {
+    "v": "tickets",
+    "visible": true
+   },
+   {
+    "v": "servers",
+    "visible": true
+   },
+   {
+    "v": "netequip",
+    "visible": true
+   },
+   {
+    "v": "mytasks",
+    "visible": true
+   },
+   {
+    "v": "trash",
+    "visible": false
+   },
+   {
+    "v": "diag",
+    "visible": true
+   },
+   {
+    "v": "faq",
+    "visible": true
+   },
+   {
+    "v": "les",
+    "visible": true
+   },
+   {
+    "v": "quiz",
+    "visible": true
+   },
+   {
+    "v": "book",
+    "visible": true
+   },
+   {
+    "v": "history",
+    "visible": true
+   },
+   {
+    "v": "supervisorLog",
+    "visible": false
+   }
+  ],
+  "navSearchVisible": true,
+  "serverBtnVisible": false,
+  "sections": [
+   {
+    "t": "پایگاه دانش",
+    "visible": true
+   },
+   {
+    "t": "کتاب",
+    "visible": true
+   },
+   {
+    "t": "مدیریت",
+    "visible": true
+   }
+  ]
+ },
+ "tickets": {
+  "filtered": 0,
+  "scoped": 0,
+  "backlog": 0,
+  "breached": 0,
+  "week": 0,
+  "codes": []
+ },
+ "dashboard": {
+  "statRow": "",
+  "activity": "",
+  "units": "",
+  "cats": "",
+  "recent": "",
+  "homeQ": "",
+  "liveCards": 4,
+  "foot": "۳۳ پرسش • ۲۸ آموزش • ۳ تحویل • ۱۲ کاربر"
+ },
+ "bookBtns": {
+  "toc": 0,
+  "duties": 0,
+  "checklists": 0,
+  "glossary": 0,
+  "full": 0
+ },
+ "bookDirect": {
+  "entryDlg": false,
+  "lessonDlg": false,
+  "bookDlg": false
+ },
+ "report": {
+  "counts": {
+   "servers": 14,
+   "systems": 5,
+   "serversUp": 5,
+   "serversDown": 0,
+   "serversRetired": 0,
+   "netEquip": 3,
+   "users": 12,
+   "tickets": 0,
+   "ticketsOpen": 0,
+   "ticketsBreached": 0,
+   "deliveries": 3,
+   "items": 12
+  },
+  "sla": 100,
+  "loginN": 3,
+  "changesN": 0,
+  "reviewsN": 0,
+  "perfN": 31,
+  "perfNames": [
+   "آریا حسنی",
+   "سیاوش عابدی",
+   "غزل شیرازی",
+   "عبدالله صادقی",
+   "میلاد کرمانی",
+   "سمیرا سلطانی",
+   "سودابه سلطانی",
+   "حسین همدانی",
+   "وحید اصفهانی",
+   "مهسا شیرازی",
+   "مهدی فرجی",
+   "رادین گیلانی",
+   "مجید خانی",
+   "محمود رضوی",
+   "غلامرضا رحمتی",
+   "جعفر سلطانی",
+   "نیما مازندرانی",
+   "طاها عزیزی",
+   "فرید توکلی",
+   "بهار خانی",
+   "حسن نعمتی",
+   "نسرین هاشمی",
+   "نرگس علوی",
+   "سهراب هاشمی",
+   "سیاوش مازندرانی",
+   "سیاوش خانی",
+   "نگین توکلی",
+   "فرشته تبریزی",
+   "نیما رستمی",
+   "آیدا جلالی",
+   "حمید رضایی"
+  ],
+  "sheets": [
+   "خلاصه",
+   "کاربران",
+   "دارایی",
+   "تیکت‌ها",
+   "سرورها و سامانه‌ها",
+   "تجهیزات شبکه",
+   "عملکرد راهبرها",
+   "ورودها",
+   "تغییرات"
+  ],
+  "serversN": 14,
+  "ticketsN": 0
+ },
+ "exports": {
+  "ticketRows": 0,
+  "serverRows": 14,
+  "userRows": 204,
+  "delivRows": 12,
+  "neteqRows": 3
+ }
+}

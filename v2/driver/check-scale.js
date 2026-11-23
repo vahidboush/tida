@@ -132,7 +132,7 @@ async function run() {
   const tk = await evj(`(function(){
     const rq = users[0].id;
     for (let i = 1; i <= 1000; i++) {
-      tickets.push(normalizeTicket({ code: 'T-SCALE-' + i, title: 'تیکت مقیاس ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-sw', priority: 'medium', requesterId: rq, status: i % 3 === 0 ? 'closed' : 'open', createdAt: new Date().toISOString() }));
+      tickets.push(normalizeTicket({ code: 'T-SCALE-' + i, title: 'تیکت مقیاس ' + i, desc: 'شرح', type: 'incident', categoryId: 'tc-software', priority: 'medium', requesterId: rq, status: i % 3 === 0 ? 'closed' : 'open', createdAt: new Date().toISOString() }));
     }
     const t0 = performance.now();
     const vis = ticketFilteredList();
