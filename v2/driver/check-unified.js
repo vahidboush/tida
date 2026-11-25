@@ -135,8 +135,8 @@ async function run() {
 
   // ================= 0. baseline: pilot data =================
   const b = await evj(`(function(){ return JSON.stringify({entries: entries.length, lessons: lessons.length, deliveries: deliveries.length, items: deliveries.reduce((a,d)=>a+(d.items||[]).length,0), users: users.length, quiz: (typeof QUIZ_BANK!=='undefined')?QUIZ_BANK.length:-1, catalog: ACCESS_CATALOG.length, tickets: tickets.length, servers: servers.length, neteq: netEquip.length, roster: admin.roster.length, posts: posts.length, roles: roles.length, cats: ticketCats.length, canned: cannedReplies.length}); })()`);
-  check('U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 7 roles + 9 cats', // v2.4: +role-guest, +R-GUEST; v2.33: +role-topic, +3 categories
-    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 7 && b.cats === 9, JSON.stringify(b));
+  check('U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 8 roles + 9 cats', // v2.4: +role-guest, +R-GUEST; v2.33: +role-topic, +3 categories; v2.40: +role-emp
+    b.entries === 33 && b.lessons === 28 && b.deliveries === 30 && b.items === 133 && b.users === 100 && b.quiz === 96 && b.catalog === 17 && b.tickets === 15 && b.servers === 20 && b.neteq === 24 && b.roster === 0 && b.posts === 8 && b.roles === 8 && b.cats === 9, JSON.stringify(b));
   const seed = await evj(`(function(){ return JSON.stringify({hasSup: admin.hasSup(), supUser: admin.supUsername, noSetupDlg: !document.getElementById('adminPw') || document.getElementById('adminDlg').style.display === 'none'}); })()`);
   check('U1 pilot supervisor seeded (no first-run setup)', seed.hasSup && seed.supUser === 'supervisor', JSON.stringify(seed));
 
@@ -591,7 +591,8 @@ async function run() {
   // ================= 15. live dashboard + unified report =================
   await ev(`(function(){ showView('home'); return 'ok'; })()`);
   await sleep(500);
-  const live = await evj(`(function(){ const el = document.getElementById('liveBox'); return JSON.stringify({has: !!el && el.innerHTML.length > 100, cards: el ? el.querySelectorAll('.live-card').length : 0, text: el ? el.textContent.slice(0, 200) : ''}); })()`);
+  /* v2.38-DASHWIDGETS: the 4 live cards moved from #liveBox to #ticketStatsBox when renderLiveBox was split into dashboard widgets — count them there, keep the #liveBox presence check. */
+  const live = await evj(`(function(){ const el = document.getElementById('liveBox'); const ts = document.getElementById('ticketStatsBox'); return JSON.stringify({has: !!el && el.innerHTML.length > 100, cards: ts ? ts.querySelectorAll('.live-card').length : 0, text: el ? el.textContent.slice(0, 200) : ''}); })()`);
   check('U38 home shows the live unified dashboard (4 cards)', live.has && live.cards === 4, JSON.stringify(live));
   const rep = await evj(`(function(){
     openUnifiedReport();

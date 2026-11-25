@@ -124,7 +124,7 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V237-0 built HTML shows v2.37 (APP_VERSION + nav markers + org view)', built.indexOf('APP_VERSION="2.37"') >= 0 && built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('v2.37-PENCILS') >= 0 && built.indexOf('v2.37-MENURESET') >= 0 && built.indexOf('v2.37-RETURNS') >= 0 && built.indexOf('v2.37-ORGVIEW') >= 0 && built.indexOf('topoViewOrgBtn') >= 0 && built.indexOf('topoOrgWrap') >= 0 && built.indexOf('نمای ستونی') >= 0 && built.indexOf('نمای زنده') >= 0 && built.indexOf('نمای سازمانی') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.37"') >= 0));
+  check('V237-0 built HTML shows v2.40 (APP_VERSION + nav markers + org view)', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('v2.37-PENCILS') >= 0 && built.indexOf('v2.37-MENURESET') >= 0 && built.indexOf('v2.37-RETURNS') >= 0 && built.indexOf('v2.37-ORGVIEW') >= 0 && built.indexOf('topoViewOrgBtn') >= 0 && built.indexOf('topoOrgWrap') >= 0 && built.indexOf('نمای ستونی') >= 0 && built.indexOf('نمای زنده') >= 0 && built.indexOf('نمای سازمانی') >= 0 && built.indexOf('v2.37-ACCTOGGLE') >= 0 && built.indexOf('v2.37-CHAT-TITLE') >= 0 && built.indexOf('v2.37-ABLGH-FLUSH') >= 0 && built.indexOf('v2.37-SYNC-VER') >= 0 && built.indexOf('v2.37-SYNC-429') >= 0 && built.indexOf('v2.37-ABLGH-EMPTYPE') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0));
   check('V237-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
@@ -141,7 +141,7 @@ async function main() {
   }, 30000, 'login page');
   check('V237-1b login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health');
-  check('V237-1 /api/health returns appVersion 2.37', health.status === 200 && health.data && health.data.appVersion === '2.37', JSON.stringify(health.data || health));
+  check('V237-1 /api/health returns appVersion 2.40', health.status === 200 && health.data && health.data.appVersion === '2.40', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -443,6 +443,45 @@ async function main() {
   // ---- supervisor re-login ----
   const sup2 = await loginAs('supervisor', '1234', 'sup');
   check('V237-22 supervisor re-login works after the op pass', sup2.ok && sup2.level === 'sup', JSON.stringify({ ok: sup2.ok, level: sup2.level, err: sup2.err || '' }));
+
+  // ---- ACCTOGGLE: fresh session straight to edit-user shows all 17 accesses ----
+  // This driver never opened «کاربر تازه» (resetUserForm) in this session, so
+  // the toggle must already be wired by initUserForm() at boot (v2.37 fix11).
+  const accToggle = await evj(`(async function(){
+    var u = users.find(function(x){ return x.id === 'U-P001'; }) || users[0];
+    if (!u) return JSON.stringify({found: false});
+    editUser(u.id);
+    await new Promise(function(r){ setTimeout(r, 800); });
+    var w = document.getElementById('userAccessesWrap');
+    var t = document.getElementById('uAccessToggle');
+    var rows = document.querySelectorAll('#userAccesses .arow');
+    var visRows = Array.from(rows).filter(function(r){ return r.offsetParent !== null; }).length;
+    var open0 = w.style.display !== 'none' && visRows === rows.length && rows.length === 17;
+    var label0 = t ? t.textContent : '';
+    t.click();
+    await new Promise(function(r){ setTimeout(r, 400); });
+    var collapsed = w.style.display === 'none';
+    var labelC = t ? t.textContent : '';
+    t.click();
+    await new Promise(function(r){ setTimeout(r, 400); });
+    var reopened = w.style.display !== 'none';
+    var visRows2 = Array.from(document.querySelectorAll('#userAccesses .arow')).filter(function(r){ return r.offsetParent !== null; }).length;
+    return JSON.stringify({found: true, rows: rows.length, visRows: visRows, open0: open0, label0: label0, collapsed: collapsed, labelC: labelC, reopened: reopened, visRows2: visRows2, disabled: t ? t.disabled : '?'});
+  })()`);
+  check('V237-24 ACCTOGGLE: fresh-session edit-user shows all 17 access rows open', accToggle.found === true && accToggle.rows === 17 && accToggle.open0 === true && accToggle.label0.indexOf('پنهان‌کردن') >= 0, JSON.stringify(accToggle));
+  check('V237-25 ACCTOGGLE: toggle collapses and re-opens the accesses section', accToggle.collapsed === true && accToggle.labelC.indexOf('نمایش دسترسی‌ها') >= 0 && accToggle.reopened === true && accToggle.visRows2 === 17, JSON.stringify(accToggle));
+  await setTheme(true);
+  await sleep(600);
+  const accDark = await evj(`(function(){
+    var theme = document.documentElement.getAttribute('data-theme');
+    var w = document.getElementById('userAccessesWrap');
+    var vis = Array.from(document.querySelectorAll('#userAccesses .arow')).filter(function(r){ return r.offsetParent !== null; }).length;
+    return JSON.stringify({theme: theme, wrapOpen: w.style.display !== 'none', vis: vis});
+  })()`);
+  check('V237-26 ACCTOGGLE: accesses stay visible in the dark theme', accDark.theme === 'dark' && accDark.wrapOpen === true && accDark.vis === 17, JSON.stringify(accDark));
+  await setTheme(false);
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await sleep(400);
 
   // ---- console errors ----
   const nErr = await errCount();

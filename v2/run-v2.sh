@@ -387,6 +387,30 @@ if [ "$WHAT" = all ] || [ "$WHAT" = v237 ]; then
   setup_server
   TIMEOUT=1500 run_driver v237 check-v237.js "$DRIVER/profile-v237" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
 fi
+if [ "$WHAT" = all ] || [ "$WHAT" = v238 ]; then
+  # v2.38-DASHWIDGETS/PORTALAD: fresh server — the v238 driver edits the
+  # supervisor dashboard layout and creates portal test users, so it must
+  # NOT share v237's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v238 check-v238.js "$DRIVER/profile-v238" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+fi
+if [ "$WHAT" = all ] || [ "$WHAT" = v239 ]; then
+  # v2.39-SKINS: fresh server — the v239 driver changes the supervisor skin
+  # (per-user record) and reloads, so it must NOT share v238's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v239 check-v239.js "$DRIVER/profile-v239" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+fi
+if [ "$WHAT" = all ] || [ "$WHAT" = v240 ]; then
+  # v2.40-RESTOREPTS/PORTALMERGE: fresh server — the v240 driver creates
+  # restore points, changes retention and the schedule, and logs in AD
+  # employees (the M6 lockout at the end locks the IP for 60s), so it must
+  # NOT share v239's server.
+  kill_server
+  setup_server
+  TIMEOUT=1500 run_driver v240 check-v240.js "$DRIVER/profile-v240" SRV=http://127.0.0.1:3323 SRV_DIR="$SRV_DIR"
+fi
 if [ "$WHAT" = all ] || [ "$WHAT" = org ]; then
   # v2.25-ORG-FRESH: org needs a pristine server — the v225 driver changes
   # the supervisor password on the shared server (1234 -> NewSupPass123,

@@ -144,7 +144,7 @@ async function run() {
   if (!SRV) { check('V222-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V222-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0);
+  check('V222-1 built HTML shows v2.33', built.indexOf('v2.40 • شبکه‌ای') >= 0);
   check('V222-2 built HTML has the v2.23 code + renamed panel (no «پنل مدیریتی»)',
     built.indexOf('projectLink') >= 0 && built.indexOf('renderMzLinkSection') >= 0 && built.indexOf('renderWebsiteMonitor') >= 0 &&
     built.indexOf('trafficText') >= 0 && built.indexOf('appLog') >= 0 && built.indexOf('renderDebugSection') >= 0 &&
@@ -164,7 +164,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V222-5 footer + sidebar show v2.33', ver.side.indexOf('v2.37') >= 0 && ver.foot.indexOf('v2.37') >= 0, JSON.stringify(ver));
+  check('V222-5 footer + sidebar show v2.40', ver.side.indexOf('v2.40') >= 0 && ver.foot.indexOf('v2.40') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
@@ -221,8 +221,16 @@ async function run() {
   await sleep(1200);
   const ws2 = await evj(`(function(){ var s = (typeof servers !== 'undefined' ? servers : []).find(x => x.id === ${J(wsId)}); return JSON.stringify(s || null); })()`);
   check('V222-13 re-save without touching traffic keeps trafficUpdatedAt', !!ws2 && ws2.trafficUpdatedAt === wsUpdatedAt && ws2.trafficNote === 'ماه گذشته ۱۲ گیگابایت — از پنل هاست', JSON.stringify(ws2));
-  const srvOnSrv = await serverServers(supTok);
-  check('V222-14 web server + traffic reached the server', srvOnSrv.some(s => s.name === 'وب‌سرور تست (ویرایش نام)' && s.trafficSource === 'manual' && s.trafficNote === 'ماه گذشته ۱۲ گیگابایت — از پنل هاست'), 'n=' + srvOnSrv.length);
+  // The re-save sync takes ~3s (save-chain serialization behind the
+  // create's save + establish + POST — the rename landed at 11:05:30 in
+  // the solo run, after the single read 1200ms after the click) — poll
+  // until it lands instead of one read (same pattern as V240-17).
+  let srvOnSrv = [];
+  const srvFound = await waitFor(async () => {
+    srvOnSrv = await serverServers(supTok);
+    return srvOnSrv.some(s => s.name === 'وب‌سرور تست (ویرایش نام)' && s.trafficSource === 'manual' && s.trafficNote === 'ماه گذشته ۱۲ گیگابایت — از پنل هاست');
+  }, 20000, 'renamed web server on the server');
+  check('V222-14 web server + traffic reached the server', srvFound === true, 'n=' + srvOnSrv.length);
   await ev(`(function(){ showView('servers'); return 'ok'; })()`);
   await sleep(600);
   win.setSize(1914, 3000);
@@ -386,7 +394,7 @@ async function run() {
 
   // ---- item 16: health appVersion ----
   const health = await api('/api/health', '');
-  check('V222-36 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
+  check('V222-36 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.40', JSON.stringify(health.body));
 
   await shot('v222-final.png');
   log('V222 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));

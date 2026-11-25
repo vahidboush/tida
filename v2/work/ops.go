@@ -150,6 +150,38 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 	// other valid domain user is rejected with the generic code, so the
 	// response does not reveal roster membership (cf. M2).
 	if entryID == "" {
+		// v2.40-PORTALMERGE: کارمند — اگر کاربر در roster نبود، دنبال
+		// رکورد کاربر با همین کد ملی بگرد (نام کاربری AD همان کد ملی است)؛
+		// اگر پیدا شد، توکن کارمند (role-emp) صادر می‌شود.
+		if user, userID := s.portalUserByNationalID(sam); user != nil && userID != "" {
+			empName := ""
+			if fn, _ := user["firstName"].(string); fn != "" {
+				empName = fn
+			}
+			if ln, _ := user["lastName"].(string); ln != "" {
+				empName = strings.TrimSpace(empName + " " + ln)
+			}
+			if empName == "" {
+				empName = name
+			}
+			tok, err := newToken()
+			if err != nil {
+				s.mu.Unlock()
+				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+				return
+			}
+			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID}
+			s.mu.Unlock()
+			s.adminFailReset(ip)
+			s.audit("ad:"+sam, "auth.ad-ok", "ip="+ip+" role=role-emp entry="+userID)
+			resp := map[string]any{"ok": true, "token": tok, "level": "op", "name": empName, "username": sam, "roleId": "role-emp", "accountId": userID, "employee": true, "fromAD": true}
+			if !s.tlsEnabled {
+				resp["insecureTransport"] = true
+				log.Printf("WARNING: AD SSO login for %s over plain HTTP — enable TLS (-tls-cert/-tls-key) in production", sam)
+			}
+			writeJSON(w, http.StatusOK, resp)
+			return
+		}
 		s.audit("system", "auth.ad-fail", "ip="+ip+" user="+req.Username+" reason=not-in-roster")
 		s.adminFailNote(ip)
 		s.mu.Unlock()

@@ -65,7 +65,9 @@ var recordCollections = []string{
 	"employmentTypes",                         /*v2.30-EMPTYPE: انواع استخدام (مرجع، فقط-سرپرست) */
 	"ticketPools", "routingRules", "absences", /*v2.33-ROUTE */
 	"mapPositions", "sysRefLists", /*v2.36-TOPOMAP/SYSID */
-	"topoPrefs", /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر */
+	"topoPrefs",                /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر */
+	"dashPrefs",                /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر */
+	"skinPrefs",                /*v2.39-SKINS: پوسته چیدمان هر کاربر */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -122,6 +124,13 @@ func (s *server) openStore() error {
 		token TEXT PRIMARY KEY, user_id TEXT NOT NULL,
 		expires_at INTEGER NOT NULL, ip TEXT NOT NULL,
 		created_at INTEGER NOT NULL)`); err != nil {
+		return err
+	}
+	// v2.40-RESTOREPTS: settings restore points (snapshot JSON blob).
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS restore_points(
+		id TEXT PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+		auto INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,
+		created_at INTEGER NOT NULL, data TEXT NOT NULL)`); err != nil {
 		return err
 	}
 	var v string
@@ -620,8 +629,10 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"departments":     st.Departments,                                                           /*v2.20-DEPT */
 		"employmentTypes": st.EmploymentTypes,                                                       /*v2.30-EMPTYPE */
 		"ticketPools":     st.TicketPools, "routingRules": st.RoutingRules, "absences": st.Absences, /*v2.33-ROUTE */
-		"mapPositions":    st.MapPositions, "sysRefLists": st.SysRefLists, /*v2.36-TOPOMAP/SYSID */
-		"topoPrefs":       st.TopoPrefs, /*v2.36-TOPOVIEW */
+		"mapPositions": st.MapPositions, "sysRefLists": st.SysRefLists, /*v2.36-TOPOMAP/SYSID */
+		"topoPrefs": st.TopoPrefs,                                /*v2.36-TOPOVIEW */
+		"dashPrefs": st.DashPrefs,                                /*v2.38-DASHWIDGETS */
+		"skinPrefs": st.SkinPrefs,                                /*v2.39-SKINS */
 		"msgSpaces": st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
@@ -658,10 +669,12 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.RoutingRules = lists["routingRules"]
 	st.Absences = lists["absences"]
 	st.MapPositions = lists["mapPositions"] /*v2.36-TOPOMAP*/
-	st.SysRefLists = lists["sysRefLists"] /*v2.36-SYSID*/
-	st.TopoPrefs = lists["topoPrefs"] /*v2.36-TOPOVIEW*/
-	st.MsgSpaces = lists["msgSpaces"]     /*v2.7-MSG: پیام‌رسان — فضاها*/
-	st.MsgMessages = lists["msgMessages"] /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
+	st.SysRefLists = lists["sysRefLists"]   /*v2.36-SYSID*/
+	st.TopoPrefs = lists["topoPrefs"]       /*v2.36-TOPOVIEW*/
+	st.DashPrefs = lists["dashPrefs"]       /*v2.38-DASHWIDGETS*/
+	st.SkinPrefs = lists["skinPrefs"]       /*v2.39-SKINS */
+	st.MsgSpaces = lists["msgSpaces"]       /*v2.7-MSG: پیام‌رسان — فضاها*/
+	st.MsgMessages = lists["msgMessages"]   /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }
 
 // loadFromStore rebuilds the in-memory state + per-record versions from

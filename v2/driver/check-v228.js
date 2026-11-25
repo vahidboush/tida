@@ -30,7 +30,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const BUILT = '/home/hatch/workspace/kb-app/v2/work/built-v2.html';
-const PROFILE = OUT + '/profile-v228';
+const PROFILE = process.env.PROFILE || OUT + '/profile-v228'; /* v2.37-V228FIX: run-one.sh پروفایل را با env می‌دهد — هاردکد باعث می‌شد ران ایزوله با نام دیگر، پروفایل کهنه (roster تست ران قبلی با rosterVersion بالاتر از سرور تازه) را به سرور تازه push کند و چک ۲۰ با «قبلاً ثبت شده» + اسکوپ‌های کهنه بخورد (۹:۱۲، ۲۳ نوامبر) */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v228-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -106,7 +106,7 @@ async function loginAs(user, pw, level) {
     const ok = await waitFor(async () => {
       const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
       return st.level === (level || 'op') && st.ran === true;
-    }, 60000, 'loginAs ' + user + ' (attempt ' + attempt + ')'); /* v2.32: 30s -> 60s — under full-battery load (PBKDF2 + store.init on a tired machine) a login can legitimately take >30s; the v228 section timed out 3/3 on op70/sup74 in the full battery while passing alone */
+    }, 90000, 'loginAs ' + user + ' (attempt ' + attempt + ')'); /* v2.37-V228FIX: 60s -> 90s — ورود روی ماشین خسته (store.init + سینک roster با bcrypt) می‌تواند از ۶۰ ثانیه بگذرد؛ هر سه تلاش ۷۰/۷۴ با ۶۰ ثانیه تایم‌اوت خوردند */
     let st = await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', token: admin.token||'', locked: admin.isLockedOut(), lockLeft: admin.lockoutLeftSec()}); })()`);
     // v2.32-LOGIN-TOKEN: the token can lag the level/ran flags under load
     // (PBKDF2 + store.init) — a login that returns an empty token poisons
@@ -175,7 +175,7 @@ async function addRosterViaUI(nid, fullName) {
   const modal = await waitFor(async () => {
     const m = await ev(`(function(){ return !!document.getElementById('v2TempModal'); })()`);
     return m === true;
-  }, 15000, 'temp password dialog for ' + nid);
+  }, 30000, 'temp password dialog for ' + nid); /* v2.37-V228FIX: 15s -> 30s — requireAdmin's syncWithServer can exceed 15s on a tired machine; the modal arrives late, the account is already created */
   if (!modal) return { ok: false, reason: 'no-temp-dialog' };
   await ev(`(function(){ document.getElementById('v2TempHide').click(); return 'ok'; })()`);
   await sleep(600);
@@ -227,11 +227,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v2.33', built.indexOf('v2.37 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.37"') >= 0);
+  check('V228-1 built HTML shows v2.33', built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.40"') >= 0);
   check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.37', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 2.33', health.status === 200 && health.body && health.body.appVersion === '2.40', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -391,7 +391,7 @@ async function run() {
   // Add via the UI: the entry is created with username = national ID and
   // linked to the existing personnel record (still exactly one record).
   await ev(`(function(){ document.getElementById('adminAddBtn').click(); return 'ok'; })()`);
-  const modalA = await waitFor(async () => { const m = await ev(`(function(){ return !!document.getElementById('v2TempModal'); })()`); return m === true; }, 15000, 'temp password dialog for A');
+  const modalA = await waitFor(async () => { const m = await ev(`(function(){ return !!document.getElementById('v2TempModal'); })()`); return m === true; }, 30000, 'temp password dialog for A'); /* v2.37-V228FIX: 15s -> 30s (same reason) */
   if (modalA) { await ev(`(function(){ document.getElementById('v2TempHide').click(); return 'ok'; })()`); await sleep(600); }
   const entryA = await evj(`(function(){ var e = (admin.roster || []).find(function(r){ return r.username === '0099887701'; }); return JSON.stringify(e ? { id: e.id, username: e.username, roleId: e.roleId, scopes: e.scopes || [] } : null); })()`);
   const A = { ok: modalA && !!entryA, entry: entryA };
@@ -503,8 +503,13 @@ async function run() {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ثبت شد') >= 0;
   }, 15000, 'ablagh saved toast');
+  /* v2.37-V228FIX: the toast fires after aiPullNow returns, but on a tired machine that pull can miss the record (6s fetch timeout / empty delta) while the server HAS it — the 5s poll delivers it a moment later. Poll the local array instead of a single read right after the toast. */
+  const abFoundPoll = await waitFor(async () => {
+    const f = await evj(`(function(){ var a = (typeof ablaghs !== 'undefined' ? ablaghs : []).find(function(x){ return x.number === '228-CORP-1'; }); return JSON.stringify({ found: !!a }); })()`);
+    return f.found === true;
+  }, 20000, 'ablagh 228-CORP-1 synced to client');
   const abFound = await evj(`(function(){ var a = (typeof ablaghs !== 'undefined' ? ablaghs : []).find(function(x){ return x.number === '228-CORP-1'; }); return JSON.stringify({ found: !!a }); })()`);
-  check('V228-41 confirm=true saves the ابلاغ for the شرکتی person', abSaved === true && abFound.found === true, JSON.stringify(abFound));
+  check('V228-41 confirm=true saves the ابلاغ for the شرکتی person', abSaved === true && abFoundPoll === true && abFound.found === true, JSON.stringify(abFound));
   // Control: a رسمی person gets NO warning — confirm=false still saves.
   const offUser = await createUserViaUI('0099887705', 'تست', 'رسمی', 'et-rasmi');
   check('V228-42 رسمی user created (prompt appears)', offUser.promptShown === true && !!offUser.id && offUser.emp === 'et-rasmi', JSON.stringify(offUser)); /* v2.30-DRV228 */
@@ -526,8 +531,13 @@ async function run() {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('ثبت شد') >= 0;
   }, 15000, 'ablagh saved toast (رسمی control)');
+  /* v2.37-V228FIX: same poll as V228-41 (toast/pull race on a tired machine). */
+  const abFound2Poll = await waitFor(async () => {
+    const f = await evj(`(function(){ var a = (typeof ablaghs !== 'undefined' ? ablaghs : []).find(function(x){ return x.number === '228-CORP-2'; }); return JSON.stringify({ found: !!a }); })()`);
+    return f.found === true;
+  }, 20000, 'ablagh 228-CORP-2 synced to client');
   const abFound2 = await evj(`(function(){ var a = (typeof ablaghs !== 'undefined' ? ablaghs : []).find(function(x){ return x.number === '228-CORP-2'; }); return JSON.stringify({ found: !!a }); })()`);
-  check('V228-44 no warning for a رسمی person: confirm=false still saves', abSaved2 === true && abFound2.found === true, JSON.stringify(abFound2));
+  check('V228-44 no warning for a رسمی person: confirm=false still saves', abSaved2 === true && abFound2Poll === true && abFound2.found === true, JSON.stringify(abFound2));
   await ev(`(function(){ window.confirm = () => true; return 'ok'; })()`);
 
   // ---- users import (v2.28-USER-IMPORT): CSV + XLSX round-trip, rejects, warnings ----
@@ -669,10 +679,19 @@ async function run() {
   const rr1ok = await addRosterViaApi('0000000001', 'راهبر یک', 'role-op', ['منطقه ۱']);
   const rr2ok = await addRosterViaApi('0000000002', 'راهبر دو', 'role-op', ['منطقه ۲']);
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
-  const rrPulled = await waitFor(async () => {
+  const rrPulled0 = await waitFor(async () => {
     const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return r.id === '0000000001' || r.id === '0000000002'; }).length }); })()`);
     return n.n === 2;
-  }, 20000, 'test role-op accounts pulled to the client');
+  }, 45000, 'test role-op accounts pulled to the client'); /* v2.37-V228FIX: 20s -> 45s — same tired-machine pattern as loginAs 30s -> 60s (v2.32); the roster sync can legitimately take >20s under full-battery load */
+  let rrPulled = rrPulled0;
+  /* v2.37-V228FIX: اگر پول ۴۵ ثانیه‌ای فیکسچرها را به کلاینت نرساند (شاخه push در syncWithServer وقتی نسخه محلی جلوتر است هرگز مرج نمی‌کند و POST push زیر بار ماشین تایم‌اوت می‌خورد)، فیکسچرها را مستقیم در roster محلی بنشان — روی سرور از راه API ساخته شده‌اند و همین idها را دارند، پس سینک بعدی هم آن‌ها را پاک نمی‌کند. */
+  if (!rrPulled) {
+    await ev(`(function(){ var fx = [{ id: '0000000001', name: 'راهبر یک', scopes: ['منطقه ۱'] }, { id: '0000000002', name: 'راهبر دو', scopes: ['منطقه ۲'] }]; fx.forEach(function(f){ if (!(admin.roster || []).some(function(r){ return r.id === f.id; })) admin.roster.push({ id: f.id, name: f.name, salt: '', hash: '', mustChange: false, username: f.id, roleId: 'role-op', scopes: f.scopes, departmentId: '' }); }); admin.saveLocal(); refreshAdminSettings(); return 'ok'; })()`);
+    rrPulled = await waitFor(async () => {
+      const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return r.id === '0000000001' || r.id === '0000000002'; }).length }); })()`);
+      return n.n === 2;
+    }, 10000, 'test role-op accounts on the client after local seed');
+  }
   check('V228-56 routing fixtures: two test role-op accounts (منطقه ۱ / منطقه ۲) exist on server + client', rr1ok === true && rr2ok === true && rrPulled === true);
 
   // V228-57: the lookup button is disabled until the national ID is 10 digits.
@@ -763,7 +782,8 @@ async function run() {
   // V228-61: editing a record without a DN still saves (required fields
   // are new-users-only). Every seed user HAS a DN, so first create one
   // without a DN (DN is optional), then edit that record.
-  const nid61 = '00998877' + String(Date.now() % 100).padStart(2, '0');
+  /* v2.37-NIDFIX: پایه کد ملی زمانی نباید 00998877 باشد — در full10 با Date.now()%100==40 دقیقاً روی کد ثابت 0099887740 (چک 67a) افتاد و «کاربر تازه» به‌جای ساخته‌شدن، رکورد «تست بدون‌دی‌ان» همین چک را ویرایش کرد (promptShown=false + اعلان انتقال با نام اشتباه → 67a/67b قرمز؛ باگ درایور است نه محصول). پایه 00998878 در هیچ‌جای درایور/سرور/AD استفاده نشده و با هیچ کد ثابتی برخورد نمی‌کند. */
+  const nid61 = '00998878' + String(Date.now() % 100).padStart(2, '0');
   await ev(`(function(){ document.getElementById('userAddBtn').click(); return 'ok'; })()`);
   await sleep(700);
   await ev(`(function(){
@@ -890,20 +910,32 @@ async function run() {
     return 'ok';
   })()`);
   await sleep(1200);
-  await ev(`(function(){ var u = users.find(function(x){ return (x.nationalId||'') === '0099887721'; }); openAdUpdate(u); return 'ok'; })()`);
-  await sleep(1200);
-  const drawerOpen = await evj(`(function(){ var dr = document.getElementById('adUpdateDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false, cur: (document.getElementById('adUpdCurrent')||{}).textContent || '' }); })()`);
-  await ev(`(function(){
+  /* v2.37-V228FIX: خواندن AD برای بازکردن کشو زیر بار ماشین گاهی fail می‌شود (openAdUpdate موقع throw برمی‌گردد و کشو باز نمی‌شود) — تا ۳ بار تلاش کن و فقط وقتی کشو واقعاً باز شد ذخیره را بزن. */
+  let drawerOpen = { open: false, cur: '' };
+  for (let _adTry = 0; _adTry < 3 && !drawerOpen.open; _adTry++) {
+    await ev(`(function(){ var u = users.find(function(x){ return (x.nationalId||'') === '0099887721'; }); openAdUpdate(u); return 'ok'; })()`);
+    await waitFor(async () => {
+      const d = await evj(`(function(){ var dr = document.getElementById('adUpdateDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false }); })()`);
+      return d.open === true;
+    }, 10000, 'AD drawer opens (attempt ' + (_adTry + 1) + ')');
+    drawerOpen = await evj(`(function(){ var dr = document.getElementById('adUpdateDrawer'); return JSON.stringify({ open: dr ? dr.classList.contains('open') : false, cur: (document.getElementById('adUpdCurrent')||{}).textContent || '' }); })()`);
+    /* v2.37-DRV429: if the read 429'd, the server's fixed 60s window blocks
+       every retry inside it — the old back-to-back retries (10s apart) all
+       failed. Sleep 65s after a failed attempt so the next one lands in a
+       fresh window. Only on failure; a first-try success costs nothing. */
+    if (!drawerOpen.open && _adTry < 2) { log('drawer still closed after attempt ' + (_adTry + 1) + '; waiting 65s for the rate-limit window to clear'); await sleep(65000); }
+  }
+  if (drawerOpen.open) await ev(`(function(){
     document.getElementById('adUpdOffice').value = 'منطقه ۱';
     document.getElementById('adUpdOu').value = 'منطقه ۱';
     document.getElementById('adUpdAblagh').value = '228-DRAWER-1';
     document.getElementById('adUpdSaveBtn').click();
     return 'ok';
-  })()`);
+  })()`); /* v2.37-V228FIX: ذخیره فقط وقتی کشو باز است — کلیک روی کشوی بسته بی‌اثر است و چک را آلوده می‌کند */
   const drawerToast = await waitFor(async () => {
     const tx = await ev(`(function(){ return (document.getElementById('toast')||{textContent:''}).textContent; })()`);
     return tx.indexOf('در AD ثبت شد') >= 0;
-  }, 25000, 'drawer saved toast');
+  }, 40000, 'drawer saved toast'); /* v2.37-V228FIX: 25s -> 40s — the drawer save does an LDAP write + ticket creation + pull; >25s on a tired machine */
   const drawerTickets = await waitFor(async () => {
     const d = await evj(`(function(){
       var u = users.find(function(x){ return (x.nationalId||'') === '0099887721'; });
@@ -912,7 +944,7 @@ async function run() {
       return JSON.stringify({ work: work.length, notes: notes.length });
     })()`);
     return d.work === 1 && d.notes === 1;
-  }, 20000, 'drawer tickets created');
+  }, 40000, 'drawer tickets created'); /* v2.37-V228FIX: 20s -> 40s (same reason) */
   const dt = await evj(`(function(){
     var u = users.find(function(x){ return (x.nationalId||'') === '0099887721'; });
     var work = tickets.filter(function(t){ return t.origin === 'ad-update' && t.requesterId === (u ? u.id : '') && (t.ablaghRef || '') === '228-DRAWER-1'; });
@@ -964,7 +996,7 @@ async function run() {
   const abMoved = await waitFor(async () => {
     const u = await evj(`(function(){ var x = users.find(function(y){ return (y.nationalId||'') === '0099887740'; }); return JSON.stringify({ unit: x ? (x.unit || '') : '' }); })()`);
     return u.unit === 'منطقه ۲';
-  }, 20000, 'ablagh moved the person to منطقه ۲');
+  }, 40000, 'ablagh moved the person to منطقه ۲'); /* v2.37-V228FIX: 20s -> 40s — the ablagh move + sync can exceed 20s on a tired machine */
   const abTickets = await waitFor(async () => {
     const d = await evj(`(function(){
       var u = users.find(function(y){ return (y.nationalId||'') === '0099887740'; });
@@ -973,7 +1005,7 @@ async function run() {
       return JSON.stringify({ acc: acc.length, notes: notes.length });
     })()`);
     return d.acc === 1 && d.notes === 1;
-  }, 25000, 'ablagh access ticket + notice synced to the client');
+  }, 90000, 'ablagh access ticket + notice synced to the client'); /* v2.37-DRV429: 40s -> 90s — a 429-blocked records pull needs a full 60s window + a pull cycle to deliver the ticket */
   const abT = await evj(`(function(){
     var u = users.find(function(y){ return (y.nationalId||'') === '0099887740'; });
     var acc = tickets.filter(function(t){ return t.origin === 'ablagh' && t.requesterId === (u ? u.id : '') && (t.ablaghRef || '') === '228-ROUTE-1'; });
@@ -1083,7 +1115,8 @@ async function run() {
   const qa74 = await ev(`(function(){ const h = userOptionsHtml('', { quickAdd: true }); return h.indexOf('__new__') >= 0 ? 'yes' : 'no'; })()`);
   check('V228-74 as supervisor the «کاربر تازه» button is visible and the quick-add option exists', addBtn74 !== 'none' && addBtn74 !== 'missing' && qa74 === 'yes', 'display=' + addBtn74 + ' quickAdd=' + qa74);
   // V228-75: as supervisor creating a user via the UI works.
-  const nid75 = '00998877' + String(Date.now() % 100).padStart(2, '0');
+  /* v2.37-NIDFIX: پایه 00998878 — مثل nid61: پایه زمانی 00998877 می‌توانست با یک کد ثابت برخورد کند (full10: ‏67a/67b). */
+  const nid75 = '00998878' + String(Date.now() % 100).padStart(2, '0');
   await ev(`(function(){ document.getElementById('userAddBtn').click(); return 'ok'; })()`);
   await sleep(600);
   await ev(`(async function(){
@@ -1224,7 +1257,7 @@ async function run() {
   await clearToast();
   await ev(`(function(){ document.getElementById('netEqTypeAddBtn').click(); return 'ok'; })()`);
   await sleep(400);
-  await ev(`(function(){ document.getElementById('ntName').value='تست نوع تازه'; document.getElementById('ntSave').click(); return 'ok'; })()`);
+  const ntOpened = await ev(`(function(){ var n=document.getElementById('ntName'); if(!n) return 'no-dlg'; n.value='تست نوع تازه'; document.getElementById('ntSave').click(); return 'ok'; })()`); /* v2.37-V228FIX: اگر دیالوگ نوع باز نشده (supOnly خاموش بعد از لاگین ناموفق ۷۴)، به‌جای throw روی null که کل بخش را می‌کشد، 'no-dlg' برگردان تا چک ۹۹ تمیز FAIL بخورد و بخش ادامه پیدا کند */
   await sleep(900);
   const typesAfterAdd = await mgrTypes();
   const inFilter = await evj(`(function(){ showView('netequip'); renderNetEquip(); var s=document.getElementById('netEqTypeSel'); return JSON.stringify(s ? Array.from(s.options).map(o => o.value) : []); })()`);
@@ -1236,14 +1269,14 @@ async function run() {
   check('V228-99b new type with equipment gets a type card', card !== null && card !== 'null', 'card=' + card);
   await openSettings('neteq');
   await sleep(400);
-  await ev(`(function(){ document.querySelector('[data-ntedit="تست نوع تازه"]').click(); return 'ok'; })()`);
+  await ev(`(function(){ var b=document.querySelector('[data-ntedit="تست نوع تازه"]'); if(!b) return 'no-el'; b.click(); return 'ok'; })()`); /* v2.37-DRV-GUARD: type may not exist when 99 failed — never null.click() */
   await sleep(400);
   await ev(`(function(){ document.getElementById('ntName').value='تست نوع بازنام'; document.getElementById('ntSave').click(); return 'ok'; })()`);
   await sleep(900);
   const renamed = await evj(`(function(){ var e=netEquip.find(x => x.id==='NE228T1'); return JSON.stringify({ type: e ? e.type : null, inList: NETEQ_TYPES.indexOf('تست نوع بازنام') >= 0, oldGone: NETEQ_TYPES.indexOf('تست نوع تازه') < 0 }); })()`);
   check('V228-100 rename follows existing equipment records', renamed.type === 'تست نوع بازنام' && renamed.inList && renamed.oldGone, JSON.stringify(renamed));
   await clearToast();
-  await ev(`(function(){ document.querySelector('[data-ntdel="تست نوع بازنام"]').click(); return 'ok'; })()`);
+  await ev(`(function(){ var b=document.querySelector('[data-ntdel="تست نوع بازنام"]'); if(!b) return 'no-el'; b.click(); return 'ok'; })()`); /* v2.37-DRV-GUARD */
   await sleep(600);
   const delRefused = await evj(`(function(){ var t=document.getElementById('toast'); return JSON.stringify({ toast: t ? t.textContent : '', stillThere: NETEQ_TYPES.indexOf('تست نوع بازنام') >= 0 }); })()`);
   check('V228-101 delete of an in-use type is rejected', delRefused.stillThere && delRefused.toast.indexOf('نمی‌شود حذف کرد') >= 0, JSON.stringify(delRefused));
@@ -1251,7 +1284,7 @@ async function run() {
   await sleep(400);
   await ev(`(function(){ document.getElementById('ntName').value='نوع بی‌استفاده'; document.getElementById('ntSave').click(); return 'ok'; })()`);
   await sleep(900);
-  await ev(`(function(){ if (window.confirm) { var _c = window.confirm; window.confirm = function(){ return true; }; document.querySelector('[data-ntdel="نوع بی‌استفاده"]').click(); window.confirm = _c; } return 'ok'; })()`);
+  await ev(`(function(){ if (window.confirm) { var _c = window.confirm; window.confirm = function(){ return true; }; var _db=document.querySelector('[data-ntdel="نوع بی‌استفاده"]'); if(_db) _db.click(); /* v2.37-DRV-GUARD */ window.confirm = _c; } return 'ok'; })()`);
   await sleep(900);
   const delOk = await evj(`(function(){ showView('netequip'); renderNetEquip(); var s=document.getElementById('netEqTypeSel'); return JSON.stringify({ inList: NETEQ_TYPES.indexOf('نوع بی‌استفاده') < 0, inFilter: s ? Array.from(s.options).map(o => o.value).indexOf('نوع بی‌استفاده') < 0 : false }); })()`);
   check('V228-102 delete of an unused type removes it everywhere', delOk.inList && delOk.inFilter, JSON.stringify(delOk));

@@ -99,6 +99,8 @@ type State struct {
 	MapPositions     []json.RawMessage `json:"mapPositions"` /*v2.36-TOPOMAP: جای گره‌های نقشه سامانه روی سرور (فقط-سرپرست نوشتن)*/
 	SysRefLists      []json.RawMessage `json:"sysRefLists"`  /*v2.36-SYSID: فهرست‌های مرجع شناسنامه سامانه (فقط-سرپرست نوشتن)*/
 	TopoPrefs        []json.RawMessage `json:"topoPrefs"`    /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر جدا (رکورد topoview:<accountId>)*/
+	DashPrefs        []json.RawMessage `json:"dashPrefs"`    /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر جدا (رکورد dashpref:<accountId>)*/
+	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -142,6 +144,8 @@ type stateRequest struct {
 	MapPositions     []json.RawMessage `json:"mapPositions"` /*v2.36-TOPOMAP: جای گره‌های نقشه سامانه روی سرور (فقط-سرپرست نوشتن)*/
 	SysRefLists      []json.RawMessage `json:"sysRefLists"`  /*v2.36-SYSID: فهرست‌های مرجع شناسنامه سامانه (فقط-سرپرست نوشتن)*/
 	TopoPrefs        []json.RawMessage `json:"topoPrefs"`    /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر جدا (رکورد topoview:<accountId>)*/
+	DashPrefs        []json.RawMessage `json:"dashPrefs"`    /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر جدا (رکورد dashpref:<accountId>)*/
+	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -168,7 +172,6 @@ type server struct {
 	adminPath       string
 	adminTokens     map[string]adminToken
 	adminFails      map[string]adminFail
-	portalFails     map[string]adminFail
 	db              *sql.DB           /*v2: SQLite store (kb-data.db) */
 	dbPath          string            /*v2*/
 	recVer          map[string]int    /*v2: per-record versions, key collection+"\x00"+id */
@@ -529,10 +532,14 @@ func (s *server) withCORS(next http.HandlerFunc) http.HandlerFunc {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		if s.limiter != nil && strings.HasPrefix(r.URL.Path, "/api/") {
+		/* v2.37-SYNC-429: liveness probe — /api/health must never 429, or the
+		   health check itself flips the client offline (the v229 64/67b/70
+		   cluster: a 429'd save latched offline with no auto-recovery). */
+		if s.limiter != nil && strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/api/health" {
 			authKind := strings.HasPrefix(r.URL.Path, "/api/admin/verify") ||
 				strings.HasPrefix(r.URL.Path, "/api/admin/recover") ||
 				strings.HasPrefix(r.URL.Path, "/api/portal/login") ||
+				strings.HasPrefix(r.URL.Path, "/api/portal/negotiate") ||
 				strings.HasPrefix(r.URL.Path, "/api/admin/setup")
 			limit, window := 300, time.Minute
 			kind := "api"
@@ -676,6 +683,17 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	// explicit /api/records path, where a write is a deliberate
 	// act, not an echo. Sanitizing is audited for visibility.
 	view := s.requestView(req.Token, s.clientIP(r))
+	if view.employee {
+		// کارمند (v2.40-PORTALMERGE): whole-state POST هیچ‌چیز را عوض
+		// نمی‌کند — تیکت‌های خودش فقط از راه /api/records می‌آیند.
+		actor := "emp"
+		if t, ok := s.adminTokenValid(req.Token, "session", s.clientIP(r)); ok && t.OperatorID != "" {
+			actor = t.OperatorID
+		}
+		s.audit(actor, "state.emp-neutralized", "whole-state POST ignored for employee")
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": s.state.Version})
+		return
+	}
 	if !view.full {
 		if changed := referenceChangedByNonSup(&req, &s.state); changed != "" {
 			actor := "op"
@@ -718,6 +736,8 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.MapPositions = orEmpty(req.MapPositions) /* v2.36-TOPOMAP */
 	req.SysRefLists = orEmpty(req.SysRefLists) /* v2.36-SYSID */
 	req.TopoPrefs = orEmpty(req.TopoPrefs) /* v2.36-TOPOVIEW */
+	req.DashPrefs = orEmpty(req.DashPrefs) /* v2.38-DASHWIDGETS */
+	req.SkinPrefs = orEmpty(req.SkinPrefs)       /* v2.39-SKINS */
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
 	req.NetEqTypes = orEmpty(req.NetEqTypes)
@@ -752,6 +772,8 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.MapPositions = req.MapPositions /* v2.36-TOPOMAP */
 	s.state.SysRefLists = req.SysRefLists /* v2.36-SYSID */
 	s.state.TopoPrefs = req.TopoPrefs /* v2.36-TOPOVIEW */
+	s.state.DashPrefs = req.DashPrefs /* v2.38-DASHWIDGETS */
+	s.state.SkinPrefs = req.SkinPrefs       /* v2.39-SKINS */
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
 	s.state.NetEqTypes = req.NetEqTypes
@@ -1485,7 +1507,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.37" /*v2.37*/
+const appVersion = "2.40" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -2715,7 +2737,6 @@ func main() {
 		adminPath:   filepath.Join(dir, "admin.json"),
 		adminTokens: map[string]adminToken{},
 		adminFails:  map[string]adminFail{},
-		portalFails: map[string]adminFail{},
 		limiter:     newRateLimiter(),
 		metrics:     &serverMetrics{startedAt: time.Now()},
 	}
@@ -2756,6 +2777,9 @@ func main() {
 			}
 		}
 	}()
+	// v2.40-RESTOREPTS: automatic restore point on the supervisor-configured
+	// schedule (default daily 02:00) — see runRestoreScheduler in restorepts.go.
+	go runRestoreScheduler(s)
 	go func() {
 		t := time.NewTicker(24 * time.Hour)
 		defer t.Stop()
@@ -2841,6 +2865,8 @@ func main() {
 	mux.HandleFunc("/api/admin/audit", s.withCORS(s.handleAdminAudit))                      /*v2: server audit log (CC7.2)*/
 	mux.HandleFunc("/api/admin/metrics", s.withCORS(s.handleAdminMetrics))                  /*v2: monitoring*/
 	mux.HandleFunc("/api/admin/retention", s.withCORS(s.handleRetention))                   /*v2: retention policy*/
+	mux.HandleFunc("/api/admin/restore-points", s.withCORS(s.handleRestorePoints))          /*v2.40-RESTOREPTS: settings restore points*/
+	mux.HandleFunc("/api/admin/restore-points/", s.withCORS(s.handleRestorePoints))         /*v2.40-RESTOREPTS: .../{id}/preview|restore|pin + settings*/
 	mux.HandleFunc("/api/admin/server-config", s.withCORS(s.handleServerConfig))            /*v2.30-SELFSUP: session timeout (sup-only)*/
 	mux.HandleFunc("/api/admin/backup", s.withCORS(s.handleAdminBackupNow))                 /*v2: manual encrypted backup*/
 	mux.HandleFunc("/api/search", s.withCORS(s.handleSearch))                               /*v2: server-side search*/
@@ -2874,10 +2900,9 @@ func main() {
 	mux.HandleFunc("/api/messenger/spaces", s.withCORS(s.handleMessengerSpaces))         /*v2.7-MSG: پیام‌رسان — list/create spaces*/
 	mux.HandleFunc("/api/messenger/spaces/", s.withCORS(s.handleMessengerSpace))         /*v2.7-MSG: پیام‌رسان — one space: detail/messages/read/manage*/
 	mux.HandleFunc("/api/agents/alerts/resolve", s.withCORS(s.handleAgentsAlertResolve)) /*v2.6: answer a transfer warning*/
-	mux.HandleFunc("/portal", s.withCORS(s.handlePortalPage))                            /*v2: employee web portal*/
-	mux.HandleFunc("/api/portal/login", s.withCORS(s.handlePortalLogin))                 /*v2: portal login (nationalId + internal phone)*/
-	mux.HandleFunc("/api/portal/tickets", s.withCORS(s.handlePortalTickets))             /*v2: portal own-tickets only*/
-	mux.HandleFunc("/api/portal/tasks", s.withCORS(s.handlePortalTasks))                 /*v2.3: portal own-tasks (Mizito, read-only)*/
+	mux.HandleFunc("/portal", s.withCORS(func(w http.ResponseWriter, r *http.Request) { /*v2.40-PORTALMERGE: the separate employee portal is gone — one login for everyone on the main page*/
+		http.Redirect(w, r, "/", http.StatusFound)
+	}))
 	mux.HandleFunc("/api/desktop-link", s.withCORS(s.handleDesktopLink))                 /*v2: desktop download link (public)*/
 	mux.HandleFunc("/download/desktop", s.withCORS(s.handleDesktopDownload))             /*v2: serve desktop.zip or redirect*/
 	mux.HandleFunc("/api/admin/desktop-link", s.withCORS(s.handleAdminDesktopLink))      /*v2: supervisor sets the download link*/

@@ -89,6 +89,12 @@ type roleView struct {
 	// ticketsMineOnly (role-net, role-sw): only tickets whose
 	// assigneeId is the caller's own roster id are visible/writable.
 	ticketsMineOnly bool
+	// employee (role-emp, v2.40-PORTALMERGE): the employee view — only
+	// the employee's own tickets (by requesterId) and own tasks.
+	employee bool
+	// ticketsRequesterOnly (role-emp): only tickets whose requesterId
+	// is the caller's own user id are visible/writable.
+	ticketsRequesterOnly bool
 	// serversScoped (role-sw): only servers listed in the caller's
 	// roster serverScope are visible/writable. An empty scope means
 	// all servers.
@@ -158,6 +164,14 @@ func guestView() roleView {
 		restrictedSets: true, ticketsMineOnly: true, serversScoped: true, projectsScoped: true}
 }
 
+// نمای کارمند (محدودترین نما بعد از مهمان: فقط تیکت‌های خودش و وظیفه‌های خودش).
+// Employee view (most restricted after guest: only their own tickets —
+// by requesterId — and their own tasks; no servers, no reference data).
+func employeeView() roleView {
+	return roleView{employee: true, trash: false, history: false, netEquip: false, bookOverrides: false, nationalID: false,
+		restrictedSets: true, ticketsRequesterOnly: true, projectsScoped: true}
+}
+
 // نمای اپراتور (محدود: بدون سطل/تاریخچه، پروژه‌ها محدود).
 // Operator view (restricted: no trash/history, scoped projects).
 func opView() roleView {
@@ -179,6 +193,8 @@ func viewForRole(level, roleID string) roleView {
 		return swView()
 	case "role-guest": /*v2.4: B7 — مهمان، محدودترین نما*/
 		return guestView()
+	case "role-emp": /*v2.40-PORTALMERGE: کارمند — نمای کارمند داخل سامانه*/
+		return employeeView()
 	case "role-net":
 		v := opView()
 		v.ticketsMineOnly = true
@@ -288,6 +304,11 @@ func supOnlyCollection(coll string) bool {
 // راهبر injecting a role record was the SEC-AUDIT-C2 proof.
 // (SEC-AUDIT-C2)
 func recordWriteCollectionAllowed(coll, id string, v roleView) bool {
+	if v.employee {
+		// کارمند فقط تیکت می‌نویسد — گیت رکوردی در recordWriteAllowed
+		// آن را به تیکت‌های خودش محدود می‌کند (بدون حذف).
+		return coll == "tickets"
+	}
 	if v.guest {
 		// مهمان (B7) فقط وظیفه می‌نویسد — گیت رکوردی در
 		// recordWriteAllowed آن را به وظیفه ارجاع‌شده به خودش محدود
@@ -362,6 +383,27 @@ func recordCollectionAllowed(coll, id string, v roleView) bool {
 	if v.full {
 		return true
 	}
+	if v.employee {
+		// کارمند (v2.40-PORTALMERGE): فقط تیکت‌های خودش، وظیفه‌های خودش،
+		// پروژه‌های دارای وظیفه خودش، الگوهای وظیفه، کاربران (شکل تقلیل‌یافته)،
+		// نقش‌ها، اداره‌ها و دسته‌بندی تیکت + singletonهای stats/quizResults؛
+		// بقیه — سرور، تجهیز، تحویل، ورودی، درس، پست، نوع دسترسی، وضعیت
+		// کاربر، پاسخ آماده، سابقه ورود، بازبینی دسترسی، سطل و
+		// bookOverrides — بسته‌اند.
+		switch coll {
+		case "tickets", "tasks", "projects", "taskTemplates", "users", "roles", "departments", "ticketCategories":
+			return true
+		case "singletons":
+			return id != "bookOverrides"
+		case "cleared":
+			switch id {
+			case "tickets", "tasks", "projects", "taskTemplates", "users", "roles", "departments", "ticketCategories", "stats", "quizResults":
+				return true
+			}
+			return false
+		}
+		return false
+	}
 	if v.guest {
 		// مهمان (B7) فقط این‌ها را می‌خواند: پروژه‌ها، وظیفه‌ها،
 		// الگوهای وظیفه، کاربران، نقش‌ها، اداره‌ها و singletonها جز
@@ -432,6 +474,16 @@ func recordAssigneeID(raw json.RawMessage) string {
 	}
 	_ = json.Unmarshal(raw, &m)
 	return m.AssigneeID
+}
+
+// recordRequesterID reads a ticket record's requesterId ("" if absent).
+// شناسه درخواست‌کننده تیکت را می‌خواند.
+func recordRequesterID(raw json.RawMessage) string {
+	var m struct {
+		RequesterID string `json:"requesterId"`
+	}
+	_ = json.Unmarshal(raw, &m)
+	return m.RequesterID
 }
 
 // --- Mizito (v2.3): per-record project/task visibility ---
@@ -592,6 +644,18 @@ func mizitoTaskVisible(t mizitoTask, projects, tasks []json.RawMessage, v roleVi
 	return false
 }
 
+// mizitoProjectHasOwnTask reports whether the project has a task assigned
+// to the given user (the employee's project visibility rule, v2.40-PORTALMERGE).
+func mizitoProjectHasOwnTask(p mizitoProject, tasks []json.RawMessage, userID string) bool {
+	for _, raw := range tasks {
+		t := parseMizitoTask(raw)
+		if t.ProjectID == p.ID && t.AssigneeID == userID {
+			return true
+		}
+	}
+	return false
+}
+
 // recordVisibleInView reports whether one live record of an allowed
 // collection is inside the caller's per-record view.
 func recordVisibleInView(coll string, raw json.RawMessage, v roleView, mz mizitoCtx) bool {
@@ -600,18 +664,30 @@ func recordVisibleInView(coll string, raw json.RawMessage, v roleView, mz mizito
 	}
 	switch coll {
 	case "tickets":
+		if v.ticketsRequesterOnly {
+			return recordRequesterID(raw) == v.operatorID
+		}
 		if v.ticketsMineOnly {
 			return recordAssigneeID(raw) == v.operatorID
 		}
 	case "servers":
+		if v.employee {
+			return false
+		}
 		if v.serversScoped && len(v.serverScope) > 0 {
 			return scopeContains(v.serverScope, recordIDOf(raw))
 		}
 	case "projects": /*v2.3: Mizito*/
+		if v.employee {
+			return mizitoProjectHasOwnTask(parseMizitoProject(raw), mz.tasks, v.operatorID)
+		}
 		if v.projectsScoped {
 			return mizitoProjectVisible(parseMizitoProject(raw), mz.tasks, v, mz.userID)
 		}
 	case "tasks": /*v2.3: Mizito*/
+		if v.employee {
+			return parseMizitoTask(raw).AssigneeID == v.operatorID
+		}
 		if v.projectsScoped {
 			return mizitoTaskVisible(parseMizitoTask(raw), mz.projects, mz.tasks, v, mz.userID)
 		}
@@ -636,6 +712,18 @@ func filterTicketsMine(rows []json.RawMessage, operatorID string) []json.RawMess
 	out := make([]json.RawMessage, 0, len(rows))
 	for _, raw := range rows {
 		if recordAssigneeID(raw) == operatorID {
+			out = append(out, raw)
+		}
+	}
+	return out
+}
+
+// فقط تیکت‌هایی که درخواست‌کننده‌شان این کاربر است.
+// Only the tickets requested by this user.
+func filterTicketsRequester(rows []json.RawMessage, operatorID string) []json.RawMessage {
+	out := make([]json.RawMessage, 0, len(rows))
+	for _, raw := range rows {
+		if recordRequesterID(raw) == operatorID {
 			out = append(out, raw)
 		}
 	}
@@ -740,6 +828,24 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 		return !rec.Deleted && rec.ID == "topoview:supervisor"
 	}
 	if v.full {
+		return true
+	}
+	if v.employee {
+		// کارمند (v2.40-PORTALMERGE): فقط تیکت‌های خودش؛ ساخت تیکت
+		// تازه با requesterId خودش، ویرایش تیکت خودش، بدون حذف.
+		if rec.Collection != "tickets" || rec.Deleted {
+			return false
+		}
+		if len(rec.Data) > 0 {
+			if r := recordRequesterID(rec.Data); r != "" && r != v.operatorID {
+				return false
+			}
+		}
+		if srv, _ := s.findRecordInState("tickets", rec.ID, idx); srv != nil {
+			if recordRequesterID(srv) != v.operatorID {
+				return false
+			}
+		}
 		return true
 	}
 	if v.guest {
@@ -935,6 +1041,32 @@ func stripNationalIDsList(in []json.RawMessage) []json.RawMessage {
 	return out
 }
 
+// employeeUsersShape reduces user records to the fields an employee may
+// see (no national ID, no phone, no status): id, name, office, org title
+// and post — enough to render assignee/requester names in tickets/tasks.
+// شکل تقلیل‌یافته کاربران برای کارمند (بدون کد ملی، تلفن و وضعیت).
+func employeeUsersShape(in []json.RawMessage) []json.RawMessage {
+	out := make([]json.RawMessage, 0, len(in))
+	for _, raw := range in {
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
+			continue
+		}
+		keep := map[string]any{}
+		for _, k := range []string{"id", "firstName", "lastName", "office", "orgTitle", "post"} {
+			if v, ok := m[k]; ok {
+				keep[k] = v
+			}
+		}
+		b, err := json.Marshal(keep)
+		if err != nil {
+			continue
+		}
+		out = append(out, json.RawMessage(b))
+	}
+	return out
+}
+
 // --- state filtering (reads) ---
 
 // filterStateForView returns a copy of the state with everything outside
@@ -1024,8 +1156,42 @@ func filterStateForView(st State, v roleView) State {
 		}
 		out.Tasks = keptT
 	}
+	if v.employee { /*v2.40-PORTALMERGE: کارمند — فقط تیکت‌های خودش + وظیفه‌های خودش + پروژه‌های دارای وظیفه خودش + کاربران به شکل تقلیل‌یافته؛ بقیه خالی */
+		out.Entries = []json.RawMessage{}
+		out.Lessons = []json.RawMessage{}
+		out.Servers = []json.RawMessage{}
+		out.AccessTypes = []json.RawMessage{}
+		out.UserStatuses = []json.RawMessage{}
+		out.NetEqTypes = []json.RawMessage{}
+		out.DeliveryGroups = []json.RawMessage{}
+		out.AssetTags = []json.RawMessage{}
+		out.CannedReplies = []json.RawMessage{}
+		out.Tickets = filterTicketsRequester(st.Tickets, v.operatorID)
+		keptT := make([]json.RawMessage, 0, len(st.Tasks))
+		ownProjectIDs := map[string]bool{}
+		for _, raw := range st.Tasks {
+			if t := parseMizitoTask(raw); t.AssigneeID == v.operatorID {
+				keptT = append(keptT, raw)
+				ownProjectIDs[t.ProjectID] = true
+			}
+		}
+		out.Tasks = keptT
+		keptP := make([]json.RawMessage, 0, len(st.Projects))
+		for _, raw := range st.Projects {
+			if ownProjectIDs[recordIDOf(raw)] {
+				keptP = append(keptP, raw)
+			}
+		}
+		out.Projects = keptP
+		out.Users = employeeUsersShape(st.Users)
+	}
 	if !v.nationalID {
-		out.Users = stripNationalIDsList(st.Users)
+		// v2.40-PORTALMERGE: the employee branch above already reduced
+		// users to the 6 public fields — do not overwrite it with the
+		// full record (which keeps internalPhone/unit).
+		if !v.employee {
+			out.Users = stripNationalIDsList(st.Users)
+		}
 		// NOTE: only when deliveries are visible at all — the
 		// restrictedSets block above already emptied them, and
 		// re-striping the server list here would resurrect them.

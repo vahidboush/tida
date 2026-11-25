@@ -107,7 +107,7 @@ async function srvCall(path, body, token) {
   // v2.13: auth endpoints share the CC6.8 10/min/IP budget with the UI
   // logins — throttle them through the same gate as loginAs, or the
   // portal/AD calls land in a burst and get a 429 (V20).
-  if (path.startsWith('/api/admin/verify') || path.startsWith('/api/admin/recover') || path.startsWith('/api/portal/login') || path.startsWith('/api/admin/setup')) {
+  if (path.startsWith('/api/admin/verify') || path.startsWith('/api/admin/recover') || path.startsWith('/api/admin/setup')) {
     await throttleAuth();
   }
   return new Promise((resolve) => {
@@ -988,31 +988,34 @@ async function run() {
     } catch (e) {}
     check('V18 encrypted backup (.db.enc) is written', bk.body.ok === true && encBackup, JSON.stringify({ ok: bk.body.ok, encBackup: encBackup }));
 
-    // ---- Part C: employee web portal + desktop download (web-first) ----
+    // ---- Part C: merged employee login + desktop download (web-first) ----
+    // v2.40-PORTALMERGE: the portal is gone — the employee logs in through
+    // the main login (verify-ad) and works inside the app as role-emp.
     const pilotUsers = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/users.json', 'utf8'));
     const pu = pilotUsers[0]; // U-P001 حسین همدانی
-    // V19: portal page serves over HTTP
+    // V19: /portal redirects to the main login
     const portalPage = await srvCall('/portal', null);
-    check('V19 /portal serves the employee portal page', portalPage.status === 200, JSON.stringify({ status: portalPage.status }));
-    // V20: portal login — wrong phone rejected, right credentials give a token
-    const badLogin = await srvCall('/api/portal/login', { nationalId: pu.nationalId, internalPhone: '9999' });
-    const goodLogin = await srvCall('/api/portal/login', { nationalId: pu.nationalId, internalPhone: pu.internalPhone });
+    check('V19 /portal redirects to / (302, merged login)', portalPage.status === 302, JSON.stringify({ status: portalPage.status }));
+    // V20 (v2.40-PORTALMERGE): merged login is AD-backed — the AD test user
+    // (LDAP-seeded, record created below) logs in with username+password
+    // and gets a role-emp token + accountId.
+    await loginAs('supervisor', '1234', 'sup');
+    const adRec = await evj(`(async function(){ try { const r = await store._fetch('/api/records', { method:'POST', body: JSON.stringify({ token: admin.token, records: [{ collection:'users', id:'U-AD238', data: { id:'U-AD238', firstName:'تستی', lastName:'ای‌دی', nationalId:'0099887721', unit:'فناوری اطلاعات', internalPhone:'2101' }, baseVersion: 0 }] }) }, 8000); const j = await r.json().catch(function(){ return {}; }); return JSON.stringify({ ok: r.ok, status: r.status, j: j }); } catch(e){ return JSON.stringify({ err: String(e) }); } })()`);
+    const wrongLogin = await srvCall('/api/admin/verify-ad', { username: '0099887721', password: 'WrongPass!' });
+    const goodLogin = await srvCall('/api/admin/verify-ad', { username: '0099887721', password: 'UserPass123!' });
     const pTok = goodLogin.body.token || '';
-    check('V20 portal login: wrong phone 401, right credentials return a token + name', badLogin.status === 401 && goodLogin.body.ok === true && pTok.length >= 32 && goodLogin.body.name, JSON.stringify({ bad: badLogin.status, ok: goodLogin.body.ok, name: goodLogin.body.name, cats: (goodLogin.body.categories || []).length }));
-    // V21: portal list shows only the employee's own tickets
-    const myTickets = await srvCall('/api/portal/tickets', null, pTok);
-    const ownOnly = (myTickets.body.tickets || []).every(function (t) { return true; });
-    const noLeak = JSON.stringify(myTickets.body).indexOf(pilotUsers[1].nationalId) === -1;
-    check('V21 portal ticket list returns only own tickets, no other national IDs', myTickets.body.ok === true && Array.isArray(myTickets.body.tickets) && ownOnly && noLeak, JSON.stringify({ n: (myTickets.body.tickets || []).length }));
-    // V22: portal creates a ticket; forged requesterId is ignored (server forces session user)
-    const created = await srvCall('/api/portal/tickets', { title: 'تست پورتال', description: 'اینترنت قطع است', categoryId: '', requesterId: pilotUsers[1].id }, pTok);
-    const createdCode = (created.body.ticket || {}).code || '';
-    const listAfter = await srvCall('/api/portal/tickets', null, pTok);
-    const seenAfter = (listAfter.body.tickets || []).some(function (t) { return t.code === createdCode; });
-    // server-side record check via the page token (operator view)
-    const stAfter = await evj(`(function(){ return store._fetch('/api/state?token=' + encodeURIComponent(admin.token), {}, 5000).then(function(r){ return r.json(); }).then(function(d){ var ts = (d.state || d).tickets || []; var t = ts.find(function(x){ return x.code === ${J(createdCode)}; }); return JSON.stringify({ found: !!t, requester: t ? t.requesterId : null }); }).catch(function(e){ return JSON.stringify({ err: String(e) }); }); })()`);
-    check('V22 portal ticket is created, visible to the employee, requester forced to session user', created.body.ok === true && !!createdCode && seenAfter && stAfter.found === true && stAfter.requester === pu.id, JSON.stringify({ createdCode: createdCode, seenAfter: seenAfter, stAfter: stAfter }));
-    // V23: desktop download — default unconfigured, then supervisor sets a link, then a local desktop.zip wins
+    check('V20 merged login: wrong password is ad_auth_failed; AD username+password returns a role-emp token + accountId', wrongLogin.body.ok === false && wrongLogin.body.code === 'ad_auth_failed' && !wrongLogin.body.token && adRec.ok === true && goodLogin.body.ok === true && pTok.length >= 32 && goodLogin.body.roleId === 'role-emp' && goodLogin.body.accountId === 'U-AD238' && goodLogin.body.employee === true, JSON.stringify({ wrong: wrongLogin.body.code, rec: adRec, ok: goodLogin.body.ok, roleId: goodLogin.body.roleId, accountId: goodLogin.body.accountId }));
+    // V21: the employee state shows only their own tickets, users reduced (no nationalId)
+    const empState = await srvCall('/api/state?token=' + encodeURIComponent(pTok), null);
+    const empBody = JSON.stringify(empState.body || {});
+    const empTickets = (((empState.body || {}).state || empState.body || {}).tickets || []);
+    const ownOnly = empTickets.every(function (t) { return t.requesterId === 'U-AD238'; });
+    check('V21 employee state: only own tickets, no nationalId anywhere', empState.status === 200 && ownOnly && empBody.indexOf('nationalId') === -1, JSON.stringify({ n: empTickets.length, hasNid: empBody.indexOf('nationalId') >= 0 }));
+    // V22: the employee creates a ticket via records; a forged requesterId is refused (403)
+    const forged = await srvCall('/api/records', { token: pTok, records: [{ collection: 'tickets', id: 'T-V22-FORGED', data: { id: 'T-V22-FORGED', title: 'جعلی', requesterId: pilotUsers[1].id }, baseVersion: 0 }] }, pTok);
+    const created = await srvCall('/api/records', { token: pTok, records: [{ collection: 'tickets', id: 'T-V22-OWN', data: { id: 'T-V22-OWN', title: 'تست کارمند', desc: 'اینترنت قطع است', categoryId: '', requesterId: 'U-AD238' }, baseVersion: 0 }] }, pTok);
+    const stAfter = await evj(`(function(){ return store._fetch('/api/state?token=' + encodeURIComponent(admin.token), {}, 5000).then(function(r){ return r.json(); }).then(function(d){ var ts = (d.state || d).tickets || []; var t = ts.find(function(x){ return x.id === 'T-V22-OWN'; }); var f = ts.find(function(x){ return x.id === 'T-V22-FORGED'; }); return JSON.stringify({ found: !!t, requester: t ? t.requesterId : null, forgedFound: !!f }); }).catch(function(e){ return JSON.stringify({ err: String(e) }); }); })()`);
+    check('V22 employee ticket: forged requesterId refused (403), own ticket created with requester = session user', forged.status === 403 && created.status === 200 && stAfter.found === true && stAfter.requester === 'U-AD238' && stAfter.forgedFound === false, JSON.stringify({ forged: forged.status, created: created.status, stAfter: stAfter }));    // V23: desktop download — default unconfigured, then supervisor sets a link, then a local desktop.zip wins
     const dl0 = await srvCall('/api/desktop-link', null);
     const setDl = await srvCall('/api/admin/desktop-link', { token: tok, url: 'https://example.invalid/kb-desktop.zip' });
     const dl1 = await srvCall('/api/desktop-link', null);
@@ -1054,3 +1057,5 @@ app.whenReady().then(async () => {
   clearTimeout(watchdog);
   await app.quit();
 });
+
+// v2.38-PORTALAD

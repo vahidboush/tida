@@ -221,8 +221,8 @@ async function main() {
   // marker v2.34-EXPERT-SCOPE is stripped, and v2.34-REFGATE2 is Go-only
   // (covered by the API checks, not the built HTML).
   check('V234-00 built v2.34: APP_VERSION + surviving item markers, no native date inputs left',
-    built.indexOf('APP_VERSION="2.37"') >= 0 && built.indexOf('inScopeUser(ue)') >= 0 && built.indexOf('adLockFormNote') >= 0 && built.indexOf('v2.34-PHONEBOOK-MENU') >= 0 && built.indexOf('jalaliPop') >= 0 && built.indexOf('JALALI_MONTHS_FA') >= 0 && built.indexOf('type="date"') < 0 && built.indexOf('datetime-local') < 0,
-    'APP_VERSION=' + (built.indexOf('APP_VERSION="2.37"') >= 0) + ' expert=' + (built.indexOf('inScopeUser(ue)') >= 0) + ' locknote=' + (built.indexOf('adLockFormNote') >= 0) + ' phonebook=' + (built.indexOf('v2.34-PHONEBOOK-MENU') >= 0) + ' jalaliPop=' + (built.indexOf('jalaliPop') >= 0) + ' months=' + (built.indexOf('JALALI_MONTHS_FA') >= 0) + ' typedate=' + built.indexOf('type="date"') + ' dtlocal=' + built.indexOf('datetime-local'));
+    built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('inScopeUser(ue)') >= 0 && built.indexOf('adLockFormNote') >= 0 && built.indexOf('v2.34-PHONEBOOK-MENU') >= 0 && built.indexOf('jalaliPop') >= 0 && built.indexOf('JALALI_MONTHS_FA') >= 0 && built.indexOf('type="date"') < 0 && built.indexOf('datetime-local') < 0,
+    'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0) + ' expert=' + (built.indexOf('inScopeUser(ue)') >= 0) + ' locknote=' + (built.indexOf('adLockFormNote') >= 0) + ' phonebook=' + (built.indexOf('v2.34-PHONEBOOK-MENU') >= 0) + ' jalaliPop=' + (built.indexOf('jalaliPop') >= 0) + ' months=' + (built.indexOf('JALALI_MONTHS_FA') >= 0) + ' typedate=' + built.indexOf('type="date"') + ' dtlocal=' + built.indexOf('datetime-local'));
 
   win = new BrowserWindow({ width: 1914, height: 1020, show: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: false, partition: 'persist:v234' } });
   win.webContents.on('console-message', (e) => {
@@ -239,7 +239,7 @@ async function main() {
   }, 30000, 'login page');
   check('V234-01 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V234-02 /api/health returns appVersion 2.34', health.status === 200 && health.data && health.data.appVersion === '2.37', JSON.stringify(health.data || health));
+  check('V234-02 /api/health returns appVersion 2.34', health.status === 200 && health.data && health.data.appVersion === '2.40', JSON.stringify(health.data || health));
 
   const sup = await loginAs('supervisor', '1234', 'sup');
   check('V234-03 supervisor login works', sup.ok && sup.level === 'sup', 'ok=' + sup.ok + ' err=' + (sup.err || ''));
