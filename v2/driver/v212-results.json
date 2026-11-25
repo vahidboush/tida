@@ -10,13 +10,13 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=81b83d20"
+      "extra": "tok=207ab7d2"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
       "extra": "len=14"
     },
-    "V212-4 footer shows v2.33": {
+    "V212-4 footer shows v2.40": {
       "ok": true,
       "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
     },
@@ -74,7 +74,7 @@
     },
     "V212-18 after sync the server has the new username": {
       "ok": true,
-      "extra": "{\"id\":\"891f085df93a553e\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "extra": "{\"id\":\"da371c246873d67e\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,

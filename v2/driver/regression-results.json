@@ -10,7 +10,7 @@
   },
   "R0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq": {
    "ok": true,
-   "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"posts\":8,\"roles\":7}"
+   "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"posts\":8,\"roles\":8}"
   },
   "R7 import behind supervisor gate: locked out -> login dialog opens": {
    "ok": true,
@@ -34,7 +34,7 @@
   },
   "R3 JSON export -> import round-trip is idempotent (counts unchanged)": {
    "ok": true,
-   "extra": "{\"before\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":7,\"trash\":0},\"after\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":7,\"trash\":0},\"same\":true}"
+   "extra": "{\"before\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":8,\"trash\":0},\"after\":{\"deliveries\":31,\"users\":100,\"tickets\":15,\"servers\":20,\"neteq\":24,\"items\":154,\"entries\":33,\"lessons\":28,\"posts\":8,\"roles\":8,\"trash\":0},\"same\":true}"
   },
   "R4 invalid JSON import rejected with alert, state unchanged": {
    "ok": true,
@@ -58,7 +58,7 @@
   },
   "R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)": {
    "ok": true,
-   "extra": "{\"names\":[\"دارایی-1405-09-02.xlsx\",\"کاربران-1405-09-02.xlsx\",\"داده-کامل-1405-09-02.json\"],\"colls\":{\"tickets\":15,\"servers\":20,\"netEquip\":24,\"posts\":8,\"roles\":7,\"ticketCategories\":9,\"accessTypes\":17,\"userStatuses\":5,\"cannedReplies\":3,\"loginLog\":1,\"accessReviews\":0,\"trash\":0,\"deliveries\":33,\"users\":101},\"pk\":true,\"files\":3}"
+   "extra": "{\"names\":[\"دارایی-1405-09-03.xlsx\",\"کاربران-1405-09-03.xlsx\",\"داده-کامل-1405-09-03.json\"],\"colls\":{\"tickets\":15,\"servers\":20,\"netEquip\":24,\"posts\":8,\"roles\":8,\"ticketCategories\":9,\"accessTypes\":17,\"userStatuses\":5,\"cannedReplies\":3,\"loginLog\":1,\"accessReviews\":0,\"trash\":0,\"deliveries\":33,\"users\":101},\"pk\":true,\"files\":3}"
   },
   "R10 CSV round-trip: export -> CSV -> clear -> re-import restores every checked item": {
    "ok": true,

@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=f4a2e2e7"
+      "extra": "tok=c64fff35"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-23T05:40:43.570315392Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Afff6ba707f62\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T7b8f96300600\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T7b8f96300600\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-24T11:47:18.215449948Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"A3b049434ec1a\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T09c303f74a39\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T09c303f74a39\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "238886 bytes"
+      "extra": "238904 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "283176 bytes"
+      "extra": "283203 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "239672 bytes"
+      "extra": "240971 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "239672 bytes"
+      "extra": "240971 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "230072 bytes"
+      "extra": "230150 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -134,7 +134,7 @@
     },
     "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
       "ok": true,
-      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":13},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/T63a024a958d2/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v13\"}"
+      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/Tbc875de05afc/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
     },
     "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "v27-32 shot 43 agents view captured": {
       "ok": true,
-      "extra": "227312 bytes"
+      "extra": "226947 bytes"
     },
     "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
       "ok": true,
@@ -154,7 +154,7 @@
     },
     "v27-34 shot 44 settings admins captured": {
       "ok": true,
-      "extra": "343438 bytes"
+      "extra": "343195 bytes"
     },
     "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
       "ok": true,
@@ -238,7 +238,7 @@
     },
     "v27-52b edit+save keeps the confirmed second tick": {
       "ok": true,
-      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T7b8f96300600\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-23T05:40:56.83316863Z\"}"
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T09c303f74a39\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-24T11:47:31.434260532Z\"}"
     },
     "v27-53 suggestion diff marks changed rows (a05)": {
       "ok": true,
@@ -282,11 +282,11 @@
     },
     "v27-48d shot 47 header panels captured": {
       "ok": true,
-      "extra": "265702 bytes"
+      "extra": "265708 bytes"
     },
     "v27-54 shot 46 messenger captured": {
       "ok": true,
-      "extra": "125540 bytes"
+      "extra": "125715 bytes"
     },
     "v27-40b operator login (عبدالله صادقی)": {
       "ok": true,
@@ -308,48 +308,48 @@
       "ok": true,
       "extra": "{\"hidden\":true}"
     },
-    "v27-35 footer version v2.33": {
+    "v27-35 footer version v2.40": {
       "ok": true,
-      "extra": "v2.37 • شبکه‌ای"
+      "extra": "v2.40 • شبکه‌ای"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "45-v27-users-view.png",
-      "bytes": 238886
+      "bytes": 238904
     },
     {
       "name": "39-v27-ablagh-form.png",
-      "bytes": 283176
+      "bytes": 283203
     },
     {
       "name": "40-v27-chat-view.png",
-      "bytes": 239672
+      "bytes": 240971
     },
     {
       "name": "41-v27-timeline.png",
-      "bytes": 239672
+      "bytes": 240971
     },
     {
       "name": "42-v27-ticket-confirm.png",
-      "bytes": 230072
+      "bytes": 230150
     },
     {
       "name": "43-v27-agents-pc.png",
-      "bytes": 227312
+      "bytes": 226947
     },
     {
       "name": "44-v27-settings-admins.png",
-      "bytes": 343438
+      "bytes": 343195
     },
     {
       "name": "47-v27-header-panels.png",
-      "bytes": 265702
+      "bytes": 265708
     },
     {
       "name": "46-v27-messenger.png",
-      "bytes": 125540
+      "bytes": 125715
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+ "shots": [
+  "01-home-dashboard.png",
+  "02-users-list.png",
+  "03-delivery-list.png",
+  "04-delivery-detail.png",
+  "05-tickets-list.png",
+  "06-ticket-new-drawer.png",
+  "07-servers-list.png",
+  "08-server-card.png",
+  "09-netequip-list.png",
+  "10-global-search.png",
+  "11-unified-report.png",
+  "12-mytasks-operator.png",
+  "13-mizito-board.png",
+  "14-mizito-task-drawer.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 7,
+ "failures": 0
+}

@@ -8,7 +8,7 @@
     "S2": {
       "title": "تیکت کارمند: ثبت + تخصیص چرخشی + گفت‌وگو + حل با راه‌حل + بستن خودکار",
       "ok": true,
-      "evidence": "{\"created\":{\"found\":true,\"id\":\"Tmwss98ug633\",\"assignee\":\"1149495006\",\"status\":\"open\"},\"msg\":true,\"resolved\":true,\"autoClosed\":true,\"before\":15}"
+      "evidence": "{\"created\":{\"found\":true,\"id\":\"Tmwuobafe688\",\"assignee\":\"1149495006\",\"status\":\"open\"},\"msg\":true,\"resolved\":true,\"autoClosed\":true,\"before\":15}"
     },
     "S3": {
       "title": "قطع سرور: اعلان + تیکت خودکار",
@@ -18,7 +18,7 @@
     "S4": {
       "title": "تغییر پست/واحد: هشدار مدیر با فهرست دارایی‌ها + تأیید و اعمال",
       "ok": true,
-      "evidence": "{\"created\":{\"review\":true,\"id\":\"ARmwss9bey466\",\"assets\":2,\"notif\":true,\"pending\":1},\"decided\":true,\"why\":\"\",\"after\":{\"status\":\"decided\",\"decidedBy\":\"supervisor\"}}"
+      "evidence": "{\"created\":{\"review\":true,\"id\":\"ARmwuobcta419\",\"assets\":2,\"notif\":true,\"pending\":1},\"decided\":true,\"why\":\"\",\"after\":{\"status\":\"decided\",\"decidedBy\":\"supervisor\"}}"
     },
     "S5": {
       "title": "تحویل تجهیز: رسید چاپی + تأیید دریافت توسط راهبر",
@@ -27,13 +27,13 @@
     },
     "S6": {
       "title": "پشتیبان روزانه + بازیابی از بکاپ رمزنگاری‌شده",
-      "ok": false,
-      "evidence": "{\"encBackups\":2,\"restoredRecords\":0,\"rtoMs\":10109}"
+      "ok": true,
+      "evidence": "{\"encBackups\":2,\"restoredRecords\":361,\"rtoMs\":524}"
     },
     "S7": {
       "title": "۶۰ کاربر هم‌زمان با سناریوهای واقعی (خواندن + ثبت رکورد + جست‌وجو) بدون از دست رفتن دیتا",
-      "ok": false,
-      "evidence": "{\"okCalls\":\"0/60\",\"present\":\"0/60\"}"
+      "ok": true,
+      "evidence": "{\"okCalls\":\"60/60\",\"present\":\"60/60\"}"
     }
   },
   "notes": []

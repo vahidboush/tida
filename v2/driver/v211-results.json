@@ -10,7 +10,7 @@
     },
     "V211-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=544d678d"
+      "extra": "tok=bbaa455c"
     },
     "V211 seed roster pushed (14)": {
       "ok": true,
@@ -28,7 +28,7 @@
       "ok": true,
       "extra": "len=15"
     },
-    "V211-4 footer shows v2.33": {
+    "V211-4 footer shows v2.40": {
       "ok": true,
       "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
     },

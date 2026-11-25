@@ -201,3 +201,64 @@ func TestWritebackADOnlyUser(t *testing.T) {
 		t.Fatalf("skipped=%v, want [mobile:unchanged]", sk)
 	}
 }
+
+// تست: رکورد سامانه جلوتر از LDAP است (ذخیره رکورد زودتر از write-back رسید —
+// مسابقه V234-19 در باتری full12): مقدار تازه باید باز هم در LDAP نوشته شود،
+// نه اینکه با «unchanged» رد شود. مرجع «تغییر نکرده» مقدار فعلی LDAP است.
+// Test: the app record is ahead of LDAP (the record save landed before the
+// write-back — the V234-19 race in battery full12): the new value must still
+// be written to LDAP, not skipped as "unchanged". The unchanged reference is
+// the current LDAP value.
+func TestWritebackRaceRecordAhead(t *testing.T) {
+	if os.Getenv("AD_TEST_LDAP") != "1" {
+		t.Skip("AD_TEST_LDAP!=1 (needs local slapd, see ldap-test/)")
+	}
+	s := adTestServer(t)
+	adPost(t, s, s.handleADSettings, map[string]any{
+		"token": "test-sup-token", "enabled": true, "host": "127.0.0.1", "port": 1636,
+		"useTLS": true, "allowInsecure": true, "baseDN": adTestBaseDN, "bindDN": adTestBindDN,
+		"password": adTestBindPW,
+	})
+	adUnlockForTest(t, s)
+	sam := "0099887721"
+	conn, err := s.adDialSecure(s.admin.AD)
+	if err != nil {
+		t.Fatalf("dial: %v", err)
+	}
+	defer conn.Close()
+	u0, err := adLookupUserBySAM(conn, s.admin.AD.BaseDN, sam)
+	if err != nil || u0 == nil {
+		t.Fatalf("lookup: %v %+v", err, u0)
+	}
+	orig := u0.Mobile
+	newVal := "09120000999"
+	if orig == newVal {
+		newVal = "09120000888"
+	}
+	// رکورد سامانه مقدار تازه را دارد؛ LDAP هنوز مقدار قدیمی را دارد.
+	adSeedUser(t, s, map[string]any{"id": "U-WB-RACE", "firstName": "تست", "lastName": "ای‌دی", "nationalId": sam, "adSam": sam, "adDn": "CN=تست ای‌دی,OU=People,DC=shahrdari,DC=local", "mobile": newVal})
+	rec := adPost(t, s, s.handleADWriteFields, map[string]any{"token": "test-sup-token", "nationalId": sam, "fields": map[string]string{"mobile": newVal}})
+	var d map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &d)
+	if rec.Code != 200 || d["ok"] != true {
+		t.Fatalf("write-back: status %d body %s", rec.Code, rec.Body.String())
+	}
+	ch, _ := d["changed"].([]any)
+	if len(ch) != 1 || ch[0].(string) != "mobile" {
+		t.Fatalf("changed=%v skipped=%v, want changed=[mobile]", ch, d["skipped"])
+	}
+	u2, err := adLookupUserBySAM(conn, s.admin.AD.BaseDN, sam)
+	if err != nil || u2 == nil || u2.Mobile != newVal {
+		t.Fatalf("AD mobile after write-back: %+v err=%v", u2, err)
+	}
+	// بازگردانی LDAP به مقدار قبلی.
+	mr := ldap.NewModifyRequest(u2.DN, nil)
+	if orig == "" {
+		mr.Delete("mobile", nil)
+	} else {
+		mr.Replace("mobile", []string{orig})
+	}
+	if err := conn.Modify(mr); err != nil {
+		t.Fatalf("restore mobile: %v", err)
+	}
+}

@@ -135,10 +135,16 @@ func (s *server) handleADWriteFields(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusBadRequest, "user is not linked to AD (no DN)")
 		return
 	}
-	// فیلدهای مجاز و عوض‌شده را جدا کن.
-	allowed := map[string]string{}
+	// فیلدهای مجاز را جدا کن (نگاشت + تیک ویرایش)؛ «تغییر نکرده» را با مقدار
+	// فعلی LDAP می‌سنجیم، نه با رکورد سامانه.
+	// v2.37-WB-LDAP-TRUTH (fix22): ذخیره رکورد و write-back دو POST هم‌زمان‌اند
+	// — اگر ذخیره زودتر برسد، رکورد سرور از قبل مقدار تازه را دارد و چک قدیمی
+	// روی رکورد، نوشتن در LDAP را با «unchanged» رد می‌کرد (فلیک V234-19 در
+	// باتری full12: توست «AD: internalPhone:unchanged»، LDAP روی 2209 ماند).
+	// مرجع درستِ «تغییر نکرده» فقط مقدار فعلی LDAP است.
 	skipped := []string{}
-	for field, val := range req.Fields {
+	candidates := map[string]string{}
+	for field := range req.Fields {
 		def, ok := adWritebackFieldDef(field)
 		if !ok || def.DisplayOnly {
 			skipped = append(skipped, field+":not-mapped")
@@ -153,14 +159,9 @@ func (s *server) handleADWriteFields(w http.ResponseWriter, r *http.Request) {
 			skipped = append(skipped, field+":perm-denied")
 			continue
 		}
-		cur, _ := rec[field].(string)
-		if cur == val {
-			skipped = append(skipped, field+":unchanged")
-			continue
-		}
-		allowed[field] = attr
+		candidates[field] = attr
 	}
-	if len(allowed) == 0 {
+	if len(candidates) == 0 {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "changed": []string{}, "skipped": skipped})
 		return
 	}
@@ -171,6 +172,33 @@ func (s *server) handleADWriteFields(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
+	// مقدارهای فعلی LDAP برای کاندیدها؛ اگر کاربر در LDAP پیدا نشد، همه
+	// کاندیدها نوشته می‌شوند و خطا از Modify برمی‌گردد (رفتار قبلی).
+	lookupSAM, _ := rec["adSam"].(string)
+	if lookupSAM == "" {
+		lookupSAM = req.NationalID
+	}
+	ldapCur := map[string]string{}
+	if lu, lerr := adLookupUserBySAM(conn, st.BaseDN, lookupSAM); lerr == nil && lu != nil {
+		ldapCur = map[string]string{
+			"internalPhone": lu.Telephone, "email": lu.Mail, "mobile": lu.Mobile,
+			"ipPhone": lu.IpPhone, "employeeID": lu.EmployeeID, "displayName": lu.DisplayName,
+			"description": lu.Description, "userPrincipalName": lu.UPN,
+			"company": lu.Company, "division": lu.Division,
+		}
+	}
+	allowed := map[string]string{}
+	for field, attr := range candidates {
+		if cur, ok := ldapCur[field]; ok && cur == req.Fields[field] {
+			skipped = append(skipped, field+":unchanged")
+			continue
+		}
+		allowed[field] = attr
+	}
+	if len(allowed) == 0 {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "changed": []string{}, "skipped": skipped})
+		return
+	}
 	if _, err := ldap.ParseDN(dn); err != nil {
 		writeAdminErr(w, http.StatusBadRequest, "bad dn")
 		return

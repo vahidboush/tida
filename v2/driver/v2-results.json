@@ -32,7 +32,7 @@
     },
     "V0 version label is v2 (sidebar + footer)": {
       "ok": true,
-      "extra": "{\"side\":\"v2.37 • شبکه‌ای\",\"foot\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.37 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"side\":\"v2.40 • شبکه‌ای\",\"foot\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.40 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V1 KPI \"حجم (۷ روز)\" carries the explicit definition": {
       "ok": true,
@@ -140,7 +140,7 @@
     },
     "MZ12 task saved as a template (+1 template, fields copied); a task built from it is pre-filled (relative +1 task)": {
       "ok": true,
-      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmwsu12k017\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
+      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmwumk7jn474\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
     },
     "MZ13 project copy: +1 project \"(کپی)\", fresh code, same members/units/phases, tasks copied with fresh codes, all todo, no reports, dependsOn remapped, original untouched": {
       "ok": true,
@@ -148,7 +148,7 @@
     },
     "MZ14a supervisor login for Gantt": {
       "ok": true,
-      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"\",\"ran\":true}"
+      "extra": "{\"dlg\":\"ok\",\"level\":\"sup\",\"roleId\":\"role-sup\",\"username\":\"supervisor\",\"err\":\"به علت چند بار رمز اشتباه، ۶۰ ثانیه صبر کنید.\",\"ran\":true}"
     },
     "MZ14 Gantt: bars = dated filtered tasks; phase header visible; dependency line or label; zoom month narrows bars; print button; no status buttons; read-only note hidden for supervisor": {
       "ok": true,
@@ -160,7 +160,7 @@
     },
     "MZ15 monitoring: per-project progress/overdue/member counts match scoped data; overdue list (top 10, by due) matches": {
       "ok": true,
-      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwstztq5395\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwsu304v628\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwstztq5395\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwsu304v628\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
+      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwumiyjq443\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwumkdb7600\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwumiyjq443\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwumkdb7600\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
     },
     "MZ16a guest sign-in lands on Mizito and only the Mizito menu is visible; tickets view is rejected": {
       "ok": true,
@@ -200,7 +200,7 @@
     },
     "V11 server is up (health)": {
       "ok": true,
-      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"2.37\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":242,\"version\":24}"
+      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"2.40\",\"db\":\"sqlite\",\"ok\":true,\"records\":419,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":241,\"version\":24}"
     },
     "V11 client connects to the v2 server (network mode)": {
       "ok": true,
@@ -236,7 +236,7 @@
     },
     "V15a roster: m.mhmdian added for SSO (SEC-AUDIT-C4)": {
       "ok": true,
-      "extra": "{\"ok\":true,\"rosterVersion\":20}"
+      "extra": "{\"ok\":true,\"rosterVersion\":21}"
     },
     "V15 SSO: AD bind for m.mhmdian succeeds": {
       "ok": true,
@@ -258,21 +258,21 @@
       "ok": true,
       "extra": "{\"ok\":true,\"encBackup\":true}"
     },
-    "V19 /portal serves the employee portal page": {
+    "V19 /portal redirects to / (302, merged login)": {
       "ok": true,
-      "extra": "{\"status\":200}"
+      "extra": "{\"status\":302}"
     },
-    "V20 portal login: wrong phone 401, right credentials return a token + name": {
+    "V20 merged login: wrong password is ad_auth_failed; AD username+password returns a role-emp token + accountId": {
       "ok": true,
-      "extra": "{\"bad\":401,\"ok\":true,\"name\":\"حسین سرور-تازه\",\"cats\":9}"
+      "extra": "{\"wrong\":\"ad_auth_failed\",\"rec\":{\"ok\":true,\"status\":200,\"j\":{\"applied\":[\"users:U-AD238\"],\"conflicts\":[],\"ok\":true,\"version\":30}},\"ok\":true,\"roleId\":\"role-emp\",\"accountId\":\"U-AD238\"}"
     },
-    "V21 portal ticket list returns only own tickets, no other national IDs": {
+    "V21 employee state: only own tickets, no nationalId anywhere": {
       "ok": true,
-      "extra": "{\"n\":45}"
+      "extra": "{\"n\":0,\"hasNid\":false}"
     },
-    "V22 portal ticket is created, visible to the employee, requester forced to session user": {
+    "V22 employee ticket: forged requesterId refused (403), own ticket created with requester = session user": {
       "ok": true,
-      "extra": "{\"createdCode\":\"T-1405-0016\",\"seenAfter\":true,\"stAfter\":{\"found\":true,\"requester\":\"U-P001\"}}"
+      "extra": "{\"forged\":403,\"created\":200,\"stAfter\":{\"found\":true,\"requester\":\"U-AD238\",\"forgedFound\":false}}"
     },
     "V23 desktop download: unconfigured -> supervisor link -> local desktop.zip wins": {
       "ok": true,

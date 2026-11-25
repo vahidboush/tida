@@ -29,7 +29,6 @@ func benchServer(b *testing.B, nUsers int) *server {
 		adminPath:   filepath.Join(dir, "admin.json"),
 		adminTokens: map[string]adminToken{},
 		adminFails:  map[string]adminFail{},
-		portalFails: map[string]adminFail{},
 		limiter:     newRateLimiter(),
 		metrics:     &serverMetrics{startedAt: time.Now()},
 	}

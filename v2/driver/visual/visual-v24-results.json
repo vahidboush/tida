@@ -1,0 +1,13 @@
+{
+ "shots": [
+  "15-mizito-gantt.png",
+  "16-mizito-monitor.png",
+  "17-mizito-templates.png",
+  "18-mizito-task-drawer-v24.png",
+  "19-mizito-task-detail.png",
+  "20-mizito-guest.png"
+ ],
+ "consoleErrors": 0,
+ "passes": 10,
+ "failures": 0
+}

@@ -129,6 +129,37 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 	}
 	if entryID == "" {
 		s.audit("system", "auth.kerberos-fail", "ip="+ip+" user="+sam+" reason=not-in-roster")
+		// v2.40-PORTALMERGE: کارمند — مثل verify-ad: اگر در roster نبود،
+		// رکورد کاربر با همین کد ملی را بگیر و توکن کارمند صادر کن.
+		if user, userID := s.portalUserByNationalID(sam); user != nil && userID != "" {
+			empName := ""
+			if fn, _ := user["firstName"].(string); fn != "" {
+				empName = fn
+			}
+			if ln, _ := user["lastName"].(string); ln != "" {
+				empName = strings.TrimSpace(empName + " " + ln)
+			}
+			if empName == "" {
+				empName = sam
+			}
+			tok, err := newToken()
+			if err != nil {
+				s.mu.Unlock()
+				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+				return
+			}
+			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID}
+			s.mu.Unlock()
+			s.adminFailReset(ip)
+			s.audit("kerberos:"+sam, "auth.kerberos-ok", "ip="+ip+" role=role-emp entry="+userID)
+			resp := map[string]any{"ok": true, "token": tok, "level": "op", "name": empName, "username": sam, "roleId": "role-emp", "accountId": userID, "employee": true, "fromAD": true, "via": "kerberos"}
+			if !s.tlsEnabled {
+				resp["insecureTransport"] = true
+				log.Printf("WARNING: Kerberos SSO login for %s over plain HTTP — enable TLS (-tls-cert/-tls-key) in production", sam)
+			}
+			writeJSON(w, http.StatusOK, resp)
+			return
+		}
 		s.adminFailNote(ip)
 		s.mu.Unlock()
 		fail()

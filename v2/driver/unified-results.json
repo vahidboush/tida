@@ -8,9 +8,9 @@
       "ok": true,
       "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\"}"
     },
-    "U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 7 roles + 9 cats": {
+    "U0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq + 0 roster (clean client; the 14 test accounts live on the server fixture) + 8 posts + 8 roles + 9 cats": {
       "ok": true,
-      "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"roster\":0,\"posts\":8,\"roles\":7,\"cats\":9,\"canned\":3}"
+      "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"roster\":0,\"posts\":8,\"roles\":8,\"cats\":9,\"canned\":3}"
     },
     "U1 pilot supervisor seeded (no first-run setup)": {
       "ok": true,
@@ -134,7 +134,7 @@
     },
     "U22 ticket dashboard KPIs computed (volume, backlog, first response, breached)": {
       "ok": true,
-      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5003150925925925,\"slaPct\":100}"
+      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5003132407407408,\"slaPct\":100}"
     },
     "U23 scope filter: op with scopes sees only his units (fewer than 100 users)": {
       "ok": true,
@@ -170,7 +170,7 @@
     },
     "U31 supervisor adds a post with its own access template": {
       "ok": true,
-      "extra": "{\"id\":\"Pmwstxpmz\",\"keys\":[\"a01\",\"a03\"]}"
+      "extra": "{\"id\":\"Pmwumgun8\",\"keys\":[\"a01\",\"a03\"]}"
     },
     "U32 deleting a post in use is refused (users named)": {
       "ok": true,
@@ -182,7 +182,7 @@
     },
     "U34 server created via UI with PAM + remote rows": {
       "ok": true,
-      "extra": "{\"id\":\"SVmwstxrwp362\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
+      "extra": "{\"id\":\"SVmwumgwzz205\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
     },
     "U35 live probe (offline fetch): reachable server -> up with lastCheck": {
       "ok": true,
@@ -194,11 +194,11 @@
     },
     "U37 system links to its server; address + backup fields saved": {
       "ok": true,
-      "extra": "{\"linked\":\"SVmwstxrwp362\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
+      "extra": "{\"linked\":\"SVmwumgwzz205\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
     },
     "U38 home shows the live unified dashboard (4 cards)": {
       "ok": true,
-      "extra": "{\"has\":true,\"cards\":4,\"text\":\"نمای زنده یکپارچهگزارش یکپارچهAD: پیکربندی شده (127.0.0.1)نیازمند توجه: ۱۰ مورد • ۸ تیکت نقض SLA • ۱ سرور قطع • ۱ تیکت تازه بدون مسئول۱۰۸ نقض SLAتیکت‌های باز۱سرورهای قطع۱سامانه‌های مشکل‌دار۱تیکت‌های ب\"}"
+      "extra": "{\"has\":true,\"cards\":4,\"text\":\"نمای زنده یکپارچهگزارش یکپارچهAD: پیکربندی شده (127.0.0.1)\"}"
     },
     "U39 unified report dialog + multi-sheet xlsx (9 sheets, ZIP magic PK)": {
       "ok": true,
@@ -206,7 +206,7 @@
     },
     "U40 network equipment created via UI with custodian from users": {
       "ok": true,
-      "extra": "{\"id\":\"NEmwstxzvi441\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
+      "extra": "{\"id\":\"NEmwumh4xx886\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
     },
     "U41 duplicate serial rejected (owner named in the message)": {
       "ok": true,

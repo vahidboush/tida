@@ -37,7 +37,6 @@ func msgTestServer(t *testing.T, dir string) *server {
 		adminPath:   filepath.Join(dir, "admin.json"),
 		adminTokens: map[string]adminToken{},
 		adminFails:  map[string]adminFail{},
-		portalFails: map[string]adminFail{},
 		limiter:     newRateLimiter(),
 		metrics:     &serverMetrics{startedAt: time.Now()},
 	}
