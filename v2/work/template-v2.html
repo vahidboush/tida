@@ -183,6 +183,36 @@ h2.sec { font-size: 18px; color: var(--ink); margin: clamp(10px, 2vh, 16px) 0 cl
 .snipe-stat.bg-green { border-top-color: #00a65a; }
 .snipe-dash-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(8px, 1.2vw, 15px); margin-bottom: clamp(8px, 1.4vh, 15px); }
 @media (max-width: 900px) { .snipe-dash-grid { grid-template-columns: 1fr; } }
+.dash-widgets { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vw, 15px); margin-bottom: clamp(8px, 1.4vh, 15px); } /* v2.38-DASHWIDGETS */
+@media (max-width: 900px) { .dash-widgets { grid-template-columns: 1fr; } }
+/* v2.39-SKINS: پوسته‌های چیدمان — کلاسیک پیش‌فرض است؛ بقیه با html[data-skin] */
+#ticketAdvBtn{display:none}
+html[data-skin="compact"] #homeWidgets.dash-widgets{gap:6px}
+html[data-skin="compact"] .dash-widget{padding:6px 8px}
+html[data-skin="compact"] .live-attn{padding:6px 10px;margin:4px 0;font-size:13px}
+html[data-skin="compact"] .live-grid{gap:6px}
+html[data-skin="compact"] .live-card{padding:6px 8px}
+html[data-skin="compact"] #liveBox .live-box{padding:8px 10px}
+html[data-skin="tickets"] #view-tickets .toolbar{flex-wrap:nowrap}
+html[data-skin="tickets"] #view-tickets .toolbar input[type=search]{flex:1 1 140px}
+html[data-skin="tickets"] #view-tickets .toolbar .tk-adv{display:none}
+html[data-skin="tickets"] #view-tickets .toolbar.show-adv .tk-adv{display:inline-block}
+html[data-skin="tickets"] #ticketAdvBtn{display:inline-block}
+html[data-skin="tickets"] #view-tickets .ticket-top-row .box .box-header{cursor:pointer}
+html[data-skin="tickets"] #view-tickets .ticket-top-row .box .box-header::after{content:'▾';margin-inline-start:auto}
+html[data-skin="tickets"] #view-tickets .ticket-top-row .box.collapsed .box-header::after{content:'▸'}
+html[data-skin="tickets"] #view-tickets .ticket-top-row .box.collapsed .box-body{display:none}
+html[data-skin="tickets"] #view-tickets #ticketList{overflow:visible}
+html[data-skin="side"] #view-settings{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+html[data-skin="side"] #view-settings .mgmt-head{flex:1 1 100%}
+html[data-skin="side"] #view-settings #settingsCards{flex:0 0 260px;display:flex;flex-direction:column;gap:6px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+html[data-skin="side"] #view-settings #settingsCards .set-card{padding:8px 10px}
+html[data-skin="side"] #view-settings #settingsCards .set-card .set-d{display:none}
+html[data-skin="side"] #view-settings #adminSettings{flex:1 1 0;min-width:0}
+.dash-widget-full { grid-column: 1 / -1; }
+.dash-edit-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.dash-edit-row label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.dash-edit-mv { display: flex; gap: 4px; flex-shrink: 0; }
 .snipe-donut { width: 130px; height: 130px; border-radius: 50%; margin: 6px auto; position: relative; flex: none; }
 .snipe-donut .hole { position: absolute; inset: 26px; background: var(--card); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .snipe-donut .hole .tot { font-size: 22px; font-weight: bold; line-height: 1; }
@@ -1400,6 +1430,7 @@ input[data-jalali]{cursor:pointer}
 </head>
 <body class="v2-locked">
 <!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: LOGIN_BG_DATA in the script below (Iranian-tile photo, generated placeholder until the org's real photo arrives — swap the data URI to replace it). The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
+<!-- v2.40-PORTALMERGE: one login for everyone — the employee portal merged into this page (role-emp lands on tickets, no /portal route anymore). -->
 <div id="loginView" aria-label="ورود به سامانه">
   <div class="login-bg" id="loginBg"></div>
   <div class="login-card">
@@ -1492,7 +1523,7 @@ input[data-jalali]{cursor:pointer}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.37 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.40 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -1502,26 +1533,38 @@ input[data-jalali]{cursor:pointer}
   </div>
 <main>
     <section class="view on" id="view-home">
-    <div id="liveBox"></div>
-    <div id="aiAlertsBox" style="display:none"></div> <!--v2.5-AI-->
-    <div class="box box-primary">
-      <div class="box-header"><h3 class="box-title">دارایی</h3></div>
-      <div class="box-body">
-        <div class="row-stat" id="statRow"></div>
-        <div class="box-header" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><h3 class="box-title"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> تجهیزات بر اساس دسته</h3></div>
-        <div id="donutBox"></div>
+    <div class="dash-edit-row"><button class="btn btn-sm" id="dashEditBtn" type="button" onclick="openDashEdit()">ویرایش داشبورد</button></div>
+    <div id="homeWidgets" class="dash-widgets">
+      <div id="liveBox" data-widget="live" class="dash-widget"></div>
+      <div id="attentionBox" data-widget="attention" class="dash-widget dash-widget-full"></div>
+      <div id="ticketStatsBox" data-widget="ticketstats" class="dash-widget dash-widget-full"></div>
+      <div class="box box-primary dash-widget dash-widget-full" data-widget="assets">
+        <div class="box-header"><h3 class="box-title">دارایی</h3></div>
+        <div class="box-body">
+          <div class="row-stat" id="statRow"></div>
+          <div class="box-header" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><h3 class="box-title"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> تجهیزات بر اساس دسته</h3></div>
+          <div id="donutBox"></div>
+        </div>
       </div>
-    </div>
-    <div class="snipe-dash-grid">
-      <div class="box box-primary">
+      <div class="box box-primary dash-widget" data-widget="activity">
         <div class="box-header"><h3 class="box-title"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> آخرین فعالیت</h3><button class="btn ghost btn-sm" id="gotoHistBtn">مشاهده همه</button></div>
         <div class="box-body" id="activityBox"></div>
       </div>
-      <div class="box box-primary">
+      <div class="box box-primary dash-widget" data-widget="units">
         <div class="box-header"><h3 class="box-title"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> واحدها</h3></div>
         <div class="box-body" id="unitsMiniBox"></div>
       </div>
+      <div class="box box-primary dash-widget" data-widget="mytickets">
+        <div class="box-header"><h3 class="box-title">تیکت‌های من</h3></div>
+        <div class="box-body" id="myTicketsBox"></div>
+      </div>
+      <div class="box box-primary dash-widget" data-widget="serverstatus">
+        <div class="box-header"><h3 class="box-title">وضعیت سرورها و سامانه‌ها</h3></div>
+        <div class="box-body" id="serverStatusBox"></div>
+      </div>
     </div>
+    <div id="dashEmptyMsg" class="box box-primary" style="display:none"><div class="box-body"><p class="meta empty-note">داشبورد خالی است — با دکمه «ویرایش داشبورد» ویجت‌هایی که دوست داری اضافه کن.</p></div></div>
+    <div id="aiAlertsBox" style="display:none"></div> <!--v2.5-AI-->
     <div class="snipe-dash-grid">
       <div class="box box-primary">
         <div class="box-header"><h3 class="box-title"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> دسته‌بندی اقلام</h3></div>
@@ -1821,13 +1864,14 @@ input[data-jalali]{cursor:pointer}
       <div class="box-body">
         <div class="toolbar"><input type="search" id="ticketQ" placeholder="جست‌وجو: عنوان، شرح، کد تیکت…">
           <select id="ticketStatusSel"></select>
-          <select id="ticketPrioSel"></select>
-          <select id="ticketCatSel"></select> <button type="button" class="icon-btn" id="ticketCatPencil" style="display:none" title="ویرایش دسته‌های تیکت"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+          <select id="ticketPrioSel" class="tk-adv"></select>
+          <select id="ticketCatSel" class="tk-adv"></select> <button type="button" class="icon-btn tk-adv" id="ticketCatPencil" style="display:none" title="ویرایش دسته‌های تیکت"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
           <select id="ticketAssigneeSel"></select>
           <select id="ticketUnitSel"></select> <button type="button" class="icon-btn" id="ticketUnitPencil" style="display:none" title="مدیریت واحدها"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button><!--v2.37-PENCILS--> <!--VISUAL-FIX-v2.1: unit filter -->
-          <span class="combo" id="ticketRequesterCombo"><input type="text" id="ticketRequesterInput" placeholder="همه درخواست‌کننده‌ها" autocomplete="off" spellcheck="false"><div class="combo-list" id="ticketRequesterList" role="listbox" style="display:none"></div></span> <!--v2.35-REQFILTER: کمبوباکس جستجوشونده درخواست‌کننده — فقط فیلتر فهرست تیکت (نه فرم ثبت، نه فیلد سرور)-->
-          <input type="text" id="ticketDateFrom" title="از تاریخ" data-jalali readonly>
-          <input type="text" id="ticketDateTo" title="تا تاریخ" data-jalali readonly>
+          <span class="combo tk-adv" id="ticketRequesterCombo"><input type="text" id="ticketRequesterInput" placeholder="همه درخواست‌کننده‌ها" autocomplete="off" spellcheck="false"><div class="combo-list" id="ticketRequesterList" role="listbox" style="display:none"></div></span> <!--v2.35-REQFILTER: کمبوباکس جستجوشونده درخواست‌کننده — فقط فیلتر فهرست تیکت (نه فرم ثبت، نه فیلد سرور)-->
+          <input type="text" id="ticketDateFrom" class="tk-adv" title="از تاریخ" data-jalali readonly>
+          <input type="text" id="ticketDateTo" class="tk-adv" title="تا تاریخ" data-jalali readonly>
+          <button type="button" class="chip" id="ticketAdvBtn" title="نمایش فیلترهای پیشرفته">پیشرفته</button>
         </div>
         <div class="queue-chips" id="ticketQueues"></div>
         <div class="queue-chips" style="margin-top:8px"><button class="chip on" id="ticketViewTableBtn" type="button">جدول</button> <button class="chip" id="ticketViewChatBtn" type="button">گفت‌وگو</button></div> <!--v2.7: جدول / گفت‌وگو -->
@@ -1848,7 +1892,7 @@ input[data-jalali]{cursor:pointer}
       <div class="box-body">
         <div id="ticketMsg" class="ok-msg" style="display:none" title="برای بستن کلیک کن"></div>
         <div id="ticketList"><p class="meta">در حال بارگذاری…</p></div>
-        <div id="ticketChatWrap" style="display:none"><div class="search-row" id="ticketChatSearchRow"><input type="search" id="ticketChatQ" placeholder="جست‌وجو با کد ملی یا نام شخص…"></div><div id="ticketChatList" style="margin-top:8px"></div><div id="ticketThreadWrap" style="display:none;margin-top:8px"><button class="btn ghost btn-sm" id="ticketThreadBack" type="button">› بازگشت به لیست</button><div id="personTimelineHead" style="margin-top:8px"></div><div id="personTimelineSummary" style="margin:10px 0"></div><div class="row" style="margin:6px 0"><button class="btn btn-sm" id="personTimelineCsvBtn" type="button">خروجی CSV خط زمانی</button></div><div id="personTimelineBody"></div></div></div> <!--v2.8: گفت‌وگوها + رشته چت inline (ماکت) -->
+        <div id="ticketChatWrap" style="display:none"><div class="search-row" id="ticketChatSearchRow"><input type="search" id="ticketChatQ" placeholder="جست‌وجو با کد ملی یا نام شخص…"></div><div id="ticketChatList" style="margin-top:8px"></div><!--v2.37-CHAT-TITLE--><div id="ticketThreadWrap" style="display:none;margin-top:8px"><button class="btn ghost btn-sm" id="ticketThreadBack" type="button">› بازگشت به لیست</button><div id="personTimelineHead" style="margin-top:8px"></div><div id="personTimelineSummary" style="margin:10px 0"></div><div class="row" style="margin:6px 0"><button class="btn btn-sm" id="personTimelineCsvBtn" type="button">خروجی CSV خط زمانی</button></div><div id="personTimelineBody"></div></div></div> <!--v2.8: گفت‌وگوها + رشته چت inline (ماکت) -->
       </div>
     </div>
     <div class="box box-primary">
@@ -2185,6 +2229,18 @@ input[data-jalali]{cursor:pointer}
       <button class="btn ghost" id="bkOpenDirBtn" type="button">باز کردن پوشه پشتیبان</button>
     </div>
     <p class="meta" id="bkDirLine"></p>
+    <h4 style="margin:16px 0 2px">نقاط بازیابی تنظیمات</h4>
+    <p class="hint">عکس فوری از همه تنظیمات (دسته‌ها، نقش‌ها، واحدها، قوانین مسیریابی و …) — فقط تنظیمات، نه داده عملیاتی. نقطه خودکار هر روز ساعت ۰۲:۰۰ ساخته می‌شود (قابل تغییر)؛ حداکثر ۳۰ نقطه نگه داشته می‌شود و نقطه‌های پین‌شده حذف نمی‌شوند.</p>
+    <div class="admin-pw-row">
+      <div class="admin-pw-info"><b>نقطه خودکار</b><div class="meta">زمان‌بندی ساخت خودکار</div></div>
+      <label style="display:flex;align-items:center;gap:4px"><input id="rpSchedEnabled" type="checkbox"> فعال</label>
+      <select id="rpSchedFreq" style="max-width:110px"><option value="daily">روزانه</option><option value="weekly">هفتگی</option></select>
+      <select id="rpSchedWeekday" style="max-width:130px;display:none"><option value="6">شنبه</option><option value="0">یکشنبه</option><option value="1">دوشنبه</option><option value="2">سه‌شنبه</option><option value="3">چهارشنبه</option><option value="4">پنجشنبه</option><option value="5">جمعه</option></select>
+      <label style="display:flex;align-items:center;gap:4px">ساعت <select id="rpSchedHour" style="max-width:70px"></select></label>
+      <button class="btn ghost" id="rpSchedSaveBtn" type="button">ثبت زمان‌بندی</button>
+    </div>
+    <div class="row"><button class="btn ghost" id="rpCreateBtn" type="button">＋ ایجاد نقطه بازیابی</button></div>
+    <div id="restorePtsList"></div>
   </div>
   <div class="set-sec admin-sec" data-setsec="users">
     <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
@@ -2350,7 +2406,7 @@ input[data-jalali]{cursor:pointer}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.37 • <span id="footStats"></span></footer>
+  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.40 • <span id="footStats"></span></footer>
 </div>
 <div id="printArea"></div>
 
@@ -2462,6 +2518,27 @@ input[data-jalali]{cursor:pointer}
   </div>
 </dialog>
 
+<dialog id="dashEditDlg">
+  <h2>ویرایش داشبورد</h2>
+  <p class="hint">ویجت‌هایی که می‌خواهید ببینید را تیک بزنید؛ با دکمه‌های بالا/پایین ترتیب‌شان را عوض کنید.</p>
+  <div id="dashEditRows"></div>
+  <div class="row dlg-foot">
+    <button class="btn" id="dashEditSave" type="button">ذخیره</button>
+    <button class="btn ghost" id="dashEditReset" type="button">بازنشانی به پیش‌فرض</button>
+    <button class="btn ghost" id="dashEditCancel" type="button">لغو</button>
+  </div>
+</dialog>
+
+<dialog id="rpPreviewDlg">
+  <h2>پیش‌نمایش بازیابی</h2>
+  <p class="hint" id="rpPreviewHint"></p>
+  <div id="rpPreviewBody"></div>
+  <div class="row dlg-foot">
+    <button class="btn" id="rpPreviewApplyBtn" type="button">بازیابی شود</button>
+    <button class="btn ghost" id="rpPreviewCloseBtn" type="button">لغو</button>
+  </div>
+</dialog>
+
 <div id="lightbox"><button id="lbClose" type="button" title="بستن"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><img id="lbImg" alt=""></div>
 <div id="updateBanner"><span class="ub-t"></span><button class="btn btn-sm" id="updateBannerBtn" type="button">تازه‌کردن صفحه</button></div><!-- v2.21-LIVE -->
 <div id="toast"></div>
@@ -2547,7 +2624,7 @@ input[data-jalali]{cursor:pointer}
         <label id="uReturnWrap" style="display:none">تاریخ بازگشت (شمسی)<input id="uReturnDate" type="text" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۱۷"></label>
       </div>
       <h3 class="sec" style="font-size:19px">دسترسی‌ها <span class="meta" id="uAccessCount"></span> <button class="help-btn" data-help="accessCatalog" title="راهنما">؟</button> <button class="btn ghost btn-sm" id="uAccessToggle" type="button">▸ نمایش دسترسی‌ها</button></h3><!--v2.7-COLLAPSE: accesses start collapsed (item 20).-->
-      <div id="userAccessesWrap" style="display:none"><div id="userAccesses"></div></div>
+      <div id="userAccessesWrap" style="display:none"><div id="userAccesses"></div></div><!--v2.37-ACCTOGGLE-->
       <p class="hint">هر کاربر ۱۷ دسترسی (یوزر شبکه، تراست مک‌آدرس، ایمیل سازمانی، اتوماسیون اداری، سامان‌شهر، پرینت، پوشه‌های اشتراکی، VPN، تلفن داخلی، چهره، اثر انگشت و کارت ساعت، سامانه‌های تخصصی، مارلیک/شهرآذین، سبا، املاک، رمزهای مشترک، آموزش، راهکاران) را دارد؛ تیک یعنی «این دسترسی را دارد» و جلوی هر دسترسی می‌شود توضیح نوشت. وضعیت‌ها: در حال کار، بازنشسته، مرخصی بلندمدت، مأموریت، تعلیق از خدمت. در مأموریت بعضی دسترسی‌ها همچنان می‌مانند؛ در مرخصی بلندمدت تعلیق می‌شوند. تیک‌ها دستی‌اند و با تغییر وضعیت خودکار عوض نمی‌شوند؛ تنها استثنا تأیید تیکت ابلاغ است که تیک همان سامانه را با تاریخ و مرجع ابلاغ به‌روز می‌کند.</p>
       <label style="display:block;font-size:14px;margin:10px 0 3px">یادداشت<textarea id="uNote" rows="4" placeholder="توضیح اضافه (اختیاری)"></textarea> <!--STAGE2-P1: rows 2 -> 4--></label>
       <label id="uAdCreateWrap" style="display:none;font-size:14px;margin:10px 0 3px"><input type="checkbox" id="uAdCreateChk"> در AD هم بساز <span class="meta">— فقط سرپرست؛ بعد از ثبت، شماره ابلاغ پرسیده می‌شود</span></label><!--v2.28-AD-CREATE-ON-ADD: opt-in AD creation on new-user save-->
@@ -2627,7 +2704,13 @@ input[data-jalali]{cursor:pointer}
   </div>
 </aside>
 
-<aside id="ablaghDrawer" class="drawer wide" role="dialog" aria-modal="true" aria-labelledby="ablaghDrawerTitle">
+<aside id="ablaghDrawer" class="drawer wide" role="dialog" aria-modal="true" aria-labelledby="ablaghDrawerTitle"><!--v2.37-ABLGH-OPT--><!--v2.37-ABLGH-OPT2--><!--v2.37-ABLGH-FLUSH-->
+<!--v2.37-ABLGH-EMPTYPE-->
+<!--v2.37-LOCKVIEW-->
+<!--v2.37-LOCKVIEW-HASH-->
+<!--v2.37-SUPLOG-HIST-->
+<!--v2.37-SYNC-VER-->
+<!--v2.37-SYNC-429-->
   <div class="drawer-head">
     <h3 id="ablaghDrawerTitle">ثبت ابلاغ</h3>
     <div class="drawer-head-actions">
@@ -2959,7 +3042,9 @@ var V2_COLLS = {
   absences:        { get: function () { return absences; },      set: function (v) { absences = v; } }, /*v2.33-ROUTE: غیبت‌ها و جایگزین*/
   mapPositions:    { get: function () { return mapPositions; },  set: function (v) { mapPositions = (v || []).map(normalizeMapPosition); } }, /*v2.36-TOPOMAP: جای گره‌های نقشه*/
   sysRefLists:     { get: function () { return sysRefLists; },   set: function (v) { sysRefLists = (v || []).map(normalizeSysRefList); } }, /*v2.36-SYSID: فهرست‌های مرجع شناسنامه*/
-  topoPrefs:       { get: function () { return topoPrefs; },     set: function (v) { topoPrefs = (v || []).map(normalizeTopoPref); } }, /*v2.36-TOPOVIEW: نمای ستونی/زنده/سازمانی هر کاربر*/
+  topoPrefs:       { get: function () { return topoPrefs; },     set: function (v) { topoPrefs = (v || []).map(normalizeTopoPref); } },
+  dashPrefs:       { get: function () { return dashPrefs; },     set: function (v) { dashPrefs = (v || []).map(normalizeDashPref); } }, /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/ /*v2.36-TOPOVIEW: نمای ستونی/زنده/سازمانی هر کاربر*/
+  skinPrefs:       { get: function () { return skinPrefs; },     set: function (v) { skinPrefs = (v || []).map(normalizeSkinPref); } }, /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
   cannedReplies:  { get: function () { return cannedReplies; }, set: function (v) { cannedReplies = v; } },
   loginLog:       { get: function () { return loginLog; },       set: function (v) { loginLog = v; } },
   accessReviews:  { get: function () { return accessReviews; }, set: function (v) { accessReviews = v; } },
@@ -2967,7 +3052,7 @@ var V2_COLLS = {
   history:        { get: function () { return changeLog; },      set: function (v) { changeLog = v; } },
   quizResults:    { get: function () { return quizResults; },    set: function (v) { quizResults = v; } }
 };
-var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs']; /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
+var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs']; /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
 /* NOTE: 'history' (changeLog) and 'quizResults' are NOT record collections on
    the server (quizResults is a singleton object, history syncs only via
    whole-state posts) — iterating them here threw in v2RecDiff. */
@@ -3319,6 +3404,7 @@ window.v2EstablishSnapshot = async function (force) {
 var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists']; /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
 function v2RecWritable(coll, id) {
   if (admin.level === 'sup' || admin.roleId === 'role-admin' || admin.roleId === 'role-sup') return true;
+  if (admin.roleId === 'role-emp') return coll === 'tickets'; /*v2.40-PORTALMERGE: کارمند فقط تیکت می‌نویسد*/
   if (admin.roleId === 'role-guest') return coll === 'tasks';
   if (V2_SUP_ONLY_COLLS.indexOf(coll) >= 0) return false;
   if (coll === 'singletons' && (id === 'stats' || id === 'bookOverrides')) return false;
@@ -3338,6 +3424,7 @@ function v2RecDiff(store, snapOverride) {
   /* v2.25-BUG8-M1: snapOverride lets the save diff against the snapshot
      taken BEFORE v2EstablishSnapshot refreshes it (see v2RecordSave). */
   var snap = (snapOverride && snapOverride.snap) || store._recSnap || {}, items = [], needWhole = false, meta = v2MetaSnapshot(), oldMeta = (snapOverride && snapOverride.meta) || store._recMeta || {};
+  var empOnly = admin.roleId === 'role-emp'; /*v2.40-PORTALMERGE: دیف کارمند فقط تیکت است*/
   if (JSON.stringify(meta) !== JSON.stringify(oldMeta)) needWhole = true;
   var seen = {};
   /* v2.25-BUG8-BV0: the snapshot is built from the role-filtered record
@@ -3359,6 +3446,8 @@ function v2RecDiff(store, snapOverride) {
   var snapSeen = (snapOverride && snapOverride.seen) || store._recSnapSeen || {};
   V2_REC_COLLS.forEach(function (coll) {
     v2CollArr(coll).forEach(function (o) {
+    if (empOnly && coll !== 'tickets') return; /*v2.40-PORTALMERGE: فقط تیکت — و فقط تیکت خودش (خط بعد)*/
+      if (empOnly && coll === 'tickets' && o.requesterId && o.requesterId !== admin.accountId) return; /*v2.40-PORTALMERGE: تیکتِ دیگری را نفرست — آینه گیت سرور (roles.go recordWriteAllowed): سرور کل دسته را ۴۰۳ می‌کند (V240-17: سید پایلوت ۱۵ تیکت خارجی را با bv=0 در دیف می‌گذاشت و تیکت خود کارمند هم با دسته رد می‌شد)*/
       var id = v2RecIdOf(o);
       if (!id) { needWhole = true; return; }
       var key = coll + ':' + id; seen[key] = 1;
@@ -3380,6 +3469,7 @@ function v2RecDiff(store, snapOverride) {
   Object.keys(snap).forEach(function (key) {
     if (!seen[key] && snapSeen[key]) {
       var i = key.indexOf(':'), coll = key.slice(0, i), id = key.slice(i + 1);
+      if (empOnly && coll !== 'tickets') return; /*v2.40-PORTALMERGE: حذف فقط تیکت*/
       /* Server-side records the client does not iterate (singletons,
          accessTypes, userStatuses) are synced via whole-state/meta — the
          record diff must never send them as deletions, or the first record
@@ -3389,7 +3479,7 @@ function v2RecDiff(store, snapOverride) {
       items.push({ collection: coll, id: id, deleted: true, baseVersion: snap[key].v });
     }
   });
-  return { items: items, needWhole: needWhole };
+  return { items: items, needWhole: empOnly ? false : needWhole }; /*v2.40-PORTALMERGE: کارمند whole-state نمی‌فرستد — سرور آن را خنثی می‌کند*/
 }
 window.v2RecDiff = v2RecDiff; /* v2.9 (V27-29): expose for driver/test probes. */
 /* CACHE-ENC-v2.4.3: the conflict stash goes through the cache crypto
@@ -3527,7 +3617,15 @@ window.v2RecordSave = async function () {
     }
     if (!r.ok) return false;
     var d = await r.json().catch(function () { return {}; });
-    if (typeof d.version === 'number') st.version = d.version;
+    /* v2.37-SYNC-VER: never advance store.version from a record-save
+       POST — the response carries no records, so a record another
+       client created while this POST was in flight would be skipped
+       forever by the next pull (since=new version). The version only
+       moves on pulls (which carry the records); the applied records
+       are still stamped with the POST's version below, so the next
+       pull skips re-delivering them. (v26-9/10: the linked PC's
+       delivery, server ver 8, was lost exactly this way when a slow
+       save POST returned version 9.) */
     /* v2.8-CONFLICT-BATCH: collect the local copies first, stash them in
        one read-modify-write (see v2StashConflicts) - one call per conflict
        re-read and re-encrypted the whole stash blob and froze the UI. */
@@ -3560,7 +3658,7 @@ window.v2RecordSave = async function () {
       }
     });
     if (stashItems.length) v2StashConflicts(stashItems);
-    if (d.applied) st._recSnap = v2SnapApplyServerVersions(st, st.version, d.applied, d.conflicts, sent);
+    if (d.applied) st._recSnap = v2SnapApplyServerVersions(st, (typeof d.version === 'number' ? d.version : st.version), d.applied, d.conflicts, sent);
     else { /* old server without an applied list: re-establish from it */
       if (!(await window.v2EstablishSnapshot(true))) st._recSnap = {};
     }
@@ -3570,6 +3668,12 @@ window.v2RecordSave = async function () {
       v2ShowConflictBar(d.conflicts);
       toast('برخی رکوردها را کاربر دیگری تازه تغییر داده؛ نسخه سرور اعمال شد و نسخه تو نگه داشته شد.');
     }
+    /* v2.37-SYNC-VER: pull once now (guarded, see aiPullNow) — fetches
+       the records created concurrently with this POST (the pull's
+       since is still the pre-POST version) and advances the version
+       with them, so a following whole-state save never 409s on a
+       stale baseVersion. */
+    try { await aiPullNow(); } catch (e) {}
     renderAll();
     return true;
   } catch (e) { return false; }
@@ -3746,7 +3850,7 @@ window.v2SsoLogin = function (label, fn) {
           CACHE-ENC-v2.4.3b: derive BEFORE unlock() — the login event is
           logged inside unlock() and its write must be encrypted (see U7). */
         await kbCache.deriveAndSet('sso:' + d.token);
-        admin.unlock('op', d.name || u, d.token);
+        admin.unlock('op', d.name || u, d.token, { roleId: d.roleId || 'role-op', accountId: d.accountId || '' }); /*v2.40-PORTALMERGE: کارمند AD با role-emp وارد می‌شود*/
         await kbCache.unlockCache();
         if (store.online && store.serverUrl) { try { await store.init(); } catch (e) {} }
         var pp = admin._pending; admin._pending = null;
@@ -3782,7 +3886,7 @@ window.v2KerberosAutoLogin = async function (manual) {
       try { if (typeof store !== 'undefined' && store.online && typeof store.closeServerDown === 'function') store.closeServerDown(); } catch (e) {} /* stale server-down dialog from a boot without a server */
       /*CACHE-ENC-v2.4.3: derive BEFORE unlock() — see v2SsoLogin. */
       await kbCache.deriveAndSet('sso:' + d.token);
-      admin.unlock('op', d.name || d.username, d.token);
+      admin.unlock('op', d.name || d.username, d.token, { roleId: d.roleId || 'role-op', accountId: d.accountId || '' }); /*v2.40-PORTALMERGE: کارمند AD با role-emp وارد می‌شود*/
       await kbCache.unlockCache();
       if (store.online && store.serverUrl) { try { await store.init(); } catch (e) {} }
       var pp = admin._pending; admin._pending = null;
@@ -4138,7 +4242,7 @@ async function v2LoginPageAdSubmit(ev) {
         else localStorage.removeItem('kb-login-user');
       } catch (e) {}
       await kbCache.deriveAndSet('sso:' + d.token);
-      admin.unlock('op', d.name || u, d.token);
+      admin.unlock('op', d.name || u, d.token, { roleId: d.roleId || 'role-op', accountId: d.accountId || '' }); /*v2.40-PORTALMERGE: کارمند AD با role-emp وارد می‌شود*/
       await kbCache.unlockCache();
       if (store.online && store.serverUrl) { try { await store.init(); } catch (e) {} }
       const pp = admin._pending; admin._pending = null;
@@ -4234,7 +4338,7 @@ window.v2BootGate = async function () {
           else {
             var _rsValid = false;
             try {
-              var _rsR = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': _rsSess.token } }, 4000);
+              var _rsR = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': _rsSess.token } }, 10000); /* v2.37-SYNC-TIMEOUTS */
               if (_rsR && _rsR.ok) _rsValid = true;
               else if (_rsR && (_rsR.status === 401 || _rsR.status === 403)) { try { localStorage.removeItem('kb-session-v1'); } catch (e) {} }
             } catch (e) { /* offline: keep the token, fall through to login */ }
@@ -4335,6 +4439,8 @@ window.v2MetaSnapshot = v2MetaSnapshot;
 window.V2_PAGE_SIZE = V2_PAGE_SIZE;
 window.v2ApplyRecordToGlobals = v2ApplyRecordToGlobals; /*v2.5-AI: aiPullNow needs this (separate script block) */
 window.v2Hash = v2Hash; /*v2.5-AI: same */
+window.v2CollArr = v2CollArr; /*v2.37-SYNC-VER: aiPullNow needs this (separate script block) — fix15 copied the 5s pull's U19 guards into aiPullNow without exporting the helpers, and the first pull with a known record threw ReferenceError and lost the records after it (probe-v26-9 cycle 6: pc603). */
+window.v2RecIdOf = v2RecIdOf; /*v2.37-SYNC-VER: same */
 window.v2LocalFp = v2LocalFp; /* v2.25-INIT-RACE: init() (main script) calls this */
 
 })();
@@ -4558,11 +4664,11 @@ window.v2ReauthOnce = async function () {
       if (typeof store === 'undefined' || !store.serverUrl) return false;
       let r = null, d = null;
       if (admin.level === 'sup' && admin.sup && admin.sup.hash) {
-        r = await store._fetch('/api/admin/verify', { method: 'POST', body: JSON.stringify({ which: 'sup', hash: admin.sup.hash }) }, 4000);
+        r = await store._fetch('/api/admin/verify', { method: 'POST', body: JSON.stringify({ which: 'sup', hash: admin.sup.hash }) }, 10000); /* v2.37-SYNC-TIMEOUTS */
       } else if (admin.level === 'op' && admin.accountId) {
         const entry = (admin.roster || []).find(x => x.id === admin.accountId);
         if (!entry || !entry.hash) return false;
-        r = await store._fetch('/api/admin/verify-operator', { method: 'POST', body: JSON.stringify({ adminId: admin.accountId, hash: entry.hash }) }, 4000);
+        r = await store._fetch('/api/admin/verify-operator', { method: 'POST', body: JSON.stringify({ adminId: admin.accountId, hash: entry.hash }) }, 10000); /* v2.37-SYNC-TIMEOUTS */
       } else return false;
       if (!r || !r.ok) return false;
       d = await r.json().catch(() => ({}));
@@ -4893,6 +4999,14 @@ const store = {
       if (st.topoPrefs.length) topoPrefs = st.topoPrefs.map(normalizeTopoPref);
       else if (st.cleared && st.cleared.topoPrefs && (!_seenClr.topoPrefs || st.cleared.topoPrefs > _seenClr.topoPrefs)) topoPrefs = [];
     }
+    if (Array.isArray(st.dashPrefs)) { /*v2.38-DASHWIDGETS*/
+      if (st.dashPrefs.length) dashPrefs = st.dashPrefs.map(normalizeDashPref);
+      else if (st.cleared && st.cleared.dashPrefs && (!_seenClr.dashPrefs || st.cleared.dashPrefs > _seenClr.dashPrefs)) dashPrefs = [];
+    }
+    if (Array.isArray(st.skinPrefs)) { /*v2.39-SKINS*/
+      if (st.skinPrefs.length) skinPrefs = st.skinPrefs.map(normalizeSkinPref);
+      else if (st.cleared && st.cleared.skinPrefs && (!_seenClr.skinPrefs || st.cleared.skinPrefs > _seenClr.skinPrefs)) skinPrefs = [];
+    }
     if (Array.isArray(st.accessTypes)) {
       if (st.accessTypes.length) ACCESS_CATALOG = st.accessTypes;
       else if (st.cleared && st.cleared.accessTypes && (!_seenClr.accessTypes || st.cleared.accessTypes > _seenClr.accessTypes)) ACCESS_CATALOG = [];
@@ -4942,7 +5056,7 @@ const store = {
     this._recSnapSeen = window.v2GlobalsKeys ? window.v2GlobalsKeys() : {}; /* v2.9 (V27-29): the just-loaded state (possibly role-filtered) is the new seen-set — records filtered out of this load are not deletions. */
     this._recMeta = v2MetaSnapshot();
     if (Array.isArray(st.history)) {
-      if (st.history.length) changeLog = st.history.filter(h => h && typeof h === 'object' && h.ts && h.action && h.kind).slice(0, HISTORY_MAX);
+      if (st.history.length) changeLog = mergeChangeLog(st.history, changeLog); /* v2.37-SUPLOG-HIST: ادغام به‌جای جایگزینی کامل (مثل loginLog بالا) — ورودی فقط-حافظه‌ایِ تازه با رسیدن وضعیت سرور گم نشود. */
       else if (st.cleared && st.cleared.history && (!_seenClr.history || st.cleared.history > _seenClr.history)) changeLog = [];
     }
     if (st.bookOverrides && typeof st.bookOverrides === 'object' && Object.keys(st.bookOverrides).length) { bookOverrides = sanitizeBookOverrides(st.bookOverrides); bookApplyOverrides(); this._persistLocal(); }
@@ -4955,6 +5069,7 @@ const store = {
        set beneficiary is never overwritten. */
     try { if (typeof migrateSeedCustodians === 'function') migrateSeedCustodians(); } catch (e) {}
     _applyClearedToLens();
+    try { if (typeof applySkin === 'function') applySkin(); } catch (e) {} /*v2.39-SKINS: پوسته ذخیره‌شده روی سرور بعد از هر بار رسیدن وضعیت اعمال شود (ورود دوباره/پول)*/
   },
   async init() {
     /* v2.13-SERVER-FIRST: server-only — try each candidate (page origin
@@ -5073,6 +5188,30 @@ const store = {
           }
           return;
         }
+        if (r.status === 429) {
+          /* v2.37-SYNC-429: a 429 is 'slow down', not 'server is gone' —
+             never latch offline on it. The old code threw 'save failed'
+             here, the catch set mode=offline + online=false + the
+             server-down dialog, and nothing ever re-checked health:
+             adCall threw (64: drawer never opens), the pull stopped
+             (67b: the ablagh ticket never syncs), and the modal sat
+             over the login dialog (70/74: logins time out) — the whole
+             v229/v228 cluster, proven by the drawer DIAG (online=false
+             with a live server and a valid token). Keep the change
+             pending (it stays in the local snapshot) and retry once
+             the 60s window clears; stay online. */
+          this._persistLocal();
+          const _now429 = Date.now();
+          if (!this._429ToastAt || _now429 - this._429ToastAt > 60000) {
+            this._429ToastAt = _now429;
+            toast('سرور شلوغ است — ذخیره چند ثانیه دیگر دوباره تلاش می‌شود.');
+          }
+          if (!this._429RetryPending) {
+            this._429RetryPending = true;
+            setTimeout(() => { this._429RetryPending = false; if (this._savePending) this.save(); }, 65000);
+          }
+          return;
+        }
         if (!r.ok) throw new Error('save failed');
         const d = await r.json().catch(() => ({}));
         if (typeof d.version === 'number') this.version = d.version;
@@ -5129,6 +5268,20 @@ const KEY_ABS = 'kb-absences-v3'; /*v2.33-ROUTE*/
 const KEY_MAPPOS = 'kb-map-positions-v3'; /*v2.36-TOPOMAP*/
 const KEY_SYSREF = 'kb-sys-ref-lists-v3'; /*v2.36-SYSID*/
 const KEY_TOPOPREF = 'kb-topo-prefs-v3'; /*v2.36-TOPOVIEW*/
+const KEY_DASHPREF = 'kb-dash-prefs-v1'; /*v2.38-DASHWIDGETS*/
+const KEY_SKINPREF = 'kb-skin-prefs-v1'; /*v2.39-SKINS*/
+// کاتالوگ ویجت‌های داشبورد (ترتیب پیش‌فرض).
+// Dashboard widget catalog (default order).
+const DASH_WIDGETS = [
+  { id: 'live', title: 'نمای زنده یکپارچه' },
+  { id: 'attention', title: 'نیازمند توجه' },
+  { id: 'ticketstats', title: 'آمار تیکت‌ها' },
+  { id: 'assets', title: 'دارایی' },
+  { id: 'units', title: 'واحدها' },
+  { id: 'activity', title: 'آخرین فعالیت' },
+  { id: 'mytickets', title: 'تیکت‌های من' },
+  { id: 'serverstatus', title: 'وضعیت سرورها و سامانه‌ها' }
+]; /* v2.38-DASHWIDGETS */
 const KEY_AT = 'kb-access-types-v3';
 const KEY_UST = 'kb-user-statuses-v3';
 const KEY_USR2 = 'kb-user-status-return-v3';
@@ -5161,6 +5314,7 @@ const ROLE_SEED = [
   { id: 'role-sw', name: 'کارشناس نرم افزار', level: 'op', caps: ['addEdit', 'tickets', 'servers'] },
   { id: 'role-op', name: 'راهبر', level: 'op', caps: ['addEdit', 'tickets', 'servers'] },
   { id: 'role-topic', name: 'مسئول موضوع', level: 'op', caps: ['tickets'] }, /*v2.33-ROUTE: مالک موضوع بیرون سازمان فناوری (امور اداری/آموزش) — فقط تیکت‌های خودش*/
+  { id: 'role-emp', name: 'کارمند', level: 'op', caps: ['tickets'] }, /*v2.40-PORTALMERGE: کارمند عادی — فقط تیکت‌های خودش*/
   { id: 'role-guest', name: 'مهمان', level: 'op', caps: [] } /*v2.4: B7 — فقط مشاهده + گزارش وظیفه خودش */
 ];
 /* v2.30-EMPTYPE: employment types — flat reference list, two ticks per type:
@@ -5386,6 +5540,8 @@ let absences = loadColl(KEY_ABS, ABSENCE_SEED).map(normalizeAbsence); /*v2.33-RO
 let mapPositions = loadColl(KEY_MAPPOS, []).map(normalizeMapPosition); /*v2.36-TOPOMAP: جای گره‌های نقشه روی سرور*/
 let sysRefLists = loadColl(KEY_SYSREF, SYSREF_SEED).map(normalizeSysRefList); /*v2.36-SYSID: فهرست‌های مرجع شناسنامه*/
 let topoPrefs = loadColl(KEY_TOPOPREF, []).map(normalizeTopoPref); /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر*/
+let dashPrefs = loadColl(KEY_DASHPREF, []).map(normalizeDashPref); /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/
+let skinPrefs = loadColl(KEY_SKINPREF, []).map(normalizeSkinPref); /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
 /*v2.33-CATS-MIG: نصب‌های قدیمی ۶ دسته بدون موضوع دارند — یک‌بار: دسته‌های سیدِ جاافتاده اضافه و موضوع‌های سید به دسته‌هایی که موضوع ندارند داده می‌شوند. نام دسته را دست نمی‌زنیم (سرپرست ممکن است عوض کرده باشد). */
 try {
   if (!localStorage.getItem('kb-seed-mig-v2.33-cats')) {
@@ -5979,6 +6135,7 @@ function inScopeNetEq(e) { return inScopeVals([e.unit]); } /* item 11 */
 // آیا تیکت در محدوده دید است؟
 // Whether ticket is in scope.
 function inScopeTicket(t) {
+  if (admin.roleId === 'role-emp') return t.requesterId === (admin.accountId || ''); /*v2.40-PORTALMERGE: کارمند فقط تیکت‌های خودش را می‌بیند*/
   if ((t.ccIds || []).indexOf(admin.accountId || '') >= 0) return true; /*v2.7: a CC'd operator (e.g. راهبر copy of a software ticket) sees it even outside their scope */
   /* v2.16-REFER-SCOPE: the assignee always sees their own ticket. Without this a راهبر whose scopes do not cover the requester's unit could not open (or refer) a ticket assigned to them — 9 of the 15 pilot tickets are seeded that way (e.g. T-P07 -> R-P07, requester unit «منطقه ۲»); the server refer handler already allows the assignee, so only the client hid it. FA: مسئول تیکت همیشه تیکت خودش را می‌بیند. */
   if (t.assigneeId && t.assigneeId === (admin.accountId || '')) return true;
@@ -6179,7 +6336,7 @@ async function openLoginDialog(label, fn, level, cap) {
         try { await kbCache.deriveAndSet(pw); } catch (e) {}
         try { await kbCache.unlockCache(); } catch (e) {}
         if (store.online && store.serverUrl) { try { await store.init(); } catch (e) { toast('همگام‌سازی بعد از ورود ناموفق بود؛ داده محلی نمایش داده می‌شود.'); } }
-        if (runPending() === 'nofn' && admin.level === 'op') showView(admin.roleId === 'role-guest' ? 'mizito' : 'mytasks'); /* item 12.2: explicit sign-in lands on My tasks (guest: Mizito) */
+        if (runPending() === 'nofn' && admin.level === 'op') showView(admin.roleId === 'role-guest' ? 'mizito' : admin.roleId === 'role-emp' ? 'tickets' : 'mytasks'); /* item 12.2: explicit sign-in lands on My tasks (guest: Mizito; v2.40-PORTALMERGE: employee lands on tickets) */
       })();
     } else if (r.reason === 'lockout') {
       admin.setLockout(ADMIN_LOCKOUT_SEC);
@@ -7221,6 +7378,8 @@ function rqComboItems() { return users.map(function (u) { return { id: u.id, nam
 // رندر کمبوباکس درخواست‌کننده: فهرست کامل تازه می‌شود؛ متن تایپ‌شده موقع فوکوس دست نمی‌خورد.
 function renderRequesterCombo() {
   const inp = document.getElementById('ticketRequesterInput'); if (!inp) return;
+  if (admin.roleId === 'role-emp') { const _rc = document.getElementById('ticketRequesterCombo'); if (_rc) _rc.style.display = 'none'; ticketRequesterFilter = ''; return; } /*v2.40-PORTALMERGE: فیلتر درخواست‌کننده برای کارمند پنهان است — فقط تیکت‌های خودش را می‌بیند*/
+  const _rc0 = document.getElementById('ticketRequesterCombo'); if (_rc0) _rc0.style.display = '';
   _rqComboItems = rqComboItems();
   if (document.activeElement !== inp) { const sel = _rqComboItems.find(function (x) { return x.id === ticketRequesterFilter; }); inp.value = sel ? sel.name : ''; }
   rqComboRenderList();
@@ -7301,6 +7460,16 @@ function resetTicketForm() {
   document.getElementById('ticketKbBox').innerHTML = '';
   document.getElementById('ticketSaveBtn').textContent = 'ثبت تیکت';
   bindUserSelectQuickAdd(document.getElementById('tRequester'), () => { suggestAssetForRequester(); });
+  /*v2.40-PORTALMERGE: درخواست‌کننده برای کارمند قفل است — فقط خودش؛ سرور هم جعل را رد می‌کند. */
+  if (admin.roleId === 'role-emp') {
+    var _tReq = document.getElementById('tRequester');
+    var _me = users.find(function (u) { return u.id === (admin.accountId || ''); });
+    if (_me && !_tReq.querySelector('option[value="' + _me.id + '"]')) _tReq.innerHTML += '<option value="' + esc(_me.id) + '">' + esc(userFullName(_me)) + '</option>';
+    _tReq.value = admin.accountId || '';
+    _tReq.disabled = true;
+    var _tReqInp = _tReq.parentNode ? _tReq.parentNode.querySelector('.person-picker-input') : null;
+    if (_tReqInp) { _tReqInp.value = _me ? userFullName(_me) : ''; _tReqInp.disabled = true; }
+  }
 }
 // پیشنهاد دارایی برای درخواست‌کننده.
 // Suggests an asset for the requester.
@@ -7561,7 +7730,7 @@ function saveTicket() {
   const categoryId = document.getElementById('tCategory').value;
   const topicId = (document.getElementById('tTopic') || {}).value || ''; /*v2.33-CATS*/
   const priority = document.getElementById('tPriority').value;
-  const requesterId = document.getElementById('tRequester').value;
+  const requesterId = admin.roleId === 'role-emp' ? (admin.accountId || '') : document.getElementById('tRequester').value; /*v2.40-PORTALMERGE: کارمند فقط به نام خودش تیکت می‌زند*/
   const assetVal = document.getElementById('tAsset').value;
   const serverId = document.getElementById('tServer').value;
   const accessKey = document.getElementById('tAccess').value;
@@ -7895,8 +8064,17 @@ async function saveAblagh() {
     ablaghEmpWarnConfirmed = true;
   }
   const accesses = action === 'block' ? [] : ablaghCollectAccesses();
+  /* v2.37-ABLGH-FLUSH: پیش از POST ابلاغ، رکوردهای معلق (از جمله کاربر تازه‌ساخته) را به سرور بفرست — وگرنه سرور کاربر را نمی‌شناسد و خودش یکی با id تازه می‌سازد (کاربر تکراری با همان کد ملی؛ تیکت به id سروری می‌خورد و اطلاع‌رسانی انتقال ساخته نمی‌شود). best-effort: فلاش ناموفق ابلاغ را سد نمی‌کند. */
+  try { if (typeof v2RecordSave === 'function' && typeof store !== 'undefined' && store.mode === 'network' && store.online) await v2RecordSave.call(store); } catch (e) { /* flush must never block the ablagh */ }
+  /* v2.37-ABLGH-FLUSH2: فلاش مستقیم رکورد کاربر — v2RecordSave زیر بار ممکن است تایم‌اوت بخورد یا با needWhole بدون push برگردد؛ این push تک‌رکوردی (force:true مثل حل تعارض) به diff وابسته نیست و با یک ری‌ترای، کاربر را حتماً پیش از POST ابلاغ روی سرور می‌نشاند. */
+  try { var _fu = (typeof users !== 'undefined') ? users.find(function (x) { return (x.nationalId || '') === nid; }) : null; if (_fu && typeof admin !== 'undefined' && admin.token) { var _fr = await aiFetchJSON('/api/records', { method: 'POST', body: JSON.stringify({ token: admin.token, force: true, records: [{ collection: 'users', id: _fu.id, data: _fu, baseVersion: 0 }] }) }, 10000); if (!_fr.ok) { await new Promise(function (res) { setTimeout(res, 500); }); await aiFetchJSON('/api/records', { method: 'POST', body: JSON.stringify({ token: admin.token, force: true, records: [{ collection: 'users', id: _fu.id, data: _fu, baseVersion: 0 }] }) }, 10000); } } } catch (e) { /* direct flush must never block the ablagh */ }
   const r = await aiFetchJSON('/api/ablagh', { method: 'POST', body: JSON.stringify({ token: admin.token, number, date, nationalId: nid, firstName, lastName, newPost: postId, newPostName: postName, unit, office, ou: unit, action, accesses, employmentType: _abEmpType }) }, 10000); /* v2.30-EMPTYPE */
   if (!r.ok) { err.textContent = 'ناموفق: ' + aiErrText(r); return; }
+  /* v2.37-ABLGH-OPT: پاسخ POST خود رکورد ذخیره‌شده را دارد — همان لحظه در آرایه محلی بنشان (جایگزین با id یا unshift مثل سرور) تا نمایش ابلاغ تازه به پول پس‌زمینه وابسته نباشد؛ aiPullNow بعدش همه‌چیز را همگام می‌کند. */
+  if (r.data && r.data.ablagh && typeof ablaghs !== 'undefined') { var _ab = r.data.ablagh, _ai = -1; ablaghs.forEach(function (o, i) { if (o && o.id === _ab.id) _ai = i; }); if (_ai >= 0) ablaghs[_ai] = _ab; else ablaghs.unshift(_ab); }
+  /* v2.37-ABLGH-OPT2: تیکت‌های برگشتی POST و واحد/محل/سمت تازه شخص را هم همان لحظه بنشان — پاسخ همان نقشه‌های ذخیره‌شده سرور است و فرم دقیقاً همان مقادیری را دارد که سرور روی رکورد کاربر می‌نویسد؛ پول پس‌زمینه بعدش همه‌چیز را همگام می‌کند. */
+  if (r.data && Array.isArray(r.data.tickets) && typeof tickets !== 'undefined') { r.data.tickets.forEach(function (t) { if (!t || !t.id) return; /*v2.37-CHAT-TITLE: خلاصه تیکت پاسخ ابلاغ title و requesterId ندارد — پیش از درج نرمال کن تا رندر گفت‌وگو نگیرد */ if (t.title === undefined) t.title = ''; if (t.requesterId === undefined) t.requesterId = (typeof ablaghCurrentPersonId !== 'undefined' && ablaghCurrentPersonId) ? ablaghCurrentPersonId : ''; if (!Array.isArray(t.messages)) t.messages = []; if (!Array.isArray(t.history)) t.history = []; if (!t.createdAt) t.createdAt = new Date().toISOString(); if (!t.updatedAt) t.updatedAt = t.createdAt; var _ti = -1; tickets.forEach(function (o, i) { if (o && o.id === t.id) _ti = i; }); if (_ti >= 0) tickets[_ti] = t; else tickets.unshift(t); }); }
+  if (typeof users !== 'undefined') { var _u = users.find(function (x) { return (x.nationalId || '') === nid; }); if (_u) { if (unit) { _u.unit = unit; _u.ou = unit; } if (office) _u.office = office; if (postId) _u.post = postId; /* v2.37-ABLGH-EMPTYPE: the ablagh's employment-type change must land locally too — the server writes it (ablagh.go:681-684) and the optimistic apply must mirror everything the server writes; without this the local user stays et-sherkati while dirty (post changed), so aiPullNow's U19 dirty check skips the server's et-rasmi copy and the type never lands (V230-33), and the next save would even revert it server-side. */ if (typeof _abEmpType !== 'undefined' && _abEmpType) { _u.employmentType = _abEmpType; _u.employmentTypeSet = true; } } }
   await aiPullNow();
   renderAblaghList(); renderTicketList(); updateNotifBadges();
   closeDrawers();
@@ -7953,7 +8131,7 @@ function renderTicketChat() {
   el.innerHTML = convs.map(c => {
     const last = c.tickets.slice().sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))[0];
     const lastMsg = last ? (last.messages || []).slice().sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')))[0] : null;
-    const lastText = lastMsg && lastMsg.text ? lastMsg.text : (last ? last.title : '');
+    const lastText = lastMsg && lastMsg.text ? lastMsg.text : (last ? (last.title || '') : ''); /*v2.37-CHAT-TITLE: تیکت بی‌عنوان (خلاصه پاسخ ابلاغ) نباید رندر گفت‌وگو را بکشد */
     /*v2.8-DOT: dot = a fresh ticket OR an ablagh ticket still awaiting the expert's confirm/cut.
       نقطه = تیکت تازه یا تیکت ابلاغِ هنوز حل‌نشده (در انتظار تأیید کارشناس).
       The mockup (v27-chat-mockup.html, user-approved) shows the dot on حسین's row
@@ -8152,6 +8330,7 @@ function userById(id) { return users.find(u => u.id === id) || null; }
 // شناسه‌ی کاربر من را برمی‌گرداند.
 // Returns the my user id.
 function myUserId() {
+  if (admin.roleId === 'role-emp') return admin.accountId || ''; /*v2.40-PORTALMERGE: شناسه کارمند از نشست می‌آید، نه از نام*/
   const n = (admin.username || '').trim();
   if (!n) return '';
   const u = users.find(u => userFullName(u) === n);
@@ -9789,6 +9968,8 @@ function initTickets() {
   document.getElementById('ablaghCancelBtn').onclick = closeDrawers;
   document.getElementById('ablaghSaveBtn').onclick = () => requireAblagh('ثبت ابلاغ', saveAblagh); /* v2.19-ABLGH-GATE: the save button is an ablagh entry point too */
   document.getElementById('ticketViewTableBtn').onclick = () => { ticketViewMode = 'table'; renderTicketList(); };
+  document.getElementById('ticketAdvBtn').onclick = () => { /*v2.39-SKINS: باز/بسته فیلترهای پیشرفته تیکت*/ document.querySelector('#view-tickets .toolbar').classList.toggle('show-adv'); document.getElementById('ticketAdvBtn').classList.toggle('on'); };
+  document.querySelectorAll('#view-tickets .ticket-top-row .box .box-header').forEach(function (hd) { hd.addEventListener('click', function (ev) { if (document.documentElement.getAttribute('data-skin') !== 'tickets') return; if (ev.target.closest('button, a, select, input')) return; __v2SkinSummaryInit = true; hd.parentElement.classList.toggle('collapsed'); }); }); /*v2.39-SKINS: جمع/باز خلاصه‌های تیکت با کلیک روی هدر (فقط پوسته تیکت‌ها)*/
   document.getElementById('ticketViewChatBtn').onclick = () => { ticketViewMode = 'chat'; document.getElementById('ticketThreadWrap').style.display = 'none'; document.getElementById('ticketChatList').style.display = ''; document.getElementById('ticketChatSearchRow').style.display = ''; renderTicketList(); }; /*v2.8: ورود به نمای گفت‌وگو از لیست شروع می‌شود */
   document.getElementById('ticketChatQ').addEventListener('input', () => renderTicketChat());
   document.getElementById('ticketThreadBack').onclick = () => { document.getElementById('ticketThreadWrap').style.display = 'none'; document.getElementById('ticketChatList').style.display = ''; document.getElementById('ticketChatSearchRow').style.display = ''; renderTicketChat(); }; /*v2.8: بازگشت از رشته چت به لیست گفت‌وگوها */
@@ -11323,19 +11504,22 @@ function renderLiveBox() {
   const unassigned = scopedTickets().filter(t => t.status === 'new' && !t.assigneeId).length;
   const attention = tBreach + srvDown + myReviews.length + unassigned;
   el.innerHTML = '<div class="live-box"><div class="live-head"><h3>نمای زنده یکپارچه</h3><button class="btn btn-sm" id="liveReportBtn" type="button">گزارش یکپارچه</button></div><div class="meta" id="dashAdStatus" style="margin-top:2px">AD: …</div>'
-    + (attention ? '<div class="live-attn">نیازمند توجه: ' + faNum(attention) + ' مورد'
+    + '<div id="homeReviews"></div>'
+    + scopeNoteHtml() + '</div>';
+  var _attn = document.getElementById('attentionBox'); /* v2.38-DASHWIDGETS: بنر «نیازمند توجه» ویجت جداست */
+  if (_attn) _attn.innerHTML = attention ? '<div class="live-attn">نیازمند توجه: ' + faNum(attention) + ' مورد'
       + (tBreach ? ' • ' + faNum(tBreach) + ' تیکت نقض SLA' : '')
       + (srvDown ? ' • ' + faNum(srvDown) + ' سرور قطع' : '')
       + (myReviews.length ? ' • ' + faNum(myReviews.length) + ' جابه‌جایی در انتظار بررسی' : '')
-      + (unassigned ? ' • ' + faNum(unassigned) + ' تیکت تازه بدون مسئول' : '') + '</div>' : '')
-    + '<div id="homeReviews"></div>'
-    + '<div class="live-grid">'
+      + (unassigned ? ' • ' + faNum(unassigned) + ' تیکت تازه بدون مسئول' : '') + '</div>' : '';
+  var _tstats = document.getElementById('ticketStatsBox'); /* v2.38-DASHWIDGETS: کارت‌های آمار تیکت ویجت جداست */
+  if (_tstats) _tstats.innerHTML = '<div class="live-grid">'
     + '<button class="live-card" data-live="tickets-open"><div class="lc-n">' + faNum(tOpen) + '</div>' + (tBreach ? '<div class="lc-s"><span class="bad">' + faNum(tBreach) + ' نقض SLA</span></div>' : '') + '<div class="lc-l">تیکت‌های باز</div></button>' /*VISUAL-FIX-v2.1: breach note was inside .lc-n and broke mid-parenthesis — now its own .lc-s line */
     + '<button class="live-card" data-live="servers-down"><div class="lc-n' + (srvDown ? ' bad' : '') + '">' + faNum(srvDown) + '</div><div class="lc-l">سرورهای قطع</div></button>'
     + '<button class="live-card" data-live="systems-problem"><div class="lc-n' + (sysProb ? ' bad' : '') + '">' + faNum(sysProb) + '</div><div class="lc-l">سامانه‌های مشکل‌دار</div></button>'
     + '<button class="live-card" data-live="tickets-unassigned"><div class="lc-n">' + faNum(unassigned) + '</div><div class="lc-l">تیکت‌های بدون مسئول</div></button>'
-    + '</div>' + scopeNoteHtml() + '</div>'; /* v2.26-SCOPE-NOTE-USE */
-  el.querySelectorAll('[data-live]').forEach(b => b.onclick = () => { const k = b.dataset.live; if (k === 'tickets-open') { ticketQueue = 'open'; showView('tickets'); } else if (k === 'tickets-unassigned') { ticketQueue = 'unassigned'; showView('tickets'); } else if (k === 'servers-down') { serverStatusFilter = 'down'; serverKindFilter = 'all'; const s = document.getElementById('serverStatusSel'); if (s) s.value = 'down'; const ks = document.getElementById('serverKindSel'); if (ks) ks.value = ''; showView('servers'); } else if (k === 'systems-problem') { serverKindFilter = 'system'; serverStatusFilter = ''; const s = document.getElementById('serverKindSel'); if (s) s.value = 'system'; const ss = document.getElementById('serverStatusSel'); if (ss) ss.value = ''; showView('servers'); } /*v2.7: dashboard cards obey the single-filter rule (item 23) */ }); /*VISUAL-FIX-v2.1: operational cards navigate with the matching filter already applied */
+    + '</div>';
+  document.querySelectorAll('#ticketStatsBox [data-live]').forEach(b => b.onclick = () => { const k = b.dataset.live; if (k === 'tickets-open') { ticketQueue = 'open'; showView('tickets'); } else if (k === 'tickets-unassigned') { ticketQueue = 'unassigned'; showView('tickets'); } else if (k === 'servers-down') { serverStatusFilter = 'down'; serverKindFilter = 'all'; const s = document.getElementById('serverStatusSel'); if (s) s.value = 'down'; const ks = document.getElementById('serverKindSel'); if (ks) ks.value = ''; showView('servers'); } else if (k === 'systems-problem') { serverKindFilter = 'system'; serverStatusFilter = ''; const s = document.getElementById('serverKindSel'); if (s) s.value = 'system'; const ss = document.getElementById('serverStatusSel'); if (ss) ss.value = ''; showView('servers'); } /*v2.7: dashboard cards obey the single-filter rule (item 23) */ }); /*VISUAL-FIX-v2.1: operational cards navigate with the matching filter already applied */
   document.getElementById('liveReportBtn').onclick = () => requireAdmin('گزارش یکپارچه', openUnifiedReport, 'op') /*VISUAL-FIX-v2.1: role-based reporting — data is role-scoped, button is not sup-locked */;
   renderHomeReviews();
   if (typeof adRefreshStatus === 'function') adRefreshStatus(); /*UNIFIED-v1 item 9 */
@@ -13598,7 +13782,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.37'; /*v2.37*/
+const APP_VERSION = '2.40'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -13638,10 +13822,10 @@ const VIEW_TITLES = {
    Views not listed here are open to every logged-in role. When logged out (level none) the login gate owns the screen, so canView allows and showView proceeds. */
 const VIEW_ROLES = {
   home: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.4: explicit — was open to every logged-in role; guest is excluded */
-  tickets: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.4: explicit — as home */
+  tickets: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw', 'role-emp'], /*v2.4: explicit — as home; v2.40-PORTALMERGE: کارمند هم تیکت می‌بیند */
   servers: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.4: explicit — as home */
   topomap: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /* v2.36-TOPOMAP: مثل سرورها — مهمان نمی‌بیند */
-  mytasks: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.4: explicit — as home */
+  mytasks: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw', 'role-emp'], /*v2.4: explicit — as home; v2.40-PORTALMERGE: کارمند هم وظیفه‌هایش را می‌بیند */
   ai: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.5-AI: same as tickets — guest excluded */
   agents: ['role-admin', 'role-sup', 'role-op', 'role-net'], /*v2.6-AGENTS: same as delivery */
   messenger: ['role-admin', 'role-sup', 'role-op', 'role-net', 'role-sw'], /*v2.7-MSG: like tickets — guest excluded; spaces are membership-gated on the server anyway */
@@ -13988,18 +14172,30 @@ async function aiPullNow() {
     const d = await r.json();
     const recs = d.records || [];
     /* v2.25-BUG6: same as the 5s pull — advance the version even with no records. */
-    if (typeof d.version === 'number') store.version = d.version;
+    /* v2.37-SYNC-VER: same guards as the 5s pull — version only moves
+       forward, and a pulled record never overwrites a newer snapshot
+       copy or a locally-dirty record (U19/U19-PULL2). Without them,
+       the post-POST pull in v2RecordSave could revert a mid-flight
+       local edit. */
+    if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
     if (!recs.length) return;
     store._recSnap = store._recSnap || {};
     recs.forEach(function (it) {
+      const key = it.collection + ':' + it.id;
+      var known = store._recSnap[key];
+      if (known && it.version <= known.v) return;
+      if (known) {
+        var loc = null;
+        window.v2CollArr(it.collection).forEach(function (o) { if (window.v2RecIdOf(o) === it.id) loc = o; });
+        if (loc && known.h !== v2Hash(JSON.stringify(loc))) return;
+      }
       let data = it.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
       v2ApplyRecordToGlobals(it.collection, data, !!it.deleted, it.id);
-      const key = it.collection + ':' + it.id;
       if (it.deleted) delete store._recSnap[key];
       else if (data) store._recSnap[key] = { v: it.version, h: v2Hash(JSON.stringify(data)) };
     });
-    if (typeof d.version === 'number') store.version = d.version;
+    if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
     store._persistLocal(); renderAll();
   } catch (e) { console.warn('aiPullNow failed', e); } /* v2.5-AI: never swallow silently — a swallowed ReferenceError hid a real bug for a full test cycle (V25-25) */
 }
@@ -14600,9 +14796,7 @@ let unitsMiniAll = false; /*UI-OVERHAUL-v1: units mini table toggle */
 // رندر خانه.
 // Renders the home.
 function renderHome() {
-  /*VISUAL-FIX-v2.1: role-sw dashboard — hide every box that points at a view he cannot open (assets, activity, units, categories, quick search, recent deliveries); the live box keeps his own cards. */
-  ['statRow', 'activityBox', 'unitsMiniBox', 'catsMiniBox', 'recentDelivBox'].forEach(id => { const el = document.getElementById(id); const box = el ? el.closest('.box') : null; if (box) box.style.display = admin.roleId === 'role-sw' ? 'none' : ''; });
-  const hq = document.getElementById('homeQ'); const hqBox = hq ? hq.closest('.box') : null; if (hqBox) hqBox.style.display = admin.roleId === 'role-sw' ? 'none' : '';
+  /* v2.38-DASHWIDGETS: پنهان‌سازی role-sw به applyDashLayout رفت (انتهای renderHome) */
   renderLiveBox(); /*UNIFIED-v1 (item 8): live unified dashboard */
   const counts = delivTypeCounts();
   const laptopN = counts['لپ‌تاپ و شارژر'] || 0;
@@ -14664,6 +14858,7 @@ function renderHome() {
   document.querySelectorAll('#recentDelivBox tr[data-delivgo]').forEach(tr => tr.onclick = () => openDeliveryFromDashboard(tr.dataset.delivgo));
   document.getElementById('footStats').textContent = admin.roleId === 'role-sw' ? (faNum(scopedServers().length) + ' سرور/سامانه • ' + faNum(scopedTickets().length) + ' تیکت') : (faNum(entries.length) + ' پرسش • ' + faNum(lessons.length) + ' آموزش • ' + faNum(scopedDeliveries().length) + ' تحویل • ' + faNum(scopedUsers().length) + ' کاربر'); /*USER-ACCESS-v1*/ /*VISUAL-FIX-v2.1: «من کجام» — role-sw footer shows only his own server/ticket counts */
   refreshAIState(false); renderAIAlertsBox(); /*v2.5-AI*/
+  renderMyTicketsWidget(); renderServerStatusWidget(); applyDashLayout(); /* v2.38-DASHWIDGETS */
 }
 // جست‌وجوی خانه.
 // Searches the home.
@@ -15326,6 +15521,7 @@ function applyAppearance() {
   if (bgSel) bgSel.disabled = dark; /* v2.29-U3-BG-DARK (audit U-3): keep the bg-color select disabled while the dark theme is active (covers theme switches while the appearance section is open). */
   const tb = document.getElementById('themeBtn');
   if (tb) tb.title = a.theme === 'auto' ? 'تم خودکار (دنبال سیستم)' : (dark ? 'تم تیره' : 'تم روشن');
+  applySkin(); /*v2.39-SKINS*/
   applyTheme();
 }
 function renderAppearanceSettings() {
@@ -15339,18 +15535,22 @@ function renderAppearanceSettings() {
     + '<label>تراکم جدول‌ها و لیست‌ها' + sel('apDensity', [['normal', 'معمولی'], ['compact', 'فشرده']], a.density) + '</label>'
     + '<label>گردی گوشه‌ها' + sel('apRadius', [['normal', 'معمولی'], ['round', 'گرد'], ['sharp', 'تیز']], a.radius) + '</label>'
     + '<label>رنگ پس‌زمینه' + sel('apBg', [['white', 'سفید'], ['cream', 'کرم'], ['gray', 'خاکستری ملایم']], a.bg) + '<span class="hint apbg-note">فقط در تم روشن اثر دارد</span></label>' /* v2.29-U3-BG-DARK (audit U-3) */
+    + '<label>پوسته چیدمان' + sel('apSkin', [['classic', 'کلاسیک'], ['compact', 'داشبورد جمع‌وجور'], ['tickets', 'تیکت‌ها زودتر'], ['side', 'تنظیمات کناری']], skinGet()) + '<span class="hint">روی سرور و برای همین کاربر ذخیره می‌شود.</span></label>' /*v2.39-SKINS*/
     + '<label><input type="checkbox" id="apAnimations"' + (a.animations !== false ? ' checked' : '') + '> انیمیشن‌ها</label>'
     + '<label><input type="checkbox" id="apHints"' + (a.hints !== false ? ' checked' : '') + '> نمایش راهنماها</label>'
     + '<p class="hint">تغییرها همان لحظه اعمال و فقط روی همین دستگاه ذخیره می‌شوند.</p>'
     + '<hr><label><input type="checkbox" id="apTopoMap"' + (__v2TopoEnabled !== false ? ' checked' : '') + (isSupervisor() ? '' : ' disabled') + '> نقشه سامانه (نمای خانه)</label>'
-    + '<p class="hint">سرور — برای همه کاربران: خاموش = آیتم «نقشه سامانه» از منو می‌رود و ورود روی داشبورد فرود می‌آید. فقط سرپرست می‌تواند عوضش کند.</p><p class="hint" id="apTopoMapStatus"></p>'; /*v2.36-TOPOTOGGLE: ردیف تاگل نقشه در بخش ظاهر*/
+    + '<p class="hint">سرور — برای همه کاربران: خاموش = آیتم «نقشه سامانه» از منو می‌رود و ورود روی داشبورد فرود می‌آید. فقط سرپرست می‌تواند عوضش کند.</p><p class="hint" id="apTopoMapStatus"></p>'
+    + (isSupervisor() ? '<hr><h4 style="margin:10px 0 4px">چیدمان پیش‌فرض داشبورد</h4><p class="hint">چیدمان فعلی داشبورد شما با دکمه زیر پیش‌فرض همه کاربران می‌شود؛ کاربر تازه همین چیدمان را می‌بیند و هر کاربر می‌تواند مال خودش را عوض کند.</p><div class="row"><button class="btn btn-sm" id="apDashDefaultBtn" type="button">چیدمان فعلی من را پیش‌فرض کن</button><span class="meta" id="apDashDefaultStatus"></span></div>' : ''); /*v2.36-TOPOTOGGLE: ردیف تاگل نقشه در بخش ظاهر*/ /*v2.38-DASHWIDGETS: پیش‌فرض سرپرست*/
   var bgSel = document.getElementById('apBg');
   if (bgSel) bgSel.disabled = document.documentElement.getAttribute('data-theme') === 'dark'; /* v2.29-U3-BG-DARK (audit U-3): disable the bg-color select while the dark theme is active — its saved value is preserved for the light theme. */
   const read = () => {
     const na = { theme: document.getElementById('apTheme').value, palette: document.getElementById('apPalette').value, fontSize: document.getElementById('apFontSize').value, density: document.getElementById('apDensity').value, radius: document.getElementById('apRadius').value, bg: document.getElementById('apBg').value, animations: document.getElementById('apAnimations').checked, hints: document.getElementById('apHints').checked };
     saveAppearance(na); applyAppearance();
   };
-  box.querySelectorAll('select, input').forEach(el => el.addEventListener('change', read));
+  box.querySelectorAll('select, input').forEach(el => { if (el.id === 'apSkin') return; /*v2.39-SKINS: پوسته هندلر جدا دارد*/ el.addEventListener('change', read); });
+  const skinSel = document.getElementById('apSkin'); /*v2.39-SKINS*/
+  if (skinSel) skinSel.addEventListener('change', () => skinSet(skinSel.value));
   const topoCb = document.getElementById('apTopoMap'); /*v2.36-TOPOTOGGLE*/
   if (topoCb) topoCb.addEventListener('change', async () => {
     if (!isSupervisor()) { topoCb.checked = __v2TopoEnabled !== false; return; }
@@ -15366,6 +15566,14 @@ function renderAppearanceSettings() {
       toast('تنظیم نقشه سامانه ثبت شد.');
     } catch (e) { topoCb.checked = __v2TopoEnabled !== false; if (st) st.textContent = 'خطا: ثبت نشد.'; }
   });
+  var _ddb = document.getElementById('apDashDefaultBtn'); /* v2.38-DASHWIDGETS */
+  if (_ddb) _ddb.onclick = function () {
+    if (!isSupervisor()) return;
+    dashLayoutSetDefault(dashLayoutGet());
+    var _st = document.getElementById('apDashDefaultStatus');
+    if (_st) _st.textContent = 'ثبت شد — چیدمان پیش‌فرض همه کاربران همین شد.';
+    toast('چیدمان پیش‌فرض داشبورد ثبت شد.');
+  };
   if (isSupervisor()) { store._fetch('/api/admin/server-config?token=' + encodeURIComponent(admin.token), {}, 5000).then(r => r.json()).then(d => { if (d && typeof d.topoMapEnabled === 'boolean') { __v2TopoEnabled = d.topoMapEnabled; const c = document.getElementById('apTopoMap'); if (c) c.checked = d.topoMapEnabled; } }).catch(() => {}); } /*v2.36-TOPOTOGGLE: مقدار تازه از سرور موقع بازکردن بخش ظاهر*/
 }
 if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (loadAppearance().theme === 'auto') applyAppearance(); }); } catch (e) {} }
@@ -17399,6 +17607,175 @@ function normalizeTopoPref(p) {
   p = p || {};
   return { id: String(p.id || '').trim(), view: (p.view === 'mind' ? 'mind' : p.view === 'org' ? 'org' : 'canvas') };
 }
+// نرمال‌سازی رکورد چیدمان داشبورد (فقط شناسه‌های کاتالوگ، بدون تکرار).
+// Normalizes a dashboard layout record (catalog ids only, deduped).
+function normalizeDashPref(p) { /* v2.38-DASHWIDGETS */
+  p = p || {};
+  var ok = DASH_WIDGETS.map(function (d) { return d.id; });
+  var w = Array.isArray(p.widgets) ? p.widgets.filter(function (x, i, a) { return ok.indexOf(x) >= 0 && a.indexOf(x) === i; }) : [];
+  return { id: String(p.id || '').trim(), widgets: w };
+}
+// شناسه رکورد چیدمان این کاربر (سرپرست accountId ندارد — رکورد ثابت supervisor).
+// This user's layout record id (supervisor has no accountId — fixed record).
+function dashPrefId() { /* v2.38-DASHWIDGETS */
+  return 'dashpref:' + (admin.accountId || (admin.level === 'sup' ? 'supervisor' : ''));
+}
+// چیدمان این کاربر؛ وگرنه پیش‌فرض سرپرست؛ وگرنه ترتیب کاتالوگ.
+// This user's layout; else the supervisor default; else the catalog order.
+function dashLayoutGet() { /* v2.38-DASHWIDGETS */
+  var list = (typeof dashPrefs !== 'undefined' ? dashPrefs : []);
+  var rec = list.find(function (p) { return p.id === dashPrefId(); });
+  if (rec && Array.isArray(rec.widgets)) return rec.widgets.slice();
+  var def = list.find(function (p) { return p.id === 'dashpref:default'; });
+  if (def && Array.isArray(def.widgets) && def.widgets.length) return def.widgets.slice();
+  return DASH_WIDGETS.map(function (d) { return d.id; });
+}
+// ذخیره چیدمان این کاربر روی سرور و اعمالش.
+// Saves this user's layout on the server and applies it.
+function dashLayoutSet(widgets) { /* v2.38-DASHWIDGETS */
+  var clean = (widgets || []).filter(function (x, i, a) { return DASH_WIDGETS.some(function (d) { return d.id === x; }) && a.indexOf(x) === i; });
+  var id = dashPrefId(), list = (typeof dashPrefs !== 'undefined' ? dashPrefs : []);
+  var ex = list.find(function (p) { return p.id === id; });
+  if (ex) ex.widgets = clean; else if (typeof dashPrefs !== 'undefined') dashPrefs.push(normalizeDashPref({ id: id, widgets: clean }));
+  if (typeof store !== 'undefined' && store.save) store.save();
+  applyDashLayout();
+}
+// ذخیره چیدمان پیش‌فرض همه کاربران (فقط سرپرست — از بخش ظاهر صدا می‌شود).
+// Saves the default layout for all users (supervisor only — from appearance).
+function dashLayoutSetDefault(widgets) { /* v2.38-DASHWIDGETS */
+  var clean = (widgets || []).filter(function (x, i, a) { return DASH_WIDGETS.some(function (d) { return d.id === x; }) && a.indexOf(x) === i; });
+  var list = (typeof dashPrefs !== 'undefined' ? dashPrefs : []);
+  var ex = list.find(function (p) { return p.id === 'dashpref:default'; });
+  if (ex) ex.widgets = clean; else if (typeof dashPrefs !== 'undefined') dashPrefs.push(normalizeDashPref({ id: 'dashpref:default', widgets: clean }));
+  if (typeof store !== 'undefined' && store.save) store.save();
+}
+// پوسته‌های چیدمان (v2.39-SKINS): کلاسیک پیش‌فرض؛ مقدار per-user روی سرور.
+// Layout skins: classic is the default; the value is per-user on the server.
+var SKIN_IDS = ['classic', 'compact', 'tickets', 'side']; /*v2.39-SKINS*/
+var __v2SkinSummaryInit = false; /*v2.39-SKINS: خلاصه‌های تیکت فقط یک بار (اولین ورود به پوسته تیکت‌ها) خودکار جمع می‌شوند*/
+function normalizeSkinPref(p) { /* v2.39-SKINS */
+  p = p || {};
+  var skin = String(p.skin || '').trim();
+  if (SKIN_IDS.indexOf(skin) < 0) skin = 'classic';
+  return { id: String(p.id || '').trim(), skin: skin };
+}
+// شناسه رکورد پوسته این کاربر (سرپرست accountId ندارد — رکورد ثابت supervisor).
+// This user's skin record id (supervisor has no accountId — fixed record).
+function skinPrefId() { /* v2.39-SKINS */
+  return 'skinpref:' + (admin.accountId || (admin.level === 'sup' ? 'supervisor' : ''));
+}
+// پوسته این کاربر؛ وگرنه کلاسیک.
+// This user's skin; else classic.
+function skinGet() { /* v2.39-SKINS */
+  var list = (typeof skinPrefs !== 'undefined' ? skinPrefs : []);
+  var rec = list.find(function (p) { return p.id === skinPrefId(); });
+  return (rec && rec.skin) ? rec.skin : 'classic';
+}
+// ذخیره پوسته این کاربر روی سرور و اعمالش.
+// Saves this user's skin on the server and applies it.
+function skinSet(skin) { /* v2.39-SKINS */
+  if (SKIN_IDS.indexOf(skin) < 0) skin = 'classic';
+  var id = skinPrefId(), list = (typeof skinPrefs !== 'undefined' ? skinPrefs : []);
+  var ex = list.find(function (p) { return p.id === id; });
+  if (ex) ex.skin = skin; else if (typeof skinPrefs !== 'undefined') skinPrefs.push(normalizeSkinPref({ id: id, skin: skin }));
+  if (typeof store !== 'undefined' && store.save) store.save();
+  applySkin();
+}
+// جمع‌کردن هر دو باکس خلاصه تیکت (منطقه/سازمان + وضعیت).
+// Collapses both ticket summary boxes (region/org + status).
+function collapseTicketSummaries() { /* v2.39-SKINS */
+  document.querySelectorAll('#view-tickets .ticket-top-row .box').forEach(function (b) { b.classList.add('collapsed'); });
+}
+// اعمال پوسته روی <html data-skin> (کلاسیک = مقدار پیش‌فرض، بدون تغییر چیدمان).
+// Applies the skin on <html data-skin> (classic = the default, no layout change).
+function applySkin() { /* v2.39-SKINS */
+  var skin = skinGet();
+  document.documentElement.setAttribute('data-skin', skin);
+  if (skin === 'tickets' && !__v2SkinSummaryInit) { __v2SkinSummaryInit = true; collapseTicketSummaries(); }
+}
+// اعمال چیدمان روی داشبورد: ترتیب DOM + پنهان‌کردن ویجت‌های بیرون + پیام خالی + پنهان‌سازی role-sw.
+// Applies the layout to the dashboard: DOM order + hides off-layout widgets + empty message + role-sw hiding.
+function applyDashLayout() { /* v2.38-DASHWIDGETS */
+  var host = document.getElementById('homeWidgets'); if (!host) return;
+  var layout = dashLayoutGet();
+  var seen = {};
+  layout.forEach(function (id) {
+    var el = host.querySelector('[data-widget="' + id + '"]');
+    if (!el || seen[id]) return; seen[id] = true;
+    el.style.display = '';
+    host.appendChild(el);
+  });
+  host.querySelectorAll('[data-widget]').forEach(function (el) {
+    if (layout.indexOf(el.dataset.widget) < 0) el.style.display = 'none';
+  });
+  var empty = document.getElementById('dashEmptyMsg');
+  if (empty) empty.style.display = layout.length ? 'none' : '';
+  /*VISUAL-FIX-v2.1 (moved here from renderHome top): role-sw dashboard — hide every box that points at a view he cannot open (assets, activity, units, categories, quick search, recent deliveries); the live box keeps his own cards. */
+  /* v2.38-DASHWIDGETS: only hide, never show — setting display='' here undid the layout hiding above (assets/units/activity reappeared after every edit). */
+  ['statRow', 'activityBox', 'unitsMiniBox', 'catsMiniBox', 'recentDelivBox'].forEach(function (id) { var el = document.getElementById(id); var box = el ? el.closest('.box') : null; if (box && admin.roleId === 'role-sw') box.style.display = 'none'; });
+  var hq = document.getElementById('homeQ'); var hqBox = hq ? hq.closest('.box') : null; if (hqBox && admin.roleId === 'role-sw') hqBox.style.display = 'none';
+}
+// رندر ویجت «تیکت‌های من» — تیکت‌های باز ارجاع‌شده به من (حداکثر ۸).
+// Renders the "my tickets" widget — my open assigned tickets (max 8).
+function renderMyTicketsWidget() { /* v2.38-DASHWIDGETS */
+  var box = document.getElementById('myTicketsBox'); if (!box) return;
+  var me = admin.accountId || '';
+  var mine = scopedTickets().filter(function (t) { return t.assigneeId === me && ['new', 'open', 'pending'].indexOf(t.status) >= 0; }).slice(0, 8);
+  box.innerHTML = mine.length
+    ? '<table class="snipe-mini"><thead><tr><th>تیکت</th><th>وضعیت</th></tr></thead><tbody>' + mine.map(function (t) {
+        return '<tr data-tgo="' + esc(t.id) + '"><td>' + esc(t.title || '—') + '</td><td>' + esc((TICKET_STATUS_FA || {})[t.status] || t.status) + '</td></tr>';
+      }).join('') + '</tbody></table>'
+    : '<p class="meta empty-note">تیکت بازی به شما ارجاع نشده است.</p>';
+  box.querySelectorAll('tr[data-tgo]').forEach(function (tr) { tr.onclick = function () { ticketQueue = 'mine'; showView('tickets'); }; });
+}
+// رندر ویجت «وضعیت سرورها و سامانه‌ها» — غیر upها (حداکثر ۸).
+// Renders the "server status" widget — servers/systems not up (max 8).
+function renderServerStatusWidget() { /* v2.38-DASHWIDGETS */
+  var box = document.getElementById('serverStatusBox'); if (!box) return;
+  var bad = scopedServers().filter(function (s) { return !s.retired && s.status !== 'up'; }).slice(0, 8);
+  box.innerHTML = bad.length
+    ? '<table class="snipe-mini"><thead><tr><th>نام</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody>' + bad.map(function (s) {
+        return '<tr><td>' + esc(s.name || s.id) + '</td><td>' + esc(serverKindFa(s)) + '</td><td>' + esc(s.status === 'down' ? 'قطع' : 'مشکل‌دار') + '</td></tr>';
+      }).join('') + '</tbody></table>'
+    : '<p class="meta empty-note">همه سرورها و سامانه‌ها سالم‌اند.</p>';
+}
+// بازکردن دیالوگ ویرایش داشبورد (چک‌باکس + بالا/پایین؛ ترتیب ردیف‌ها = ترتیب چیدمان).
+// Opens the dashboard edit dialog (checkboxes + up/down; row order = layout order).
+function openDashEdit() { /* v2.38-DASHWIDGETS */
+  var dlg = document.getElementById('dashEditDlg'); if (!dlg) return;
+  var layout = dashLayoutGet();
+  var rows = document.getElementById('dashEditRows');
+  var order = DASH_WIDGETS.map(function (d) { return d.id; });
+  var sorted = layout.concat(order.filter(function (id) { return layout.indexOf(id) < 0; }));
+  rows.innerHTML = sorted.map(function (id) {
+    var d = DASH_WIDGETS.find(function (x) { return x.id === id; });
+    return '<div class="dash-edit-row" data-w="' + id + '"><label><input type="checkbox" data-wcb="' + id + '"' + (layout.indexOf(id) >= 0 ? ' checked' : '') + '> ' + esc(d.title) + '</label><span class="dash-edit-mv"><button class="btn btn-sm" type="button" data-mv="up" data-w="' + id + '" title="بالا">↑</button><button class="btn btn-sm" type="button" data-mv="down" data-w="' + id + '" title="پایین">↓</button></span></div>';
+  }).join('');
+  rows.querySelectorAll('[data-mv]').forEach(function (b) {
+    b.onclick = function () {
+      var row = b.closest('.dash-edit-row'); if (!row) return;
+      if (b.dataset.mv === 'up' && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
+      else if (b.dataset.mv === 'down' && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
+    };
+  });
+  var save = document.getElementById('dashEditSave');
+  if (save) save.onclick = function () { dashEditSave(); };
+  var cancel = document.getElementById('dashEditCancel');
+  if (cancel) cancel.onclick = function () { dlg.close(); };
+  var reset = document.getElementById('dashEditReset');
+  if (reset) reset.onclick = function () { dashLayoutSet(DASH_WIDGETS.map(function (d) { return d.id; })); openDashEdit(); toast('چیدمان داشبورد به پیش‌فرض برگشت.'); };
+  if (!dlg.open) dlg.showModal(); /* v2.38-DASHWIDGETS: reset re-opens the dialog — showModal on an open dialog throws */
+}
+// ذخیره چیدمان از روی دیالوگ ویرایش (فقط تیک‌خورده‌ها، به ترتیب ردیف‌ها).
+// Saves the layout from the edit dialog (checked rows only, in row order).
+function dashEditSave() { /* v2.38-DASHWIDGETS */
+  var rows = document.getElementById('dashEditRows'); if (!rows) return;
+  var widgets = [];
+  rows.querySelectorAll('.dash-edit-row').forEach(function (row) { var cb = row.querySelector('[data-wcb]'); if (cb && cb.checked) widgets.push(row.dataset.w); });
+  dashLayoutSet(widgets);
+  var dlg = document.getElementById('dashEditDlg'); if (dlg) dlg.close();
+  toast('چیدمان داشبورد ذخیره شد.');
+}
 function normalizeEmploymentType(t) {
   t = t || {};
   const id = String(t.id || '').trim();
@@ -17447,6 +17824,13 @@ function updateUserAccessCount() {
   const el = document.getElementById('uAccessCount');
   if (el) el.textContent = '— ' + faNum(n) + ' از ' + faNum(ACCESS_CATALOG.length) + ' فعال';
 }
+// سیم‌کشی دکمه نمایش/پنهان دسترسی‌ها در فرم کاربر (یک بار در بوت وصل می‌شود).
+// Wires the accesses show/hide toggle in the user form (bound once at boot).
+function bindUserAccessToggle() {
+  const _uat = document.getElementById('uAccessToggle');
+  if (!_uat) return;
+  _uat.onclick = () => { const w = document.getElementById('userAccessesWrap'); if (!w) return; const open = w.style.display === 'none'; w.style.display = open ? '' : 'none'; _uat.textContent = open ? '▾ پنهان‌کردن دسترسی‌ها' : '▸ نمایش دسترسی‌ها'; }; /* v2.37-ACCTOGGLE */
+}
 // راه‌اندازی فرم کاربر.
 // Initializes the user form.
 function initUserForm() {
@@ -17459,6 +17843,7 @@ function initUserForm() {
   if (_up) _up.addEventListener('change', () => { applyPostTemplate(_up.value); toast('قالب دسترسی نقش سازمانی اعمال شد؛ قبل از ذخیره می‌توانی کم‌وزیاد کنی.'); });
   document.getElementById('uStatus').addEventListener('change', toggleUserReturnWrap);
   document.getElementById('userAccesses').addEventListener('change', updateUserAccessCount);
+  bindUserAccessToggle(); /* v2.37-ACCTOGGLE: یک بار در بوت وصل می‌شود، نه فقط در مسیر «کاربر تازه» */
   document.getElementById('uReturnDate').addEventListener('blur', () => {
     const p = parseJalali(document.getElementById('uReturnDate').value);
     if (p) document.getElementById('uReturnDate').value = fmtJalaliParts(p.jy, p.jm, p.jd);
@@ -17508,10 +17893,7 @@ function resetUserForm() {
   /* v2.7: accesses start collapsed (item 20) — the toggle below shows them on demand. */
   const _uaw = document.getElementById('userAccessesWrap'); if (_uaw) _uaw.style.display = 'none';
   const _uat = document.getElementById('uAccessToggle');
-  if (_uat) {
-    _uat.textContent = '▸ نمایش دسترسی‌ها';
-    _uat.onclick = () => { const w = document.getElementById('userAccessesWrap'); if (!w) return; const open = w.style.display === 'none'; w.style.display = open ? '' : 'none'; _uat.textContent = open ? '▾ پنهان‌کردن دسترسی‌ها' : '▸ نمایش دسترسی‌ها'; };
-  }
+  if (_uat) _uat.textContent = '▸ نمایش دسترسی‌ها'; /* v2.37-ACCTOGGLE: سیم‌کشی دکمه حالا در initUserForm است؛ اینجا فقط برچسب و حالت جمع ریست می‌شود */
   updateUserAccessCount();
   applyKeyLockToUserForm(); /* v2.17-KEY-LOCK: a fresh form (new user) has the key fields enabled */
   applyFieldPermsToUserForm(); applyAdFieldVisibility(); /* v2.32-ADACCESS + v2.32-ADFIELDS */
@@ -17861,6 +18243,9 @@ function editUser(id, opener) {
   document.getElementById('userCancelBtn').innerHTML = IC.x + ' انصراف از ویرایش';
   toggleUserReturnWrap();
   updateUserAccessCount();
+  /* v2.37-ACCTOGGLE: در ویرایش، دسترسی‌ها مستقیم باز می‌شوند تا ۱۷ ردیف دیده شود. */
+  const _uawE = document.getElementById('userAccessesWrap'); if (_uawE) _uawE.style.display = '';
+  const _uatE = document.getElementById('uAccessToggle'); if (_uatE) _uatE.textContent = '▾ پنهان‌کردن دسترسی‌ها';
   document.getElementById('userDrawerTitle').textContent = 'ویرایش کاربر';
   openDrawer('userDrawer', opener || null);
   applyKeyLockToUserForm(); /* v2.17-KEY-LOCK: key fields are read-only without the grant */
@@ -20539,6 +20924,19 @@ function renderDebugSection() {
 window.addEventListener('error', ev => { try { appLog('error', ev.message || 'خطای ناشناخته', (ev.filename || '') + ':' + (ev.lineno || '')); } catch (e) {} });
 window.addEventListener('unhandledrejection', ev => { try { appLog('error', 'Promise ردشده: ' + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || ''))); } catch (e) {} });
 (function () { const _ce = console.error, _cw = console.warn; console.error = function () { try { appLog('error', Array.prototype.map.call(arguments, x => { try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (e) { return String(x); } }).join(' ')); } catch (e) {} return _ce.apply(console, arguments); }; console.warn = function () { try { appLog('warn', Array.prototype.map.call(arguments, x => { try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (e) { return String(x); } }).join(' ')); } catch (e) {} return _cw.apply(console, arguments); }; })();
+// کلید یکتایی ورودی تاریخچه برای حذف تکرار در ادغام (id وگرنه محتوا).
+// Dedupe key for a history entry (id, else content).
+function mergeChangeLogKey(h) { return (h && h.id) || ((h.ts || '') + '|' + (h.action || '') + '|' + (h.kind || '') + '|' + (h.target || '')); }
+// تاریخچه ورودی (سرور/LS) را با ورودی‌های فقط-حافظه‌ای ادغام می‌کند.
+// Merges incoming (server/LS) history with memory-only entries.
+/* v2.37-SUPLOG-HIST: ورودی‌ای که تازه با logChange نوشته شده هنوز روی سرور/LS نرفته است؛ جایگزینی کامل changeLog با رسیدن وضعیت سرور آن را گم می‌کند و پنل سرپرست بلافاصله بعد از ورود خالی می‌ماند (V230-105 حالت B؛ دور ۷ پروب: hist=0 با وجود logChange). الگو مثل ادغام loginLog در _applyState. */
+function mergeChangeLog(incoming, current) {
+  const list = (Array.isArray(incoming) ? incoming : []).filter(h => h && typeof h === 'object' && h.ts && h.action && h.kind);
+  const seen = {};
+  list.forEach(h => { seen[mergeChangeLogKey(h)] = 1; });
+  (Array.isArray(current) ? current : []).forEach(h => { if (h && typeof h === 'object' && h.ts && h.action && h.kind && !seen[mergeChangeLogKey(h)]) { seen[mergeChangeLogKey(h)] = 1; list.push(h); } });
+  return list.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || ''))).slice(0, HISTORY_MAX);
+}
 function logChange(action, kind, target, summary, meta) {
   changeLog.unshift({ id: 'H-' + Date.now().toString(36) + '-' + randHex(4), ts: new Date().toISOString(), actor: historyActor(), role: getRole(), action, kind, target: target || '', summary: summary || '', meta: meta || null }); /*STAGE2-P1: meta {recId, itemId} for per-record/per-item history */
   if (isAppDebug()) appLog('change', action + ' ' + kind + ' ' + target, summary); /* v2.22-DEBUG */
@@ -21486,7 +21884,7 @@ var kbCache = {
       try { users = store.loadUsers(); } catch (e) {}
     }
     try { stats = store.loadStats(); } catch (e) {}
-    try { changeLog = store.loadHistory(); } catch (e) {}
+    try { changeLog = mergeChangeLog(store.loadHistory(), changeLog); } catch (e) {} /* v2.37-SUPLOG-HIST: مثل _applyState — بازخوانی LS بعد از ورود، ورودی فقط-حافظه‌ای را پاک نکند. */
     try { quizResults = store.loadQuizResults(); } catch (e) {}
     try { bookOverrides = store.loadBookOverrides(); } catch (e) {}
     if (!idbOwns) {
@@ -21715,6 +22113,8 @@ const admin = {
     this.roleId = null; this.roleName = null; this.username = null; this.scopes = []; this.accountId = null;
     this.showBadge();
     try { sessionStorage.removeItem('kb-supervisor-v3'); sessionStorage.removeItem('kb-operator-v3'); localStorage.removeItem(ACTOR_KEY); localStorage.removeItem('kb-session-v1'); } catch (e) {} /* v2.28-SESSION-RESTORE: logout drops the persisted session too */
+    /* v2.37-LOCKVIEW-HASH: قفل باید نما را هم‌زمان به خانه برگرداند ولی هش را دست نزند — lock سطح را none می‌کند ولی view را روی نمای قبلی (مثلاً topomap) جا می‌گذارد؛ تیک یک‌ثانیه‌ای نگهبان بعد view غیرقابل‌مشاهده را می‌بیند و showView('home') می‌زند و هش دیپ‌لینک را پاک می‌کند (V230-105 حالت A؛ مدرک: پروب دور ۷، استک 3291:11021). نسخه اول این رفع (showView ساده در fix19) خودش هش را می‌زد چون loginAs پیش از هر ورود lock می‌کند — دیپ‌لینک درست پیش از ورود پاک می‌شد (بازاجرای ایزوله v230 روی بیلد fix19: همچنان topomap). پس هش پیش از showView ذخیره و بعدش برگردانده می‌شود؛ نگهبان view را home می‌بیند و شلیک نمی‌کند و مسیر پس از ورود هش را دارد. */
+    var _lockHash = location.hash; try { showView('home'); } catch (e) {} if (_lockHash) { try { history.replaceState(null, '', _lockHash); } catch (e) {} }
   },
   showBadge() {
     updateHeadUser(); /*VISUAL-FIX-v2.1 (§14): the ambiguous «سرپرست — قفل» badge is gone — the header now shows name + real role + خروج/ورود */
@@ -21722,7 +22122,7 @@ const admin = {
   async serverStatus() {
     if (!store.serverUrl) return null;
     try {
-      const r = await store._fetch('/api/admin/status', {}, 2500);
+      const r = await store._fetch('/api/admin/status', {}, 10000); /* v2.37-SYNC-TIMEOUTS */
       if (!r.ok) return null;
       return await r.json();
     } catch (e) { return null; }
@@ -21830,7 +22230,7 @@ const admin = {
     // Returns {roster, rosterVersion} or null (offline / no token / error).
     if (!store.online || !store.serverUrl || !this.token) return null;
     try {
-      const r = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': this.token } }, 4000);
+      const r = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': this.token } }, 10000); /* v2.37-SYNC-TIMEOUTS */
       if (!r.ok) return null;
       return await r.json();
     } catch (e) { return null; }
@@ -21841,7 +22241,7 @@ const admin = {
     if (!store.online || !store.serverUrl) return null;
     try {
       const body = which === 'sup' ? { which: 'sup' } : { adminId };
-      const r = await store._fetch('/api/admin/salt', { method: 'POST', body: JSON.stringify(body) }, 4000);
+      const r = await store._fetch('/api/admin/salt', { method: 'POST', body: JSON.stringify(body) }, 10000); /* v2.37-SYNC-TIMEOUTS */
       if (!r.ok) return null;
       const d = await r.json();
       return d.salt || null;
@@ -21867,7 +22267,7 @@ const admin = {
     let h = await sha256Hex(this.sup.salt + '\n' + pw);
     const postVerifySup = async (hash) => {
       try {
-        return await store._fetch('/api/admin/verify', { method: 'POST', body: JSON.stringify({ which: 'sup', hash }) }, 4000);
+        return await store._fetch('/api/admin/verify', { method: 'POST', body: JSON.stringify({ which: 'sup', hash }) }, 10000); /* v2.37-SYNC-TIMEOUTS */
       } catch (e) { return null; }
     };
     /* v2.25-ROSTER-SALT (sup): the local salt can go stale — a password
@@ -21948,7 +22348,7 @@ const admin = {
     let h = await sha256Hex(entry.salt + '\n' + pw);
     const postVerifyOp = async (hash) => {
       try {
-        return await store._fetch('/api/admin/verify-operator', { method: 'POST', body: JSON.stringify({ adminId, hash }) }, 4000);
+        return await store._fetch('/api/admin/verify-operator', { method: 'POST', body: JSON.stringify({ adminId, hash }) }, 10000); /* v2.37-SYNC-TIMEOUTS */
       } catch (e) { return null; }
     };
     /* v2.25-ROSTER-SALT (operator): the local salt can go stale — a
@@ -24475,6 +24875,7 @@ document.querySelectorAll('.pick').forEach(b => b.onclick = () => {
 // The system's home view: the map for every role that may see it, else the previous default.
 function topoHomeView(fallback) {
   if (admin.roleId === 'role-guest') return 'mizito';
+  if (admin.roleId === 'role-emp') return 'tickets'; /*v2.40-PORTALMERGE: کارمند روی تیکت‌های خودش فرود می‌آید*/
   if (canView('topomap')) return 'topomap';
   return fallback || 'home';
 }
@@ -24641,6 +25042,124 @@ document.getElementById('bkPwSetBtn').onclick = () => {
 };
 document.getElementById('bkNowBtn').onclick = () => requireAdmin('پشتیبان‌گیری دستی', () => { runDailyBackup(true); }, 'sup');
 document.getElementById('bkOpenDirBtn').onclick = async () => { try { if (window.kb && window.kb.openBackupDir) await window.kb.openBackupDir(); } catch (e) {} };
+/* v2.40-RESTOREPTS: نقاط بازیابی تنظیمات (فقط سرپرست) */
+function rpIsSup() { return typeof admin !== 'undefined' && admin.level === 'sup' && !!admin.token; }
+async function loadRestorePts() {
+  const list = document.getElementById('restorePtsList');
+  if (!list || !rpIsSup()) return;
+  try {
+    const r = await store._fetch('/api/admin/restore-points?token=' + encodeURIComponent(admin.token), {}, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (!r.ok || !d.ok) { list.innerHTML = '<p class="meta">بارگیری نقاط بازیابی ناموفق بود.</p>'; return; }
+    renderRestorePts(d.points || []);
+  } catch (e) { list.innerHTML = '<p class="meta">بارگیری نقاط بازیابی ناموفق بود.</p>'; }
+}
+function renderRestorePts(pts) {
+  const list = document.getElementById('restorePtsList');
+  if (!list) return;
+  if (!pts.length) { list.innerHTML = '<p class="meta">هنوز نقطه بازیابی ساخته نشده است.</p>'; return; }
+  list.innerHTML = pts.map(function (p) {
+    var dt = '';
+    try { dt = fmtJalaliDT(new Date(p.createdAt * 1000).getTime()); } catch (e) { dt = new Date(p.createdAt * 1000).toLocaleString('fa-IR'); }
+    return '<div class="admin-pw-row"><div class="admin-pw-info"><b>' + esc(p.name || '') + (p.auto ? ' <span class="meta">خودکار</span>' : '') + (p.pinned ? ' <span class="meta">پین</span>' : '') + '</b><div class="meta">' + esc(dt) + ' — ' + (p.metaKeys || 0) + ' کلید، ' + (p.records || 0) + ' رکورد' + (p.note ? ' — ' + esc(p.note) : '') + '</div></div>' +
+      '<button class="btn ghost btn-sm" type="button" onclick=\'previewRestorePt(' + JSON.stringify(p.id) + ')\'>پیش‌نمایش</button>' +
+      '<button class="btn ghost btn-sm" type="button" onclick=\'togglePinRestorePt(' + JSON.stringify(p.id) + ',' + (!p.pinned) + ')\'>' + (p.pinned ? 'برداشتن پین' : 'پین') + '</button>' +
+      '<button class="btn ghost btn-sm" type="button" onclick=\'deleteRestorePt(' + JSON.stringify(p.id) + ')\'>حذف</button></div>';
+  }).join('');
+}
+var rpPreviewId = null;
+async function previewRestorePt(id) {
+  if (!rpIsSup()) return;
+  try {
+    const r = await store._fetch('/api/admin/restore-points/' + encodeURIComponent(id) + '/preview?token=' + encodeURIComponent(admin.token), {}, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (!r.ok || !d.ok) { toast('بارگیری پیش‌نمایش ناموفق بود.'); return; }
+    const pv = d.preview || {};
+    rpPreviewId = id;
+    document.getElementById('rpPreviewHint').textContent = 'نقطه «' + (pv.name || '') + '» — این تغییرات اعمال می‌شود:';
+    var h = '';
+    var m = pv.meta || {};
+    var ma = m.added || [], mr = m.removed || [], mc = m.changed || [];
+    if (ma.length || mr.length || mc.length) {
+      h += '<p><b>تنظیمات (meta):</b> ' + ma.length + ' اضافه، ' + mr.length + ' حذف، ' + mc.length + ' تغییر</p>';
+      if (mc.length) h += '<p class="meta">' + mc.slice(0, 10).map(esc).join('، ') + '</p>';
+    }
+    (pv.records || []).concat(pv.refLists || []).forEach(function (c) {
+      h += '<p><b>' + esc(c.collection) + ':</b> ' + c.added + ' اضافه، ' + c.removed + ' حذف، ' + c.changed + ' تغییر</p>';
+    });
+    if (!h) h = '<p>هیچ تفاوتی با وضعیت فعلی نیست.</p>';
+    document.getElementById('rpPreviewBody').innerHTML = h;
+    const dlg = document.getElementById('rpPreviewDlg');
+    if (dlg && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+  } catch (e) { toast('بارگیری پیش‌نمایش ناموفق بود.'); }
+}
+document.getElementById('rpPreviewCloseBtn').onclick = () => document.getElementById('rpPreviewDlg').close();
+document.getElementById('rpPreviewApplyBtn').onclick = async () => {
+  if (!rpPreviewId) return;
+  const id = rpPreviewId; rpPreviewId = null;
+  document.getElementById('rpPreviewDlg').close();
+  try {
+    const r = await store._fetch('/api/admin/restore-points/' + encodeURIComponent(id) + '/restore', { method: 'POST', body: JSON.stringify({ token: admin.token }) }, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok) { toast('تنظیمات بازیابی شد.'); if (typeof aiPullNow === 'function') aiPullNow(); loadRestorePts(); }
+    else toast('بازیابی ناموفق بود.');
+  } catch (e) { toast('بازیابی ناموفق بود.'); }
+};
+async function createRestorePt() {
+  const name = prompt('نام نقطه بازیابی (اختیاری):', '') || '';
+  const note = prompt('یادداشت (اختیاری):', '') || '';
+  try {
+    const r = await store._fetch('/api/admin/restore-points', { method: 'POST', body: JSON.stringify({ token: admin.token, name: name, note: note }) }, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok) { toast('نقطه بازیابی ساخته شد.'); loadRestorePts(); }
+    else toast('ساخت نقطه بازیابی ناموفق بود.');
+  } catch (e) { toast('ساخت نقطه بازیابی ناموفق بود.'); }
+}
+async function togglePinRestorePt(id, pinned) {
+  try {
+    const r = await store._fetch('/api/admin/restore-points/' + encodeURIComponent(id) + '/pin', { method: 'POST', body: JSON.stringify({ token: admin.token, pinned: pinned }) }, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok) loadRestorePts();
+    else toast('تغییر پین ناموفق بود.');
+  } catch (e) { toast('تغییر پین ناموفق بود.'); }
+}
+async function deleteRestorePt(id) {
+  if (!confirm('نقطه بازیابی حذف شود؟')) return;
+  try {
+    const r = await store._fetch('/api/admin/restore-points/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ token: admin.token }) }, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok) { toast('نقطه بازیابی حذف شد.'); loadRestorePts(); }
+    else toast('حذف ناموفق بود.');
+  } catch (e) { toast('حذف ناموفق بود.'); }
+}
+async function loadRestorePtsSchedule() {
+  if (!rpIsSup()) return;
+  const hourSel = document.getElementById('rpSchedHour');
+  if (hourSel && !hourSel.options.length) {
+    for (let h = 0; h < 24; h++) { const o = document.createElement('option'); o.value = String(h); o.textContent = faNum(h) + ':00'; hourSel.appendChild(o); }
+  }
+  try {
+    const r = await store._fetch('/api/admin/restore-points/settings?token=' + encodeURIComponent(admin.token), {}, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    const st = (d && d.schedule) || {};
+    document.getElementById('rpSchedEnabled').checked = st.enabled !== false;
+    document.getElementById('rpSchedFreq').value = st.freq || 'daily';
+    document.getElementById('rpSchedWeekday').value = String(st.weekday == null ? 6 : st.weekday);
+    document.getElementById('rpSchedHour').value = String(st.hour == null ? 2 : st.hour);
+    document.getElementById('rpSchedWeekday').style.display = (st.freq === 'weekly') ? '' : 'none';
+  } catch (e) {}
+}
+async function saveRestorePtsSchedule() {
+  try {
+    const r = await store._fetch('/api/admin/restore-points/settings', { method: 'POST', body: JSON.stringify({ token: admin.token, enabled: document.getElementById('rpSchedEnabled').checked, hour: +document.getElementById('rpSchedHour').value || 2, freq: document.getElementById('rpSchedFreq').value, weekday: +document.getElementById('rpSchedWeekday').value || 0 }) }, 8000);
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok) toast('زمان‌بندی نقطه بازیابی ثبت شد.');
+    else toast('ثبت زمان‌بندی ناموفق بود.');
+  } catch (e) { toast('ثبت زمان‌بندی ناموفق بود.'); }
+}
+document.getElementById('rpCreateBtn').onclick = () => requireAdmin('ایجاد نقطه بازیابی', createRestorePt, 'sup');
+document.getElementById('rpSchedSaveBtn').onclick = () => requireAdmin('زمان‌بندی نقطه بازیابی', saveRestorePtsSchedule, 'sup');
+document.getElementById('rpSchedFreq').onchange = () => { document.getElementById('rpSchedWeekday').style.display = document.getElementById('rpSchedFreq').value === 'weekly' ? '' : 'none'; };
 window.__backup = { runDailyBackup, maybeDailyBackup, backupIsDue, backupLast, backupFileNames, buildBackupFiles, refreshBackupSettings, setLast: v => { try { localStorage.setItem(KEY_BK_LAST, v); } catch (e) {} } };
 
 /*VISUAL-FIX-v2.1 (§20): settings cards — one section open at a time; '' = cards only */
@@ -24692,6 +25211,7 @@ function showSettingsSection(key) {
   else if (key === 'debug') renderDebugSection();
   else if (key === 'ad') renderAdSettings(); /* v2.32-ADACCESS-FIX: re-render the AD box on open — otherwise a non-sup user sees the previous session's rendered HTML (access tables + enabled controls) */
   else if (key === 'routing') renderRoutingMgr(); /*v2.33-ROUTE*/
+  else if (key === 'backup') { loadRestorePts(); loadRestorePtsSchedule(); } /*v2.40-RESTOREPTS*/
   document.querySelectorAll('#view-settings .set-sec').forEach(function (s) { s.classList.toggle('on', !!key && s.getAttribute('data-setsec') === key); }); /* v2.21-MGMT-PANEL */
   document.querySelectorAll('#settingsCards .set-card').forEach(function (c) { c.classList.toggle('on', !!key && c.getAttribute('data-setsec') === key); });
   var d = document.getElementById('view-settings');
@@ -24779,3 +25299,5 @@ startMonitor(); /*UNIFIED-v1: live server checks while logged in */
 </script>
 </body>
 </html>
+
+<!-- v2.38-DASHWIDGETS-FIX6 -->
