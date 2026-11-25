@@ -1,0 +1,34 @@
+# ad-test.schema — AD-only attributes for the KB test slapd (v2.28-AD-LOOKUP).
+# Real Active Directory defines sAMAccountName / department natively; the
+# test slapd (core/cosine/nis/inetorgperson only) needs them declared so
+# entries can carry them and (sAMAccountName=...) filters can match them.
+# Included by staging/ldap-1389/slapd.conf (absolute path, workspace-persisted).
+# Attribute OIDs are the real Microsoft ones; the auxiliary class OID is a
+# private test arc.
+attributetype ( 1.2.840.113556.1.4.221 NAME 'sAMAccountName'
+    DESC 'AD logon name (in the KB app: the national ID)'
+    EQUALITY caseIgnoreMatch
+    SUBSTR caseIgnoreSubstringsMatch
+    SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 SINGLE-VALUE )
+
+attributetype ( 1.2.840.113556.1.2.47 NAME 'department'
+    DESC 'AD department'
+    EQUALITY caseIgnoreMatch
+    SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 SINGLE-VALUE )
+
+# v2.28-AD-BULK-IMPORT: account flags so the bulk list can carry a real
+# disabled user (userAccountControl bit 2) and a locked one (lockoutTime).
+attributetype ( 1.2.840.113556.1.4.8 NAME 'userAccountControl'
+    DESC 'AD user account control flags'
+    EQUALITY integerMatch
+    SYNTAX 1.3.6.1.4.1.1466.115.121.1.27 SINGLE-VALUE )
+
+attributetype ( 1.2.840.113556.1.4.46 NAME 'lockoutTime'
+    DESC 'AD lockout time (0 = not locked)'
+    EQUALITY integerMatch
+    SYNTAX 1.3.6.1.4.1.1466.115.121.1.27 SINGLE-VALUE )
+
+objectclass ( 1.3.6.1.4.1.99999.1 NAME 'kbAdPerson'
+    DESC 'Auxiliary class carrying AD-only attributes for KB app tests'
+    AUXILIARY
+    MAY ( sAMAccountName $ department $ userAccountControl $ lockoutTime ) )

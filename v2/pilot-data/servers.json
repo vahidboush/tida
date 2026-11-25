@@ -1,0 +1,1444 @@
+[
+ {
+  "id": "SV-P01",
+  "name": "سرور اتوماسیون اداری",
+  "kind": "server",
+  "host": "192.168.10.11",
+  "port": 443,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P031",
+  "ownerName": "حمید رضایی",
+  "requesterId": "U-P059",
+  "requesterName": "آرزو علوی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": {
+   "delivId": "D-P14",
+   "itemId": "",
+   "label": "لپ‌تاپ و شارژر"
+  },
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس آرش صادقی",
+    "contact": "09123456701 (شرکت فناوری اطلاعات آریا)",
+    "note": "پشتیبانی و نگهداری"
+   },
+   {
+    "name": "مهندس الهه نادری",
+    "contact": "09123456710 (شرکت مشاوره فناوری اطلاعات تدبیر)",
+    "note": "مشاوره"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.11:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.11:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P02",
+  "name": "سرور مالی و ذی‌حسابی",
+  "kind": "server",
+  "host": "192.168.10.12",
+  "port": 1433,
+  "address": "",
+  "unit": "مالی و اقتصادی",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P003",
+  "ownerName": "مهسا شیرازی",
+  "requesterId": "U-P050",
+  "requesterName": "مجید محمدی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": {
+   "delivId": "D-P27",
+   "itemId": "",
+   "label": "وبکم"
+  },
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس سارا موسوی",
+    "contact": "09123456702 (شرکت رایانش نوین پارس)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.12:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.12:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P03",
+  "name": "سرور فایل و اشتراک",
+  "kind": "server",
+  "host": "192.168.10.13",
+  "port": 445,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P030",
+  "ownerName": "آیدا جلالی",
+  "requesterId": "U-P041",
+  "requesterName": "اصغر یزدی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "علی کریمی",
+    "contact": "09123456703 (پیمانکار شبکه پارس)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.13:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.13:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P04",
+  "name": "سرور دامین (AD)",
+  "kind": "server",
+  "host": "192.168.10.14",
+  "port": 389,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P001",
+  "ownerName": "حسین همدانی",
+  "requesterId": "U-P037",
+  "requesterName": "محمود احمدی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس بهنام رستمی",
+    "contact": "09123456704 (شرکت داده‌پردازان اراک)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.14:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.14:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P05",
+  "name": "سرور ایمیل سازمانی",
+  "kind": "server",
+  "host": "192.168.10.15",
+  "port": 25,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P016",
+  "ownerName": "جعفر سلطانی",
+  "requesterId": "U-P085",
+  "requesterName": "امیر باقری",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "رضا احمدی",
+    "contact": "09123456705 (تعمیرات تخصصی رایانه پیشرو)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.15:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.15:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P06",
+  "name": "سرور وب شهرداری",
+  "kind": "server",
+  "host": "192.168.10.16",
+  "port": 443,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P007",
+  "ownerName": "محمود رضوی",
+  "requesterId": "U-P073",
+  "requesterName": "سهراب قمی",
+  "backup": "روزانه + ماهانه",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس نگار شریفی",
+    "contact": "09123456706 (شرکت امنیت سایبری حصین)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.16:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.16:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P07",
+  "name": "سرور GIS و نقشه",
+  "kind": "server",
+  "host": "192.168.10.17",
+  "port": 80,
+  "address": "",
+  "unit": "شهرسازی و معماری",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P008",
+  "ownerName": "غلامرضا رحمتی",
+  "requesterId": "U-P043",
+  "requesterName": "میلاد رحمتی",
+  "backup": "هفتگی جمعه‌ها",
+  "linkedAssetRef": {
+   "delivId": "D-P17",
+   "itemId": "",
+   "label": "اسکنر"
+  },
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "حسین توکلی",
+    "contact": "09123456707 (خدمات کابل‌کشی و زیرساخت آوا)",
+    "note": "پشتیبانی و نگهداری"
+   },
+   {
+    "name": "مهندس بهنام رستمی",
+    "contact": "09123456704 (شرکت داده‌پردازان اراک)",
+    "note": "مشاوره"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.17:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.17:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P08",
+  "name": "سرور دوربین مداربسته",
+  "kind": "server",
+  "host": "192.168.10.18",
+  "port": 8080,
+  "address": "",
+  "unit": "حراست",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P009",
+  "ownerName": "آریا حسنی",
+  "requesterId": "U-P066",
+  "requesterName": "هستی شریفی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس مریم قاسمی",
+    "contact": "09123456708 (شرکت نرم‌افزاری سپهر)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.18:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.18:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P09",
+  "name": "سرور آنتی‌ویروس",
+  "kind": "server",
+  "host": "192.168.10.19",
+  "port": 8080,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P019",
+  "ownerName": "فرید توکلی",
+  "requesterId": "U-P097",
+  "requesterName": "درسا علوی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "جواد عزیزی",
+    "contact": "09123456709 (پشتیبانی سرور و دیتاسنتر مهر)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.19:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.19:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P10",
+  "name": "سرور دیتابیس",
+  "kind": "server",
+  "host": "192.168.10.20",
+  "port": 5432,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P019",
+  "ownerName": "فرید توکلی",
+  "requesterId": "U-P036",
+  "requesterName": "ترانه گیلانی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": {
+   "delivId": "D-P13",
+   "itemId": "",
+   "label": "فلش"
+  },
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس الهه نادری",
+    "contact": "09123456710 (شرکت مشاوره فناوری اطلاعات تدبیر)",
+    "note": "پشتیبانی و نگهداری"
+   }
+  ],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.20:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.20:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P11",
+  "name": "سرور بکاپ",
+  "kind": "server",
+  "host": "192.168.10.21",
+  "port": 22,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P028",
+  "ownerName": "فرشته تبریزی",
+  "requesterId": "U-P094",
+  "requesterName": "غزل باقری",
+  "backup": "روزانه + ماهانه",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.21:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.21:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P12",
+  "name": "سرور مانیتورینگ",
+  "kind": "server",
+  "host": "192.168.10.22",
+  "port": 3000,
+  "address": "",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "اتاق سرور - ساختمان فناوری اطلاعات",
+  "ownerId": "U-P023",
+  "ownerName": "نرگس علوی",
+  "requesterId": "U-P083",
+  "requesterName": "بابک تبریزی",
+  "backup": "روزانه ساعت ۰۲:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "",
+  "accesses": [
+   {
+    "title": "دسترسی ادمین سرور",
+    "note": "فقط راهبرها"
+   },
+   {
+    "title": "دسترسی مانیتورینگ",
+    "note": "خواندن وضعیت"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پردازنده: ۸ هسته",
+    "note": ""
+   },
+   {
+    "title": "حافظه: ۳۲ گیگابایت",
+    "note": ""
+   },
+   {
+    "title": "دیسک: ۲ ترابایت",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "admin",
+    "scope": "دسترسی کامل مدیریتی",
+    "note": "در PAM ثبت شده"
+   },
+   {
+    "account": "svc-backup",
+    "scope": "فقط بکاپ",
+    "note": ""
+   }
+  ],
+  "remote": [
+   {
+    "method": "RDP",
+    "detail": "192.168.10.22:3389",
+    "note": "فقط از VPN"
+   },
+   {
+    "method": "SSH",
+    "detail": "192.168.10.22:22",
+    "note": "کلید عمومی"
+   }
+  ],
+  "status": "unknown",
+  "lastCheck": "",
+  "latencyMs": null,
+  "checks": [],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P13",
+  "name": "سامانه اتوماسیون اداری",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://automation.arak.ir",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "روی سرور اتوماسیون اداری",
+  "ownerId": "U-P019",
+  "ownerName": "فرید توکلی",
+  "requesterId": "U-P079",
+  "requesterName": "سمیه رحمتی",
+  "backup": "هفتگی جمعه‌ها",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P01",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://automation.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P14",
+  "name": "سامانه مالی و ذی‌حسابی",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://finance.arak.ir",
+  "unit": "مالی و اقتصادی",
+  "location": "روی سرور مالی و ذی‌حسابی",
+  "ownerId": "U-P019",
+  "ownerName": "فرید توکلی",
+  "requesterId": "U-P088",
+  "requesterName": "منصور تهرانی",
+  "backup": "هفتگی جمعه‌ها",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P02",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "مهندس بهنام رستمی",
+    "contact": "09123456704 (شرکت داده‌پردازان اراک)",
+    "note": "پشتیبانی سامانه"
+   }
+  ],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://finance.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P15",
+  "name": "سامانه شهرسازی",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://shahrsazi.arak.ir",
+  "unit": "شهرسازی و معماری",
+  "location": "روی سرور GIS و نقشه",
+  "ownerId": "U-P008",
+  "ownerName": "غلامرضا رحمتی",
+  "requesterId": "U-P096",
+  "requesterName": "محمد شریفی",
+  "backup": "هفتگی جمعه‌ها",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P07",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://shahrsazi.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P16",
+  "name": "سامانه درآمد و عوارض",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://income.arak.ir",
+  "unit": "مالی و اقتصادی",
+  "location": "روی سرور مالی و ذی‌حسابی",
+  "ownerId": "U-P002",
+  "ownerName": "وحید اصفهانی",
+  "requesterId": "U-P078",
+  "requesterName": "مجید علوی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P02",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://income.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P17",
+  "name": "سامانه مدیریت پسماند",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://pasmand.arak.ir",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "روی سرور اتوماسیون اداری",
+  "ownerId": "U-P020",
+  "ownerName": "بهار خانی",
+  "requesterId": "U-P052",
+  "requesterName": "ناصر صادقی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P01",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [
+   {
+    "name": "حسین توکلی",
+    "contact": "09123456707 (خدمات کابل‌کشی و زیرساخت آوا)",
+    "note": "پشتیبانی سامانه"
+   }
+  ],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://pasmand.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P18",
+  "name": "سامانه حمل‌ونقل بار و مسافر",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://transport.arak.ir",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "روی سرور اتوماسیون اداری",
+  "ownerId": "U-P017",
+  "ownerName": "نیما مازندرانی",
+  "requesterId": "U-P064",
+  "requesterName": "نازنین صالحی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P01",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://transport.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P19",
+  "name": "سامانه منابع انسانی",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://hr.arak.ir",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "روی سرور اتوماسیون اداری",
+  "ownerId": "U-P016",
+  "ownerName": "جعفر سلطانی",
+  "requesterId": "U-P086",
+  "requesterName": "خدیجه قربانی",
+  "backup": "روزانه ساعت ۲۳:۰۰",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P01",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://hr.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ },
+ {
+  "id": "SV-P20",
+  "name": "سامانه آرشیو اسناد",
+  "kind": "system",
+  "host": "",
+  "port": 80,
+  "address": "http://archive.arak.ir",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "روی سرور فایل و اشتراک",
+  "ownerId": "U-P030",
+  "ownerName": "آیدا جلالی",
+  "requesterId": "U-P079",
+  "requesterName": "سمیه رحمتی",
+  "backup": "هفتگی جمعه‌ها",
+  "linkedAssetRef": null,
+  "linkedServerId": "SV-P03",
+  "accesses": [
+   {
+    "title": "دسترسی کاربری سامانه",
+    "note": "با یوزر AD"
+   },
+   {
+    "title": "دسترسی مدیر سامانه",
+    "note": "فقط سرپرست"
+   }
+  ],
+  "resources": [
+   {
+    "title": "پایگاه داده اختصاصی",
+    "note": ""
+   }
+  ],
+  "contractors": [],
+  "pam": [
+   {
+    "account": "sysadmin",
+    "scope": "مدیریت سامانه",
+    "note": "در PAM ثبت شده"
+   }
+  ],
+  "remote": [
+   {
+    "method": "پنل وب",
+    "detail": "http://archive.arak.ir",
+    "note": ""
+   }
+  ],
+  "status": "up",
+  "lastCheck": "2026-11-10T06:30:00.000Z",
+  "latencyMs": 42,
+  "checks": [
+   {
+    "ts": "2026-11-10T06:30:00.000Z",
+    "ok": true,
+    "ms": 42
+   }
+  ],
+  "note": "",
+  "createdAt": "2026-11-09T08:00:00.000Z"
+ }
+]

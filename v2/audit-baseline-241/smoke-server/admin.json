@@ -1,0 +1,27 @@
+{
+  "sup": {
+    "salt": "242cc93f344f38035811c4243d380456",
+    "hash": "$2a$10$uGsKLI1Y5O9/XQGx7lbyE.WuZAy7oqyh1a6GrAF60sIklW3u96HmO",
+    "recoveryHash": ""
+  },
+  "adKeySeed": "",
+  "backupKey": "d75554feb2a9b238c9f6a4874e8fc3fde6e4a0aa941573d377d612cb54a938cf",
+  "auditKey": "b49713fddfc29ceef6bd6beb8d913c73e7d6bf199bb2cb705702ee7e877e0a47",
+  "ad": {
+    "enabled": false,
+    "host": "",
+    "port": 0,
+    "useTLS": false,
+    "startTLS": false,
+    "allowInsecure": false,
+    "baseDN": "",
+    "bindDN": "",
+    "encPassword": "",
+    "encSalt": "",
+    "ouMap": null,
+    "updatedAt": ""
+  },
+  "roster": [],
+  "rosterVersion": 0,
+  "createdAt": "2026-11-11T20:19:26Z"
+}

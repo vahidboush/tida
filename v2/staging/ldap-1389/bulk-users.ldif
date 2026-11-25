@@ -1,0 +1,1028 @@
+# bulk-users.ldif — v2.28-AD-BULK-IMPORT test data (64 users).
+# Seeded idempotently by driver/seed-bulk-ad.sh (ldapadd if 0099888001 absent).
+# Valid: 0099888001..0099888060. Excluded: bulkuser01 (bad SAM),
+# 009988801 (9 digits), 0099888061 (disabled), 0099888062 (locked).
+
+dn: CN=کاربر تست 1,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 1
+sn: تست 1
+givenName: کاربر
+uid: bulk8001
+sAMAccountName: 0099888001
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3001
+title: کارشناس فناوری اطلاعات
+mail: bulk8001@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 2,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 2
+sn: تست 2
+givenName: کاربر
+uid: bulk8002
+sAMAccountName: 0099888002
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3002
+title: کارشناس فناوری اطلاعات
+mail: bulk8002@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 3,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 3
+sn: تست 3
+givenName: کاربر
+uid: bulk8003
+sAMAccountName: 0099888003
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3003
+title: کارشناس فناوری اطلاعات
+mail: bulk8003@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 4,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 4
+sn: تست 4
+givenName: کاربر
+uid: bulk8004
+sAMAccountName: 0099888004
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3004
+title: کارشناس فناوری اطلاعات
+mail: bulk8004@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 5,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 5
+sn: تست 5
+givenName: کاربر
+uid: bulk8005
+sAMAccountName: 0099888005
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3005
+title: کارشناس فناوری اطلاعات
+mail: bulk8005@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 6,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 6
+sn: تست 6
+givenName: کاربر
+uid: bulk8006
+sAMAccountName: 0099888006
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3006
+title: کارشناس فناوری اطلاعات
+mail: bulk8006@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 7,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 7
+sn: تست 7
+givenName: کاربر
+uid: bulk8007
+sAMAccountName: 0099888007
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3007
+title: کارشناس فناوری اطلاعات
+mail: bulk8007@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 8,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 8
+sn: تست 8
+givenName: کاربر
+uid: bulk8008
+sAMAccountName: 0099888008
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3008
+title: کارشناس فناوری اطلاعات
+mail: bulk8008@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 9,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 9
+sn: تست 9
+givenName: کاربر
+uid: bulk8009
+sAMAccountName: 0099888009
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3009
+title: کارشناس فناوری اطلاعات
+mail: bulk8009@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 10,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 10
+sn: تست 10
+givenName: کاربر
+uid: bulk8010
+sAMAccountName: 0099888010
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3010
+title: کارشناس فناوری اطلاعات
+mail: bulk8010@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 11,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 11
+sn: تست 11
+givenName: کاربر
+uid: bulk8011
+sAMAccountName: 0099888011
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3011
+title: کارشناس فناوری اطلاعات
+mail: bulk8011@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 12,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 12
+sn: تست 12
+givenName: کاربر
+uid: bulk8012
+sAMAccountName: 0099888012
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3012
+title: کارشناس فناوری اطلاعات
+mail: bulk8012@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 13,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 13
+sn: تست 13
+givenName: کاربر
+uid: bulk8013
+sAMAccountName: 0099888013
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3013
+title: کارشناس فناوری اطلاعات
+mail: bulk8013@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 14,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 14
+sn: تست 14
+givenName: کاربر
+uid: bulk8014
+sAMAccountName: 0099888014
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3014
+title: کارشناس فناوری اطلاعات
+mail: bulk8014@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 15,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 15
+sn: تست 15
+givenName: کاربر
+uid: bulk8015
+sAMAccountName: 0099888015
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3015
+title: کارشناس فناوری اطلاعات
+mail: bulk8015@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 16,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 16
+sn: تست 16
+givenName: کاربر
+uid: bulk8016
+sAMAccountName: 0099888016
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3016
+title: کارشناس فناوری اطلاعات
+mail: bulk8016@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 17,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 17
+sn: تست 17
+givenName: کاربر
+uid: bulk8017
+sAMAccountName: 0099888017
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3017
+title: کارشناس فناوری اطلاعات
+mail: bulk8017@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 18,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 18
+sn: تست 18
+givenName: کاربر
+uid: bulk8018
+sAMAccountName: 0099888018
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3018
+title: کارشناس فناوری اطلاعات
+mail: bulk8018@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 19,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 19
+sn: تست 19
+givenName: کاربر
+uid: bulk8019
+sAMAccountName: 0099888019
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3019
+title: کارشناس فناوری اطلاعات
+mail: bulk8019@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 20,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 20
+sn: تست 20
+givenName: کاربر
+uid: bulk8020
+sAMAccountName: 0099888020
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3020
+title: کارشناس فناوری اطلاعات
+mail: bulk8020@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 21,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 21
+sn: تست 21
+givenName: کاربر
+uid: bulk8021
+sAMAccountName: 0099888021
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3021
+title: کارشناس فناوری اطلاعات
+mail: bulk8021@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 22,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 22
+sn: تست 22
+givenName: کاربر
+uid: bulk8022
+sAMAccountName: 0099888022
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3022
+title: کارشناس فناوری اطلاعات
+mail: bulk8022@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 23,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 23
+sn: تست 23
+givenName: کاربر
+uid: bulk8023
+sAMAccountName: 0099888023
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3023
+title: کارشناس فناوری اطلاعات
+mail: bulk8023@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 24,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 24
+sn: تست 24
+givenName: کاربر
+uid: bulk8024
+sAMAccountName: 0099888024
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3024
+title: کارشناس فناوری اطلاعات
+mail: bulk8024@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 25,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 25
+sn: تست 25
+givenName: کاربر
+uid: bulk8025
+sAMAccountName: 0099888025
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3025
+title: کارشناس فناوری اطلاعات
+mail: bulk8025@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 26,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 26
+sn: تست 26
+givenName: کاربر
+uid: bulk8026
+sAMAccountName: 0099888026
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3026
+title: کارشناس فناوری اطلاعات
+mail: bulk8026@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 27,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 27
+sn: تست 27
+givenName: کاربر
+uid: bulk8027
+sAMAccountName: 0099888027
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3027
+title: کارشناس فناوری اطلاعات
+mail: bulk8027@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 28,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 28
+sn: تست 28
+givenName: کاربر
+uid: bulk8028
+sAMAccountName: 0099888028
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3028
+title: کارشناس فناوری اطلاعات
+mail: bulk8028@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 29,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 29
+sn: تست 29
+givenName: کاربر
+uid: bulk8029
+sAMAccountName: 0099888029
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3029
+title: کارشناس فناوری اطلاعات
+mail: bulk8029@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 30,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 30
+sn: تست 30
+givenName: کاربر
+uid: bulk8030
+sAMAccountName: 0099888030
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3030
+title: کارشناس فناوری اطلاعات
+mail: bulk8030@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 31,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 31
+sn: تست 31
+givenName: کاربر
+uid: bulk8031
+sAMAccountName: 0099888031
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3031
+title: کارشناس فناوری اطلاعات
+mail: bulk8031@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 32,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 32
+sn: تست 32
+givenName: کاربر
+uid: bulk8032
+sAMAccountName: 0099888032
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3032
+title: کارشناس فناوری اطلاعات
+mail: bulk8032@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 33,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 33
+sn: تست 33
+givenName: کاربر
+uid: bulk8033
+sAMAccountName: 0099888033
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3033
+title: کارشناس فناوری اطلاعات
+mail: bulk8033@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 34,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 34
+sn: تست 34
+givenName: کاربر
+uid: bulk8034
+sAMAccountName: 0099888034
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3034
+title: کارشناس فناوری اطلاعات
+mail: bulk8034@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 35,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 35
+sn: تست 35
+givenName: کاربر
+uid: bulk8035
+sAMAccountName: 0099888035
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3035
+title: کارشناس فناوری اطلاعات
+mail: bulk8035@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 36,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 36
+sn: تست 36
+givenName: کاربر
+uid: bulk8036
+sAMAccountName: 0099888036
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3036
+title: کارشناس فناوری اطلاعات
+mail: bulk8036@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 37,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 37
+sn: تست 37
+givenName: کاربر
+uid: bulk8037
+sAMAccountName: 0099888037
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3037
+title: کارشناس فناوری اطلاعات
+mail: bulk8037@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 38,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 38
+sn: تست 38
+givenName: کاربر
+uid: bulk8038
+sAMAccountName: 0099888038
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3038
+title: کارشناس فناوری اطلاعات
+mail: bulk8038@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 39,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 39
+sn: تست 39
+givenName: کاربر
+uid: bulk8039
+sAMAccountName: 0099888039
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3039
+title: کارشناس فناوری اطلاعات
+mail: bulk8039@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 40,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 40
+sn: تست 40
+givenName: کاربر
+uid: bulk8040
+sAMAccountName: 0099888040
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3040
+title: کارشناس فناوری اطلاعات
+mail: bulk8040@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 41,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 41
+sn: تست 41
+givenName: کاربر
+uid: bulk8041
+sAMAccountName: 0099888041
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3041
+title: کارشناس فناوری اطلاعات
+mail: bulk8041@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 42,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 42
+sn: تست 42
+givenName: کاربر
+uid: bulk8042
+sAMAccountName: 0099888042
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3042
+title: کارشناس فناوری اطلاعات
+mail: bulk8042@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 43,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 43
+sn: تست 43
+givenName: کاربر
+uid: bulk8043
+sAMAccountName: 0099888043
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3043
+title: کارشناس فناوری اطلاعات
+mail: bulk8043@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 44,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 44
+sn: تست 44
+givenName: کاربر
+uid: bulk8044
+sAMAccountName: 0099888044
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3044
+title: کارشناس فناوری اطلاعات
+mail: bulk8044@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 45,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 45
+sn: تست 45
+givenName: کاربر
+uid: bulk8045
+sAMAccountName: 0099888045
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3045
+title: کارشناس فناوری اطلاعات
+mail: bulk8045@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 46,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 46
+sn: تست 46
+givenName: کاربر
+uid: bulk8046
+sAMAccountName: 0099888046
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3046
+title: کارشناس فناوری اطلاعات
+mail: bulk8046@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 47,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 47
+sn: تست 47
+givenName: کاربر
+uid: bulk8047
+sAMAccountName: 0099888047
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3047
+title: کارشناس فناوری اطلاعات
+mail: bulk8047@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 48,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 48
+sn: تست 48
+givenName: کاربر
+uid: bulk8048
+sAMAccountName: 0099888048
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3048
+title: کارشناس فناوری اطلاعات
+mail: bulk8048@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 49,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 49
+sn: تست 49
+givenName: کاربر
+uid: bulk8049
+sAMAccountName: 0099888049
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3049
+title: کارشناس فناوری اطلاعات
+mail: bulk8049@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 50,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 50
+sn: تست 50
+givenName: کاربر
+uid: bulk8050
+sAMAccountName: 0099888050
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3050
+title: کارشناس فناوری اطلاعات
+mail: bulk8050@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 51,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 51
+sn: تست 51
+givenName: کاربر
+uid: bulk8051
+sAMAccountName: 0099888051
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3051
+title: کارشناس فناوری اطلاعات
+mail: bulk8051@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 52,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 52
+sn: تست 52
+givenName: کاربر
+uid: bulk8052
+sAMAccountName: 0099888052
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3052
+title: کارشناس فناوری اطلاعات
+mail: bulk8052@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 53,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 53
+sn: تست 53
+givenName: کاربر
+uid: bulk8053
+sAMAccountName: 0099888053
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3053
+title: کارشناس فناوری اطلاعات
+mail: bulk8053@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 54,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 54
+sn: تست 54
+givenName: کاربر
+uid: bulk8054
+sAMAccountName: 0099888054
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3054
+title: کارشناس فناوری اطلاعات
+mail: bulk8054@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 55,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 55
+sn: تست 55
+givenName: کاربر
+uid: bulk8055
+sAMAccountName: 0099888055
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3055
+title: کارشناس فناوری اطلاعات
+mail: bulk8055@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 56,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 56
+sn: تست 56
+givenName: کاربر
+uid: bulk8056
+sAMAccountName: 0099888056
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3056
+title: کارشناس فناوری اطلاعات
+mail: bulk8056@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 57,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 57
+sn: تست 57
+givenName: کاربر
+uid: bulk8057
+sAMAccountName: 0099888057
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3057
+title: کارشناس فناوری اطلاعات
+mail: bulk8057@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 58,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 58
+sn: تست 58
+givenName: کاربر
+uid: bulk8058
+sAMAccountName: 0099888058
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3058
+title: کارشناس فناوری اطلاعات
+mail: bulk8058@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 59,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 59
+sn: تست 59
+givenName: کاربر
+uid: bulk8059
+sAMAccountName: 0099888059
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3059
+title: کارشناس فناوری اطلاعات
+mail: bulk8059@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر تست 60,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر تست 60
+sn: تست 60
+givenName: کاربر
+uid: bulk8060
+sAMAccountName: 0099888060
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3060
+title: کارشناس فناوری اطلاعات
+mail: bulk8060@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر بدون کد ملی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر بدون کد ملی
+sn: بدون کد ملی
+givenName: کاربر
+uid: bulker01
+sAMAccountName: bulkuser01
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3999
+title: کارشناس فناوری اطلاعات
+mail: bulker01@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر نه رقمی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر نه رقمی
+sn: نه رقمی
+givenName: کاربر
+uid: bulk8801
+sAMAccountName: 009988801
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3998
+title: کارشناس فناوری اطلاعات
+mail: bulk8801@shahrdari.local
+userAccountControl: 512
+lockoutTime: 0
+
+dn: CN=کاربر غیرفعال,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر غیرفعال
+sn: غیرفعال
+givenName: کاربر
+uid: bulk8061
+sAMAccountName: 0099888061
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3997
+title: کارشناس فناوری اطلاعات
+mail: bulk8061@shahrdari.local
+userAccountControl: 514
+lockoutTime: 0
+
+dn: CN=کاربر قفل‌شده,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: کاربر قفل‌شده
+sn: قفل‌شده
+givenName: کاربر
+uid: bulk8062
+sAMAccountName: 0099888062
+department: منطقه ۲
+physicalDeliveryOfficeName: منطقه ۱
+telephoneNumber: 3996
+title: کارشناس فناوری اطلاعات
+mail: bulk8062@shahrdari.local
+userAccountControl: 512
+lockoutTime: 133500000000000000

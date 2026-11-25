@@ -1,0 +1,1794 @@
+[
+ {
+  "id": "D-P01",
+  "nationalId": "8777115624",
+  "firstName": "مسعود",
+  "lastName": "محمدیان",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "برنامه‌ریزی و توسعه سرمایه انسانی",
+  "location": "ساختمان منطقه ۱ - طبقه 1 - اتاق 269",
+  "date": "2026-08-06",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": false,
+    "serial": "SN75716413",
+    "asset": "667470543",
+    "status": "stock",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-PFPA4U9",
+    "asset": "666867070",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": false,
+    "serial": "SN44668413",
+    "asset": "660226619",
+    "status": "repair",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "VHT6KLNYWZ",
+    "asset": "668391631",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P02",
+  "nationalId": "7590304635",
+  "firstName": "عبدالله",
+  "lastName": "تبریزی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "شهرسازی و معماری",
+  "location": "ساختمان فناوری اطلاعات - طبقه 2 - اتاق 140",
+  "date": "2026-10-19",
+  "items": [
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-BYCEBTF",
+    "asset": "665631780",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "روتر/سوئیچ",
+    "checked": true,
+    "serial": "J8F9Q3A2EJ",
+    "asset": "660073195",
+    "status": "delivered",
+    "benFirst": "هستی",
+    "benLast": "شریفی",
+    "benNid": "7864454303",
+    "benAuto": false
+   },
+   {
+    "item": "کیبورد",
+    "checked": true,
+    "serial": "A36TQT605G",
+    "asset": "667007072",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "ULL2USQBM4",
+    "asset": "669994479",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P03",
+  "nationalId": "4860865303",
+  "firstName": "احمد",
+  "lastName": "محمودی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "فرهنگی، اجتماعی و ورزشی",
+  "location": "ساختمان مرکزی - طبقه 2 - اتاق 290",
+  "date": "2026-08-12",
+  "items": [
+   {
+    "item": "وبکم",
+    "checked": true,
+    "serial": "YKPWMWQJK5",
+    "asset": "661610653",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "اسپیکر",
+    "checked": true,
+    "serial": "ZVQWFF1RU7",
+    "asset": "665969805",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-DXE6GK2",
+    "asset": "662248040",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "HGEEDWBCZ5",
+    "asset": "666446378",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "E2A3GFV14C",
+    "asset": "661991819",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P04",
+  "nationalId": "4504833643",
+  "firstName": "ریحانه",
+  "lastName": "بهرامی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "آتش‌نشانی و خدمات ایمنی",
+  "location": "ساختمان منطقه ۳ - طبقه 3 - اتاق 152",
+  "date": "2026-11-04",
+  "items": [
+   {
+    "item": "رادیو وایرلس",
+    "checked": true,
+    "serial": "C2E4KGY2DL",
+    "asset": "665397048",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-QJGXN48",
+    "asset": "660758033",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "0CDPWVNVG7",
+    "asset": "669098431",
+    "status": "delivered",
+    "benFirst": "اصغر",
+    "benLast": "یزدی",
+    "benNid": "9643752846",
+    "benAuto": false
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P05",
+  "nationalId": "1044259782",
+  "firstName": "ترانه",
+  "lastName": "گیلانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "عمران و بازآفرینی فضاهای شهری",
+  "location": "ساختمان منطقه ۳ - طبقه 2 - اتاق 132",
+  "date": "2026-09-21",
+  "items": [
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-DUWTAB7",
+    "asset": "661972579",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-VSFYS8M",
+    "asset": "661653539",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "2BMVASMTG2",
+    "asset": "661597976",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "REHUULU8EE",
+    "asset": "665454550",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN96732665",
+    "asset": "665226129",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P06",
+  "nationalId": "1157869832",
+  "firstName": "محمود",
+  "lastName": "احمدی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت آرامستان‌ها",
+  "location": "ساختمان منطقه ۳ - طبقه 2 - اتاق 306",
+  "date": "2026-11-20",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN21518126",
+    "asset": "665189902",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN53683505",
+    "asset": "668046039",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "پرینتر",
+    "checked": true,
+    "serial": "G4U59B1Q35",
+    "asset": "668180718",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "BEAFDKTAU4",
+    "asset": "668042639",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": false,
+    "serial": "PF-4MSR2SW",
+    "asset": "667037895",
+    "status": "stock",
+    "benFirst": "آرزو",
+    "benLast": "علوی",
+    "benNid": "2126304761",
+    "benAuto": false
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN91750053",
+    "asset": "666357335",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P07",
+  "nationalId": "7055656439",
+  "firstName": "کوثر",
+  "lastName": "شعبانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "سرمایه‌گذاری و مشارکت‌های مردمی",
+  "location": "ساختمان خدمات شهری - طبقه 3 - اتاق 189",
+  "date": "2026-08-01",
+  "items": [
+   {
+    "item": "اسکنر",
+    "checked": true,
+    "serial": "7B6MLC25YC",
+    "asset": "666727574",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "0K5YTQBWK7",
+    "asset": "662721620",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN17452637",
+    "asset": "668660645",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": false,
+    "serial": "2H6XHCT6YZ",
+    "asset": "668697612",
+    "status": "stock",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P08",
+  "nationalId": "1925596758",
+  "firstName": "شبنم",
+  "lastName": "محمدی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "سیما، منظر و فضای سبز شهری",
+  "location": "ساختمان منطقه ۲ - طبقه 2 - اتاق 231",
+  "date": "2026-11-03",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN72157230",
+    "asset": "666081390",
+    "status": "delivered",
+    "benFirst": "آرش",
+    "benLast": "کرمانی",
+    "benNid": "3614718907",
+    "benAuto": false
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "ENLX4MWMEP",
+    "asset": "664182711",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-YSQ7SJX",
+    "asset": "667777287",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P09",
+  "nationalId": "3775754187",
+  "firstName": "محمدرضا",
+  "lastName": "یوسفی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت پسماند",
+  "location": "ساختمان منطقه ۲ - طبقه 2 - اتاق 184",
+  "date": "2026-09-01",
+  "items": [
+   {
+    "item": "سیم‌کارت",
+    "checked": true,
+    "serial": "TBGB7PMRGM",
+    "asset": "661020722",
+    "status": "delivered",
+    "benFirst": "محمد",
+    "benLast": "مرادی",
+    "benNid": "3083361543",
+    "benAuto": false
+   },
+   {
+    "item": "گوشی",
+    "checked": true,
+    "serial": "IMEI015998252",
+    "asset": "667352644",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "موس",
+    "checked": true,
+    "serial": "URUJ3TE4KP",
+    "asset": "665396448",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-E7BLGFY",
+    "asset": "663670480",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P10",
+  "nationalId": "9643752846",
+  "firstName": "اصغر",
+  "lastName": "یزدی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت حمل‌ونقل بار و مسافر",
+  "location": "ساختمان منطقه ۲ - طبقه 3 - اتاق 238",
+  "date": "2026-11-04",
+  "items": [
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "W0TVGRFDYT",
+    "asset": "665396671",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "BU7Y9BN899",
+    "asset": "667447525",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "پاوربانک",
+    "checked": true,
+    "serial": "2X1A8PFFDG",
+    "asset": "667968039",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN63574776",
+    "asset": "660839468",
+    "status": "delivered",
+    "benFirst": "سمیه",
+    "benLast": "جلالی",
+    "benNid": "6695316335",
+    "benAuto": false
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "8LK5LV1KXR",
+    "asset": "660175345",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN89176642",
+    "asset": "663142521",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P11",
+  "nationalId": "9431361577",
+  "firstName": "نیلوفر",
+  "lastName": "عسگری",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "فناوری اطلاعات و ارتباطات",
+  "location": "ساختمان منطقه ۲ - طبقه 2 - اتاق 313",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "item": "پرینتر",
+    "checked": true,
+    "serial": "487Z9CH42X",
+    "asset": "669746784",
+    "status": "delivered",
+    "benFirst": "بهار",
+    "benLast": "احمدیان",
+    "benNid": "9123211821",
+    "benAuto": false
+   },
+   {
+    "item": "هارد اکسترنال",
+    "checked": true,
+    "serial": "KSDHDP2TX1",
+    "asset": "662006548",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "روتر/سوئیچ",
+    "checked": true,
+    "serial": "D9JANWG2BG",
+    "asset": "660356112",
+    "status": "delivered",
+    "benFirst": "مجید",
+    "benLast": "خانی",
+    "benNid": "1763506620",
+    "benAuto": false
+   },
+   {
+    "item": "پرینتر",
+    "checked": true,
+    "serial": "5EXNQ3Y71T",
+    "asset": "669217592",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P12",
+  "nationalId": "4098073065",
+  "firstName": "میلاد",
+  "lastName": "رحمتی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "بازرسی",
+  "location": "ساختمان مرکزی - طبقه 2 - اتاق 269",
+  "date": "2026-08-11",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN98730701",
+    "asset": "669932713",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "CN6Q5LULSS",
+    "asset": "662023031",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "وبکم",
+    "checked": true,
+    "serial": "67N3ARXDBN",
+    "asset": "667706318",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN28513958",
+    "asset": "668974937",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P13",
+  "nationalId": "8626519802",
+  "firstName": "رضا",
+  "lastName": "قربانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "حراست",
+  "location": "ساختمان منطقه ۱ - طبقه 2 - اتاق 284",
+  "date": "2026-11-11",
+  "items": [
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "XVZJ5Z1Q83",
+    "asset": "669498775",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-UW7Y3ZA",
+    "asset": "667897373",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "فلش",
+    "checked": true,
+    "serial": "CXJTDGURMT",
+    "asset": "663753549",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "فلش",
+    "checked": true,
+    "serial": "5EVWHFAHQ4",
+    "asset": "660189627",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "اسکنر",
+    "checked": true,
+    "serial": "5NSSSVGBFH",
+    "asset": "667851004",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P14",
+  "nationalId": "3303056363",
+  "firstName": "حسن",
+  "lastName": "خانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "برنامه و بودجه",
+  "location": "ساختمان فناوری اطلاعات - طبقه 2 - اتاق 152",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "2Y38ZG04N7",
+    "asset": "665583263",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN83616761",
+    "asset": "660656983",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN97576128",
+    "asset": "669281541",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-QYZVPYZ",
+    "asset": "666243150",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P15",
+  "nationalId": "8454379618",
+  "firstName": "اصغر",
+  "lastName": "نجفی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "خزانه‌داری",
+  "location": "ساختمان فناوری اطلاعات - طبقه 1 - اتاق 142",
+  "date": "2026-08-08",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN15603244",
+    "asset": "663915278",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیبورد",
+    "checked": true,
+    "serial": "3AXZJ7LWSR",
+    "asset": "666128316",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "AB6KPQB88V",
+    "asset": "665007769",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN04504799",
+    "asset": "665662269",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P16",
+  "nationalId": "6718879722",
+  "firstName": "بابک",
+  "lastName": "مازندرانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "درآمدهای عمومی",
+  "location": "ساختمان خدمات شهری - طبقه 2 - اتاق 201",
+  "date": "2026-10-17",
+  "items": [
+   {
+    "item": "رادیو وایرلس",
+    "checked": true,
+    "serial": "YFWQQUWL8A",
+    "asset": "668576959",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN37200392",
+    "asset": "660728470",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "8AENKAHCGH",
+    "asset": "662207784",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-57UW6X8",
+    "asset": "669674078",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "روتر/سوئیچ",
+    "checked": true,
+    "serial": "7RBHKN12B7",
+    "asset": "664123196",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "UCAS2NVQ21",
+    "asset": "662313432",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P17",
+  "nationalId": "6135572371",
+  "firstName": "آرش",
+  "lastName": "تبریزی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "ارتباطات و امور بین‌الملل",
+  "location": "ساختمان مرکزی - طبقه 3 - اتاق 110",
+  "date": "2026-08-04",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN56018732",
+    "asset": "668124701",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "سیم‌کارت",
+    "checked": true,
+    "serial": "ASVASQGS96",
+    "asset": "669438971",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "اسکنر",
+    "checked": true,
+    "serial": "5RN4TM83HD",
+    "asset": "666217476",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "هارد اکسترنال",
+    "checked": true,
+    "serial": "A5C1CPTCTV",
+    "asset": "661972691",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P18",
+  "nationalId": "4542592846",
+  "firstName": "میلاد",
+  "lastName": "قربانی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت تشخیص و وصول درآمد",
+  "location": "ساختمان مالی - طبقه 2 - اتاق 316",
+  "date": "2026-08-23",
+  "items": [
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "EQCBA23JQR",
+    "asset": "663322894",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیبورد",
+    "checked": true,
+    "serial": "QRRW4QCST5",
+    "asset": "663363147",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "فلش",
+    "checked": true,
+    "serial": "K1BQ1LSQJA",
+    "asset": "660517081",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "7HCTMS94D2",
+    "asset": "663001381",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN09517821",
+    "asset": "665113573",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P19",
+  "nationalId": "4158632181",
+  "firstName": "مجید",
+  "lastName": "محمدی",
+  "region": "منطقه ۱",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۱",
+  "location": "ساختمان مرکزی - طبقه 1 - اتاق 151",
+  "date": "2026-10-05",
+  "items": [
+   {
+    "item": "اسکنر",
+    "checked": true,
+    "serial": "D0H95Y9Q18",
+    "asset": "664896387",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "74NSRWDMS7",
+    "asset": "667554692",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "روتر/سوئیچ",
+    "checked": true,
+    "serial": "4D63NJ99CJ",
+    "asset": "663413947",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-2Z72E35",
+    "asset": "667933297",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیبورد",
+    "checked": true,
+    "serial": "L472TYXZBZ",
+    "asset": "662220484",
+    "status": "delivered",
+    "benFirst": "رادین",
+    "benLast": "گیلانی",
+    "benNid": "9454316877",
+    "benAuto": false
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P20",
+  "nationalId": "1573254673",
+  "firstName": "عبدالله",
+  "lastName": "جعفری",
+  "region": "منطقه ۲",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۲",
+  "location": "ساختمان منطقه ۱ - طبقه 1 - اتاق 203",
+  "date": "2026-08-14",
+  "items": [
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN52848851",
+    "asset": "662838456",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "توکن سامانه مزایدات",
+    "checked": true,
+    "serial": "J5RSWPVA0F",
+    "asset": "662063692",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "QQHQN10UDK",
+    "asset": "666696643",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیبورد",
+    "checked": true,
+    "serial": "HVX1BMLT6D",
+    "asset": "663008401",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P21",
+  "nationalId": "9432882510",
+  "firstName": "ناصر",
+  "lastName": "صادقی",
+  "region": "منطقه ۳",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۳",
+  "location": "ساختمان خدمات شهری - طبقه 3 - اتاق 182",
+  "date": "2026-10-01",
+  "items": [
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "6DYKF2H5W2",
+    "asset": "662157029",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "رادیو وایرلس",
+    "checked": true,
+    "serial": "K5X5N7KJEG",
+    "asset": "661695756",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "9K5JCSQ8C6",
+    "asset": "661419155",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-HB8U4Z7",
+    "asset": "661445835",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "توکن سامانه مزایدات",
+    "checked": true,
+    "serial": "K3REHL7YQX",
+    "asset": "666545710",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P22",
+  "nationalId": "2980940635",
+  "firstName": "احمد",
+  "lastName": "توکلی",
+  "region": "منطقه ۴",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۴",
+  "location": "ساختمان مرکزی - طبقه 2 - اتاق 153",
+  "date": "2026-11-05",
+  "items": [
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "09QXPVHCY7",
+    "asset": "664774606",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-Q3AUMKR",
+    "asset": "664607547",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "MG7Z4PA6B2",
+    "asset": "666776836",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P23",
+  "nationalId": "9123211821",
+  "firstName": "بهار",
+  "lastName": "احمدیان",
+  "region": "منطقه ۵",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۵",
+  "location": "ساختمان منطقه ۲ - طبقه 1 - اتاق 258",
+  "date": "2026-10-10",
+  "items": [
+   {
+    "item": "فلش",
+    "checked": false,
+    "serial": "W1GGKY1H74",
+    "asset": "665915282",
+    "status": "repair",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "موس",
+    "checked": true,
+    "serial": "ZZ3RA3ARE6",
+    "asset": "660262609",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-VX8YWZR",
+    "asset": "660061188",
+    "status": "delivered",
+    "benFirst": "الهام",
+    "benLast": "شریفی",
+    "benNid": "6047705717",
+    "benAuto": false
+   },
+   {
+    "item": "هدست",
+    "checked": true,
+    "serial": "J92ZK4PSGH",
+    "asset": "664492812",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P24",
+  "nationalId": "1122189617",
+  "firstName": "سارا",
+  "lastName": "قاسمی",
+  "region": "منطقه ۶",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۶",
+  "location": "ساختمان منطقه ۱ - طبقه 2 - اتاق 117",
+  "date": "2026-08-18",
+  "items": [
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-KABNADU",
+    "asset": "664039410",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "هارد اکسترنال",
+    "checked": true,
+    "serial": "S83SQGBFD0",
+    "asset": "666429261",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": true,
+    "serial": "PZZQWC0MP7",
+    "asset": "668268773",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-HUU63B2",
+    "asset": "662134267",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P25",
+  "nationalId": "5584810464",
+  "firstName": "سمیه",
+  "lastName": "صالحی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "حوزه شهردار و امور شورای شهر",
+  "location": "دفتر حراست - طبقه 1 - اتاق 287",
+  "date": "2026-10-18",
+  "items": [
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "5K1FC9RSBH",
+    "asset": "669831707",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "0D311XSZAA",
+    "asset": "663808701",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "کیس",
+    "checked": true,
+    "serial": "WYZDBTPAEG",
+    "asset": "661526672",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "موس",
+    "checked": true,
+    "serial": "AW9BEUSTB1",
+    "asset": "666562085",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "سیم‌کارت",
+    "checked": true,
+    "serial": "VW7SV6F1JM",
+    "asset": "669908088",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-VKWVEQ6",
+    "asset": "663405521",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P26",
+  "nationalId": "8741469371",
+  "firstName": "عبدالله",
+  "lastName": "عابدی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "فرهنگی، اجتماعی و ورزشی",
+  "location": "ساختمان منطقه ۱ - طبقه 1 - اتاق 172",
+  "date": "2026-08-26",
+  "items": [
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "YXZ5TE7RU7",
+    "asset": "660475826",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "پرینتر",
+    "checked": true,
+    "serial": "QW5GUESPFD",
+    "asset": "660592087",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "موس",
+    "checked": true,
+    "serial": "VEU962AQUB",
+    "asset": "669752519",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN48325818",
+    "asset": "664141329",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P27",
+  "nationalId": "9176069846",
+  "firstName": "زینب",
+  "lastName": "قاسمی",
+  "region": "منطقه ۶",
+  "organization": "شهرداری اراک",
+  "unit": "منطقه ۶",
+  "location": "ساختمان منطقه ۱ - طبقه 1 - اتاق 212",
+  "date": "2026-10-27",
+  "items": [
+   {
+    "item": "گوشی",
+    "checked": true,
+    "serial": "IMEI872555930",
+    "asset": "664995292",
+    "status": "delivered",
+    "benFirst": "نیما",
+    "benLast": "رستمی",
+    "benNid": "2972405191",
+    "benAuto": false
+   },
+   {
+    "item": "مودم اینترنت",
+    "checked": true,
+    "serial": "D7LKPEN7EF",
+    "asset": "661857299",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "گوشی",
+    "checked": true,
+    "serial": "IMEI246285290",
+    "asset": "660666053",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN36211825",
+    "asset": "664247307",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "وبکم",
+    "checked": false,
+    "serial": "7N3SXSUWEH",
+    "asset": "668603621",
+    "status": "stock",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P28",
+  "nationalId": "2126304761",
+  "firstName": "آرزو",
+  "lastName": "علوی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "سرمایه‌گذاری و مشارکت‌های مردمی",
+  "location": "دفتر حراست - طبقه 1 - اتاق 291",
+  "date": "2026-10-12",
+  "items": [
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-NFV4GH9",
+    "asset": "663215728",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN81532350",
+    "asset": "666882700",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "مانیتور",
+    "checked": false,
+    "serial": "NQ1N8N9W82",
+    "asset": "662416229",
+    "status": "repair",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN38603894",
+    "asset": "669168395",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P29",
+  "nationalId": "8338362066",
+  "firstName": "نازنین",
+  "lastName": "کاظمی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت آرامستان‌ها",
+  "location": "ساختمان منطقه ۱ - طبقه 2 - اتاق 246",
+  "date": "2026-10-12",
+  "items": [
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "GX42B961R4",
+    "asset": "665457359",
+    "status": "delivered",
+    "benFirst": "آیدا",
+    "benLast": "جلالی",
+    "benNid": "7694899307",
+    "benAuto": false
+   },
+   {
+    "item": "هدست",
+    "checked": false,
+    "serial": "UNGHST9WRX",
+    "asset": "667186561",
+    "status": "stock",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "روتر/سوئیچ",
+    "checked": false,
+    "serial": "MCH62HFN56",
+    "asset": "664567789",
+    "status": "stock",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تبلت",
+    "checked": true,
+    "serial": "SN58368139",
+    "asset": "662199767",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ },
+ {
+  "id": "D-P30",
+  "nationalId": "9241504248",
+  "firstName": "رضا",
+  "lastName": "صالحی",
+  "region": "",
+  "organization": "شهرداری اراک",
+  "unit": "مدیریت پسماند",
+  "location": "ساختمان منطقه ۱ - طبقه 1 - اتاق 191",
+  "date": "2026-09-04",
+  "items": [
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-7MCVFA6",
+    "asset": "664518435",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "تلفن تحت شبکه",
+    "checked": true,
+    "serial": "0GUWAV3K7A",
+    "asset": "667807924",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "پاوربانک",
+    "checked": true,
+    "serial": "UVUME70TV9",
+    "asset": "666177342",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "اسکنر",
+    "checked": true,
+    "serial": "PF02MFB1J6",
+    "asset": "665445003",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   },
+   {
+    "item": "لپ‌تاپ و شارژر",
+    "checked": true,
+    "serial": "PF-TNJ3EVJ",
+    "asset": "669426333",
+    "status": "delivered",
+    "benFirst": "",
+    "benLast": "",
+    "benNid": ""
+   }
+  ],
+  "note": "",
+  "beneficiary": ""
+ }
+]

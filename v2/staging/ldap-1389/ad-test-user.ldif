@@ -1,0 +1,20 @@
+# Test AD user for the v2.28 AD lookup + bulk import drivers.
+# sAMAccountName IS the national ID (10 digits) — the lookup matches it exactly.
+# department/office are real units from the app's unit list (match path);
+# the DN's OU is "People" (no match -> the "keep the AD string as-is" path).
+# Seeded idempotently by run-v2.sh / driver/run-one.sh setup_server (ldapadd
+# if the DN is absent) and listed in seed.ldif for a fresh DB.
+dn: CN=تست ای‌دی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: تست ای‌دی
+sn: ای‌دی
+givenName: تست
+uid: t.adtest
+sAMAccountName: 0099887721
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۲
+telephoneNumber: 2209
+title: کارشناس فناوری اطلاعات
+mail: t.adtest@shahrdari.local
+userPassword: UserPass123!

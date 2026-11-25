@@ -1,0 +1,74 @@
+dn: dc=shahrdari,dc=local
+objectClass: dcObject
+objectClass: organization
+o: Shahrdari Test
+dc: shahrdari
+
+dn: ou=People,dc=shahrdari,dc=local
+objectClass: organizationalUnit
+ou: People
+
+dn: ou=Region1,dc=shahrdari,dc=local
+objectClass: organizationalUnit
+ou: Region1
+
+dn: ou=Region2,dc=shahrdari,dc=local
+objectClass: organizationalUnit
+ou: Region2
+
+dn: ou=ServiceAccounts,dc=shahrdari,dc=local
+objectClass: organizationalUnit
+ou: ServiceAccounts
+
+dn: cn=svc-kb,ou=ServiceAccounts,dc=shahrdari,dc=local
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: svc-kb
+userPassword: SvcPass123!
+description: KB app service account (test)
+
+dn: CN=مسعود محمدیان,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+cn: مسعود محمدیان
+sn: محمدیان
+givenName: مسعود
+uid: m.mhmdian
+mail: m.mhmdian@shahrdari.local
+physicalDeliveryOfficeName: برنامه‌ریزی و توسعه سرمایه انسانی
+userPassword: UserPass123!
+
+dn: CN=عبدالله تبریزی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+cn: عبدالله تبریزی
+sn: تبریزی
+givenName: عبدالله
+uid: a.tbrizi
+mail: a.tbrizi@shahrdari.local
+physicalDeliveryOfficeName: شهرسازی و معماری
+userPassword: UserPass123!
+
+dn: CN=احمد محمودی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+cn: احمد محمودی
+sn: محمودی
+givenName: احمد
+uid: a.mhmodi
+mail: a.mhmodi@shahrdari.local
+physicalDeliveryOfficeName: فرهنگی، اجتماعی و ورزشی
+userPassword: UserPass123!
+
+# v2.28-AD-LOOKUP test user (sAMAccountName = national ID)
+dn: CN=تست ای‌دی,OU=People,DC=shahrdari,DC=local
+objectClass: inetOrgPerson
+objectClass: kbAdPerson
+cn: تست ای‌دی
+sn: ای‌دی
+givenName: تست
+uid: t.adtest
+sAMAccountName: 0099887721
+department: منطقه ۱
+physicalDeliveryOfficeName: منطقه ۲
+telephoneNumber: 2209
+title: کارشناس فناوری اطلاعات
+mail: t.adtest@shahrdari.local
+userPassword: UserPass123!

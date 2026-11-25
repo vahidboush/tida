@@ -1,0 +1,965 @@
+[
+ {
+  "id": "T-P01",
+  "code": "T-1405-0001",
+  "title": "پرینتر طبقه دوم چاپ نمی‌کند",
+  "desc": "شرح تیکت پایلوت: پرینتر طبقه دوم چاپ نمی‌کند",
+  "type": "incident",
+  "categoryId": "tc-hardware",
+  "priority": "high",
+  "status": "new",
+  "requesterId": "U-P046",
+  "assetRef": {
+   "delivId": "D-P19",
+   "itemId": "",
+   "label": "لپ‌تاپ و شارژر (667933297)"
+  },
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "",
+  "createdAt": "2026-11-10T16:28:00.000Z",
+  "updatedAt": "2026-11-10T16:28:00.000Z",
+  "firstResponseAt": "",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T20:28:00.000Z",
+  "slaResolveDue": "2026-11-11T16:28:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P01-1",
+    "authorId": "U-P046",
+    "authorName": "اصغر نجفی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T16:28:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T16:28:00.000Z",
+    "actor": "اصغر نجفی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-hardware-1"
+ },
+ {
+  "id": "T-P02",
+  "code": "T-1405-0002",
+  "title": "اینترنت واحد مالی قطع است",
+  "desc": "شرح تیکت پایلوت: اینترنت واحد مالی قطع است",
+  "type": "incident",
+  "categoryId": "tc-network",
+  "priority": "urgent",
+  "status": "open",
+  "requesterId": "U-P098",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P02",
+  "assigneeId": "R-P02",
+  "createdAt": "2026-11-10T09:05:00.000Z",
+  "updatedAt": "2026-11-10T09:05:00.000Z",
+  "firstResponseAt": "2026-11-10T10:05:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T11:05:00.000Z",
+  "slaResolveDue": "2026-11-10T17:05:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P02-1",
+    "authorId": "U-P098",
+    "authorName": "الهام شریفی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T09:05:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P02-2",
+    "authorId": "R-P03",
+    "authorName": "مهسا شیرازی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T09:05:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T09:05:00.000Z",
+    "actor": "الهام شریفی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-network-4"
+ },
+ {
+  "id": "T-P03",
+  "code": "T-1405-0003",
+  "title": "نصب نرم‌افزار اتوماسیون روی لپ‌تاپ تازه",
+  "desc": "شرح تیکت پایلوت: نصب نرم‌افزار اتوماسیون روی لپ‌تاپ تازه",
+  "type": "request",
+  "categoryId": "tc-software",
+  "priority": "medium",
+  "status": "open",
+  "requesterId": "U-P088",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P03",
+  "createdAt": "2026-11-10T11:31:00.000Z",
+  "updatedAt": "2026-11-10T11:31:00.000Z",
+  "firstResponseAt": "2026-11-10T13:01:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T15:31:00.000Z",
+  "slaResolveDue": "2026-11-11T11:31:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P03-1",
+    "authorId": "U-P088",
+    "authorName": "منصور تهرانی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T11:31:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P03-2",
+    "authorId": "R-P04",
+    "authorName": "مهدی فرجی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T11:31:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T11:31:00.000Z",
+    "actor": "منصور تهرانی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-1"
+ },
+ {
+  "id": "T-P04",
+  "code": "T-1405-0004",
+  "title": "فراموشی رمز ورود به سامانه",
+  "desc": "شرح تیکت پایلوت: فراموشی رمز ورود به سامانه",
+  "type": "access",
+  "categoryId": "tc-saman",
+  "priority": "medium",
+  "status": "open",
+  "requesterId": "U-P081",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P04",
+  "createdAt": "2026-11-10T16:52:00.000Z",
+  "updatedAt": "2026-11-10T16:52:00.000Z",
+  "firstResponseAt": "2026-11-10T17:22:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T18:52:00.000Z",
+  "slaResolveDue": "2026-11-11T00:52:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P04-1",
+    "authorId": "U-P081",
+    "authorName": "مریم رحمتی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T16:52:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P04-2",
+    "authorId": "R-P05",
+    "authorName": "رادین گیلانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T16:52:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P04-3",
+    "authorId": "U-P081",
+    "authorName": "مریم رحمتی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-10T16:52:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T16:52:00.000Z",
+    "actor": "مریم رحمتی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-saman-9"
+ },
+ {
+  "id": "T-P05",
+  "code": "T-1405-0005",
+  "title": "کند شدن سیستم حسابداری",
+  "desc": "شرح تیکت پایلوت: کند شدن سیستم حسابداری",
+  "type": "incident",
+  "categoryId": "tc-software",
+  "priority": "high",
+  "status": "open",
+  "requesterId": "U-P078",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P14",
+  "assigneeId": "R-P05",
+  "createdAt": "2026-11-10T15:08:00.000Z",
+  "updatedAt": "2026-11-10T15:08:00.000Z",
+  "firstResponseAt": "2026-11-10T16:08:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T19:08:00.000Z",
+  "slaResolveDue": "2026-11-11T15:08:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P05-1",
+    "authorId": "U-P078",
+    "authorName": "مجید علوی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T15:08:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P05-2",
+    "authorId": "R-P06",
+    "authorName": "مجید خانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T15:08:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T15:08:00.000Z",
+    "actor": "مجید علوی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-2"
+ },
+ {
+  "id": "T-P06",
+  "code": "T-1405-0006",
+  "title": "خرابی هارد لپ‌تاپ",
+  "desc": "شرح تیکت پایلوت: خرابی هارد لپ‌تاپ",
+  "type": "incident",
+  "categoryId": "tc-hardware",
+  "priority": "urgent",
+  "status": "open",
+  "requesterId": "U-P081",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P06",
+  "createdAt": "2026-11-10T08:51:00.000Z",
+  "updatedAt": "2026-11-10T08:51:00.000Z",
+  "firstResponseAt": "2026-11-10T10:21:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T12:51:00.000Z",
+  "slaResolveDue": "2026-11-11T08:51:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P06-1",
+    "authorId": "U-P081",
+    "authorName": "مریم رحمتی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T08:51:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P06-2",
+    "authorId": "R-P07",
+    "authorName": "محمود رضوی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T08:51:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P06-3",
+    "authorId": "U-P081",
+    "authorName": "مریم رحمتی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-10T08:51:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T08:51:00.000Z",
+    "actor": "مریم رحمتی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-hardware-4"
+ },
+ {
+  "id": "T-P07",
+  "code": "T-1405-0007",
+  "title": "عدم دسترسی به پوشه اشتراکی",
+  "desc": "شرح تیکت پایلوت: عدم دسترسی به پوشه اشتراکی",
+  "type": "incident",
+  "categoryId": "tc-network",
+  "priority": "medium",
+  "status": "pending",
+  "requesterId": "U-P093",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P06",
+  "assigneeId": "R-P07",
+  "createdAt": "2026-11-10T15:43:00.000Z",
+  "updatedAt": "2026-11-10T15:43:00.000Z",
+  "firstResponseAt": "2026-11-10T16:13:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T17:43:00.000Z",
+  "slaResolveDue": "2026-11-10T23:43:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P07-1",
+    "authorId": "U-P093",
+    "authorName": "علی شعبانی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T15:43:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P07-2",
+    "authorId": "R-P08",
+    "authorName": "غلامرضا رحمتی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T15:43:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P07-3",
+    "authorId": "U-P093",
+    "authorName": "علی شعبانی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-10T15:43:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P07-4",
+    "authorId": "R-P08",
+    "authorName": "غلامرضا رحمتی",
+    "kind": "internal",
+    "text": "قطعه معیوب تعویض شد؛ لطفاً تست کنید.",
+    "ts": "2026-11-10T15:43:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T15:43:00.000Z",
+    "actor": "علی شعبانی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-network-1"
+ },
+ {
+  "id": "T-P08",
+  "code": "T-1405-0008",
+  "title": "به‌روزرسانی آنتی‌ویروس",
+  "desc": "شرح تیکت پایلوت: به‌روزرسانی آنتی‌ویروس",
+  "type": "request",
+  "categoryId": "tc-software",
+  "priority": "low",
+  "status": "pending",
+  "requesterId": "U-P086",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P08",
+  "createdAt": "2026-11-10T11:55:00.000Z",
+  "updatedAt": "2026-11-10T11:55:00.000Z",
+  "firstResponseAt": "2026-11-10T12:55:00.000Z",
+  "resolvedAt": "",
+  "closedAt": "",
+  "solution": "",
+  "slaFirstDue": "2026-11-10T13:55:00.000Z",
+  "slaResolveDue": "2026-11-10T19:55:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P08-1",
+    "authorId": "U-P086",
+    "authorName": "خدیجه قربانی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-10T11:55:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P08-2",
+    "authorId": "R-P09",
+    "authorName": "آریا حسنی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-10T11:55:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P08-3",
+    "authorId": "U-P086",
+    "authorName": "خدیجه قربانی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-10T11:55:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-10T11:55:00.000Z",
+    "actor": "خدیجه قربانی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-5"
+ },
+ {
+  "id": "T-P09",
+  "code": "T-1405-0009",
+  "title": "قطع تلفن داخلی دفتر",
+  "desc": "شرح تیکت پایلوت: قطع تلفن داخلی دفتر",
+  "type": "incident",
+  "categoryId": "tc-software",
+  "priority": "high",
+  "status": "resolved",
+  "requesterId": "U-P045",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P12",
+  "assigneeId": "R-P09",
+  "createdAt": "2026-11-09T13:29:00.000Z",
+  "updatedAt": "2026-11-09T13:29:00.000Z",
+  "firstResponseAt": "2026-11-09T14:59:00.000Z",
+  "resolvedAt": "2026-11-09T17:29:00.000Z",
+  "closedAt": "",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-09T15:29:00.000Z",
+  "slaResolveDue": "2026-11-09T21:29:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P09-1",
+    "authorId": "U-P045",
+    "authorName": "حسن خانی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-09T13:29:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P09-2",
+    "authorId": "R-P10",
+    "authorName": "سیاوش عابدی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-09T13:29:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P09-3",
+    "authorId": "U-P045",
+    "authorName": "حسن خانی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-09T13:29:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P09-4",
+    "authorId": "R-P10",
+    "authorName": "سیاوش عابدی",
+    "kind": "internal",
+    "text": "قطعه معیوب تعویض شد؛ لطفاً تست کنید.",
+    "ts": "2026-11-09T13:29:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-09T13:29:00.000Z",
+    "actor": "حسن خانی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-8"
+ },
+ {
+  "id": "T-P10",
+  "code": "T-1405-0010",
+  "title": "درخواست دسترسی به سامانه GIS",
+  "desc": "شرح تیکت پایلوت: درخواست دسترسی به سامانه GIS",
+  "type": "access",
+  "categoryId": "tc-saman",
+  "priority": "medium",
+  "status": "resolved",
+  "requesterId": "U-P076",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P10",
+  "createdAt": "2026-11-01T13:41:00.000Z",
+  "updatedAt": "2026-11-01T13:41:00.000Z",
+  "firstResponseAt": "2026-11-01T14:11:00.000Z",
+  "resolvedAt": "2026-11-01T18:41:00.000Z",
+  "closedAt": "",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-01T15:41:00.000Z",
+  "slaResolveDue": "2026-11-01T21:41:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P10-1",
+    "authorId": "U-P076",
+    "authorName": "پریسا هاشمی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-01T13:41:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P10-2",
+    "authorId": "R-P11",
+    "authorName": "غزل شیرازی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-01T13:41:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P10-3",
+    "authorId": "U-P076",
+    "authorName": "پریسا هاشمی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-01T13:41:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P10-4",
+    "authorId": "R-P11",
+    "authorName": "غزل شیرازی",
+    "kind": "internal",
+    "text": "قطعه معیوب تعویض شد؛ لطفاً تست کنید.",
+    "ts": "2026-11-01T13:41:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-01T13:41:00.000Z",
+    "actor": "پریسا هاشمی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-saman-5"
+ },
+ {
+  "id": "T-P11",
+  "code": "T-1405-0011",
+  "title": "خطای ورود به اتوماسیون",
+  "desc": "شرح تیکت پایلوت: خطای ورود به اتوماسیون",
+  "type": "incident",
+  "categoryId": "tc-software",
+  "priority": "medium",
+  "status": "resolved",
+  "requesterId": "U-P057",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P09",
+  "assigneeId": "R-P11",
+  "createdAt": "2026-11-02T16:21:00.000Z",
+  "updatedAt": "2026-11-02T16:21:00.000Z",
+  "firstResponseAt": "2026-11-02T17:21:00.000Z",
+  "resolvedAt": "2026-11-02T22:21:00.000Z",
+  "closedAt": "",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-02T20:21:00.000Z",
+  "slaResolveDue": "2026-11-03T16:21:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P11-1",
+    "authorId": "U-P057",
+    "authorName": "عبدالله عابدی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-02T16:21:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P11-2",
+    "authorId": "R-P12",
+    "authorName": "عبدالله صادقی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-02T16:21:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P11-3",
+    "authorId": "U-P057",
+    "authorName": "عبدالله عابدی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-02T16:21:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P11-4",
+    "authorId": "R-P12",
+    "authorName": "عبدالله صادقی",
+    "kind": "internal",
+    "text": "قطعه معیوب تعویض شد؛ لطفاً تست کنید.",
+    "ts": "2026-11-02T16:21:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-02T16:21:00.000Z",
+    "actor": "عبدالله عابدی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-1"
+ },
+ {
+  "id": "T-P12",
+  "code": "T-1405-0012",
+  "title": "تعویض باتری لپ‌تاپ",
+  "desc": "شرح تیکت پایلوت: تعویض باتری لپ‌تاپ",
+  "type": "request",
+  "categoryId": "tc-hardware",
+  "priority": "low",
+  "status": "closed",
+  "requesterId": "U-P075",
+  "assetRef": {
+   "delivId": "D-P04",
+   "itemId": "",
+   "label": "لپ‌تاپ و شارژر (660758033)"
+  },
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P12",
+  "createdAt": "2026-11-03T10:09:00.000Z",
+  "updatedAt": "2026-11-03T10:09:00.000Z",
+  "firstResponseAt": "2026-11-03T11:39:00.000Z",
+  "resolvedAt": "2026-11-03T17:09:00.000Z",
+  "closedAt": "2026-11-04T10:09:00.000Z",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-03T14:09:00.000Z",
+  "slaResolveDue": "2026-11-04T10:09:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P12-1",
+    "authorId": "U-P075",
+    "authorName": "کیان نجفی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-03T10:09:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P12-2",
+    "authorId": "R-P13",
+    "authorName": "میلاد کرمانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-03T10:09:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P12-3",
+    "authorId": "U-P075",
+    "authorName": "کیان نجفی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-03T10:09:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P12-4",
+    "authorId": "R-P13",
+    "authorName": "میلاد کرمانی",
+    "kind": "internal",
+    "text": "قطعه معیوب تعویض شد؛ لطفاً تست کنید.",
+    "ts": "2026-11-03T10:09:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-03T10:09:00.000Z",
+    "actor": "کیان نجفی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-hardware-4"
+ },
+ {
+  "id": "T-P13",
+  "code": "T-1405-0013",
+  "title": "مشکل وای‌فای سالن جلسات",
+  "desc": "شرح تیکت پایلوت: مشکل وای‌فای سالن جلسات",
+  "type": "incident",
+  "categoryId": "tc-network",
+  "priority": "medium",
+  "status": "closed",
+  "requesterId": "U-P075",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "SV-P18",
+  "assigneeId": "R-P13",
+  "createdAt": "2026-11-04T09:13:00.000Z",
+  "updatedAt": "2026-11-04T09:13:00.000Z",
+  "firstResponseAt": "2026-11-04T09:43:00.000Z",
+  "resolvedAt": "2026-11-04T13:13:00.000Z",
+  "closedAt": "2026-11-05T09:13:00.000Z",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-04T11:13:00.000Z",
+  "slaResolveDue": "2026-11-04T17:13:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P13-1",
+    "authorId": "U-P075",
+    "authorName": "کیان نجفی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-04T09:13:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P13-2",
+    "authorId": "R-P14",
+    "authorName": "سمیرا سلطانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-04T09:13:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P13-3",
+    "authorId": "U-P075",
+    "authorName": "کیان نجفی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-04T09:13:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-04T09:13:00.000Z",
+    "actor": "کیان نجفی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-network-1"
+ },
+ {
+  "id": "T-P14",
+  "code": "T-1405-0014",
+  "title": "نصب پرینتر تازه در دفتر",
+  "desc": "شرح تیکت پایلوت: نصب پرینتر تازه در دفتر",
+  "type": "request",
+  "categoryId": "tc-hardware",
+  "priority": "low",
+  "status": "closed",
+  "requesterId": "U-P053",
+  "assetRef": {
+   "delivId": "D-P10",
+   "itemId": "",
+   "label": "تبلت (660839468)"
+  },
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P14",
+  "createdAt": "2026-11-05T12:22:00.000Z",
+  "updatedAt": "2026-11-05T12:22:00.000Z",
+  "firstResponseAt": "2026-11-05T13:22:00.000Z",
+  "resolvedAt": "2026-11-05T17:22:00.000Z",
+  "closedAt": "2026-11-06T12:22:00.000Z",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-05T16:22:00.000Z",
+  "slaResolveDue": "2026-11-06T12:22:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P14-1",
+    "authorId": "U-P053",
+    "authorName": "احمد توکلی",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-05T12:22:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P14-2",
+    "authorId": "R-P15",
+    "authorName": "سودابه سلطانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-05T12:22:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P14-3",
+    "authorId": "U-P053",
+    "authorName": "احمد توکلی",
+    "kind": "public",
+    "text": "ری‌استارت انجام شد ولی مشکل باقی است.",
+    "ts": "2026-11-05T12:22:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-05T12:22:00.000Z",
+    "actor": "احمد توکلی",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-hardware-1"
+ },
+ {
+  "id": "T-P15",
+  "code": "T-1405-0015",
+  "title": "بازیابی فایل حذف‌شده",
+  "desc": "شرح تیکت پایلوت: بازیابی فایل حذف‌شده",
+  "type": "incident",
+  "categoryId": "tc-software",
+  "priority": "high",
+  "status": "closed",
+  "requesterId": "U-P094",
+  "assetRef": null,
+  "accessKey": "",
+  "serverId": "",
+  "assigneeId": "R-P15",
+  "createdAt": "2026-11-06T16:09:00.000Z",
+  "updatedAt": "2026-11-06T16:09:00.000Z",
+  "firstResponseAt": "2026-11-06T17:39:00.000Z",
+  "resolvedAt": "2026-11-06T22:09:00.000Z",
+  "closedAt": "2026-11-07T16:09:00.000Z",
+  "solution": "مشکل بررسی و رفع شد.",
+  "slaFirstDue": "2026-11-06T20:09:00.000Z",
+  "slaResolveDue": "2026-11-07T16:09:00.000Z",
+  "slaPausedMs": 0,
+  "pendingSince": "",
+  "kbIds": [],
+  "messages": [
+   {
+    "id": "M-P15-1",
+    "authorId": "U-P094",
+    "authorName": "غزل باقری",
+    "kind": "public",
+    "text": "سلام، مشکل از صبح امروز شروع شده و هنوز حل نشده است.",
+    "ts": "2026-11-06T16:09:00.000Z",
+    "attachments": []
+   },
+   {
+    "id": "M-P15-2",
+    "authorId": "R-P16",
+    "authorName": "جعفر سلطانی",
+    "kind": "internal",
+    "text": "بررسی شد؛ لطفاً سیستم را یک بار ری‌استارت کنید و نتیجه را بگویید.",
+    "ts": "2026-11-06T16:09:00.000Z",
+    "attachments": []
+   }
+  ],
+  "history": [
+   {
+    "ts": "2026-11-06T16:09:00.000Z",
+    "actor": "غزل باقری",
+    "text": "تیکت ثبت شد."
+   }
+  ],
+  "followUpOf": "",
+  "topicId": "tc-software-4"
+ }
+]
