@@ -361,20 +361,20 @@ func (s *server) ablaghAppendHistory(actor, role, action, kind, target, summary,
 // it in the form, pre-filled from the person's current accesses and
 // the new post's template); `action:"block"` revokes everything.
 type ablaghCreateRequest struct {
-	Token       string   `json:"token"`
-	Number      string   `json:"number"`
-	Date        string   `json:"date"`
-	NationalID  string   `json:"nationalId"`
-	FirstName   string   `json:"firstName"`
-	LastName    string   `json:"lastName"`
-	NewPost     string   `json:"newPost"`
-	NewPostName string   `json:"newPostName"` // display name of the new post (for ticket text); the record stores the post id
-	EmploymentType string `json:"employmentType"` /* v2.30-EMPTYPE: the type this ابلاغ sets on the person record */
-	Unit        string   `json:"unit"`
-	Office      string   `json:"office"`
-	OU          string   `json:"ou"`
-	Action      string   `json:"action"`
-	Accesses    []string `json:"accesses"`
+	Token          string   `json:"token"`
+	Number         string   `json:"number"`
+	Date           string   `json:"date"`
+	NationalID     string   `json:"nationalId"`
+	FirstName      string   `json:"firstName"`
+	LastName       string   `json:"lastName"`
+	NewPost        string   `json:"newPost"`
+	NewPostName    string   `json:"newPostName"`    // display name of the new post (for ticket text); the record stores the post id
+	EmploymentType string   `json:"employmentType"` /* v2.30-EMPTYPE: the type this ابلاغ sets on the person record */
+	Unit           string   `json:"unit"`
+	Office         string   `json:"office"`
+	OU             string   `json:"ou"`
+	Action         string   `json:"action"`
+	Accesses       []string `json:"accesses"`
 }
 
 // handleAblaghCreate registers an ابلاغ (supervisor only) and runs
@@ -561,7 +561,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			"unit": req.Unit, "ou": req.OU, "office": req.Office, "post": req.NewPost,
 			"status": "در حال کار", "statusDate": now[:10], "returnDate": "",
 			"internalPhone": "", "accesses": acc,
-			"note": "از ابلاغ " + req.Number + " ساخته شد",
+			"note":           "از ابلاغ " + req.Number + " ساخته شد",
 			"employmentType": empType, "employmentTypeSet": empSet, /* v2.30-EMPTYPE */
 		}
 		s.state.Users = append(s.state.Users, ablaghMarshal(user))
@@ -770,7 +770,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			nt := map[string]any{
 				"id": ntid, "code": s.aiNextTicketCode(),
 				"title": "انتقال " + fullName + " از " + prevUnit + " به " + req.Unit,
-				"desc": noticeText, "type": "request", "categoryId": "tc-acc",
+				"desc":  noticeText, "type": "request", "categoryId": "tc-acc",
 				"priority": "high", "status": status,
 				"requesterId": userID, "assetRef": nil, "accessKey": "",
 				"serverId": "", "assigneeId": srcID, "ccIds": []any{},
@@ -780,7 +780,7 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				"slaPausedMs": 0, "pendingSince": "", "kbIds": []any{},
 				"messages": []any{}, "followUpOf": "",
 				"history": []any{map[string]any{"ts": now, "actor": actorLabel, "text": "اطلاع‌رسانی انتقال (ابلاغ " + req.Number + ")"}},
-				"origin": "transfer-notice", "ablaghId": ablaghID, "ablaghRef": req.Number,
+				"origin":  "transfer-notice", "ablaghId": ablaghID, "ablaghRef": req.Number,
 				"ablaghDate": req.Date, "ablaghAction": "",
 			}
 			s.state.Tickets = append([]json.RawMessage{ablaghMarshal(nt)}, s.state.Tickets...)

@@ -2034,8 +2034,8 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 		req.TicketPools = s.state.TicketPools
 		req.RoutingRules = s.state.RoutingRules
 		req.Absences = s.state.Absences
-		req.MapPositions = s.state.MapPositions /* v2.36-TOPOMAP: جای گره‌ها — فقط سرپرست */
-		req.SysRefLists = s.state.SysRefLists /* v2.36-SYSID: فهرست‌های مرجع — فقط سرپرست */
+		req.MapPositions = s.state.MapPositions       /* v2.36-TOPOMAP: جای گره‌ها — فقط سرپرست */
+		req.SysRefLists = s.state.SysRefLists         /* v2.36-SYSID: فهرست‌های مرجع — فقط سرپرست */
 		req.EmploymentTypes = s.state.EmploymentTypes /* v2.30-EMPTYPE */
 		req.BookOverrides = s.state.BookOverrides
 		req.Users = mergeUsersKeepServer(s.state.Users, req.Users)
