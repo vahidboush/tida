@@ -367,7 +367,7 @@ for ti, (title, cat, topic, typ, prio, status, need_asset, has_server) in enumer
          'desc': 'شرح تیکت پایلوت: ' + title, 'type': typ, 'categoryId': cat, 'topicId': topic,
          'priority': prio, 'status': status, 'requesterId': req['id'],
          'assetRef': asset, 'accessKey': '', 'serverId': server_id,
-         'assigneeId': op_ids[(ti - 1) % len(op_ids)] if status != 'new' else '',  # ti=1 -> R-P02
+         'assigneeId': '',  # no pilot roster (removed as unneeded) — tickets ship unassigned
          'createdAt': created, 'updatedAt': created,
          'firstResponseAt': fmt(cdt + timedelta(hours=0.5 + (ti % 3) * 0.5)) if status != 'new' else '',
          'resolvedAt': fmt(cdt + timedelta(hours=4 + (ti % 4))) if status in ('resolved', 'closed') else '',

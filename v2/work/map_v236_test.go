@@ -87,7 +87,8 @@ func TestSysRefListsSupOnlyRecords(t *testing.T) {
 
 // whole-state: اکوی راهبر سانی‌تایز می‌شود (سرور برنده است)؛ سرپرست می‌نویسد.
 // Test: whole-state POST sanitizes the operator echo and writes for sup.
-func TestMapPositionsWholeState(t *testing.T) {	s := newStoreServer(t)
+func TestMapPositionsWholeState(t *testing.T) {
+	s := newStoreServer(t)
 	mapV236OpToken(s)
 	// سید اولیه با whole-state سرپرست.
 	seed := stateBody236(t, s, "test-sup-token")
@@ -133,14 +134,14 @@ func TestTopoPrefsSupOwnRecord(t *testing.T) {
 	s := newStoreServer(t)
 	s.adminTokens["test-sup-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "sup"}
 	own := map[string]any{"collection": "topoPrefs", "id": "topoview:supervisor",
-		"data": json.RawMessage(`{"id":"topoview:supervisor","view":"mind"}`),
+		"data":        json.RawMessage(`{"id":"topoview:supervisor","view":"mind"}`),
 		"baseVersion": 0}
 	r := postJSON(t, s, s.handleRecordsPost, map[string]any{"token": "test-sup-token", "records": []map[string]any{own}})
 	if r.Code != 200 {
 		t.Fatalf("sup own topoPrefs record: want 200, got %d %s", r.Code, r.Body.String())
 	}
 	other := map[string]any{"collection": "topoPrefs", "id": "topoview:someone-else",
-		"data": json.RawMessage(`{"id":"topoview:someone-else","view":"mind"}`),
+		"data":        json.RawMessage(`{"id":"topoview:someone-else","view":"mind"}`),
 		"baseVersion": 0}
 	r = postJSON(t, s, s.handleRecordsPost, map[string]any{"token": "test-sup-token", "records": []map[string]any{other}})
 	if r.Code != http.StatusForbidden {

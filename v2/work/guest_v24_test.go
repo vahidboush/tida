@@ -22,10 +22,10 @@ func seedGuestServerV24(t *testing.T) *server {
 	s := newStoreServer(t)
 	s.admin.Roster = []adminRosterEntry{
 		{ID: "R-G01", Name: "مهمان تست", RoleID: "role-guest"},
-		{ID: "R-P02", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
+		{ID: "op-01", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
 	}
 	s.adminTokens["test-guest-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-guest", OperatorID: "R-G01"}
-	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "R-P02"}
+	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "op-01"}
 	rec := postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": 0, "token": "test-sup-token",
 		"users": []json.RawMessage{
@@ -51,7 +51,7 @@ func seedGuestServerV24(t *testing.T) *server {
 		"entries":          []json.RawMessage{json.RawMessage(`{"id":"E1","problem":"مشکل تست"}`)},
 		"lessons":          []json.RawMessage{json.RawMessage(`{"id":"L1","title":"درس تست"}`)},
 		"deliveries":       []json.RawMessage{json.RawMessage(`{"id":"D1","firstName":"همکار","lastName":"دیگر"}`)},
-		"tickets":          []json.RawMessage{json.RawMessage(`{"id":"TK1","code":"T-1405-0001","title":"تیکت تست","assigneeId":"R-P02"}`)},
+		"tickets":          []json.RawMessage{json.RawMessage(`{"id":"TK1","code":"T-1405-0001","title":"تیکت تست","assigneeId":"op-01"}`)},
 		"servers":          []json.RawMessage{json.RawMessage(`{"id":"SV1","name":"سرور تست","kind":"server"}`)},
 		"netEquip":         []json.RawMessage{json.RawMessage(`{"id":"NE1","name":"سوییچ تست","type":"سوییچ"}`)},
 		"posts":            []json.RawMessage{json.RawMessage(`{"id":"PO1","name":"پست تست"}`)},
