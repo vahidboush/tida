@@ -10,7 +10,7 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=207ab7d2"
+      "extra": "tok=c1c14004"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
@@ -74,7 +74,7 @@
     },
     "V212-18 after sync the server has the new username": {
       "ok": true,
-      "extra": "{\"id\":\"da371c246873d67e\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "extra": "{\"id\":\"2afea9faead1f4d2\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,

@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=c64fff35"
+      "extra": "tok=cb79befc"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-24T11:47:18.215449948Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"A3b049434ec1a\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T09c303f74a39\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T09c303f74a39\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-26T13:32:25.295009127Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"A999e16505326\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T1a79bfd7292a\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T1a79bfd7292a\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "238904 bytes"
+      "extra": "243118 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "283203 bytes"
+      "extra": "281396 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "240971 bytes"
+      "extra": "245356 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "240971 bytes"
+      "extra": "245356 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "230150 bytes"
+      "extra": "227317 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -134,7 +134,7 @@
     },
     "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
       "ok": true,
-      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/Tbc875de05afc/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
+      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/T2436077764ed/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
     },
     "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "v27-32 shot 43 agents view captured": {
       "ok": true,
-      "extra": "226947 bytes"
+      "extra": "225128 bytes"
     },
     "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
       "ok": true,
@@ -154,7 +154,7 @@
     },
     "v27-34 shot 44 settings admins captured": {
       "ok": true,
-      "extra": "343195 bytes"
+      "extra": "340368 bytes"
     },
     "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
       "ok": true,
@@ -238,7 +238,7 @@
     },
     "v27-52b edit+save keeps the confirmed second tick": {
       "ok": true,
-      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T09c303f74a39\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-24T11:47:31.434260532Z\"}"
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T1a79bfd7292a\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-26T13:32:38.007203098Z\"}"
     },
     "v27-53 suggestion diff marks changed rows (a05)": {
       "ok": true,
@@ -282,11 +282,11 @@
     },
     "v27-48d shot 47 header panels captured": {
       "ok": true,
-      "extra": "265708 bytes"
+      "extra": "268675 bytes"
     },
     "v27-54 shot 46 messenger captured": {
       "ok": true,
-      "extra": "125715 bytes"
+      "extra": "126894 bytes"
     },
     "v27-40b operator login (عبدالله صادقی)": {
       "ok": true,
@@ -317,39 +317,39 @@
   "shots": [
     {
       "name": "45-v27-users-view.png",
-      "bytes": 238904
+      "bytes": 243118
     },
     {
       "name": "39-v27-ablagh-form.png",
-      "bytes": 283203
+      "bytes": 281396
     },
     {
       "name": "40-v27-chat-view.png",
-      "bytes": 240971
+      "bytes": 245356
     },
     {
       "name": "41-v27-timeline.png",
-      "bytes": 240971
+      "bytes": 245356
     },
     {
       "name": "42-v27-ticket-confirm.png",
-      "bytes": 230150
+      "bytes": 227317
     },
     {
       "name": "43-v27-agents-pc.png",
-      "bytes": 226947
+      "bytes": 225128
     },
     {
       "name": "44-v27-settings-admins.png",
-      "bytes": 343195
+      "bytes": 340368
     },
     {
       "name": "47-v27-header-panels.png",
-      "bytes": 265708
+      "bytes": 268675
     },
     {
       "name": "46-v27-messenger.png",
-      "bytes": 125715
+      "bytes": 126894
     }
   ]
 }

@@ -14,7 +14,7 @@
     },
     "V25-3 supervisor session token issued": {
       "ok": true,
-      "extra": "token=21d6890b..."
+      "extra": "token=45241fc6..."
     },
     "V25-4 GET /api/ai/settings (no token): 401": {
       "ok": true,

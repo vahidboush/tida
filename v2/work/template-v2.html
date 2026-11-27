@@ -3878,7 +3878,7 @@ window.v2KerberosAutoLogin = async function (manual) {
   window.__v2KerberosTried = true;
   if (typeof store === 'undefined' || !store.online || !store.serverUrl) return false;
   try {
-    var r = await store._fetch('/api/admin/verify-negotiate', { method: 'GET' }, 8000);
+    var r = await store._fetch('/api/admin/verify-negotiate', { method: 'GET', credentials: 'include' }, 8000); /* v2.40-KRB-CRED: SPNEGO needs credentials included — the page loads from file:// so the default same-origin mode never attempts the Negotiate handshake (the 401 is returned to the script instead). Verified on this VM: default fetch -> 401, credentials:include -> 200 role-emp token. */
     var d = await r.json().catch(function () { return {}; });
     if (d.ok && d.token) {
       window.__v2KerberosAvailable = true;

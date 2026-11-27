@@ -14,7 +14,7 @@
     },
     "visual-v25: shot 30 dashboard (AI off) captured": {
       "ok": true,
-      "extra": "148937 bytes"
+      "extra": "150083 bytes"
     },
     "visual-v25: AI enabled via settings API": {
       "ok": true,
@@ -26,7 +26,7 @@
     },
     "visual-v25: shot 31 ticket AI panel captured": {
       "ok": true,
-      "extra": "226897 bytes"
+      "extra": "224484 bytes"
     },
     "visual-v25: command confirm card rendered": {
       "ok": true,
@@ -34,7 +34,7 @@
     },
     "visual-v25: shot 32 AI command + confirm card captured": {
       "ok": true,
-      "extra": "169232 bytes"
+      "extra": "172149 bytes"
     },
     "visual-v25: dashboard AI alerts box visible with >=1 alert": {
       "ok": true,
@@ -42,7 +42,7 @@
     },
     "visual-v25: shot 33 dashboard alerts captured": {
       "ok": true,
-      "extra": "151491 bytes"
+      "extra": "152710 bytes"
     },
     "visual-v25: settings AI section shows model qwen3.5:4b, switch on": {
       "ok": true,
@@ -50,30 +50,30 @@
     },
     "visual-v25: shot 34 settings AI section captured": {
       "ok": true,
-      "extra": "277046 bytes"
+      "extra": "282787 bytes"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "30-v25-dashboard-ai-off.png",
-      "bytes": 148937
+      "bytes": 150083
     },
     {
       "name": "31-v25-ticket-ai-panel.png",
-      "bytes": 226897
+      "bytes": 224484
     },
     {
       "name": "32-v25-ai-command.png",
-      "bytes": 169232
+      "bytes": 172149
     },
     {
       "name": "33-v25-dashboard-alerts.png",
-      "bytes": 151491
+      "bytes": 152710
     },
     {
       "name": "34-v25-settings-ai.png",
-      "bytes": 277046
+      "bytes": 282787
     }
   ]
 }
