@@ -3313,6 +3313,14 @@ const store = {
     if (!this.serverUrl) { this.setStatus(); return; }
     try {
       const _tok = (typeof admin !== 'undefined' && admin.token) ? ('?token=' + encodeURIComponent(admin.token)) : '';
+      /* v2.40-FIX-D12: پیش از GET وضعیت، با /api/admin/status (عمومی، بدون 401) بپرس سرپرست تعیین شده یا نه؛ اگر شده و توکن نداریم، همان مسیر «ورود لازم است» را بدون شلیک درخواست 401 برو — کنسول پیش از ورود تمیز می‌ماند. */
+      if (!_tok) {
+        try {
+          const _st = await this._fetch('/api/admin/status', {}, 5000);
+          const _sj = _st.ok ? await _st.json().catch(function () { return null; }) : null;
+          if (_sj && _sj.hasSup) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); return; }
+        } catch (e) { /* سرور قدیمی یا آفلاین — مسیر قدیمی ادامه می‌یابد */ }
+      }
       /* v2.25-INIT-RACE: fingerprint local state before the GET — a save
          made while it is in flight must not be wiped by _applyState. */
       const _fpBefore = v2LocalFp();
@@ -12151,7 +12159,7 @@ async function refreshAIState(force) {
 function updateAIVisibility() {
   const on = aiAvailable();
   const btn = document.getElementById('aiMenuBtn');
-  if (btn) btn.style.display = on ? '' : 'none';
+  if (btn) { btn.style.display = ''; btn.classList.toggle('off', !on); btn.title = on ? 'دستیار هوش مصنوعی — فرمان با زبان طبیعی' : 'هوش مصنوعی خاموش است — برای فعال‌کردن کلیک کن'; } /*v2.40-FIX-D10: آیتم کناری مثل دکمهٔ سربرگ همیشه دیده می‌شود؛ فقط وقتی AI خاموش است کم‌رنگ است */
   const hb = document.getElementById('headAiBtn');
   if (hb) { hb.classList.toggle('off', !on); hb.title = on ? 'دستیار هوش مصنوعی — فرمان با زبان طبیعی' : 'هوش مصنوعی خاموش است — برای فعال‌کردن کلیک کن'; if (!hb._wired) { hb._wired = true; hb.onclick = openHeadAi; } } /*v2.8-AIBTN */
   const box = document.getElementById('aiAlertsBox');
@@ -13701,6 +13709,8 @@ document.getElementById('closeTicketBtn').onclick = () => document.getElementByI
 function applyTheme() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   document.getElementById('themeBtn').innerHTML = dark ? IC.sun : IC.moon;
+  const ltb = document.getElementById('loginThemeBtn'); /*v2.40-FIX-LOGINBG: آیکون دکمهٔ تم صفحهٔ ورود هم هم‌زمان عوض می‌شود */
+  if (ltb) ltb.innerHTML = dark ? IC.sun : IC.moon;
 }
 document.getElementById('themeBtn').onclick = () => {
   const a = loadAppearance();
@@ -13709,6 +13719,8 @@ document.getElementById('themeBtn').onclick = () => {
   saveAppearance(a);
   applyAppearance();
 };
+const _ltb = document.getElementById('loginThemeBtn'); /*v2.40-FIX-LOGINBG: همان چرخهٔ تم سربرگ، روی صفحهٔ ورود */
+if (_ltb) _ltb.onclick = document.getElementById('themeBtn').onclick;
 /*v2.11-APPEARANCE: theme (light/dark/auto), palette, font size, density,
   corner radius, animations, hints, background — CSS vars + classes on
   <html>, per-device localStorage (kb-appearance-v1), no server change. */
@@ -15023,6 +15035,7 @@ function loadDeliverySettingsLocal() {
 }
 function deliverySettings() { return deliverySettingsCache || loadDeliverySettingsLocal(); }
 async function refreshDeliverySettings() {
+  if (!admin.token) return deliverySettings(); /*v2.40-FIX-D12: پیش از ورود، این درخواست با توکن خالی 401 می‌داد (در بوت صدا می‌شود، :25456) — تا وقتی نشستی نیست، تنظیمات از حافظهٔ محلی/پیش‌فرض می‌آیند */
   try {
     const r = await aiFetchJSON('/api/delivery-settings?token=' + encodeURIComponent(admin.token), {}, 5000);
     if (r.ok && r.data) {
@@ -18010,11 +18023,11 @@ function bookTocHtml() {
   const hasFull = Array.isArray(BOOK.full) && BOOK.full.length;
   const rows = BOOK.chapters.map((ch, ci) => {
     const no = bookView === 'book' ? `<td class="toc-no">${faNum(ci + 1)}</td>` : '';
-    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer">${no}<td>${esc(ch.title)}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
+    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer">${no}<td>${esc(ch.title.replace(/^فصل صفر/, 'فصل ۰'))}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
     const go = { c6: 'duties', c9: 'checklists', c14: 'lessons', gloss: 'glossary' };
     const g = go[ch.id];
     const badge = g ? '<span class="label label-green">مشاهده</span>' : '<span class="label label-gray">در نسخه بعد</span>';
-    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}">${no}<td>${esc(ch.title)}</td><td>${badge}</td></tr>`;
+    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}">${no}<td>${esc(ch.title.replace(/^فصل صفر/, 'فصل ۰'))}</td><td>${badge}</td></tr>`;
   }).join('');
   /*SOFT-SKIN-BOOK-v1: cover counts, computed from BOOK (never hardcoded). */
   const bcDuties = (BOOK.dutyGroups || []).reduce((a, g) => a + (Array.isArray(g.duties) ? g.duties.length : 0), 0);
@@ -18136,7 +18149,7 @@ function bookFullIndex() {
   if (bookFullIdx) return bookFullIdx;
   const idx = [];
   bookFullChapters().forEach(ch => {
-    idx.push({ kind: 'ch', ref: ch.id === 'gloss' ? 'واژه‌نامه' : 'فصل ' + ch.num, title: ch.title, ch: ch.id, text: bookPlainText(ch.html) });
+    idx.push({ kind: 'ch', ref: ch.id === 'gloss' ? 'واژه‌نامه' : 'فصل ' + (ch.num === 'صفر' ? '۰' : ch.num), title: ch.title, ch: ch.id, text: bookPlainText(ch.html) }); /*v2.40-FIX-D6: «فصل صفر» با رقم نوشته می‌شود */
   });
   (BOOK.dutyGroups || []).forEach(g => (g.duties || []).forEach(d => {
     idx.push({ kind: 'duty', ref: 'وظیفه ' + faNum(d.num), title: d.title, ch: 'c6', dutyNum: d.num, text: d.title + ' ' + (d.fields || []).map(f => f.k + ' ' + f.v).join(' ') });
@@ -22256,15 +22269,17 @@ function topoDepCompute(g, focusId) {
     (impOut[e.imp[0]] = impOut[e.imp[0]] || {})[e.imp[1]] = e.id;
     (impIn[e.imp[1]] = impIn[e.imp[1]] || {})[e.imp[0]] = e.id;
   });
+  const claimed = {}; /*v2.40-FIX-D4: یک مجموعهٔ دیده‌شدهٔ مشترک برای هر دو جهت — در گرافِ دارای چرخه، گره (و یالش) که هم بالادست هم پایین‌دست است فقط یک‌بار، به جهتی که زودتر رسید، شمرده می‌شود */
   const bfs = function (start, adj) {
     const seen = {}, edges = {}, q = [start];
-    seen[start] = true;
+    seen[start] = true; claimed[start] = true;
     while (q.length) {
       const cur = q.shift();
       const next = adj[cur] || {};
       Object.keys(next).forEach(function (nx) {
+        if (claimed[nx]) return; /* این گره و یالش را جهت دیگر گرفته است */
         edges[next[nx]] = true;
-        if (!seen[nx]) { seen[nx] = true; q.push(nx); }
+        seen[nx] = true; claimed[nx] = true; q.push(nx);
       });
     }
     delete seen[start];
@@ -22299,13 +22314,13 @@ function topoDepSyncBtns() {
 }
 // وضعیت زنده سرورها از GET /api/map-health — هر ۶۰ ثانیه فقط وقتی نقشه باز
 // است؛ خرابی شبکه یا سرور قدیمی یعنی «نامشخص»، نه خطا.
-let topoLive = {}, topoLiveAt = 0, topoLiveBusy = false, topoLiveTimer = null;
+let topoLive = {}, topoLiveAt = 0, topoLiveBusy = false, topoLiveTimer = null, topoLiveComplete = false; /*v2.40-FIX-D2: آیا آخرین پاسخ همهٔ سرورهای فعلی را پوشش می‌دهد */
 function topoServerLive(s) { return (s && s.id && topoLive[s.id]) || null; }
-function topoServerStatus(s) { /* وضعیت نمایشی سرور: زنده اگر داریم، وگرنه ثبت‌شده */
+function topoServerStatus(s) { /* v2.40-FIX-D1: وضعیت نمایشی سرور فقط از پایش زنده می‌آید؛ سروری که هرگز بررسی نشده «نامشخص» است — وضعیت ثبت‌شده (serverEffStatus) هرگز جای زنده را نمی‌گیرد. وضعیت ثبت‌شده جداگانه در کارت جزئیات («وضعیت پایش») دیده می‌شود. */
   if (s && s.retired) return 'retired';
   const live = topoServerLive(s);
   if (live) return live.status;
-  return serverEffStatus(s);
+  return 'unknown';
 }
 function topoRelTime(iso) {
   if (!iso) return '';
@@ -22330,14 +22345,39 @@ async function topoFetchLive() {
       r.targets.forEach(function (t) { if (t && t.id) next[t.id] = t; });
       topoLive = next;
       topoLiveAt = Date.now();
+      topoLiveComplete = r.complete !== false && !topoLiveMissingKnown(next); /*v2.40-FIX-D2: پاسخی که سرورهای شناخته‌شدهٔ مشتری را ندارد کامل نیست — حتی اگر سرور complete=true فرستاده باشد (واکشیِ پیش از همگام‌سازی، وقتی state هنوز خالی بود) */
       if (typeof view !== 'undefined' && view === 'topomap' && topoGraph) renderTopoMap();
+      if (!topoLiveComplete && typeof view !== 'undefined' && view === 'topomap') setTimeout(function () { if (typeof view !== 'undefined' && view === 'topomap' && !topoLiveComplete) topoFetchLive(); }, 10000); /*v2.40-FIX-D2: تا کامل‌شدن چرخهٔ اول، هر ۱۰ ثانیه دوباره بپرس */
     }
   } catch (e) { /* آفلاین یا سرور قدیمی — داده قبلی می‌ماند، نقشه «نامشخص» نشان می‌دهد */ }
   topoLiveBusy = false;
 }
+// آیا پاسخِ پایش، همهٔ سرورهایی را که مشتری می‌شناسد پوشش می‌دهد؟
+// سرور complete را نسبت به state خودش می‌سنجد؛ اگر واکشی پیش از
+// همگام‌سازی انجام شده باشد، state خالی بوده و complete=trueِ آن گمراه‌کننده است.
+function topoLiveMissingKnown(next) {
+  try {
+    const known = (typeof servers !== 'undefined' && Array.isArray(servers)) ? servers : [];
+    for (let i = 0; i < known.length; i++) {
+      const id = known[i] && known[i].id;
+      if (id && !next[id]) return true;
+    }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+// آیا نقشهٔ فعلی سروری دارد که هنوز در topoLive نیست؟ (تور ایمنیِ رندر)
+function topoLiveHasAllServers(g) {
+  if (!g || !Array.isArray(g.nodes)) return true;
+  for (let i = 0; i < g.nodes.length; i++) {
+    const n = g.nodes[i];
+    if (n && n.kind === 'server' && n.dataId && !topoLive[n.dataId]) return false;
+  }
+  return true;
+}
 function topoLiveSummaryHtml() {
   const ids = Object.keys(topoLive);
   if (!ids.length) return '<span class="topo-live-strip">پایش زنده: هنوز بررسی نشده</span>';
+  if (!topoLiveComplete) return '<span class="topo-live-strip">پایش زنده: در حال بررسی…</span>'; /*v2.40-FIX-D2: شمارهای ناقصِ چرخهٔ اول کامل جلوه نکنند */
   let up = 0, down = 0, unk = 0;
   ids.forEach(function (id) { const s = topoLive[id].status; if (s === 'up') up++; else if (s === 'down') down++; else unk++; });
   const ctl = topoLive['local:app'];
@@ -22377,14 +22417,13 @@ function topoNodeCardHtml(n, L, ctx) {
   const depCls = topoDepNodeCls(n.id); /*v2.40-MAPDEPS */
   const meta = [];
   if (n.kind === 'server') {
-    const st = topoServerStatus(n.data); /*v2.40-MAPHEALTH: وضعیت زنده بر ثبت‌شده اولویت دارد */
+    const st = topoServerStatus(n.data); /*v2.40-FIX-D1: فقط وضعیت زنده — بی‌پایش یعنی «نامشخص» */
     const live = topoServerLive(n.data);
     if (live) {
       if (st === 'down') meta.push('<span class="tag live-down">● زنده: قطع</span>');
       else if (st === 'up') meta.push('<span class="tag live-up">● زنده: در دسترس</span>');
       else if (st !== 'retired') meta.push('<span class="tag live-unknown">● زنده: نامشخص</span>');
     }
-    if (st === 'down' && !live) meta.push('<span class="tag st-down">قطع</span>');
     if (st === 'retired') meta.push('<span class="tag">خارج از سرویس</span>');
     if (n.data.sysVersion) meta.push('<span class="tag">' + esc(n.data.sysVersion) + '</span>');
   }
@@ -22656,6 +22695,25 @@ function topoBindSvg() {
   };
   world.addEventListener('pointerup', endDrag);
   world.addEventListener('pointercancel', function () { topoDrag = null; topoWire = null; topoPan = null; const tmp = document.getElementById('topoWireTmp'); if (tmp) tmp.remove(); });
+  wrap.addEventListener('pointerdown', function (ev) { /*v2.40-FIX-D7: پن از حاشیهٔ خالیِ بیرون #topoWorld هم شروع می‌شود — در زوم دور جهان کوچک است و حاشیه‌ها بزرگ‌اند */
+    if (topoViewGet() === 'org') return;
+    if (ev.target !== wrap) return;
+    topoCloseCard();
+    const zm0 = topoZoomCur();
+    topoPan = { x: ev.clientX, y: ev.clientY, ox: zm0.x, oy: zm0.y, moved: 0 };
+    try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault();
+  });
+  wrap.addEventListener('pointermove', function (ev) { /*v2.40-FIX-D7 */
+    if (!topoPan) return;
+    const dx = ev.clientX - topoPan.x, dy = ev.clientY - topoPan.y;
+    topoPan.moved = Math.max(topoPan.moved, Math.abs(dx) + Math.abs(dy));
+    const zm = topoZoomCur();
+    zm.x = topoPan.ox + dx;
+    zm.y = topoPan.oy + dy;
+    topoFitWorld();
+  });
+  wrap.addEventListener('pointerup', function () { if (topoPan) topoPan = null; }); /*v2.40-FIX-D7 */
   wrap.addEventListener('dragover', function (ev) { ev.preventDefault(); });
   wrap.addEventListener('drop', function (ev) {
     ev.preventDefault();
@@ -22956,6 +23014,19 @@ function topoInit() {
   };
   const dc = document.getElementById('topoDepClearBtn');
   if (dc) dc.onclick = function () { topoState.depFocus = null; topoState.depMode = false; topoDepSyncBtns(); renderTopoMap(); };
+  const lg = document.getElementById('topoLegendBtn'); /*v2.40-FIX-D5: جمع/باز کردن پنل راهنما */
+  if (lg) {
+    lg.classList.toggle('on', window.innerWidth >= 1400); /* پیش‌فرضِ دکمه با پیش‌فرضِ CSS (پنهان تا ۱۴۰۰ پیکسل) هم‌خوان است */
+    lg.onclick = function () {
+      const v = document.getElementById('view-topomap');
+      if (!v) return;
+      const panel = document.getElementById('topoSidePanel');
+      const visible = panel && getComputedStyle(panel).display !== 'none';
+      v.classList.toggle('topo-side-hidden', !!visible);
+      v.classList.toggle('topo-side-shown', !visible);
+      lg.classList.toggle('on', !visible);
+    };
+  }
   if (!topoLiveTimer) topoLiveTimer = setInterval(function () { /*v2.40-MAPHEALTH: پولینگ زنده فقط وقتی نقشه باز است */
     if (typeof view !== 'undefined' && view === 'topomap' && Date.now() - topoLiveAt > 55000) topoFetchLive();
   }, 60000);
@@ -23299,13 +23370,13 @@ function renderTopoMap() {
   topoGraph = g;
   topoDep = topoDepCompute(g); /*v2.40-MAPDEPS: مسیر وابستگی کانونی، هر رندر از نو */
   topoDepSyncBtns();
-  if (typeof view !== 'undefined' && view === 'topomap' && Date.now() - topoLiveAt > 60000) topoFetchLive(); /*v2.40-MAPHEALTH: حداکثر هر ۶۰ ثانیه */
+  if (typeof view !== 'undefined' && view === 'topomap' && (Date.now() - topoLiveAt > 60000 || (Date.now() - topoLiveAt > 5000 && !topoLiveHasAllServers(g)))) topoFetchLive(); /*v2.40-FIX-D2: اگر نقشه سرورهایی دارد که هنوز پایش نشده‌اند، واکشیِ تازه را ۶۰ ثانیه معطل نکن — کف ۵ ثانیه تا در چرخهٔ اول، رندرهای پی‌درپی endpoint را نکوبند */
   topoRenderHealth(g);
   topoRenderLegend(g);
   if (topoViewGet() === 'org') topoRenderOrg(g); else topoRenderSvg(g); /*v2.37-ORGVIEW*/
   updateTopoViewToggle();
   const hint = document.getElementById('topoHint');
-  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش. /*v2.36-RAHNAMA: «لجند» یعنی «راهنما»*/' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است.';
+  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش.' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است.';
 }
 
 function renderAll() {
