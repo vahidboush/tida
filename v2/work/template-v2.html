@@ -6954,7 +6954,7 @@ async function saveRosterEntry(id) { /*v2.12-ROSTER-SYNC: async so the push resu
   logChange('edit', 'roster', 'راهبر «' + entry.name + '»', 'قبل: ' + before + ' ← بعد: نام کاربری: ' + username + ' • نقش: ' + ((roleById(entry.roleId) || {}).name || '—') + ' • محدوده: ' + (scopes.length ? scopes.join('، ') : 'تعیین نشده') + (entry.roleId === 'role-sw' ? ' • سرورها: ' + (serverScope.length ? serverScope.length + ' سرور انتخاب‌شده' : 'همه') : '') + ' • مسئولیت‌ها: ' + (responsibilities.length ? responsibilities.map(k => accessTitle(k)).join('، ') : '—') + ' • ویرایش آیتم‌های کلیدی: ' + (allowKeyEdit ? 'دارد' : 'ندارد') + ' • ثبت ابلاغ: ' + (allowAblagh ? 'دارد' : 'ندارد') + ' • اداره: ' + (deptId && departmentById(deptId) ? departmentById(deptId).name : '—') + ' • دسترسی‌های ریز: ' + permText({ roleId: roleId, permGrant: permGrant, permDeny: permDeny }), { recordId: entry.id });
   /*v2.12-ROSTER-SYNC: an edit that did not reach the server must not stay silent. */
   const pushed = await pushRoster();
-  if (!pushed) admin.markRosterLocalOnly(entry.id);
+  if (!pushed) { admin.markRosterLocalOnly(entry.id); admin.saveLocal(); /* v2.40-FIX-ROSTER-PERSIST (V212-18): the mark must survive the next login's loadLocal — pushRoster's own saveLocal ran BEFORE the mark, so without this the blob's rosterLocalOnly stays [] and the next login drops the flag (then the merge clobbers the edit). The add/remove/reset paths already save after marking. */ }
   toast(pushed ? '«' + entry.name + '» ذخیره شد.' : '«' + entry.name + '» ذخیره شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود.');
   refreshAdminSettings(); /*v2.12-ROSTER-SYNC: re-render so the «فقط محلی» badge shows on this row right away instead of only after reopening settings*/
 }
@@ -19114,7 +19114,7 @@ function renderUnitsList() {
     entry.scopes = sc;
     logChange('edit', 'roster', 'راهبر «' + entry.name + '»', 'محدوده از ویرایشگر واحد: قبل: ' + before + ' ← بعد: ' + (sc.length ? sc.join('، ') : 'همه'), { recordId: entry.id });
     const pushed = await pushRoster(); /*v2.12-ROSTER-SYNC: a scope change that did not reach the server must not stay silent. */
-    if (!pushed) admin.markRosterLocalOnly(entry.id);
+    if (!pushed) { admin.markRosterLocalOnly(entry.id); admin.saveLocal(); /* v2.40-FIX-ROSTER-PERSIST (V212-18): the mark must survive the next login's loadLocal — pushRoster's own saveLocal ran BEFORE the mark, so without this the blob's rosterLocalOnly stays [] and the next login drops the flag (then the merge clobbers the edit). The add/remove/reset paths already save after marking. */ }
     toast(pushed ? 'محدوده «' + entry.name + '» به‌روز شد.' : 'محدوده «' + entry.name + '» به‌روز شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود.');
   }); /*PENCILS-v1: coverage checkboxes are the inverse view of roster scopes for this unit */
 }
@@ -21944,8 +21944,9 @@ var kbCache = {
       if (plain === null) { this.dropKey(); return false; }
       const o = JSON.parse(plain);
       if (o.sup) admin.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null };
-      if (Array.isArray(o.roster)) admin.roster = o.roster.filter(r => r && r.id && r.name);
-      if (o.rosterVersion !== undefined && o.rosterVersion !== null) admin.rosterVersion = o.rosterVersion;
+      /* v2.40-FIX-ROSTER-NOREWIND (V212-18): never let a stale blob rewind the version — an operator session can bump the in-memory version (e.g. the V212-14 force-change 15→16) without being able to persist it (the blob is encrypted under the supervisor's key, so kbCache.canWrite refuses), leaving the blob older; adopting it here would drop the bump and the next sync would treat the edit as already-synced (EQUAL) instead of pushing it. Adopt the blob's roster/version only when strictly newer. The sup hash/salt above must still always load (offline login after a password change). */
+      if (Array.isArray(o.roster) && (o.rosterVersion === undefined || o.rosterVersion === null || o.rosterVersion > admin.rosterVersion)) admin.roster = o.roster.filter(r => r && r.id && r.name);
+      if (o.rosterVersion !== undefined && o.rosterVersion !== null && o.rosterVersion > admin.rosterVersion) admin.rosterVersion = o.rosterVersion;
       if (o.supUsername) admin.supUsername = o.supUsername;
       if (o.lockoutUntil) admin.lockoutUntil = o.lockoutUntil;
       /* U7-v2.4.4: prime the plaintext mirror NOW, while the key is
@@ -22073,8 +22074,9 @@ const admin = {
     try {
       const o = JSON.parse(plain);
       if (o.sup) this.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null };
-      if (Array.isArray(o.roster)) this.roster = o.roster.filter(r => r && r.id && r.name);
-      this.rosterVersion = (o.rosterVersion !== undefined && o.rosterVersion !== null) ? o.rosterVersion : this.rosterVersion; /*UNIFIED-v1: keep seeded literal when nothing saved (see note above) */
+      /* v2.40-FIX-ROSTER-NOREWIND (V212-18): same rule as tryAdminUnlock — a stale blob must not rewind the in-memory version or clobber newer in-memory edits (see above). The rosterLocalOnly set below is still always adopted: the flags are additive protection and pruneRosterLocalOnly reconciles them against the roster. */
+      if (Array.isArray(o.roster) && (o.rosterVersion === undefined || o.rosterVersion === null || o.rosterVersion > this.rosterVersion)) this.roster = o.roster.filter(r => r && r.id && r.name);
+      if (o.rosterVersion !== undefined && o.rosterVersion !== null && o.rosterVersion > this.rosterVersion) this.rosterVersion = o.rosterVersion; /*UNIFIED-v1: keep seeded literal when nothing saved (see note above) */
       if (Array.isArray(o.rosterLocalOnly)) this.rosterLocalOnly = o.rosterLocalOnly.filter(function (x) { return typeof x === 'string'; }); /*v2.12-ROSTER-SYNC: local-only ids survive reloads*/
       if (o.lockoutUntil) this.lockoutUntil = o.lockoutUntil;
       if (o.supUsername) this.supUsername = o.supUsername;
@@ -22309,6 +22311,7 @@ const admin = {
       }
       /*v2.12-ROSTER-SYNC: re-attach the local-only entries the merge dropped, and unmark the ones the server already has. */
       var preserved = false;
+      var needsPush = false; /* v2.40-FIX-ROSTER-PUSH (V212-18): a local-only edit to an EXISTING entry is not re-attached by the merge — mergeRoster maps the server roster, so the merged roster already contains the id with the server's OLD values and the loop's push branch never fires. Without a push the edit sits flagged in memory forever (and the next merge clobbers it). Restore the local copy and push it. */
       localOnlyKept.forEach(function (e) {
         var srvE = null;
         srvRoster.some(function (s) { if (s.id === e.id) srvE = s; return !!srvE; });
@@ -22319,8 +22322,13 @@ const admin = {
            only protection and the next merge overwrites it). */
         if (srvE && srvE.username === e.username && JSON.stringify(srvE.scopes || []) === JSON.stringify(e.scopes || []) && (srvE.roleId || '') === (e.roleId || '')) { self.unmarkRosterLocalOnly(e.id); return; }
         if (!self.roster.some(function (r) { return r.id === e.id; })) { self.roster.push(e); preserved = true; }
+        else {
+          var _idx = self.roster.findIndex(function (r) { return r.id === e.id; });
+          var _cur = _idx >= 0 ? self.roster[_idx] : null;
+          if (_cur && (_cur.username !== e.username || JSON.stringify(_cur.scopes || []) !== JSON.stringify(e.scopes || []) || (_cur.roleId || '') !== (e.roleId || ''))) { self.roster[_idx] = e; needsPush = true; }
+        }
       });
-      if (preserved) {
+      if (preserved || needsPush) {
         this.rosterVersion++;
         changed = true;
         if (this.token && this.level === 'sup') {
@@ -23419,7 +23427,7 @@ async function toggleAdminDisabled(id) {
   requireAdmin('غیرفعال‌کردن راهبر', async () => {
     entry.disabled = !entry.disabled;
     const pushed = await pushRoster();
-    if (!pushed) admin.markRosterLocalOnly(entry.id);
+    if (!pushed) { admin.markRosterLocalOnly(entry.id); admin.saveLocal(); /* v2.40-FIX-ROSTER-PERSIST (V212-18): the mark must survive the next login's loadLocal — pushRoster's own saveLocal ran BEFORE the mark, so without this the blob's rosterLocalOnly stays [] and the next login drops the flag (then the merge clobbers the edit). The add/remove/reset paths already save after marking. */ }
     logChange('edit', 'roster', 'راهبر «' + entry.name + '»', (entry.disabled ? 'غیرفعال شد' : 'فعال شد') + (pushed ? '' : ' • فقط محلی (روی سرور ثبت نشد)'));
     refreshAdminSettings();
     toast(pushed ? ('«' + entry.name + '» ' + (entry.disabled ? 'غیرفعال شد.' : 'فعال شد.')) : 'روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد.');

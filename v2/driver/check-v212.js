@@ -238,6 +238,25 @@ async function run() {
   check('V212-14 operator completes the forced password change and is op', op, 'see v212-console.log');
 
   // ---- Offline edit (username): warning + badge, then sync ----
+  // v2.40-FIX-ROSTER-PUSH (V212-18 regression): the post-login background sync
+  // races the offline edit — without a stall the sync usually lands first and
+  // the race never shows. Delay the sync's roster/state GETs by 900ms so the
+  // race is exercised deterministically on every run (probe-v212-r3 proved the
+  // stall reproduces the pre-fix failure). The waitFor poll below uses srvCall
+  // (Node-side), not store._fetch, so the 15s window is unaffected.
+  await ev(`(function(){
+    if (window.__r3fetch) return 'already';
+    window.__r3fetch = store._fetch;
+    store._fetch = function(u, o, t){
+      var self = store;
+      var m = (o && o.method) || 'GET';
+      if (typeof u === 'string' && m === 'GET' && (u.indexOf('/api/admin/roster') === 0 || u.indexOf('/api/state') === 0)) {
+        return new Promise(function(res, rej){ setTimeout(function(){ window.__r3fetch.call(self, u, o, t).then(res, rej); }, 900); });
+      }
+      return window.__r3fetch.call(self, u, o, t);
+    };
+    return 'ok';
+  })()`);
   const sup3 = await loginAs('supervisor', '1234', 'sup');
   check('V212-15 supervisor login again', sup3.level === 'sup', JSON.stringify(sup3));
   await openRosterSettings();
@@ -272,6 +291,7 @@ async function run() {
   }, 15000, 'server roster gains the new username');
   const roster2 = await srvCall('/api/admin/roster', null, tok4);
   const editedSrv = (roster2.body && roster2.body.roster || []).find(r => r.name === 'راهبر آفلاین');
+  await ev(`(function(){ if (window.__r3fetch) { store._fetch = window.__r3fetch; delete window.__r3fetch; } return 'ok'; })()`); /* v2.40-FIX-ROSTER-PUSH: remove the sync-stall wrapper — later checks run undelayed */
   check('V212-18 after sync the server has the new username', editSynced && roster2.status === 200 && editedSrv && editedSrv.username === 'raahbar-test', JSON.stringify(editedSrv || {}));
 
   // ---- Offline remove: warning, then sync removes it from the server ----
