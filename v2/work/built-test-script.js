@@ -826,7 +826,1696 @@ const LESSONS_BASE = [
 /*ASSET-IMPORT-v1: seed for the equipment section (21 custodian records, 321 items). */
 const DELIVERIES_BASE = [{"id":"D-P01","nationalId":"8777115624","firstName":"مسعود","lastName":"محمدیان","region":"","organization":"شهرداری اراک","unit":"برنامه‌ریزی و توسعه سرمایه انسانی","location":"ساختمان منطقه ۱ - طبقه 1 - اتاق 269","date":"2026-08-06","items":[{"item":"تبلت","checked":false,"serial":"SN75716413","asset":"667470543","status":"stock","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-PFPA4U9","asset":"666867070","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":false,"serial":"SN44668413","asset":"660226619","status":"repair","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"VHT6KLNYWZ","asset":"668391631","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P02","nationalId":"7590304635","firstName":"عبدالله","lastName":"تبریزی","region":"","organization":"شهرداری اراک","unit":"شهرسازی و معماری","location":"ساختمان فناوری اطلاعات - طبقه 2 - اتاق 140","date":"2026-10-19","items":[{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-BYCEBTF","asset":"665631780","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"روتر/سوئیچ","checked":true,"serial":"J8F9Q3A2EJ","asset":"660073195","status":"delivered","benFirst":"هستی","benLast":"شریفی","benNid":"7864454303","benAuto":false},{"item":"کیبورد","checked":true,"serial":"A36TQT605G","asset":"667007072","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"ULL2USQBM4","asset":"669994479","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P03","nationalId":"4860865303","firstName":"احمد","lastName":"محمودی","region":"","organization":"شهرداری اراک","unit":"فرهنگی، اجتماعی و ورزشی","location":"ساختمان مرکزی - طبقه 2 - اتاق 290","date":"2026-08-12","items":[{"item":"وبکم","checked":true,"serial":"YKPWMWQJK5","asset":"661610653","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"اسپیکر","checked":true,"serial":"ZVQWFF1RU7","asset":"665969805","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-DXE6GK2","asset":"662248040","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"HGEEDWBCZ5","asset":"666446378","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"E2A3GFV14C","asset":"661991819","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P04","nationalId":"4504833643","firstName":"ریحانه","lastName":"بهرامی","region":"","organization":"شهرداری اراک","unit":"آتش‌نشانی و خدمات ایمنی","location":"ساختمان منطقه ۳ - طبقه 3 - اتاق 152","date":"2026-11-04","items":[{"item":"رادیو وایرلس","checked":true,"serial":"C2E4KGY2DL","asset":"665397048","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-QJGXN48","asset":"660758033","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"0CDPWVNVG7","asset":"669098431","status":"delivered","benFirst":"اصغر","benLast":"یزدی","benNid":"9643752846","benAuto":false}],"note":"","beneficiary":""},{"id":"D-P05","nationalId":"1044259782","firstName":"ترانه","lastName":"گیلانی","region":"","organization":"شهرداری اراک","unit":"عمران و بازآفرینی فضاهای شهری","location":"ساختمان منطقه ۳ - طبقه 2 - اتاق 132","date":"2026-09-21","items":[{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-DUWTAB7","asset":"661972579","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-VSFYS8M","asset":"661653539","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"2BMVASMTG2","asset":"661597976","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"REHUULU8EE","asset":"665454550","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN96732665","asset":"665226129","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P06","nationalId":"1157869832","firstName":"محمود","lastName":"احمدی","region":"","organization":"شهرداری اراک","unit":"مدیریت آرامستان‌ها","location":"ساختمان منطقه ۳ - طبقه 2 - اتاق 306","date":"2026-11-20","items":[{"item":"تبلت","checked":true,"serial":"SN21518126","asset":"665189902","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN53683505","asset":"668046039","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"پرینتر","checked":true,"serial":"G4U59B1Q35","asset":"668180718","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"BEAFDKTAU4","asset":"668042639","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":false,"serial":"PF-4MSR2SW","asset":"667037895","status":"stock","benFirst":"آرزو","benLast":"علوی","benNid":"2126304761","benAuto":false},{"item":"تبلت","checked":true,"serial":"SN91750053","asset":"666357335","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P07","nationalId":"7055656439","firstName":"کوثر","lastName":"شعبانی","region":"","organization":"شهرداری اراک","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","location":"ساختمان خدمات شهری - طبقه 3 - اتاق 189","date":"2026-08-01","items":[{"item":"اسکنر","checked":true,"serial":"7B6MLC25YC","asset":"666727574","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"0K5YTQBWK7","asset":"662721620","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN17452637","asset":"668660645","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":false,"serial":"2H6XHCT6YZ","asset":"668697612","status":"stock","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P08","nationalId":"1925596758","firstName":"شبنم","lastName":"محمدی","region":"","organization":"شهرداری اراک","unit":"سیما، منظر و فضای سبز شهری","location":"ساختمان منطقه ۲ - طبقه 2 - اتاق 231","date":"2026-11-03","items":[{"item":"تبلت","checked":true,"serial":"SN72157230","asset":"666081390","status":"delivered","benFirst":"آرش","benLast":"کرمانی","benNid":"3614718907","benAuto":false},{"item":"مودم اینترنت","checked":true,"serial":"ENLX4MWMEP","asset":"664182711","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-YSQ7SJX","asset":"667777287","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P09","nationalId":"3775754187","firstName":"محمدرضا","lastName":"یوسفی","region":"","organization":"شهرداری اراک","unit":"مدیریت پسماند","location":"ساختمان منطقه ۲ - طبقه 2 - اتاق 184","date":"2026-09-01","items":[{"item":"سیم‌کارت","checked":true,"serial":"TBGB7PMRGM","asset":"661020722","status":"delivered","benFirst":"محمد","benLast":"مرادی","benNid":"3083361543","benAuto":false},{"item":"گوشی","checked":true,"serial":"IMEI015998252","asset":"667352644","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"موس","checked":true,"serial":"URUJ3TE4KP","asset":"665396448","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-E7BLGFY","asset":"663670480","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P10","nationalId":"9643752846","firstName":"اصغر","lastName":"یزدی","region":"","organization":"شهرداری اراک","unit":"مدیریت حمل‌ونقل بار و مسافر","location":"ساختمان منطقه ۲ - طبقه 3 - اتاق 238","date":"2026-11-04","items":[{"item":"مانیتور","checked":true,"serial":"W0TVGRFDYT","asset":"665396671","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مودم اینترنت","checked":true,"serial":"BU7Y9BN899","asset":"667447525","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"پاوربانک","checked":true,"serial":"2X1A8PFFDG","asset":"667968039","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN63574776","asset":"660839468","status":"delivered","benFirst":"سمیه","benLast":"جلالی","benNid":"6695316335","benAuto":false},{"item":"مانیتور","checked":true,"serial":"8LK5LV1KXR","asset":"660175345","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN89176642","asset":"663142521","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P11","nationalId":"9431361577","firstName":"نیلوفر","lastName":"عسگری","region":"","organization":"شهرداری اراک","unit":"فناوری اطلاعات و ارتباطات","location":"ساختمان منطقه ۲ - طبقه 2 - اتاق 313","date":"2026-11-28","items":[{"item":"پرینتر","checked":true,"serial":"487Z9CH42X","asset":"669746784","status":"delivered","benFirst":"بهار","benLast":"احمدیان","benNid":"9123211821","benAuto":false},{"item":"هارد اکسترنال","checked":true,"serial":"KSDHDP2TX1","asset":"662006548","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"روتر/سوئیچ","checked":true,"serial":"D9JANWG2BG","asset":"660356112","status":"delivered","benFirst":"مجید","benLast":"خانی","benNid":"1763506620","benAuto":false},{"item":"پرینتر","checked":true,"serial":"5EXNQ3Y71T","asset":"669217592","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P12","nationalId":"4098073065","firstName":"میلاد","lastName":"رحمتی","region":"","organization":"شهرداری اراک","unit":"بازرسی","location":"ساختمان مرکزی - طبقه 2 - اتاق 269","date":"2026-08-11","items":[{"item":"تبلت","checked":true,"serial":"SN98730701","asset":"669932713","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"CN6Q5LULSS","asset":"662023031","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"وبکم","checked":true,"serial":"67N3ARXDBN","asset":"667706318","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN28513958","asset":"668974937","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P13","nationalId":"8626519802","firstName":"رضا","lastName":"قربانی","region":"","organization":"شهرداری اراک","unit":"حراست","location":"ساختمان منطقه ۱ - طبقه 2 - اتاق 284","date":"2026-11-11","items":[{"item":"تلفن تحت شبکه","checked":true,"serial":"XVZJ5Z1Q83","asset":"669498775","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-UW7Y3ZA","asset":"667897373","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"فلش","checked":true,"serial":"CXJTDGURMT","asset":"663753549","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"فلش","checked":true,"serial":"5EVWHFAHQ4","asset":"660189627","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"اسکنر","checked":true,"serial":"5NSSSVGBFH","asset":"667851004","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P14","nationalId":"3303056363","firstName":"حسن","lastName":"خانی","region":"","organization":"شهرداری اراک","unit":"برنامه و بودجه","location":"ساختمان فناوری اطلاعات - طبقه 2 - اتاق 152","date":"2026-11-26","items":[{"item":"کیس","checked":true,"serial":"2Y38ZG04N7","asset":"665583263","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN83616761","asset":"660656983","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN97576128","asset":"669281541","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-QYZVPYZ","asset":"666243150","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P15","nationalId":"8454379618","firstName":"اصغر","lastName":"نجفی","region":"","organization":"شهرداری اراک","unit":"خزانه‌داری","location":"ساختمان فناوری اطلاعات - طبقه 1 - اتاق 142","date":"2026-08-08","items":[{"item":"تبلت","checked":true,"serial":"SN15603244","asset":"663915278","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیبورد","checked":true,"serial":"3AXZJ7LWSR","asset":"666128316","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مودم اینترنت","checked":true,"serial":"AB6KPQB88V","asset":"665007769","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN04504799","asset":"665662269","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P16","nationalId":"6718879722","firstName":"بابک","lastName":"مازندرانی","region":"","organization":"شهرداری اراک","unit":"درآمدهای عمومی","location":"ساختمان خدمات شهری - طبقه 2 - اتاق 201","date":"2026-10-17","items":[{"item":"رادیو وایرلس","checked":true,"serial":"YFWQQUWL8A","asset":"668576959","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN37200392","asset":"660728470","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"8AENKAHCGH","asset":"662207784","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-57UW6X8","asset":"669674078","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"روتر/سوئیچ","checked":true,"serial":"7RBHKN12B7","asset":"664123196","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"UCAS2NVQ21","asset":"662313432","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P17","nationalId":"6135572371","firstName":"آرش","lastName":"تبریزی","region":"","organization":"شهرداری اراک","unit":"ارتباطات و امور بین‌الملل","location":"ساختمان مرکزی - طبقه 3 - اتاق 110","date":"2026-08-04","items":[{"item":"تبلت","checked":true,"serial":"SN56018732","asset":"668124701","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"سیم‌کارت","checked":true,"serial":"ASVASQGS96","asset":"669438971","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"اسکنر","checked":true,"serial":"5RN4TM83HD","asset":"666217476","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"هارد اکسترنال","checked":true,"serial":"A5C1CPTCTV","asset":"661972691","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P18","nationalId":"4542592846","firstName":"میلاد","lastName":"قربانی","region":"","organization":"شهرداری اراک","unit":"مدیریت تشخیص و وصول درآمد","location":"ساختمان مالی - طبقه 2 - اتاق 316","date":"2026-08-23","items":[{"item":"کیس","checked":true,"serial":"EQCBA23JQR","asset":"663322894","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیبورد","checked":true,"serial":"QRRW4QCST5","asset":"663363147","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"فلش","checked":true,"serial":"K1BQ1LSQJA","asset":"660517081","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تلفن تحت شبکه","checked":true,"serial":"7HCTMS94D2","asset":"663001381","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN09517821","asset":"665113573","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P19","nationalId":"4158632181","firstName":"مجید","lastName":"محمدی","region":"منطقه ۱","organization":"شهرداری اراک","unit":"منطقه ۱","location":"ساختمان مرکزی - طبقه 1 - اتاق 151","date":"2026-10-05","items":[{"item":"اسکنر","checked":true,"serial":"D0H95Y9Q18","asset":"664896387","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"74NSRWDMS7","asset":"667554692","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"روتر/سوئیچ","checked":true,"serial":"4D63NJ99CJ","asset":"663413947","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-2Z72E35","asset":"667933297","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیبورد","checked":true,"serial":"L472TYXZBZ","asset":"662220484","status":"delivered","benFirst":"رادین","benLast":"گیلانی","benNid":"9454316877","benAuto":false}],"note":"","beneficiary":""},{"id":"D-P20","nationalId":"1573254673","firstName":"عبدالله","lastName":"جعفری","region":"منطقه ۲","organization":"شهرداری اراک","unit":"منطقه ۲","location":"ساختمان منطقه ۱ - طبقه 1 - اتاق 203","date":"2026-08-14","items":[{"item":"تبلت","checked":true,"serial":"SN52848851","asset":"662838456","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"توکن سامانه مزایدات","checked":true,"serial":"J5RSWPVA0F","asset":"662063692","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"QQHQN10UDK","asset":"666696643","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیبورد","checked":true,"serial":"HVX1BMLT6D","asset":"663008401","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P21","nationalId":"9432882510","firstName":"ناصر","lastName":"صادقی","region":"منطقه ۳","organization":"شهرداری اراک","unit":"منطقه ۳","location":"ساختمان خدمات شهری - طبقه 3 - اتاق 182","date":"2026-10-01","items":[{"item":"مانیتور","checked":true,"serial":"6DYKF2H5W2","asset":"662157029","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"رادیو وایرلس","checked":true,"serial":"K5X5N7KJEG","asset":"661695756","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"9K5JCSQ8C6","asset":"661419155","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-HB8U4Z7","asset":"661445835","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"توکن سامانه مزایدات","checked":true,"serial":"K3REHL7YQX","asset":"666545710","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P22","nationalId":"2980940635","firstName":"احمد","lastName":"توکلی","region":"منطقه ۴","organization":"شهرداری اراک","unit":"منطقه ۴","location":"ساختمان مرکزی - طبقه 2 - اتاق 153","date":"2026-11-05","items":[{"item":"مانیتور","checked":true,"serial":"09QXPVHCY7","asset":"664774606","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-Q3AUMKR","asset":"664607547","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مودم اینترنت","checked":true,"serial":"MG7Z4PA6B2","asset":"666776836","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P23","nationalId":"9123211821","firstName":"بهار","lastName":"احمدیان","region":"منطقه ۵","organization":"شهرداری اراک","unit":"منطقه ۵","location":"ساختمان منطقه ۲ - طبقه 1 - اتاق 258","date":"2026-10-10","items":[{"item":"فلش","checked":false,"serial":"W1GGKY1H74","asset":"665915282","status":"repair","benFirst":"","benLast":"","benNid":""},{"item":"موس","checked":true,"serial":"ZZ3RA3ARE6","asset":"660262609","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-VX8YWZR","asset":"660061188","status":"delivered","benFirst":"الهام","benLast":"شریفی","benNid":"6047705717","benAuto":false},{"item":"هدست","checked":true,"serial":"J92ZK4PSGH","asset":"664492812","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P24","nationalId":"1122189617","firstName":"سارا","lastName":"قاسمی","region":"منطقه ۶","organization":"شهرداری اراک","unit":"منطقه ۶","location":"ساختمان منطقه ۱ - طبقه 2 - اتاق 117","date":"2026-08-18","items":[{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-KABNADU","asset":"664039410","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"هارد اکسترنال","checked":true,"serial":"S83SQGBFD0","asset":"666429261","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":true,"serial":"PZZQWC0MP7","asset":"668268773","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-HUU63B2","asset":"662134267","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P25","nationalId":"5584810464","firstName":"سمیه","lastName":"صالحی","region":"","organization":"شهرداری اراک","unit":"حوزه شهردار و امور شورای شهر","location":"دفتر حراست - طبقه 1 - اتاق 287","date":"2026-10-18","items":[{"item":"تلفن تحت شبکه","checked":true,"serial":"5K1FC9RSBH","asset":"669831707","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مودم اینترنت","checked":true,"serial":"0D311XSZAA","asset":"663808701","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"کیس","checked":true,"serial":"WYZDBTPAEG","asset":"661526672","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"موس","checked":true,"serial":"AW9BEUSTB1","asset":"666562085","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"سیم‌کارت","checked":true,"serial":"VW7SV6F1JM","asset":"669908088","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-VKWVEQ6","asset":"663405521","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P26","nationalId":"8741469371","firstName":"عبدالله","lastName":"عابدی","region":"","organization":"شهرداری اراک","unit":"فرهنگی، اجتماعی و ورزشی","location":"ساختمان منطقه ۱ - طبقه 1 - اتاق 172","date":"2026-08-26","items":[{"item":"تلفن تحت شبکه","checked":true,"serial":"YXZ5TE7RU7","asset":"660475826","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"پرینتر","checked":true,"serial":"QW5GUESPFD","asset":"660592087","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"موس","checked":true,"serial":"VEU962AQUB","asset":"669752519","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN48325818","asset":"664141329","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P27","nationalId":"9176069846","firstName":"زینب","lastName":"قاسمی","region":"منطقه ۶","organization":"شهرداری اراک","unit":"منطقه ۶","location":"ساختمان منطقه ۱ - طبقه 1 - اتاق 212","date":"2026-10-27","items":[{"item":"گوشی","checked":true,"serial":"IMEI872555930","asset":"664995292","status":"delivered","benFirst":"نیما","benLast":"رستمی","benNid":"2972405191","benAuto":false},{"item":"مودم اینترنت","checked":true,"serial":"D7LKPEN7EF","asset":"661857299","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"گوشی","checked":true,"serial":"IMEI246285290","asset":"660666053","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN36211825","asset":"664247307","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"وبکم","checked":false,"serial":"7N3SXSUWEH","asset":"668603621","status":"stock","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P28","nationalId":"2126304761","firstName":"آرزو","lastName":"علوی","region":"","organization":"شهرداری اراک","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","location":"دفتر حراست - طبقه 1 - اتاق 291","date":"2026-10-12","items":[{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-NFV4GH9","asset":"663215728","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN81532350","asset":"666882700","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"مانیتور","checked":false,"serial":"NQ1N8N9W82","asset":"662416229","status":"repair","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN38603894","asset":"669168395","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P29","nationalId":"8338362066","firstName":"نازنین","lastName":"کاظمی","region":"","organization":"شهرداری اراک","unit":"مدیریت آرامستان‌ها","location":"ساختمان منطقه ۱ - طبقه 2 - اتاق 246","date":"2026-10-12","items":[{"item":"تلفن تحت شبکه","checked":true,"serial":"GX42B961R4","asset":"665457359","status":"delivered","benFirst":"آیدا","benLast":"جلالی","benNid":"7694899307","benAuto":false},{"item":"هدست","checked":false,"serial":"UNGHST9WRX","asset":"667186561","status":"stock","benFirst":"","benLast":"","benNid":""},{"item":"روتر/سوئیچ","checked":false,"serial":"MCH62HFN56","asset":"664567789","status":"stock","benFirst":"","benLast":"","benNid":""},{"item":"تبلت","checked":true,"serial":"SN58368139","asset":"662199767","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""},{"id":"D-P30","nationalId":"9241504248","firstName":"رضا","lastName":"صالحی","region":"","organization":"شهرداری اراک","unit":"مدیریت پسماند","location":"ساختمان منطقه ۱ - طبقه 1 - اتاق 191","date":"2026-09-04","items":[{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-7MCVFA6","asset":"664518435","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"تلفن تحت شبکه","checked":true,"serial":"0GUWAV3K7A","asset":"667807924","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"پاوربانک","checked":true,"serial":"UVUME70TV9","asset":"666177342","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"اسکنر","checked":true,"serial":"PF02MFB1J6","asset":"665445003","status":"delivered","benFirst":"","benLast":"","benNid":""},{"item":"لپ‌تاپ و شارژر","checked":true,"serial":"PF-TNJ3EVJ","asset":"669426333","status":"delivered","benFirst":"","benLast":"","benNid":""}],"note":"","beneficiary":""}];
 const USERS_BASE = [{"id":"U-P001","adDn":"CN=حسین همدانی,OU=People,DC=shahrdari,DC=local","adSam":"h.hmdani","nationalId":"1389296078","firstName":"حسین","lastName":"همدانی","unit":"مالی و اقتصادی","ou":"مالی و اقتصادی","office":"ساختمان منطقه ۲","post":"مدیر واحد","internalPhone":"2101","status":"در حال کار","statusDate":"2026-09-08","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":true,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P002","adDn":"CN=وحید اصفهانی,OU=People,DC=shahrdari,DC=local","adSam":"o.asfhani","nationalId":"1186335116","firstName":"وحید","lastName":"اصفهانی","unit":"خدمات شهری","ou":"خدمات شهری","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2102","status":"در حال کار","statusDate":"2026-11-27","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P003","adDn":"CN=مهسا شیرازی,OU=People,DC=shahrdari,DC=local","adSam":"m.shirazi","nationalId":"2879326026","firstName":"مهسا","lastName":"شیرازی","unit":"امور زیربنایی و حمل‌ونقل شهری","ou":"امور زیربنایی و حمل‌ونقل شهری","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2103","status":"در حال کار","statusDate":"2026-09-02","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P004","adDn":"CN=مهدی فرجی,OU=People,DC=shahrdari,DC=local","adSam":"m.frji","nationalId":"7264813873","firstName":"مهدی","lastName":"فرجی","unit":"برنامه‌ریزی و توسعه سرمایه انسانی","ou":"برنامه‌ریزی و توسعه سرمایه انسانی","office":"ساختمان منطقه ۳","post":"کارشناس فناوری اطلاعات","internalPhone":"2104","status":"در حال کار","statusDate":"2026-08-02","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P005","adDn":"CN=رادین گیلانی,OU=People,DC=shahrdari,DC=local","adSam":"r.gilani","nationalId":"9454316877","firstName":"رادین","lastName":"گیلانی","unit":"شهرسازی و معماری","ou":"شهرسازی و معماری","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2105","status":"در حال کار","statusDate":"2026-11-20","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P006","adDn":"CN=مجید خانی,OU=People,DC=shahrdari,DC=local","adSam":"m.khani","nationalId":"1763506620","firstName":"مجید","lastName":"خانی","unit":"فرهنگی، اجتماعی و ورزشی","ou":"فرهنگی، اجتماعی و ورزشی","office":"ساختمان مالی","post":"کارشناس فناوری اطلاعات","internalPhone":"2106","status":"بازنشسته","statusDate":"2026-09-07","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P007","adDn":"CN=محمود رضوی,OU=People,DC=shahrdari,DC=local","adSam":"m.rzoi","nationalId":"7621938936","firstName":"محمود","lastName":"رضوی","unit":"آتش‌نشانی و خدمات ایمنی","ou":"آتش‌نشانی و خدمات ایمنی","office":"دفتر حراست","post":"کارشناس فناوری اطلاعات","internalPhone":"2107","status":"در حال کار","statusDate":"2026-11-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":true,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P008","adDn":"CN=غلامرضا رحمتی,OU=People,DC=shahrdari,DC=local","adSam":"g.rhmti","nationalId":"1764303208","firstName":"غلامرضا","lastName":"رحمتی","unit":"عمران و بازآفرینی فضاهای شهری","ou":"عمران و بازآفرینی فضاهای شهری","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2108","status":"در حال کار","statusDate":"2026-08-12","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":true,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P009","adDn":"CN=آریا حسنی,OU=People,DC=shahrdari,DC=local","adSam":"r.hsni","nationalId":"7876579883","firstName":"آریا","lastName":"حسنی","unit":"مدیریت آرامستان‌ها","ou":"مدیریت آرامستان‌ها","office":"ساختمان خدمات شهری","post":"کارشناس فناوری اطلاعات","internalPhone":"2109","status":"مرخصی بلندمدت","statusDate":"2026-11-21","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P010","adDn":"CN=سیاوش عابدی,OU=People,DC=shahrdari,DC=local","adSam":"s.aabdi","nationalId":"3682922592","firstName":"سیاوش","lastName":"عابدی","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","ou":"سرمایه‌گذاری و مشارکت‌های مردمی","office":"ساختمان خدمات شهری","post":"کارشناس فناوری اطلاعات","internalPhone":"2110","status":"در حال کار","statusDate":"2026-08-04","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P011","adDn":"CN=غزل شیرازی,OU=People,DC=shahrdari,DC=local","adSam":"g.shirazi","nationalId":"9112835459","firstName":"غزل","lastName":"شیرازی","unit":"سیما، منظر و فضای سبز شهری","ou":"سیما، منظر و فضای سبز شهری","office":"ساختمان مالی","post":"کارشناس فناوری اطلاعات","internalPhone":"2111","status":"در حال کار","statusDate":"2026-08-02","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P012","adDn":"CN=عبدالله صادقی,OU=People,DC=shahrdari,DC=local","adSam":"a.sadghi","nationalId":"3864722456","firstName":"عبدالله","lastName":"صادقی","unit":"مدیریت پسماند","ou":"مدیریت پسماند","office":"ساختمان مالی","post":"کارشناس فناوری اطلاعات","internalPhone":"2112","status":"در حال کار","statusDate":"2026-10-24","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P013","adDn":"CN=میلاد کرمانی,OU=People,DC=shahrdari,DC=local","adSam":"m.krmani","nationalId":"1390991722","firstName":"میلاد","lastName":"کرمانی","unit":"مدیریت حمل‌ونقل بار و مسافر","ou":"مدیریت حمل‌ونقل بار و مسافر","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2113","status":"در حال کار","statusDate":"2026-09-14","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P014","adDn":"CN=سمیرا سلطانی,OU=People,DC=shahrdari,DC=local","adSam":"s.sltani","nationalId":"6458049562","firstName":"سمیرا","lastName":"سلطانی","unit":"فناوری اطلاعات و ارتباطات","ou":"فناوری اطلاعات و ارتباطات","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2114","status":"مرخصی بلندمدت","statusDate":"2026-08-21","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P015","adDn":"CN=سودابه سلطانی,OU=People,DC=shahrdari,DC=local","adSam":"s.sltani2","nationalId":"1719965562","firstName":"سودابه","lastName":"سلطانی","unit":"بازرسی","ou":"بازرسی","office":"ساختمان منطقه ۱","post":"کارشناس فناوری اطلاعات","internalPhone":"2115","status":"در حال کار","statusDate":"2026-08-12","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P016","adDn":"CN=جعفر سلطانی,OU=People,DC=shahrdari,DC=local","adSam":"j.sltani","nationalId":"3914851821","firstName":"جعفر","lastName":"سلطانی","unit":"حراست","ou":"حراست","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2116","status":"در حال کار","statusDate":"2026-08-20","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P017","adDn":"CN=نیما مازندرانی,OU=People,DC=shahrdari,DC=local","adSam":"n.mazndrani","nationalId":"7753294371","firstName":"نیما","lastName":"مازندرانی","unit":"برنامه و بودجه","ou":"برنامه و بودجه","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2117","status":"در حال کار","statusDate":"2026-11-01","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P018","adDn":"CN=طاها عزیزی,OU=People,DC=shahrdari,DC=local","adSam":"t.azizi","nationalId":"4591366470","firstName":"طاها","lastName":"عزیزی","unit":"خزانه‌داری","ou":"خزانه‌داری","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2118","status":"در حال کار","statusDate":"2026-09-15","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P019","adDn":"CN=فرید توکلی,OU=People,DC=shahrdari,DC=local","adSam":"f.tokli","nationalId":"8105716513","firstName":"فرید","lastName":"توکلی","unit":"درآمدهای عمومی","ou":"درآمدهای عمومی","office":"ساختمان منطقه ۱","post":"کارشناس فناوری اطلاعات","internalPhone":"2119","status":"در حال کار","statusDate":"2026-09-03","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P020","adDn":"CN=بهار خانی,OU=People,DC=shahrdari,DC=local","adSam":"b.khani","nationalId":"2701875728","firstName":"بهار","lastName":"خانی","unit":"ارتباطات و امور بین‌الملل","ou":"ارتباطات و امور بین‌الملل","office":"ساختمان منطقه ۱","post":"کارشناس فناوری اطلاعات","internalPhone":"2120","status":"در حال کار","statusDate":"2026-08-16","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P021","adDn":"CN=حسن نعمتی,OU=People,DC=shahrdari,DC=local","adSam":"h.namti","nationalId":"9959345825","firstName":"حسن","lastName":"نعمتی","unit":"مدیریت تشخیص و وصول درآمد","ou":"مدیریت تشخیص و وصول درآمد","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2121","status":"در حال کار","statusDate":"2026-11-05","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P022","adDn":"CN=نسرین هاشمی,OU=People,DC=shahrdari,DC=local","adSam":"n.hashmi","nationalId":"9118551095","firstName":"نسرین","lastName":"هاشمی","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2122","status":"در حال کار","statusDate":"2026-08-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P023","adDn":"CN=نرگس علوی,OU=People,DC=shahrdari,DC=local","adSam":"n.aloi","nationalId":"4594354442","firstName":"نرگس","lastName":"علوی","unit":"منطقه ۲","ou":"منطقه ۲","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2123","status":"در حال کار","statusDate":"2026-09-21","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P024","adDn":"CN=سهراب هاشمی,OU=People,DC=shahrdari,DC=local","adSam":"s.hashmi","nationalId":"8247303795","firstName":"سهراب","lastName":"هاشمی","unit":"منطقه ۳","ou":"منطقه ۳","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2124","status":"در حال کار","statusDate":"2026-08-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P025","adDn":"CN=سیاوش مازندرانی,OU=People,DC=shahrdari,DC=local","adSam":"s.mazndrani","nationalId":"7412478907","firstName":"سیاوش","lastName":"مازندرانی","unit":"منطقه ۴","ou":"منطقه ۴","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2125","status":"در حال کار","statusDate":"2026-08-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P026","adDn":"CN=سیاوش خانی,OU=People,DC=shahrdari,DC=local","adSam":"s.khani","nationalId":"2784469141","firstName":"سیاوش","lastName":"خانی","unit":"منطقه ۵","ou":"منطقه ۵","office":"دفتر حراست","post":"کارشناس فناوری اطلاعات","internalPhone":"2126","status":"در حال کار","statusDate":"2026-09-20","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P027","adDn":"CN=نگین توکلی,OU=People,DC=shahrdari,DC=local","adSam":"n.tokli","nationalId":"6216934122","firstName":"نگین","lastName":"توکلی","unit":"منطقه ۶","ou":"منطقه ۶","office":"دفتر حراست","post":"کارشناس فناوری اطلاعات","internalPhone":"2127","status":"در حال کار","statusDate":"2026-08-05","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P028","adDn":"CN=فرشته تبریزی,OU=People,DC=shahrdari,DC=local","adSam":"f.tbrizi","nationalId":"1592502729","firstName":"فرشته","lastName":"تبریزی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان منطقه ۳","post":"کارشناس فناوری اطلاعات","internalPhone":"2128","status":"در حال کار","statusDate":"2026-09-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P029","adDn":"CN=نیما رستمی,OU=People,DC=shahrdari,DC=local","adSam":"n.rstmi","nationalId":"2972405191","firstName":"نیما","lastName":"رستمی","unit":"مالی و اقتصادی","ou":"مالی و اقتصادی","office":"ساختمان منطقه ۳","post":"کارشناس فناوری اطلاعات","internalPhone":"2129","status":"تعلیق از خدمت","statusDate":"2026-10-07","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P030","adDn":"CN=آیدا جلالی,OU=People,DC=shahrdari,DC=local","adSam":"i.jlali","nationalId":"7694899307","firstName":"آیدا","lastName":"جلالی","unit":"خدمات شهری","ou":"خدمات شهری","office":"ساختمان مالی","post":"کارشناس فناوری اطلاعات","internalPhone":"2130","status":"در حال کار","statusDate":"2026-09-04","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P031","adDn":"CN=حمید رضایی,OU=People,DC=shahrdari,DC=local","adSam":"h.rzaii","nationalId":"3763813302","firstName":"حمید","lastName":"رضایی","unit":"امور زیربنایی و حمل‌ونقل شهری","ou":"امور زیربنایی و حمل‌ونقل شهری","office":"دفتر حراست","post":"کارشناس فناوری اطلاعات","internalPhone":"2131","status":"در حال کار","statusDate":"2026-08-24","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P032","adDn":"CN=مسعود محمدیان,OU=People,DC=shahrdari,DC=local","adSam":"m.mhmdian","nationalId":"8777115624","firstName":"مسعود","lastName":"محمدیان","unit":"برنامه‌ریزی و توسعه سرمایه انسانی","ou":"برنامه‌ریزی و توسعه سرمایه انسانی","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2132","status":"مأموریت","statusDate":"2026-11-19","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P033","adDn":"CN=عبدالله تبریزی,OU=People,DC=shahrdari,DC=local","adSam":"a.tbrizi","nationalId":"7590304635","firstName":"عبدالله","lastName":"تبریزی","unit":"شهرسازی و معماری","ou":"شهرسازی و معماری","office":"ساختمان فناوری اطلاعات","post":"کارشناس","internalPhone":"2133","status":"در حال کار","statusDate":"2026-11-04","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P034","adDn":"CN=احمد محمودی,OU=People,DC=shahrdari,DC=local","adSam":"a.mhmodi","nationalId":"4860865303","firstName":"احمد","lastName":"محمودی","unit":"فرهنگی، اجتماعی و ورزشی","ou":"فرهنگی، اجتماعی و ورزشی","office":"ساختمان مرکزی","post":"کارشناس","internalPhone":"2134","status":"در حال کار","statusDate":"2026-09-01","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P035","adDn":"CN=ریحانه بهرامی,OU=People,DC=shahrdari,DC=local","adSam":"r.bhrami","nationalId":"4504833643","firstName":"ریحانه","lastName":"بهرامی","unit":"آتش‌نشانی و خدمات ایمنی","ou":"آتش‌نشانی و خدمات ایمنی","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2135","status":"در حال کار","statusDate":"2026-08-15","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P036","adDn":"CN=ترانه گیلانی,OU=People,DC=shahrdari,DC=local","adSam":"t.gilani","nationalId":"1044259782","firstName":"ترانه","lastName":"گیلانی","unit":"عمران و بازآفرینی فضاهای شهری","ou":"عمران و بازآفرینی فضاهای شهری","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2136","status":"مرخصی بلندمدت","statusDate":"2026-10-05","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P037","adDn":"CN=محمود احمدی,OU=People,DC=shahrdari,DC=local","adSam":"m.ahmdi","nationalId":"1157869832","firstName":"محمود","lastName":"احمدی","unit":"مدیریت آرامستان‌ها","ou":"مدیریت آرامستان‌ها","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2137","status":"در حال کار","statusDate":"2026-11-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P038","adDn":"CN=کوثر شعبانی,OU=People,DC=shahrdari,DC=local","adSam":"k.shabani","nationalId":"7055656439","firstName":"کوثر","lastName":"شعبانی","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","ou":"سرمایه‌گذاری و مشارکت‌های مردمی","office":"ساختمان خدمات شهری","post":"کارشناس","internalPhone":"2138","status":"در حال کار","statusDate":"2026-10-16","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P039","adDn":"CN=شبنم محمدی,OU=People,DC=shahrdari,DC=local","adSam":"s.mhmdi","nationalId":"1925596758","firstName":"شبنم","lastName":"محمدی","unit":"سیما، منظر و فضای سبز شهری","ou":"سیما، منظر و فضای سبز شهری","office":"ساختمان منطقه ۲","post":"منشی","internalPhone":"2139","status":"در حال کار","statusDate":"2026-11-19","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P040","adDn":"CN=محمدرضا یوسفی,OU=People,DC=shahrdari,DC=local","adSam":"m.iosfi","nationalId":"3775754187","firstName":"محمدرضا","lastName":"یوسفی","unit":"مدیریت پسماند","ou":"مدیریت پسماند","office":"ساختمان منطقه ۲","post":"خدمات","internalPhone":"2140","status":"در حال کار","statusDate":"2026-10-18","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":true,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P041","adDn":"CN=اصغر یزدی,OU=People,DC=shahrdari,DC=local","adSam":"a.izdi","nationalId":"9643752846","firstName":"اصغر","lastName":"یزدی","unit":"مدیریت حمل‌ونقل بار و مسافر","ou":"مدیریت حمل‌ونقل بار و مسافر","office":"ساختمان منطقه ۲","post":"مسئول دفتر","internalPhone":"2141","status":"در حال کار","statusDate":"2026-10-10","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P042","adDn":"CN=نیلوفر عسگری,OU=People,DC=shahrdari,DC=local","adSam":"n.asgri","nationalId":"9431361577","firstName":"نیلوفر","lastName":"عسگری","unit":"فناوری اطلاعات و ارتباطات","ou":"فناوری اطلاعات و ارتباطات","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2142","status":"در حال کار","statusDate":"2026-08-18","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P043","adDn":"CN=میلاد رحمتی,OU=People,DC=shahrdari,DC=local","adSam":"m.rhmti","nationalId":"4098073065","firstName":"میلاد","lastName":"رحمتی","unit":"بازرسی","ou":"بازرسی","office":"ساختمان مرکزی","post":"منشی","internalPhone":"2143","status":"در حال کار","statusDate":"2026-11-15","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":true,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P044","adDn":"CN=رضا قربانی,OU=People,DC=shahrdari,DC=local","adSam":"r.ghrbani","nationalId":"8626519802","firstName":"رضا","lastName":"قربانی","unit":"حراست","ou":"حراست","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2144","status":"در حال کار","statusDate":"2026-09-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P045","adDn":"CN=حسن خانی,OU=People,DC=shahrdari,DC=local","adSam":"h.khani","nationalId":"3303056363","firstName":"حسن","lastName":"خانی","unit":"برنامه و بودجه","ou":"برنامه و بودجه","office":"ساختمان فناوری اطلاعات","post":"کارشناس","internalPhone":"2145","status":"در حال کار","statusDate":"2026-09-03","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P046","adDn":"CN=اصغر نجفی,OU=People,DC=shahrdari,DC=local","adSam":"a.njfi","nationalId":"8454379618","firstName":"اصغر","lastName":"نجفی","unit":"خزانه‌داری","ou":"خزانه‌داری","office":"ساختمان فناوری اطلاعات","post":"کارشناس","internalPhone":"2146","status":"در حال کار","statusDate":"2026-09-23","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P047","adDn":"CN=بابک مازندرانی,OU=People,DC=shahrdari,DC=local","adSam":"b.mazndrani","nationalId":"6718879722","firstName":"بابک","lastName":"مازندرانی","unit":"درآمدهای عمومی","ou":"درآمدهای عمومی","office":"ساختمان خدمات شهری","post":"مدیر واحد","internalPhone":"2147","status":"در حال کار","statusDate":"2026-09-03","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P048","adDn":"CN=آرش تبریزی,OU=People,DC=shahrdari,DC=local","adSam":"r.tbrizi","nationalId":"6135572371","firstName":"آرش","lastName":"تبریزی","unit":"ارتباطات و امور بین‌الملل","ou":"ارتباطات و امور بین‌الملل","office":"ساختمان مرکزی","post":"کارشناس فناوری اطلاعات","internalPhone":"2148","status":"در حال کار","statusDate":"2026-11-04","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P049","adDn":"CN=میلاد قربانی,OU=People,DC=shahrdari,DC=local","adSam":"m.ghrbani","nationalId":"4542592846","firstName":"میلاد","lastName":"قربانی","unit":"مدیریت تشخیص و وصول درآمد","ou":"مدیریت تشخیص و وصول درآمد","office":"ساختمان مالی","post":"منشی","internalPhone":"2149","status":"در حال کار","statusDate":"2026-08-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P050","adDn":"CN=مجید محمدی,OU=People,DC=shahrdari,DC=local","adSam":"m.mhmdi","nationalId":"4158632181","firstName":"مجید","lastName":"محمدی","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان مرکزی","post":"کارشناس","internalPhone":"2150","status":"در حال کار","statusDate":"2026-09-22","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P051","adDn":"CN=عبدالله جعفری,OU=People,DC=shahrdari,DC=local","adSam":"a.jafri","nationalId":"1573254673","firstName":"عبدالله","lastName":"جعفری","unit":"منطقه ۲","ou":"منطقه ۲","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2151","status":"در حال کار","statusDate":"2026-11-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P052","adDn":"CN=ناصر صادقی,OU=People,DC=shahrdari,DC=local","adSam":"n.sadghi","nationalId":"9432882510","firstName":"ناصر","lastName":"صادقی","unit":"منطقه ۳","ou":"منطقه ۳","office":"ساختمان خدمات شهری","post":"منشی","internalPhone":"2152","status":"در حال کار","statusDate":"2026-09-15","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P053","adDn":"CN=احمد توکلی,OU=People,DC=shahrdari,DC=local","adSam":"a.tokli","nationalId":"2980940635","firstName":"احمد","lastName":"توکلی","unit":"منطقه ۴","ou":"منطقه ۴","office":"ساختمان مرکزی","post":"کارشناس","internalPhone":"2153","status":"در حال کار","statusDate":"2026-09-06","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P054","adDn":"CN=بهار احمدیان,OU=People,DC=shahrdari,DC=local","adSam":"b.ahmdian","nationalId":"9123211821","firstName":"بهار","lastName":"احمدیان","unit":"منطقه ۵","ou":"منطقه ۵","office":"ساختمان منطقه ۲","post":"مسئول دفتر","internalPhone":"2154","status":"در حال کار","statusDate":"2026-10-16","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P055","adDn":"CN=سارا قاسمی,OU=People,DC=shahrdari,DC=local","adSam":"s.ghasmi","nationalId":"1122189617","firstName":"سارا","lastName":"قاسمی","unit":"منطقه ۶","ou":"منطقه ۶","office":"ساختمان منطقه ۱","post":"کارشناس فناوری اطلاعات","internalPhone":"2155","status":"در حال کار","statusDate":"2026-11-22","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P056","adDn":"CN=سمیه صالحی,OU=People,DC=shahrdari,DC=local","adSam":"s.salhi","nationalId":"5584810464","firstName":"سمیه","lastName":"صالحی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"دفتر حراست","post":"کارشناس","internalPhone":"2156","status":"در حال کار","statusDate":"2026-11-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P057","adDn":"CN=عبدالله عابدی,OU=People,DC=shahrdari,DC=local","adSam":"a.aabdi","nationalId":"8741469371","firstName":"عبدالله","lastName":"عابدی","unit":"فرهنگی، اجتماعی و ورزشی","ou":"فرهنگی، اجتماعی و ورزشی","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2157","status":"در حال کار","statusDate":"2026-08-12","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P058","adDn":"CN=زینب قاسمی,OU=People,DC=shahrdari,DC=local","adSam":"z.ghasmi","nationalId":"9176069846","firstName":"زینب","lastName":"قاسمی","unit":"منطقه ۶","ou":"منطقه ۶","office":"ساختمان منطقه ۱","post":"نگهبان","internalPhone":"2158","status":"در حال کار","statusDate":"2026-11-26","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P059","adDn":"CN=آرزو علوی,OU=People,DC=shahrdari,DC=local","adSam":"r.aloi","nationalId":"2126304761","firstName":"آرزو","lastName":"علوی","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","ou":"سرمایه‌گذاری و مشارکت‌های مردمی","office":"دفتر حراست","post":"منشی","internalPhone":"2159","status":"در حال کار","statusDate":"2026-09-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P060","adDn":"CN=نازنین کاظمی,OU=People,DC=shahrdari,DC=local","adSam":"n.kazmi","nationalId":"8338362066","firstName":"نازنین","lastName":"کاظمی","unit":"مدیریت آرامستان‌ها","ou":"مدیریت آرامستان‌ها","office":"ساختمان منطقه ۱","post":"خدمات","internalPhone":"2160","status":"در حال کار","statusDate":"2026-09-20","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P061","adDn":"CN=رضا صالحی,OU=People,DC=shahrdari,DC=local","adSam":"r.salhi","nationalId":"9241504248","firstName":"رضا","lastName":"صالحی","unit":"مدیریت پسماند","ou":"مدیریت پسماند","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2161","status":"در حال کار","statusDate":"2026-08-07","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P062","adDn":"CN=لیلا حیدری,OU=People,DC=shahrdari,DC=local","adSam":"l.hidri","nationalId":"4672539541","firstName":"لیلا","lastName":"حیدری","unit":"مدیریت آرامستان‌ها","ou":"مدیریت آرامستان‌ها","office":"دفتر حراست","post":"سرپرست","internalPhone":"2162","status":"در حال کار","statusDate":"2026-09-18","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P063","adDn":"CN=وحید میرزایی,OU=People,DC=shahrdari,DC=local","adSam":"o.mirzaii","nationalId":"8930934883","firstName":"وحید","lastName":"میرزایی","unit":"خدمات شهری","ou":"خدمات شهری","office":"ساختمان منطقه ۲","post":"مسئول دفتر","internalPhone":"2163","status":"در حال کار","statusDate":"2026-11-26","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":true,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P064","adDn":"CN=نازنین صالحی,OU=People,DC=shahrdari,DC=local","adSam":"n.salhi","nationalId":"6580878701","firstName":"نازنین","lastName":"صالحی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان منطقه ۳","post":"خدمات","internalPhone":"2164","status":"در حال کار","statusDate":"2026-11-25","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P065","adDn":"CN=علی قمی,OU=People,DC=shahrdari,DC=local","adSam":"a.ghmi","nationalId":"4216003025","firstName":"علی","lastName":"قمی","unit":"عمران و بازآفرینی فضاهای شهری","ou":"عمران و بازآفرینی فضاهای شهری","office":"ساختمان مالی","post":"کارشناس","internalPhone":"2165","status":"در حال کار","statusDate":"2026-09-04","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":true,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P066","adDn":"CN=هستی شریفی,OU=People,DC=shahrdari,DC=local","adSam":"h.shrifi","nationalId":"7864454303","firstName":"هستی","lastName":"شریفی","unit":"مالی و اقتصادی","ou":"مالی و اقتصادی","office":"ساختمان خدمات شهری","post":"کارشناس","internalPhone":"2166","status":"در حال کار","statusDate":"2026-08-27","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P067","adDn":"CN=میلاد رحیمی,OU=People,DC=shahrdari,DC=local","adSam":"m.rhimi","nationalId":"9702925531","firstName":"میلاد","lastName":"رحیمی","unit":"عمران و بازآفرینی فضاهای شهری","ou":"عمران و بازآفرینی فضاهای شهری","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2167","status":"در حال کار","statusDate":"2026-11-13","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P068","adDn":"CN=جعفر یزدی,OU=People,DC=shahrdari,DC=local","adSam":"j.izdi","nationalId":"3290460488","firstName":"جعفر","lastName":"یزدی","unit":"بازرسی","ou":"بازرسی","office":"ساختمان منطقه ۳","post":"مسئول دفتر","internalPhone":"2168","status":"در حال کار","statusDate":"2026-11-23","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P069","adDn":"CN=رادین اسدی,OU=People,DC=shahrdari,DC=local","adSam":"r.asdi","nationalId":"1465012823","firstName":"رادین","lastName":"اسدی","unit":"شهرسازی و معماری","ou":"شهرسازی و معماری","office":"ساختمان منطقه ۲","post":"نگهبان","internalPhone":"2169","status":"در حال کار","statusDate":"2026-09-18","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P070","adDn":"CN=درسا فرجی,OU=People,DC=shahrdari,DC=local","adSam":"d.frji","nationalId":"9592065541","firstName":"درسا","lastName":"فرجی","unit":"فناوری اطلاعات و ارتباطات","ou":"فناوری اطلاعات و ارتباطات","office":"ساختمان خدمات شهری","post":"کارشناس فناوری اطلاعات","internalPhone":"2170","status":"در حال کار","statusDate":"2026-10-02","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P071","adDn":"CN=سمیه جلالی,OU=People,DC=shahrdari,DC=local","adSam":"s.jlali","nationalId":"6695316335","firstName":"سمیه","lastName":"جلالی","unit":"ارتباطات و امور بین‌الملل","ou":"ارتباطات و امور بین‌الملل","office":"ساختمان مالی","post":"کارشناس","internalPhone":"2171","status":"در حال کار","statusDate":"2026-09-19","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P072","adDn":"CN=آرش کرمانی,OU=People,DC=shahrdari,DC=local","adSam":"r.krmani","nationalId":"3614718907","firstName":"آرش","lastName":"کرمانی","unit":"مدیریت پسماند","ou":"مدیریت پسماند","office":"ساختمان منطقه ۲","post":"کارشناس","internalPhone":"2172","status":"در حال کار","statusDate":"2026-09-15","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P073","adDn":"CN=سهراب قمی,OU=People,DC=shahrdari,DC=local","adSam":"s.ghmi","nationalId":"2889644718","firstName":"سهراب","lastName":"قمی","unit":"ارتباطات و امور بین‌الملل","ou":"ارتباطات و امور بین‌الملل","office":"دفتر حراست","post":"کارشناس فناوری اطلاعات","internalPhone":"2173","status":"در حال کار","statusDate":"2026-10-22","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P074","adDn":"CN=عباس هاشمی,OU=People,DC=shahrdari,DC=local","adSam":"a.hashmi","nationalId":"3473419275","firstName":"عباس","lastName":"هاشمی","unit":"سیما، منظر و فضای سبز شهری","ou":"سیما، منظر و فضای سبز شهری","office":"ساختمان مرکزی","post":"منشی","internalPhone":"2174","status":"بازنشسته","statusDate":"2026-08-03","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P075","adDn":"CN=کیان نجفی,OU=People,DC=shahrdari,DC=local","adSam":"k.njfi","nationalId":"8489673393","firstName":"کیان","lastName":"نجفی","unit":"بازرسی","ou":"بازرسی","office":"ساختمان منطقه ۱","post":"نگهبان","internalPhone":"2175","status":"بازنشسته","statusDate":"2026-08-17","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P076","adDn":"CN=پریسا هاشمی,OU=People,DC=shahrdari,DC=local","adSam":"p.hashmi","nationalId":"4423576616","firstName":"پریسا","lastName":"هاشمی","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان منطقه ۲","post":"کارشناس فناوری اطلاعات","internalPhone":"2176","status":"در حال کار","statusDate":"2026-09-02","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P077","adDn":"CN=سام فلاحی,OU=People,DC=shahrdari,DC=local","adSam":"s.flahi","nationalId":"8656672991","firstName":"سام","lastName":"فلاحی","unit":"برنامه و بودجه","ou":"برنامه و بودجه","office":"دفتر حراست","post":"کارشناس","internalPhone":"2177","status":"تعلیق از خدمت","statusDate":"2026-08-01","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P078","adDn":"CN=مجید علوی,OU=People,DC=shahrdari,DC=local","adSam":"m.aloi","nationalId":"6404182036","firstName":"مجید","lastName":"علوی","unit":"آتش‌نشانی و خدمات ایمنی","ou":"آتش‌نشانی و خدمات ایمنی","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2178","status":"در حال کار","statusDate":"2026-08-21","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P079","adDn":"CN=سمیه رحمتی,OU=People,DC=shahrdari,DC=local","adSam":"s.rhmti","nationalId":"3590934221","firstName":"سمیه","lastName":"رحمتی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان منطقه ۱","post":"مسئول دفتر","internalPhone":"2179","status":"در حال کار","statusDate":"2026-10-01","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P080","adDn":"CN=سارا توکلی,OU=People,DC=shahrdari,DC=local","adSam":"s.tokli","nationalId":"5694312902","firstName":"سارا","lastName":"توکلی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2180","status":"در حال کار","statusDate":"2026-09-23","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":true,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P081","adDn":"CN=مریم رحمتی,OU=People,DC=shahrdari,DC=local","adSam":"m.rhmti2","nationalId":"4431737561","firstName":"مریم","lastName":"رحمتی","unit":"مدیریت پسماند","ou":"مدیریت پسماند","office":"ساختمان منطقه ۲","post":"مسئول دفتر","internalPhone":"2181","status":"در حال کار","statusDate":"2026-08-27","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":true,"note":""}],"note":""},{"id":"U-P082","adDn":"CN=لیلا قمی,OU=People,DC=shahrdari,DC=local","adSam":"l.ghmi","nationalId":"9347886034","firstName":"لیلا","lastName":"قمی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان مرکزی","post":"مدیر واحد","internalPhone":"2182","status":"مأموریت","statusDate":"2026-09-08","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P083","adDn":"CN=بابک تبریزی,OU=People,DC=shahrdari,DC=local","adSam":"b.tbrizi","nationalId":"6250476518","firstName":"بابک","lastName":"تبریزی","unit":"شهرسازی و معماری","ou":"شهرسازی و معماری","office":"ساختمان مالی","post":"کارشناس","internalPhone":"2183","status":"در حال کار","statusDate":"2026-11-23","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P084","adDn":"CN=شبنم اردبیلی,OU=People,DC=shahrdari,DC=local","adSam":"s.ardbili","nationalId":"8234373440","firstName":"شبنم","lastName":"اردبیلی","unit":"ارتباطات و امور بین‌الملل","ou":"ارتباطات و امور بین‌الملل","office":"ساختمان منطقه ۲","post":"مدیر واحد","internalPhone":"2184","status":"در حال کار","statusDate":"2026-09-18","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P085","adDn":"CN=امیر باقری,OU=People,DC=shahrdari,DC=local","adSam":"a.baghri","nationalId":"2164933142","firstName":"امیر","lastName":"باقری","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2185","status":"در حال کار","statusDate":"2026-08-26","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":true,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P086","adDn":"CN=خدیجه قربانی,OU=People,DC=shahrdari,DC=local","adSam":"k.ghrbani","nationalId":"7064466417","firstName":"خدیجه","lastName":"قربانی","unit":"بازرسی","ou":"بازرسی","office":"ساختمان خدمات شهری","post":"کارشناس فناوری اطلاعات","internalPhone":"2186","status":"در حال کار","statusDate":"2026-11-14","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P087","adDn":"CN=طاها حسینی,OU=People,DC=shahrdari,DC=local","adSam":"t.hsini","nationalId":"7534038998","firstName":"طاها","lastName":"حسینی","unit":"برنامه‌ریزی و توسعه سرمایه انسانی","ou":"برنامه‌ریزی و توسعه سرمایه انسانی","office":"دفتر حراست","post":"منشی","internalPhone":"2187","status":"در حال کار","statusDate":"2026-08-10","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P088","adDn":"CN=منصور تهرانی,OU=People,DC=shahrdari,DC=local","adSam":"m.thrani","nationalId":"7375203927","firstName":"منصور","lastName":"تهرانی","unit":"فرهنگی، اجتماعی و ورزشی","ou":"فرهنگی، اجتماعی و ورزشی","office":"ساختمان منطقه ۳","post":"مسئول دفتر","internalPhone":"2188","status":"در حال کار","statusDate":"2026-11-07","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":true,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":true,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P089","adDn":"CN=حسین محمدی,OU=People,DC=shahrdari,DC=local","adSam":"h.mhmdi","nationalId":"9220352033","firstName":"حسین","lastName":"محمدی","unit":"خدمات شهری","ou":"خدمات شهری","office":"ساختمان مالی","post":"کارشناس فناوری اطلاعات","internalPhone":"2189","status":"در حال کار","statusDate":"2026-08-25","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P090","adDn":"CN=مجید هاشمی,OU=People,DC=shahrdari,DC=local","adSam":"m.hashmi","nationalId":"6282770467","firstName":"مجید","lastName":"هاشمی","unit":"منطقه ۱","ou":"منطقه ۱","office":"دفتر حراست","post":"مدیر واحد","internalPhone":"2190","status":"در حال کار","statusDate":"2026-10-14","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":true,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P091","adDn":"CN=وحید اسدی,OU=People,DC=shahrdari,DC=local","adSam":"o.asdi","nationalId":"6897512476","firstName":"وحید","lastName":"اسدی","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان مرکزی","post":"کارشناس","internalPhone":"2191","status":"در حال کار","statusDate":"2026-08-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P092","adDn":"CN=عبدالله اکبری,OU=People,DC=shahrdari,DC=local","adSam":"a.akbri","nationalId":"3809462501","firstName":"عبدالله","lastName":"اکبری","unit":"فرهنگی، اجتماعی و ورزشی","ou":"فرهنگی، اجتماعی و ورزشی","office":"ساختمان فناوری اطلاعات","post":"کارشناس فناوری اطلاعات","internalPhone":"2192","status":"در حال کار","statusDate":"2026-10-12","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":true,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P093","adDn":"CN=علی شعبانی,OU=People,DC=shahrdari,DC=local","adSam":"a.shabani","nationalId":"6214807297","firstName":"علی","lastName":"شعبانی","unit":"منطقه ۲","ou":"منطقه ۲","office":"دفتر حراست","post":"مدیر واحد","internalPhone":"2193","status":"در حال کار","statusDate":"2026-08-01","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P094","adDn":"CN=غزل باقری,OU=People,DC=shahrdari,DC=local","adSam":"g.baghri","nationalId":"6274268613","firstName":"غزل","lastName":"باقری","unit":"منطقه ۳","ou":"منطقه ۳","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2194","status":"در حال کار","statusDate":"2026-10-11","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":true,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P095","adDn":"CN=رضا علوی,OU=People,DC=shahrdari,DC=local","adSam":"r.aloi2","nationalId":"1909789490","firstName":"رضا","lastName":"علوی","unit":"منطقه ۲","ou":"منطقه ۲","office":"ساختمان منطقه ۳","post":"کارشناس","internalPhone":"2195","status":"مأموریت","statusDate":"2026-08-22","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":true,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P096","adDn":"CN=محمد شریفی,OU=People,DC=shahrdari,DC=local","adSam":"m.shrifi","nationalId":"6217677808","firstName":"محمد","lastName":"شریفی","unit":"سرمایه‌گذاری و مشارکت‌های مردمی","ou":"سرمایه‌گذاری و مشارکت‌های مردمی","office":"دفتر حراست","post":"کارشناس","internalPhone":"2196","status":"مرخصی بلندمدت","statusDate":"2026-09-09","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P097","adDn":"CN=درسا علوی,OU=People,DC=shahrdari,DC=local","adSam":"d.aloi","nationalId":"5713969562","firstName":"درسا","lastName":"علوی","unit":"منطقه ۱","ou":"منطقه ۱","office":"ساختمان مرکزی","post":"کارشناس","internalPhone":"2197","status":"در حال کار","statusDate":"2026-10-14","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":true,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P098","adDn":"CN=الهام شریفی,OU=People,DC=shahrdari,DC=local","adSam":"a.shrifi","nationalId":"6047705717","firstName":"الهام","lastName":"شریفی","unit":"منطقه ۶","ou":"منطقه ۶","office":"ساختمان خدمات شهری","post":"کارشناس فناوری اطلاعات","internalPhone":"2198","status":"در حال کار","statusDate":"2026-11-14","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":true,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P099","adDn":"CN=محمد مرادی,OU=People,DC=shahrdari,DC=local","adSam":"m.mradi","nationalId":"3083361543","firstName":"محمد","lastName":"مرادی","unit":"حوزه شهردار و امور شورای شهر","ou":"حوزه شهردار و امور شورای شهر","office":"ساختمان منطقه ۱","post":"کارشناس","internalPhone":"2199","status":"در حال کار","statusDate":"2026-08-23","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":true,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":false,"note":""},{"key":"a15","title":"","checked":true,"note":""},{"key":"a16","title":"","checked":false,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""},{"id":"U-P100","adDn":"CN=یوسف حسنی,OU=People,DC=shahrdari,DC=local","adSam":"i.hsni","nationalId":"4093654487","firstName":"یوسف","lastName":"حسنی","unit":"منطقه ۵","ou":"منطقه ۵","office":"دفتر حراست","post":"منشی","internalPhone":"2200","status":"در حال کار","statusDate":"2026-08-20","returnDate":"","accesses":[{"key":"a01","title":"","checked":true,"note":""},{"key":"a02","title":"","checked":false,"note":""},{"key":"a03","title":"","checked":false,"note":""},{"key":"a04","title":"","checked":true,"note":""},{"key":"a05","title":"","checked":false,"note":""},{"key":"a06","title":"","checked":false,"note":""},{"key":"a07","title":"","checked":false,"note":""},{"key":"a08","title":"","checked":false,"note":""},{"key":"a09","title":"","checked":false,"note":""},{"key":"a10","title":"","checked":true,"note":""},{"key":"a11","title":"","checked":false,"note":""},{"key":"a12","title":"","checked":false,"note":""},{"key":"a13","title":"","checked":false,"note":""},{"key":"a14","title":"","checked":true,"note":""},{"key":"a15","title":"","checked":false,"note":""},{"key":"a16","title":"","checked":true,"note":""},{"key":"a17","title":"","checked":false,"note":""}],"note":""}]; /*v2.40 test build: pilot users (100, fake) */
-const QUIZ_BANK = [{"ch":5,"l":1,"q":"«مغز کامپیوتر» کدام قطعه معرفی شده است؟","o":["پردازنده (CPU)","حافظه موقت (RAM)","هارد / SSD","منبع تغذیه (پاور)"],"a":0,"ref":"فصل ۵ — جدول قطعه‌ها"},{"ch":5,"l":1,"q":"کدام‌یک از نشانه‌های خرابی حافظه موقت (RAM) است؟","o":["هنگ‌کردن و صفحه آبی","صدای تق‌تق هنگام کار","ری‌استارت بی‌دلیل","روشن‌نشدن کامل سیستم"],"a":0,"ref":"فصل ۵ — جدول قطعه‌ها — نشانه خرابی RAM"},{"ch":5,"l":2,"q":"پسوند ‎.xlsx‎ یعنی چه نوع فایلی؟","o":["فایل اکسل","سند ورد","سند ثابت PDF","عکس"],"a":0,"ref":"فصل ۵ — پسوند فایل"},{"ch":5,"l":2,"q":"قبل از کشیدن حافظه فلش از سیستم چه کار باید کرد؟","o":["Eject امن","خاموش‌کردن سیستم","حذف فایل‌های فلش","تغییر پسوند فایل‌ها"],"a":0,"ref":"فصل ۵ — کار با حافظه فلش"},{"ch":5,"l":3,"q":"میانبر بازکردن مدیر وظیفه (Task Manager) برای بستن برنامه هنگ‌کرده چیست؟","o":["Ctrl+Shift+Esc","Ctrl+C","Alt+Tab","Ctrl+Z"],"a":0,"ref":"فصل ۵ — میانبرهای نجات‌بخش"},{"ch":5,"l":3,"q":"برنامه را از چه مسیری باید حذف کرد؟","o":["Settings ← Apps","حذف پوشه برنامه از درایو","انداختن آیکن در سطل زباله","Task Manager"],"a":0,"ref":"فصل ۵ — نصب و حذف برنامه"},{"ch":5,"l":4,"q":"اگر مودم / روتر (Gateway) قطع شود چه اتفاقی می‌افتد؟","o":["اینترنت همه قطع می‌شود ولی شبکه داخلی کار می‌کند","شبکه داخلی هم کاملاً قطع می‌شود","فقط وای‌فای قطع می‌شود","هیچ اتفاقی نمی‌افتد"],"a":0,"ref":"فصل ۵ — مودم / روتر و Gateway"},{"ch":5,"l":4,"q":"وقتی کاربر می‌گوید «اینترنت قطع است»، سه سؤال طلایی کدام‌اند؟","o":["فقط همین یک نفر؟ فقط همین یک سایت؟ از کی؟","مدل مودم چیست؟ سرعت اینترنت چقدر است؟","رمز وای‌فای چیست؟ IP سیستم چند است؟","کدام مرورگر است؟ ویندوز چند است؟"],"a":0,"ref":"فصل ۵ — سه سؤال طلایی"},{"ch":5,"l":5,"q":"«تیکت» چیست؟","o":["برگه رسمی ثبت هر درخواست در سامانه","رمز ورود به سیستم","نام شبکه داخلی","فایل پشتیبان سیستم"],"a":0,"ref":"فصل ۵ — واژه‌نامه — تیکت"},{"ch":5,"l":5,"q":"قبل از ری‌استارت سیستم کاربر چه کار باید کرد؟","o":["فایل باز کاربر را ذخیره کنید","کابل شبکه را بکشید","آنتی‌ویروس را خاموش کنید","رمز کاربر را عوض کنید"],"a":0,"ref":"فصل ۵ — ری‌استارت"},{"ch":5,"l":6,"q":"اگر رمز اتوماسیون اداری را سه بار اشتباه بزنید چه می‌شود؟","o":["حساب قفل می‌شود","رمز خودکار ریست می‌شود","نامه‌های کارتابل پاک می‌شوند","کارتابل قفل می‌شود"],"a":0,"ref":"فصل ۵ — ورود به سامانه"},{"ch":5,"l":6,"q":"«شماره اندیکاتور» چیست؟","o":["شناسنامه نامه؛ برای پیگیری باید داشته باشیدش","رمز ورود به اتوماسیون","شماره داخلی واحد","کد پرینتر واحد"],"a":0,"ref":"فصل ۵ — ثبت و ارسال نامه تازه"},{"ch":5,"l":7,"q":"موضوع (Subject) یک ایمیل سازمانی درست چطور باید باشد؟","o":["کوتاه و دقیق","خالی بماند","فقط «سلام»","طولانی و مبهم"],"a":0,"ref":"فصل ۵ — موضوع (Subject)"},{"ch":5,"l":7,"q":"ایمیلی که رمز می‌خواهد و با لحن فوری می‌گوید «حسابتان تا یک ساعت دیگر بسته می‌شود!» معمولاً چیست و چه باید کرد؟","o":["فیشینگ است؛ روی لینک کلیک نکنید و به راهبر سیستم خبر بدهید","ایمیل رسمی است؛ سریع رمز را عوض کنید","تبلیغ است؛ حذفش کنید","خطای سامانه است؛ نادیده بگیرید"],"a":0,"ref":"فصل ۵ — ایمیل مشکوک"},{"ch":5,"l":8,"q":"وضوح معمول اسناد اداری برای اسکن چقدر کافی است؟","o":["۲۰۰ تا ۳۰۰ DPI","۵۰ DPI","۱۲۰۰ DPI","۷۲ DPI"],"a":0,"ref":"فصل ۵ — اسکن سند"},{"ch":5,"l":8,"q":"وقتی «چاپ نمی‌شود» قدم‌ها به چه ترتیبی است؟","o":["پرینتر روشن و کاغذ دارد؟ ← چراغ خطا یا گیر کاغذ؟ ← سند در صف گیر کرده؟","اول ویندوز را نصب کنید ← بعد پرینتر را عوض کنید","اول تیکت بزنید ← بعد کاغذ بگذارید","پرینتر را خاموش کنید و دیگر کاری نکنید"],"a":0,"ref":"فصل ۵ — چاپ نمی‌شود!"},{"ch":5,"l":9,"q":"قفل‌کردن صفحه با چه میانبری انجام می‌شود؟","o":["Win+L","Ctrl+C","Alt+Tab","Ctrl+Shift+Esc"],"a":0,"ref":"فصل ۵ — قفل صفحه"},{"ch":5,"l":9,"q":"رمز را کجا نباید نوشت؟","o":["روی برچسب مانیتور، زیر کیبورد یا در فایل متنی روی دسکتاپ","در مدیر رمز امن","روی کاغذ در کیف شخصی","هیچ‌جا؛ رمز را باید حفظ کرد"],"a":0,"ref":"فصل ۵ — رمز را کجا ننویسیم"},{"ch":5,"l":10,"q":"کد خروج برای گرفتن خط شهری معمولاً چیست؟","o":["۹","۰","۱","۱۱"],"a":0,"ref":"فصل ۵ — گرفتن داخلی"},{"ch":5,"l":10,"q":"در انتقال تماس (Transfer) چه کاری را نباید کرد؟","o":["تماس را «سرد» رها نکنید؛ اول مقصد را مطلع کنید","شماره داخلی مقصد را بگیرید","تماس‌گیرنده را معرفی کنید","بعد از وصل‌شدن گوشی را بگذارید"],"a":0,"ref":"فصل ۵ — انتقال تماس"},{"ch":5,"l":11,"q":"یک تیکت خوب چند چیز دارد؟","o":["پنج چیز","دو چیز","سه چیز","هفت چیز"],"a":0,"ref":"فصل ۵ — یک تیکت خوب پنج چیز دارد"},{"ch":5,"l":11,"q":"قانون طلایی کاربر چیست؟","o":["مشکل را دست‌کاری نکنید؛ فقط علائم را بنویسید و تیکت بزنید","سیستم را چند بار ری‌استارت کنید","کابل‌های رک را جابه‌جا کنید","برنامه مشکوک را حدسی حذف کنید"],"a":0,"ref":"فصل ۵ — قانون طلایی کاربر"},{"ch":5,"l":12,"q":"«پنج نسخه نهایی هم‌زمان» یعنی چه؟","o":["هیچ‌کدام نهایی نیست","همه نهایی‌اند","قدیمی‌ترین نهایی است","جدیدترین را حذف کنید"],"a":0,"ref":"فصل ۵ — نسخه نهایی فقط یکی"},{"ch":5,"l":12,"q":"صبح وارد اتوماسیون نمی‌شوید و پیام «حساب قفل شد» می‌بینید؛ کار درست چیست؟","o":["دوباره تلاش نکنید؛ با داخلی راهبر سیستم تماس بگیرید","رمز را ده بار امتحان کنید","مرورگر را عوض کنید","سیستم را خاموش کنید"],"a":0,"ref":"فصل ۵ — سناریوهای تمرینی"},{"ch":5,"l":13,"q":"قدم اول عیب‌یابی حرفه‌ای چیست؟","o":["شنیدن و پرسیدن و ثبت پاسخ‌ها در تیکت","نصب دوباره ویندوز","تعویض قطعه مشکوک","شروع فوری به دست‌کاری"],"a":0,"ref":"فصل ۵ — قدم ۱ — شنیدن و پرسیدن"},{"ch":5,"l":13,"q":"چرا نباید هم‌زمان سه چیز را عوض کرد و تست گرفت؟","o":["علت گم می‌شود","سیستم کند می‌شود","تیکت بسته نمی‌شود","کاربر ناراحت می‌شود"],"a":0,"ref":"فصل ۵ — قدم ۴ — تست تک‌تک"},{"ch":5,"l":14,"q":"درایورها بعد از نصب ویندوز به چه ترتیبی نصب می‌شوند؟","o":["اول چیپست، بعد گرافیک و شبکه","اول گرافیک، بعد چیپست","اول شبکه، بعد چیپست","ترتیب مهم نیست"],"a":0,"ref":"فصل ۵ — خلاصه مسیر نصب"},{"ch":5,"l":14,"q":"سه خرابی پرتکرار پرینتر کدام‌اند؟","o":["گیر کاغذ، ماندن سند در صف چاپ، عوض‌شدن IP پرینتر","تمام‌شدن جوهر، کثیفی شیشه، قطعی برق","خرابی مادربرد، سوختن پاور، خرابی رم","ویروس، کندی شبکه، خرابی مانیتور"],"a":0,"ref":"فصل ۵ — سه خرابی پرتکرار پرینتر"},{"ch":5,"l":15,"q":"حساب قفل‌شده (Locked) کاربر در ADUC از کجا باز می‌شود؟","o":["در مشخصات کاربر، تب Account ← برداشتن قفل (Unlock)","حذف کاربر و ساخت دوباره آن","ری‌استارت سرور دامین","عوض‌کردن رمز همه کاربرها"],"a":0,"ref":"فصل ۵ — حساب قفل‌شده (Locked)"},{"ch":5,"l":15,"q":"اگر سیستمی قانون تازه Group Policy را نگرفت چه باید کرد؟","o":["دستور gpupdate /force و یک ری‌استارت","نصب دوباره ویندوز","حذف کاربر از دامین","عوض‌کردن نام کامپیوتر"],"a":0,"ref":"فصل ۵ — Group Policy"},{"ch":5,"l":16,"q":"سامانه‌ها و نرم‌افزارهای مهم سازمان کدام‌اند؟","o":["اتوماسیون اداری، سامان‌شهر، نرم‌افزارهای شهرسازی، اکتیو دایرکتوری منیجر و سامانه تیکت","فقط اتوماسیون اداری و ایمیل","فقط سامانه تیکت و آنتی‌ویروس","ویندوز، آفیس و مرورگر"],"a":0,"ref":"فصل ۵ — سامانه‌های سازمانی"},{"ch":5,"l":16,"q":"کاربر وارد سامانه نمی‌شود؛ بررسی‌ها به چه ترتیبی است؟","o":["رمز و قفل‌نشدن حساب دامین ← Caps Lock و زبان کیبورد ← ساعت و تاریخ سیستم","اول ویندوز را نصب کنید ← بعد رمز را عوض کنید","اول پرینتر را چک کنید ← بعد مودم را ری‌استارت کنید","اول تیکت بزنید ← بعد منتظر بمانید"],"a":0,"ref":"فصل ۵ — وارد سامانه نمی‌شود"},{"ch":5,"l":17,"q":"«دسترسی حداقلی» یعنی چه؟","o":["به هر کاربر فقط دسترسی لازم کارش","به همه کاربرها دسترسی ادمین","به هیچ‌کس هیچ دسترسی‌ای ندهید","دسترسی‌ها را هر ماه عوض کنید"],"a":0,"ref":"فصل ۵ — دسترسی حداقلی"},{"ch":5,"l":17,"q":"با رمز ادمین چه کار نباید کرد؟","o":["روی سیستم کاربر ذخیره یا به کاربر گفته نشود؛ بعد از کار خارج شوید (Sign out)","روی برچسب مانیتور کاربر نوشته شود","در فایل متنی روی دسکتاپ کاربر ذخیره شود","با پیامک برای کاربر فرستاده شود"],"a":0,"ref":"فصل ۵ — رمز قوی و شخصی"},{"ch":5,"l":18,"q":"به‌جای «نمی‌دونم» چه باید گفت؟","o":["«بررسی می‌کنم و تا ساعت … خبر می‌دهم»","«نمی‌دونم»","«خودت خرابش کردی»","«الان درستش می‌کنم» بدون زمان"],"a":0,"ref":"فصل ۵ — به‌جای این، این را بگویید"},{"ch":5,"l":18,"q":"با کاربر عصبانی اول چه باید کرد؟","o":["اول بگذارید حرفش تمام شود و بحث نکنید؛ همدلی کنید","فوراً بحث کنید و حق را به خودتان بدهید","تلفن را قطع کنید","بگویید مشکل از خودش است"],"a":0,"ref":"فصل ۵ — کاربر عصبانی"},{"ch":5,"l":19,"q":"VLAN (وی‌لن) چیست؟","o":["تقسیم یک سوییچ فیزیکی به چند شبکه منطقی جدا","کابل اتصال دو ساختمان","رمز وای‌فای ساختمان","نام سوییچ مرکزی"],"a":0,"ref":"فصل ۵ — VLAN (وی‌لن)"},{"ch":5,"l":19,"q":"IP عجیب 169.254 یعنی چه؟","o":["DHCP جواب نداده است","DNS خراب است","سوییچ خاموش است","کابل قطع است"],"a":0,"ref":"فصل ۵ — DHCP و DNS"},{"ch":5,"l":20,"q":"مشکل «شبکه و تنظیماتش» به کدام کارشناس ارجاع می‌شود؟","o":["ادمین شبکه","کارشناس تلفن VoIP","مسئول امنیت و آنتی‌ویروس","مسئول فیبر نوری"],"a":0,"ref":"فصل ۵ — انتخاب کارشناس درست"},{"ch":5,"l":20,"q":"در برنامه یادگیری ۹۰ روزه، هدف ماه اول چیست؟","o":["فصل آموزش عمومی + همراهی با کارشناس باتجربه در تیکت‌های ساده","فقط خواندن واژه‌نامه","نصب ویندوز روی ده سیستم","مدیریت سرور دامین"],"a":0,"ref":"فصل ۵ — برنامه یادگیری ۹۰ روزه"},{"ch":5,"l":21,"q":"برای فایل‌های سیستمی خراب، دستورها به چه ترتیبی اجرا می‌شوند؟","o":["اول DISM /Online /Cleanup-Image /RestoreHealth و بعد sfc /scannow","اول sfc و بعد نصب دوباره ویندوز","فقط ری‌استارت سیستم","حذف پروفایل کاربر"],"a":0,"ref":"فصل ۵ — SFC و DISM"},{"ch":5,"l":21,"q":"اگر در Safe Mode مشکل نیست، مظنون اصلی چیست؟","o":["درایور یا برنامه‌ای که آخر از همه نصب شده","هارد سیستم","منبع تغذیه","کابل شبکه"],"a":0,"ref":"فصل ۵ — Safe Mode"},{"ch":5,"l":22,"q":"ترتیب طلایی ping چیست؟","o":["اول IP خود سیستم ← گیت‌وی ← یک سرور داخلی ← 8.8.8.8 ← اسم یک سامانه","اول اسم سامانه ← بعد 8.8.8.8 ← بعد گیت‌وی","فقط گیت‌وی را پینگ کنید","فقط 8.8.8.8 را پینگ کنید"],"a":0,"ref":"فصل ۵ — ping"},{"ch":5,"l":22,"q":"در حادثه سراسری (قطعی شبکه کل یک طبقه) راهبر چه کاری را نباید بکند؟","o":["دست به ری‌استارت سوییچ نزنید مگر با هماهنگی ادمین شبکه","سوییچ را فوراً ری‌استارت کنید","کابل‌های سوییچ را جابه‌جا کنید","همه سیستم‌های طبقه را خاموش کنید"],"a":0,"ref":"فصل ۵ — سناریو — قطعی شبکه کل یک طبقه"},{"ch":5,"l":23,"q":"تلفن کاملاً خاموش است؛ بررسی‌های راهبر به چه ترتیبی است؟","o":["کابل شبکه پشت تلفن و پریز ← پورت سوییچ PoE دارد؟ ← برق رک طبقه","اول مرکز تلفن (PBX) را ری‌استارت کنید","اول داخلی را حذف و دوباره تعریف کنید","اول گوشی تلفن را عوض کنید"],"a":0,"ref":"فصل ۵ — تلفن کاملاً خاموش"},{"ch":5,"l":23,"q":"خط قرمز VoIP چیست؟","o":["وارد تنظیمات مرکز تلفن (PBX) نشوید و داخلی‌ها را خودسرانه جابه‌جا نکنید","تلفن همسایه را چک نکنید","کابل تلفن را چک نکنید","شماره داخلی را در تیکت ننویسید"],"a":0,"ref":"فصل ۵ — خط قرمز VoIP"},{"ch":5,"l":24,"q":"نشانه قطعی لینک فیبر چیست؟","o":["کل ساختمان از سامانه‌های مرکزی جدا می‌شود ولی شبکه داخل همان ساختمان کار می‌کند","همه سیستم‌های ساختمان خاموش می‌شوند","فقط یک سیستم قطع می‌شود","اینترنت کل شهر قطع می‌شود"],"a":0,"ref":"فصل ۵ — نشانه قطعی لینک فیبر"},{"ch":5,"l":24,"q":"کدام‌یک از کارهای ممنوع با فیبر است؟","o":["دست‌زدن به پچ‌کورد و کانکتورها، خم‌کردن کابل، بازکردن جعبه‌های تقسیم (ODF)","مشاهده چراغ‌های لینک و عکس‌گرفتن","پرسیدن از واحد درباره حفاری در مسیر","ثبت ساعت دقیق شروع قطعی"],"a":0,"ref":"فصل ۵ — کارهای ممنوع"},{"ch":5,"l":25,"q":"قاعده ثابت برخورد با خطای سامانه چیست؟","o":["خطای یک کاربر با خطای کل سازمان یکی نیست؛ اول وسعت را ثابت کنید","همه خطاها را مثل هم بررسی کنید","اول سیستم کاربر را دست‌کاری کنید","خطای سراسری را به کاربر اطلاع ندهید"],"a":0,"ref":"فصل ۵ — قاعده ثابت"},{"ch":5,"l":25,"q":"فرمول تیکت اتوماسیون شامل چه چیزهایی است؟","o":["نام کاربری (بدون رمز!) + واحد و ساختمان + شرح دقیق و متن خطا + از کی + یک‌نفره یا سراسری + قدم‌هایی که رفتید","فقط نام کاربری و رمز","فقط «اتوماسیون خراب است»","فقط اسکرین‌شات بدون هیچ توضیحی"],"a":0,"ref":"فصل ۵ — فرمول تیکت اتوماسیون"},{"ch":5,"l":26,"q":"مشکوک به باج‌افزار هستید (فایل‌ها پسوند عجیب گرفته و یادداشت مطالبه پول روی دسکتاپ است)؛ اولین اقدام چیست؟","o":["همان لحظه سیستم را از شبکه جدا کنید ولی خاموشش نکنید","سیستم را فوراً خاموش کنید","فلش وصل کنید و فایل‌ها را کپی بگیرید","آنتی‌ویروس را اجرا کنید و صبر کنید"],"a":0,"ref":"فصل ۵ — سناریو ۲ — مشکوک به باج‌افزار"},{"ch":5,"l":26,"q":"در سناریوی «کندی کل یک واحد، بدون قطعی» یکی از مظنون‌ها چیست؟","o":["یک کابل اضافه یا حلقه تازه بین سوییچ‌ها (STP)","خرابی مانیتور یک سیستم","تمام‌شدن جوهر پرینتر","عوض‌شدن رمز یک کاربر"],"a":0,"ref":"فصل ۵ — سناریو ۳ — کندی کل یک واحد"},{"ch":5,"l":27,"q":"گزارش اقدام در تیکت به چه ترتیبی نوشته می‌شود؟","o":["چه دیدید ← چه تست‌هایی زدید و نتیجه هرکدام ← چه کردید ← وضعیت نهایی و تأیید کاربر","فقط «درست شد» بنویسید","فقط ساعت شروع را بنویسید","گزارش را شفاهی به همکار بدهید"],"a":0,"ref":"فصل ۵ — سند استاندارد نوشتن گزارش"},{"ch":5,"l":27,"q":"تحویل کار شفاهی بدون ثبت در تیکت یعنی چه؟","o":["ریسک گم‌شدن کار","یعنی کار انجام شده است","یعنی تیکت بسته می‌شود","هیچ مشکلی ندارد"],"a":0,"ref":"فصل ۵ — تحویل کار با ثبت در تیکت"},{"ch":5,"l":28,"q":"چک‌لیست شروع روز کاری (۱۵ دقیقه اول) شامل چیست؟","o":["خواندن تیکت‌های P1 باز و تیکت‌های باز روز قبل، چک هشدارهای پایش، کارتابل اتوماسیون و مرور قول‌های امروز","فقط چک کردن ایمیل شخصی","فقط مرتب‌کردن میز کار","خواندن اخبار"],"a":0,"ref":"فصل ۵ — شروع روز کاری"},{"ch":5,"l":28,"q":"قبولی در تمرین جامع پایان فصل تخصصی + خودارزیابی یعنی چه؟","o":["آماده انجام مستقل کار راهبر سیستم هستید","نیاز به یک سال دیگر آموزش دارید","فقط می‌توانید تیکت ثبت کنید","باید از اول شروع کنید"],"a":0,"ref":"فصل ۵ — تمرین جامع پایان فصل تخصصی"},{"ch":0,"q":"در سازمان، کارشناس مختص هر حوزه تخصصی چند نفر است؟","o":["دو نفر","سه نفر","یک نفر مشخص","هر کسی که وقت داشته باشد"],"a":2,"ref":"فصل ۰ — ساختار تخصصی سازمان"},{"ch":0,"q":"کدام‌یک از سه قانون ارجاع است؟","o":["ارجاع فقط با تیکت انجام می‌شود","ارجاع شفاهی هم معتبر است","بعد از ارجاع، پیگیری با کارشناس مختص است","ارجاع بدون بررسی اولیه هم ارجاع است"],"a":0,"ref":"فصل ۰ — سه قانون ارجاع"},{"ch":0,"q":"بعد از ارجاع تیکت به کارشناس مختص، پیگیری و اطلاع‌رسانی به کاربر تا بسته‌شدن تیکت با کیست؟","o":["کارشناس مختص","سرپرست","خود کاربر","راهبر سیستم"],"a":3,"ref":"فصل ۰ — سه قانون ارجاع"},{"ch":0,"q":"در راه‌اندازی ایستگاه کاری استاندارد برای کاربر جدید، حساب کاربری با چه دسترسی‌ای ساخته می‌شود؟","o":["دسترسی کامل ادمین","حداقل دسترسی لازم","دسترسی همه سامانه‌ها","بدون رمز و بدون محدودیت"],"a":1,"ref":"فصل ۰ — گام ۲ — راه‌اندازی ایستگاه کاری استاندارد"},{"ch":0,"q":"خروج هر قطعه از انبار مرکزی سازمان فقط با چه چیزی انجام می‌شود؟","o":["حواله و ثبت در موجودی و اموال","درخواست شفاهی","پیام به انبار","امضای سرپرست واحد"],"a":0,"ref":"فصل ۰ — گام ۳ — انبار مرکزی قطعات"},{"ch":0,"q":"کدام‌یک از مستندهای پایه است که از روز اول باید زنده و به‌روز نگه داشته شود؟","o":["فهرست مرخصی‌های کارکنان","صورت‌جلسه‌های جلسات","نقشه شبکه، فهرست IPها، فهرست دارایی‌ها و کتاب راهبر سیستم","فهرست تلفن‌های همراه شخصی"],"a":2,"ref":"فصل ۰ — گام ۳ — مستند پایه"},{"ch":0,"q":"شهرداری اراک چند معاونت دارد؟","o":["۷ معاونت","۵ معاونت","۹ معاونت","۳ معاونت"],"a":1,"ref":"فصل ۰ — ساختار سازمانی شهرداری اراک"},{"ch":0,"q":"قانون طلایی از روز اول چیست؟","o":["هر کاری که سریع انجام شود، درست است","تیکت فقط برای کارهای بزرگ لازم است","تحویل شفاهی کار کافی است","هر کاری که تیکت و سند ندارد، انجام نشده است"],"a":3,"ref":"فصل ۰ — قانون طلایی"},{"ch":1,"q":"کدام‌یک خارج از محدوده خدمت «پشتیبانی سخت‌افزار» است؟","o":["خرید و تعمیرات تخصصی خارج از سازمان","نصب پرینتر","تعویض قطعه","عیب‌یابی سخت‌افزار"],"a":0,"ref":"فصل ۱ — کاتالوگ خدمات"},{"ch":1,"q":"توسعه نرم‌افزار و تغییر کد سامانه، خارج از محدوده کدام خدمت است؟","o":["پشتیبانی سخت‌افزار","شبکه و دسترسی","پشتیبانی نرم‌افزار و سامانه‌ها","آموزش و مستندسازی"],"a":2,"ref":"فصل ۱ — کاتالوگ خدمات"},{"ch":1,"q":"سامانه سامان‌شهر به کدام کارشناس ارجاع می‌شود؟","o":["کارشناس سامانه اتوماسیون","مسئول سامانه سامان‌شهر","کارشناس تلفن VoIP","ادمین شبکه"],"a":1,"ref":"فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"},{"ch":1,"q":"خطای سراسری سامانه (برای همه کاربران) یعنی چه و اولین اقدام چیست؟","o":["یعنی خرابی سیستم یک کاربر؛ سیستم او را دست‌کاری کنید","یعنی «حادثه» است؛ اول سیستم همه کاربران را ری‌استارت کنید","یعنی خطای مرورگر است؛ کش همه را پاک کنید","یعنی «حادثه» است؛ دست‌کاری سیستم کاربر ممنوع است و فوری به مسئول سامانه و سرپرست اطلاع داده می‌شود"],"a":3,"ref":"فصل ۱ — قانون طلایی سامانه‌ها"},{"ch":1,"q":"کارشناس جدید در هفته اول چگونه کار می‌کند؟","o":["با منتور کار می‌کند و بدون منتور تیکت نمی‌بندد","از روز اول به‌تنهایی تیکت می‌بندد","فقط تیکت‌های فوری را می‌بندد","هفته اول فقط آموزش تئوری می‌بیند و تیکت نمی‌گیرد"],"a":0,"ref":"فصل ۱ — آموزش و شایستگی"},{"ch":1,"q":"آموزش دوره‌ای کارشناسان هر چند وقت یک بار و به چه مدت است؟","o":["هفته‌ای ۳۰ دقیقه","سالانه ۳۰ دقیقه","ماهانه ۳۰ دقیقه","روزانه ۳۰ دقیقه"],"a":2,"ref":"فصل ۱ — آموزش و شایستگی"},{"ch":1,"q":"طبق خلاصه امنیت اطلاعات (ISO 27001)، اعطای دسترسی به کاربر فقط با چه چیزی انجام می‌شود؟","o":["درخواست شفاهی کاربر","درخواست رسمی + تأیید مدیر + ثبت در تیکت","تصمیم راهبر سیستم","ایمیل کاربر به راهبر"],"a":1,"ref":"فصل ۱ — امنیت اطلاعات (ISO 27001)"},{"ch":1,"q":"در گردش کار ارجاع، تیکت ارجاعی کامل شامل چه چیزهایی است؟","o":["فقط نام کاربر و شماره داخلی","فقط اسکرین‌شات خطا","فقط نتیجه بررسی کارشناس","شرح و زمان شروع خطا، یک‌نفره یا سراسری‌بودن، بررسی‌های انجام‌شده و نتیجه هرکدام، اسکرین‌شات و مشخصات شبکه"],"a":3,"ref":"فصل ۱ — گردش کار ارجاع"},{"ch":2,"q":"شرح وظایف راهبر سیستم چند وظیفه در چند گروه است؟","o":["۲۸ وظیفه در ۵ گروه","۳۱ وظیفه در ۶ گروه","۳۱ وظیفه در ۵ گروه","۲۵ وظیفه در ۶ گروه"],"a":1,"ref":"فصل ۲ — شرح وظایف"},{"ch":2,"q":"گروه ۳ «پشتیبانی نرم‌افزار و سامانه‌ها» چند وظیفه دارد؟","o":["۷ وظیفه","۵ وظیفه","۶ وظیفه","۴ وظیفه"],"a":0,"ref":"فصل ۲ — گروه ۳"},{"ch":2,"q":"هر تیکت حداکثر ظرف چه مدتی پس از ثبت، دسته‌بندی و اولویت‌بندی می‌شود؟","o":["۱۵ دقیقه","یک ساعت","۳۰ دقیقه","۲۴ ساعت"],"a":2,"ref":"فصل ۲ — گروه ۱"},{"ch":2,"q":"هیچ تیکتی بدون چه چیزی بسته نمی‌شود؟","o":["امضای سرپرست","ثبت در سامانه","تأیید کارشناس مختص","تأیید درخواست‌کننده"],"a":3,"ref":"فصل ۲ — گروه ۱"},{"ch":2,"q":"در مواجهه با مورد مشکوک امنیتی، سیستم باید حداکثر ظرف چه مدتی به مسئول امنیت گزارش شود؟","o":["یک ساعت","۱۵ دقیقه","۳۰ دقیقه","۲۴ ساعت"],"a":1,"ref":"فصل ۲ — گروه ۴"},{"ch":2,"q":"وصله‌های امنیتی حداکثر ظرف چه مدتی پس از انتشار نصب می‌شوند؟","o":["یک هفته","۲۴ ساعت","یک ماه","۱۵ دقیقه"],"a":0,"ref":"فصل ۲ — گروه ۴"},{"ch":2,"q":"کدام گزینه درباره آموزش کاربران نادرست است؟","o":["آموزش تخصصی سامانه‌ها با کارشناس مختص همان سامانه است","آموزش اولیه کاربر جدید حداقل ۳۰ دقیقه در روز اول انجام می‌شود","راهبر موظف به آموزش کاربران است","تهیه راهنمای تصویری مشکلات پرتکرار با راهبر است"],"a":2,"ref":"فصل ۲ — گروه ۵"},{"ch":2,"q":"راه‌حل‌های تأییدشده حداکثر ظرف چه مدتی پس از رفع، در سامانه تیکت ثبت می‌شوند؟","o":["۲۴ ساعت","یک هفته","یک ماه","۴۸ ساعت"],"a":3,"ref":"فصل ۲ — گروه ۵"},{"ch":3,"q":"در چک‌لیست نصب ویندوز، پارتیشن جدید C حداقل چند گیگ و با چه فرمتی ساخته می‌شود؟","o":["۱۰۰ گیگ با فرمت FAT32","۸۰ گیگ با فرمت NTFS","۱۲۰ گیگ با فرمت NTFS","۲۰۰ گیگ با فرمت exFAT"],"a":2,"ref":"فصل ۳ — چک‌لیست ۱۳"},{"ch":3,"q":"پیش از نصب دوباره ویندوز، کدام تأیید از کاربر گرفته می‌شود؟","o":["تأیید کتبی برای پاک‌شدن درایو C","تأیید شفاهی برای خاموش‌کردن سیستم","تأیید کتبی برای تعویض مانیتور","تأیید سرپرست برای نصب آفیس"],"a":0,"ref":"فصل ۳ — چک‌لیست ۱۳"},{"ch":3,"q":"در سرویس دوره‌ای کامپیوتر، گردگیری داخل کیس با چه چیزی انجام می‌شود؟","o":["جاروبرقی مستقیم","دستمال خیس","برس فلزی","دمنده، بدون جاروبرقی مستقیم"],"a":3,"ref":"فصل ۳ — چک‌لیست ۱۴"},{"ch":3,"q":"در تعویض قطعه، پیش از باز کردن کیس کدام نکته ایمنی رعایت می‌شود؟","o":["روشن‌گذاشتن سیستم","رعایت ESD (دستبند یا لمس بدنه) و جدا کردن برق","اتصال فلش به سیستم","باز کردن همه پیچ‌ها هم‌زمان"],"a":1,"ref":"فصل ۳ — چک‌لیست ۱۵"},{"ch":3,"q":"دمای هدف داخل رک چند درجه است و دمای بالای چند درجه فوراً گزارش می‌شود؟","o":["زیر ۲۰ درجه و بالای ۲۵ درجه","زیر ۲۵ درجه و بالای ۲۷ درجه","زیر ۲۷ درجه و بالای ۳۰ درجه","زیر ۳۰ درجه و بالای ۳۵ درجه"],"a":2,"ref":"فصل ۳ — چک‌لیست ۱۶"},{"ch":3,"q":"پیش از هر تغییر روی سوییچ، چه کاری اجباری است؟","o":["بکاپ کانفیگ سوییچ","خاموش‌کردن رک","جدا کردن همه کابل‌ها","ری‌استارت سوییچ"],"a":0,"ref":"فصل ۳ — چک‌لیست ۱۶"},{"ch":3,"q":"در چک‌لیست واکنش سریع به حوادث امنیتی، کدام کار با سیستم آلوده ممنوع است؟","o":["ثبت تیکت P1","تماس با سرپرست","پایش سیستم‌های همجوار","اتصال فلش یا هارد اکسترنال به سیستم آلوده"],"a":3,"ref":"فصل ۳ — چک‌لیست ۱۸"},{"ch":3,"q":"در چک‌لیست امنیت شبکه، پورت‌سکیوریتی روی پورت‌های دسترسی با چه سقفی فعال می‌شود؟","o":["سه مک مجاز","یک مک مجاز","پنج مک مجاز","بدون سقف"],"a":1,"ref":"فصل ۳ — چک‌لیست ۲۱"},{"ch":4,"q":"در جابجایی داخلی، سند مبنا چیست؟","o":["ابلاغ مدیر واحد مقصد","درخواست شفاهی کارمند","ابلاغ منابع انسانی","برگه تسویه"],"a":0,"ref":"فصل ۴ — چهار نوع جابجایی"},{"ch":4,"q":"در خروج موقت (مأموریت یا مرخصی بلندمدت)، یوزر شبکه (AD) چه سرنوشتی پیدا می‌کند؟","o":["حذف می‌شود","برای همیشه غیرفعال می‌شود","تعلیق می‌شود و با ابلاغ بازگشت دوباره فعال می‌شود","بدون تغییر می‌ماند"],"a":2,"ref":"فصل ۴ — چک‌لیست ۳"},{"ch":4,"q":"در جابجایی داخلی، VPN (دورکاری) در چه صورتی حفظ می‌شود؟","o":["همیشه حفظ می‌شود","فقط اگر سمت تازه نیاز به دورکاری دارد، وگرنه قطع می‌شود","همیشه قطع می‌شود","فقط با تأیید حراست حفظ می‌شود"],"a":1,"ref":"فصل ۴ — چک‌لیست ۱"},{"ch":4,"q":"در ورود کارمند جدید، ساخت یوزر شبکه (AD) با کیست و تا کی باید انجام شود؟","o":["راهبر، روز اول","ادمین شبکه، روز اول","کارشناس اتوماسیون، دو روز","کارشناس اداری، پیش از روز اول"],"a":3,"ref":"فصل ۴ — چک‌لیست ۲"},{"ch":4,"q":"کدام گزینه از اصول ثابت در هر چهار نوع جابجایی است؟","o":["درخواست شفاهی یا تلفنی برای دادن، تغییر یا قطع دسترسی پذیرفته نمی‌شود","دسترسی با شخص جابه‌جا می‌شود","راهبر تیکت جابجایی را خودش ثبت می‌کند","اگر ابلاغ چیزی نگفت، راهبر دسترسی حدس می‌زند"],"a":0,"ref":"فصل ۴ — اصول ثابت در هر چهار نوع"},{"ch":4,"q":"صدور، تعلیق یا باطل‌کردن دسترسی پرینت در جابجایی‌ها با کدام نقش است؟","o":["ادمین شبکه","کارشناس اتوماسیون","حراست","کارشناس تلفن VoIP"],"a":2,"ref":"فصل ۴ — نقش‌ها و مسئولیت‌ها"},{"ch":4,"q":"ثبت، تعلیق و حذف دسترسی چهره و اثر انگشت با کیست؟","o":["ادمین شبکه","کارشناس شبکه و سخت‌افزار","کارشناس اداری","حراست"],"a":1,"ref":"فصل ۴ — نقش‌ها و مسئولیت‌ها"},{"ch":4,"q":"در خروج دائم، همه دسترسی‌ها قطع و تجهیزات پس گرفته می‌شود؛ مهلت آن چه زمانی است؟","o":["دو روز پس از خروج","روز شروع غیبت","پیش از روز اول کاری","روز آخر کاری"],"a":3,"ref":"فصل ۴ — چهار نوع جابجایی"}];
+const QUIZ_BANK = [
+ {
+  "ch": 5,
+  "l": 1,
+  "q": "«مغز کامپیوتر» کدام قطعه معرفی شده است؟",
+  "o": [
+   "پردازنده (CPU)",
+   "حافظه موقت (RAM)",
+   "هارد / SSD",
+   "منبع تغذیه (پاور)"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — جدول قطعه‌ها"
+ },
+ {
+  "ch": 5,
+  "l": 1,
+  "q": "کدام‌یک از نشانه‌های خرابی حافظه موقت (RAM) است؟",
+  "o": [
+   "هنگ‌کردن و صفحه آبی",
+   "صدای تق‌تق هنگام کار",
+   "ری‌استارت بی‌دلیل",
+   "روشن‌نشدن کامل سیستم"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — جدول قطعه‌ها — نشانه خرابی RAM"
+ },
+ {
+  "ch": 5,
+  "l": 2,
+  "q": "پسوند ‎.xlsx‎ یعنی چه نوع فایلی؟",
+  "o": [
+   "فایل اکسل",
+   "سند ورد",
+   "سند ثابت PDF",
+   "عکس"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — پسوند فایل"
+ },
+ {
+  "ch": 5,
+  "l": 2,
+  "q": "قبل از کشیدن حافظه فلش از سیستم چه کار باید کرد؟",
+  "o": [
+   "Eject امن",
+   "خاموش‌کردن سیستم",
+   "حذف فایل‌های فلش",
+   "تغییر پسوند فایل‌ها"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — کار با حافظه فلش"
+ },
+ {
+  "ch": 5,
+  "l": 3,
+  "q": "میانبر بازکردن مدیر وظیفه (Task Manager) برای بستن برنامه هنگ‌کرده چیست؟",
+  "o": [
+   "Ctrl+Shift+Esc",
+   "Ctrl+C",
+   "Alt+Tab",
+   "Ctrl+Z"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — میانبرهای نجات‌بخش"
+ },
+ {
+  "ch": 5,
+  "l": 3,
+  "q": "برنامه را از چه مسیری باید حذف کرد؟",
+  "o": [
+   "Settings ← Apps",
+   "حذف پوشه برنامه از درایو",
+   "انداختن آیکن در سطل زباله",
+   "Task Manager"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — نصب و حذف برنامه"
+ },
+ {
+  "ch": 5,
+  "l": 4,
+  "q": "اگر مودم / روتر (Gateway) قطع شود چه اتفاقی می‌افتد؟",
+  "o": [
+   "اینترنت همه قطع می‌شود ولی شبکه داخلی کار می‌کند",
+   "شبکه داخلی هم کاملاً قطع می‌شود",
+   "فقط وای‌فای قطع می‌شود",
+   "هیچ اتفاقی نمی‌افتد"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — مودم / روتر و Gateway"
+ },
+ {
+  "ch": 5,
+  "l": 4,
+  "q": "وقتی کاربر می‌گوید «اینترنت قطع است»، سه سؤال طلایی کدام‌اند؟",
+  "o": [
+   "فقط همین یک نفر؟ فقط همین یک سایت؟ از کی؟",
+   "مدل مودم چیست؟ سرعت اینترنت چقدر است؟",
+   "رمز وای‌فای چیست؟ IP سیستم چند است؟",
+   "کدام مرورگر است؟ ویندوز چند است؟"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سه سؤال طلایی"
+ },
+ {
+  "ch": 5,
+  "l": 5,
+  "q": "«تیکت» چیست؟",
+  "o": [
+   "برگه رسمی ثبت هر درخواست در سامانه",
+   "رمز ورود به سیستم",
+   "نام شبکه داخلی",
+   "فایل پشتیبان سیستم"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — واژه‌نامه — تیکت"
+ },
+ {
+  "ch": 5,
+  "l": 5,
+  "q": "قبل از ری‌استارت سیستم کاربر چه کار باید کرد؟",
+  "o": [
+   "فایل باز کاربر را ذخیره کنید",
+   "کابل شبکه را بکشید",
+   "آنتی‌ویروس را خاموش کنید",
+   "رمز کاربر را عوض کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — ری‌استارت"
+ },
+ {
+  "ch": 5,
+  "l": 6,
+  "q": "اگر رمز اتوماسیون اداری را سه بار اشتباه بزنید چه می‌شود؟",
+  "o": [
+   "حساب قفل می‌شود",
+   "رمز خودکار ریست می‌شود",
+   "نامه‌های کارتابل پاک می‌شوند",
+   "کارتابل قفل می‌شود"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — ورود به سامانه"
+ },
+ {
+  "ch": 5,
+  "l": 6,
+  "q": "«شماره اندیکاتور» چیست؟",
+  "o": [
+   "شناسنامه نامه؛ برای پیگیری باید داشته باشیدش",
+   "رمز ورود به اتوماسیون",
+   "شماره داخلی واحد",
+   "کد پرینتر واحد"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — ثبت و ارسال نامه تازه"
+ },
+ {
+  "ch": 5,
+  "l": 7,
+  "q": "موضوع (Subject) یک ایمیل سازمانی درست چطور باید باشد؟",
+  "o": [
+   "کوتاه و دقیق",
+   "خالی بماند",
+   "فقط «سلام»",
+   "طولانی و مبهم"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — موضوع (Subject)"
+ },
+ {
+  "ch": 5,
+  "l": 7,
+  "q": "ایمیلی که رمز می‌خواهد و با لحن فوری می‌گوید «حسابتان تا یک ساعت دیگر بسته می‌شود!» معمولاً چیست و چه باید کرد؟",
+  "o": [
+   "فیشینگ است؛ روی لینک کلیک نکنید و به راهبر سیستم خبر بدهید",
+   "ایمیل رسمی است؛ سریع رمز را عوض کنید",
+   "تبلیغ است؛ حذفش کنید",
+   "خطای سامانه است؛ نادیده بگیرید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — ایمیل مشکوک"
+ },
+ {
+  "ch": 5,
+  "l": 8,
+  "q": "وضوح معمول اسناد اداری برای اسکن چقدر کافی است؟",
+  "o": [
+   "۲۰۰ تا ۳۰۰ DPI",
+   "۵۰ DPI",
+   "۱۲۰۰ DPI",
+   "۷۲ DPI"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — اسکن سند"
+ },
+ {
+  "ch": 5,
+  "l": 8,
+  "q": "وقتی «چاپ نمی‌شود» قدم‌ها به چه ترتیبی است؟",
+  "o": [
+   "پرینتر روشن و کاغذ دارد؟ ← چراغ خطا یا گیر کاغذ؟ ← سند در صف گیر کرده؟",
+   "اول ویندوز را نصب کنید ← بعد پرینتر را عوض کنید",
+   "اول تیکت بزنید ← بعد کاغذ بگذارید",
+   "پرینتر را خاموش کنید و دیگر کاری نکنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — چاپ نمی‌شود!"
+ },
+ {
+  "ch": 5,
+  "l": 9,
+  "q": "قفل‌کردن صفحه با چه میانبری انجام می‌شود؟",
+  "o": [
+   "Win+L",
+   "Ctrl+C",
+   "Alt+Tab",
+   "Ctrl+Shift+Esc"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — قفل صفحه"
+ },
+ {
+  "ch": 5,
+  "l": 9,
+  "q": "رمز را کجا نباید نوشت؟",
+  "o": [
+   "روی برچسب مانیتور، زیر کیبورد یا در فایل متنی روی دسکتاپ",
+   "در مدیر رمز امن",
+   "روی کاغذ در کیف شخصی",
+   "هیچ‌جا؛ رمز را باید حفظ کرد"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — رمز را کجا ننویسیم"
+ },
+ {
+  "ch": 5,
+  "l": 10,
+  "q": "کد خروج برای گرفتن خط شهری معمولاً چیست؟",
+  "o": [
+   "۹",
+   "۰",
+   "۱",
+   "۱۱"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — گرفتن داخلی"
+ },
+ {
+  "ch": 5,
+  "l": 10,
+  "q": "در انتقال تماس (Transfer) چه کاری را نباید کرد؟",
+  "o": [
+   "تماس را «سرد» رها نکنید؛ اول مقصد را مطلع کنید",
+   "شماره داخلی مقصد را بگیرید",
+   "تماس‌گیرنده را معرفی کنید",
+   "بعد از وصل‌شدن گوشی را بگذارید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — انتقال تماس"
+ },
+ {
+  "ch": 5,
+  "l": 11,
+  "q": "یک تیکت خوب چند چیز دارد؟",
+  "o": [
+   "پنج چیز",
+   "دو چیز",
+   "سه چیز",
+   "هفت چیز"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — یک تیکت خوب پنج چیز دارد"
+ },
+ {
+  "ch": 5,
+  "l": 11,
+  "q": "قانون طلایی کاربر چیست؟",
+  "o": [
+   "مشکل را دست‌کاری نکنید؛ فقط علائم را بنویسید و تیکت بزنید",
+   "سیستم را چند بار ری‌استارت کنید",
+   "کابل‌های رک را جابه‌جا کنید",
+   "برنامه مشکوک را حدسی حذف کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — قانون طلایی کاربر"
+ },
+ {
+  "ch": 5,
+  "l": 12,
+  "q": "«پنج نسخه نهایی هم‌زمان» یعنی چه؟",
+  "o": [
+   "هیچ‌کدام نهایی نیست",
+   "همه نهایی‌اند",
+   "قدیمی‌ترین نهایی است",
+   "جدیدترین را حذف کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — نسخه نهایی فقط یکی"
+ },
+ {
+  "ch": 5,
+  "l": 12,
+  "q": "صبح وارد اتوماسیون نمی‌شوید و پیام «حساب قفل شد» می‌بینید؛ کار درست چیست؟",
+  "o": [
+   "دوباره تلاش نکنید؛ با داخلی راهبر سیستم تماس بگیرید",
+   "رمز را ده بار امتحان کنید",
+   "مرورگر را عوض کنید",
+   "سیستم را خاموش کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سناریوهای تمرینی"
+ },
+ {
+  "ch": 5,
+  "l": 13,
+  "q": "قدم اول عیب‌یابی حرفه‌ای چیست؟",
+  "o": [
+   "شنیدن و پرسیدن و ثبت پاسخ‌ها در تیکت",
+   "نصب دوباره ویندوز",
+   "تعویض قطعه مشکوک",
+   "شروع فوری به دست‌کاری"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — قدم ۱ — شنیدن و پرسیدن"
+ },
+ {
+  "ch": 5,
+  "l": 13,
+  "q": "چرا نباید هم‌زمان سه چیز را عوض کرد و تست گرفت؟",
+  "o": [
+   "علت گم می‌شود",
+   "سیستم کند می‌شود",
+   "تیکت بسته نمی‌شود",
+   "کاربر ناراحت می‌شود"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — قدم ۴ — تست تک‌تک"
+ },
+ {
+  "ch": 5,
+  "l": 14,
+  "q": "درایورها بعد از نصب ویندوز به چه ترتیبی نصب می‌شوند؟",
+  "o": [
+   "اول چیپست، بعد گرافیک و شبکه",
+   "اول گرافیک، بعد چیپست",
+   "اول شبکه، بعد چیپست",
+   "ترتیب مهم نیست"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — خلاصه مسیر نصب"
+ },
+ {
+  "ch": 5,
+  "l": 14,
+  "q": "سه خرابی پرتکرار پرینتر کدام‌اند؟",
+  "o": [
+   "گیر کاغذ، ماندن سند در صف چاپ، عوض‌شدن IP پرینتر",
+   "تمام‌شدن جوهر، کثیفی شیشه، قطعی برق",
+   "خرابی مادربرد، سوختن پاور، خرابی رم",
+   "ویروس، کندی شبکه، خرابی مانیتور"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سه خرابی پرتکرار پرینتر"
+ },
+ {
+  "ch": 5,
+  "l": 15,
+  "q": "حساب قفل‌شده (Locked) کاربر در ADUC از کجا باز می‌شود؟",
+  "o": [
+   "در مشخصات کاربر، تب Account ← برداشتن قفل (Unlock)",
+   "حذف کاربر و ساخت دوباره آن",
+   "ری‌استارت سرور دامین",
+   "عوض‌کردن رمز همه کاربرها"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — حساب قفل‌شده (Locked)"
+ },
+ {
+  "ch": 5,
+  "l": 15,
+  "q": "اگر سیستمی قانون تازه Group Policy را نگرفت چه باید کرد؟",
+  "o": [
+   "دستور gpupdate /force و یک ری‌استارت",
+   "نصب دوباره ویندوز",
+   "حذف کاربر از دامین",
+   "عوض‌کردن نام کامپیوتر"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — Group Policy"
+ },
+ {
+  "ch": 5,
+  "l": 16,
+  "q": "سامانه‌ها و نرم‌افزارهای مهم سازمان کدام‌اند؟",
+  "o": [
+   "اتوماسیون اداری، سامان‌شهر، نرم‌افزارهای شهرسازی، اکتیو دایرکتوری منیجر و سامانه تیکت",
+   "فقط اتوماسیون اداری و ایمیل",
+   "فقط سامانه تیکت و آنتی‌ویروس",
+   "ویندوز، آفیس و مرورگر"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سامانه‌های سازمانی"
+ },
+ {
+  "ch": 5,
+  "l": 16,
+  "q": "کاربر وارد سامانه نمی‌شود؛ بررسی‌ها به چه ترتیبی است؟",
+  "o": [
+   "رمز و قفل‌نشدن حساب دامین ← Caps Lock و زبان کیبورد ← ساعت و تاریخ سیستم",
+   "اول ویندوز را نصب کنید ← بعد رمز را عوض کنید",
+   "اول پرینتر را چک کنید ← بعد مودم را ری‌استارت کنید",
+   "اول تیکت بزنید ← بعد منتظر بمانید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — وارد سامانه نمی‌شود"
+ },
+ {
+  "ch": 5,
+  "l": 17,
+  "q": "«دسترسی حداقلی» یعنی چه؟",
+  "o": [
+   "به هر کاربر فقط دسترسی لازم کارش",
+   "به همه کاربرها دسترسی ادمین",
+   "به هیچ‌کس هیچ دسترسی‌ای ندهید",
+   "دسترسی‌ها را هر ماه عوض کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — دسترسی حداقلی"
+ },
+ {
+  "ch": 5,
+  "l": 17,
+  "q": "با رمز ادمین چه کار نباید کرد؟",
+  "o": [
+   "روی سیستم کاربر ذخیره یا به کاربر گفته نشود؛ بعد از کار خارج شوید (Sign out)",
+   "روی برچسب مانیتور کاربر نوشته شود",
+   "در فایل متنی روی دسکتاپ کاربر ذخیره شود",
+   "با پیامک برای کاربر فرستاده شود"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — رمز قوی و شخصی"
+ },
+ {
+  "ch": 5,
+  "l": 18,
+  "q": "به‌جای «نمی‌دونم» چه باید گفت؟",
+  "o": [
+   "«بررسی می‌کنم و تا ساعت … خبر می‌دهم»",
+   "«نمی‌دونم»",
+   "«خودت خرابش کردی»",
+   "«الان درستش می‌کنم» بدون زمان"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — به‌جای این، این را بگویید"
+ },
+ {
+  "ch": 5,
+  "l": 18,
+  "q": "با کاربر عصبانی اول چه باید کرد؟",
+  "o": [
+   "اول بگذارید حرفش تمام شود و بحث نکنید؛ همدلی کنید",
+   "فوراً بحث کنید و حق را به خودتان بدهید",
+   "تلفن را قطع کنید",
+   "بگویید مشکل از خودش است"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — کاربر عصبانی"
+ },
+ {
+  "ch": 5,
+  "l": 19,
+  "q": "VLAN (وی‌لن) چیست؟",
+  "o": [
+   "تقسیم یک سوییچ فیزیکی به چند شبکه منطقی جدا",
+   "کابل اتصال دو ساختمان",
+   "رمز وای‌فای ساختمان",
+   "نام سوییچ مرکزی"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — VLAN (وی‌لن)"
+ },
+ {
+  "ch": 5,
+  "l": 19,
+  "q": "IP عجیب 169.254 یعنی چه؟",
+  "o": [
+   "DHCP جواب نداده است",
+   "DNS خراب است",
+   "سوییچ خاموش است",
+   "کابل قطع است"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — DHCP و DNS"
+ },
+ {
+  "ch": 5,
+  "l": 20,
+  "q": "مشکل «شبکه و تنظیماتش» به کدام کارشناس ارجاع می‌شود؟",
+  "o": [
+   "ادمین شبکه",
+   "کارشناس تلفن VoIP",
+   "مسئول امنیت و آنتی‌ویروس",
+   "مسئول فیبر نوری"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — انتخاب کارشناس درست"
+ },
+ {
+  "ch": 5,
+  "l": 20,
+  "q": "در برنامه یادگیری ۹۰ روزه، هدف ماه اول چیست؟",
+  "o": [
+   "فصل آموزش عمومی + همراهی با کارشناس باتجربه در تیکت‌های ساده",
+   "فقط خواندن واژه‌نامه",
+   "نصب ویندوز روی ده سیستم",
+   "مدیریت سرور دامین"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — برنامه یادگیری ۹۰ روزه"
+ },
+ {
+  "ch": 5,
+  "l": 21,
+  "q": "برای فایل‌های سیستمی خراب، دستورها به چه ترتیبی اجرا می‌شوند؟",
+  "o": [
+   "اول DISM /Online /Cleanup-Image /RestoreHealth و بعد sfc /scannow",
+   "اول sfc و بعد نصب دوباره ویندوز",
+   "فقط ری‌استارت سیستم",
+   "حذف پروفایل کاربر"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — SFC و DISM"
+ },
+ {
+  "ch": 5,
+  "l": 21,
+  "q": "اگر در Safe Mode مشکل نیست، مظنون اصلی چیست؟",
+  "o": [
+   "درایور یا برنامه‌ای که آخر از همه نصب شده",
+   "هارد سیستم",
+   "منبع تغذیه",
+   "کابل شبکه"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — Safe Mode"
+ },
+ {
+  "ch": 5,
+  "l": 22,
+  "q": "ترتیب طلایی ping چیست؟",
+  "o": [
+   "اول IP خود سیستم ← گیت‌وی ← یک سرور داخلی ← 8.8.8.8 ← اسم یک سامانه",
+   "اول اسم سامانه ← بعد 8.8.8.8 ← بعد گیت‌وی",
+   "فقط گیت‌وی را پینگ کنید",
+   "فقط 8.8.8.8 را پینگ کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — ping"
+ },
+ {
+  "ch": 5,
+  "l": 22,
+  "q": "در حادثه سراسری (قطعی شبکه کل یک طبقه) راهبر چه کاری را نباید بکند؟",
+  "o": [
+   "دست به ری‌استارت سوییچ نزنید مگر با هماهنگی ادمین شبکه",
+   "سوییچ را فوراً ری‌استارت کنید",
+   "کابل‌های سوییچ را جابه‌جا کنید",
+   "همه سیستم‌های طبقه را خاموش کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سناریو — قطعی شبکه کل یک طبقه"
+ },
+ {
+  "ch": 5,
+  "l": 23,
+  "q": "تلفن کاملاً خاموش است؛ بررسی‌های راهبر به چه ترتیبی است؟",
+  "o": [
+   "کابل شبکه پشت تلفن و پریز ← پورت سوییچ PoE دارد؟ ← برق رک طبقه",
+   "اول مرکز تلفن (PBX) را ری‌استارت کنید",
+   "اول داخلی را حذف و دوباره تعریف کنید",
+   "اول گوشی تلفن را عوض کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — تلفن کاملاً خاموش"
+ },
+ {
+  "ch": 5,
+  "l": 23,
+  "q": "خط قرمز VoIP چیست؟",
+  "o": [
+   "وارد تنظیمات مرکز تلفن (PBX) نشوید و داخلی‌ها را خودسرانه جابه‌جا نکنید",
+   "تلفن همسایه را چک نکنید",
+   "کابل تلفن را چک نکنید",
+   "شماره داخلی را در تیکت ننویسید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — خط قرمز VoIP"
+ },
+ {
+  "ch": 5,
+  "l": 24,
+  "q": "نشانه قطعی لینک فیبر چیست؟",
+  "o": [
+   "کل ساختمان از سامانه‌های مرکزی جدا می‌شود ولی شبکه داخل همان ساختمان کار می‌کند",
+   "همه سیستم‌های ساختمان خاموش می‌شوند",
+   "فقط یک سیستم قطع می‌شود",
+   "اینترنت کل شهر قطع می‌شود"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — نشانه قطعی لینک فیبر"
+ },
+ {
+  "ch": 5,
+  "l": 24,
+  "q": "کدام‌یک از کارهای ممنوع با فیبر است؟",
+  "o": [
+   "دست‌زدن به پچ‌کورد و کانکتورها، خم‌کردن کابل، بازکردن جعبه‌های تقسیم (ODF)",
+   "مشاهده چراغ‌های لینک و عکس‌گرفتن",
+   "پرسیدن از واحد درباره حفاری در مسیر",
+   "ثبت ساعت دقیق شروع قطعی"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — کارهای ممنوع"
+ },
+ {
+  "ch": 5,
+  "l": 25,
+  "q": "قاعده ثابت برخورد با خطای سامانه چیست؟",
+  "o": [
+   "خطای یک کاربر با خطای کل سازمان یکی نیست؛ اول وسعت را ثابت کنید",
+   "همه خطاها را مثل هم بررسی کنید",
+   "اول سیستم کاربر را دست‌کاری کنید",
+   "خطای سراسری را به کاربر اطلاع ندهید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — قاعده ثابت"
+ },
+ {
+  "ch": 5,
+  "l": 25,
+  "q": "فرمول تیکت اتوماسیون شامل چه چیزهایی است؟",
+  "o": [
+   "نام کاربری (بدون رمز!) + واحد و ساختمان + شرح دقیق و متن خطا + از کی + یک‌نفره یا سراسری + قدم‌هایی که رفتید",
+   "فقط نام کاربری و رمز",
+   "فقط «اتوماسیون خراب است»",
+   "فقط اسکرین‌شات بدون هیچ توضیحی"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — فرمول تیکت اتوماسیون"
+ },
+ {
+  "ch": 5,
+  "l": 26,
+  "q": "مشکوک به باج‌افزار هستید (فایل‌ها پسوند عجیب گرفته و یادداشت مطالبه پول روی دسکتاپ است)؛ اولین اقدام چیست؟",
+  "o": [
+   "همان لحظه سیستم را از شبکه جدا کنید ولی خاموشش نکنید",
+   "سیستم را فوراً خاموش کنید",
+   "فلش وصل کنید و فایل‌ها را کپی بگیرید",
+   "آنتی‌ویروس را اجرا کنید و صبر کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سناریو ۲ — مشکوک به باج‌افزار"
+ },
+ {
+  "ch": 5,
+  "l": 26,
+  "q": "در سناریوی «کندی کل یک واحد، بدون قطعی» یکی از مظنون‌ها چیست؟",
+  "o": [
+   "یک کابل اضافه یا حلقه تازه بین سوییچ‌ها (STP)",
+   "خرابی مانیتور یک سیستم",
+   "تمام‌شدن جوهر پرینتر",
+   "عوض‌شدن رمز یک کاربر"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سناریو ۳ — کندی کل یک واحد"
+ },
+ {
+  "ch": 5,
+  "l": 27,
+  "q": "گزارش اقدام در تیکت به چه ترتیبی نوشته می‌شود؟",
+  "o": [
+   "چه دیدید ← چه تست‌هایی زدید و نتیجه هرکدام ← چه کردید ← وضعیت نهایی و تأیید کاربر",
+   "فقط «درست شد» بنویسید",
+   "فقط ساعت شروع را بنویسید",
+   "گزارش را شفاهی به همکار بدهید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — سند استاندارد نوشتن گزارش"
+ },
+ {
+  "ch": 5,
+  "l": 27,
+  "q": "تحویل کار شفاهی بدون ثبت در تیکت یعنی چه؟",
+  "o": [
+   "ریسک گم‌شدن کار",
+   "یعنی کار انجام شده است",
+   "یعنی تیکت بسته می‌شود",
+   "هیچ مشکلی ندارد"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — تحویل کار با ثبت در تیکت"
+ },
+ {
+  "ch": 5,
+  "l": 28,
+  "q": "چک‌لیست شروع روز کاری (۱۵ دقیقه اول) شامل چیست؟",
+  "o": [
+   "خواندن تیکت‌های P1 باز و تیکت‌های باز روز قبل، چک هشدارهای پایش، کارتابل اتوماسیون و مرور قول‌های امروز",
+   "فقط چک کردن ایمیل شخصی",
+   "فقط مرتب‌کردن میز کار",
+   "خواندن اخبار"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — شروع روز کاری"
+ },
+ {
+  "ch": 5,
+  "l": 28,
+  "q": "قبولی در تمرین جامع پایان فصل تخصصی + خودارزیابی یعنی چه؟",
+  "o": [
+   "آماده انجام مستقل کار راهبر سیستم هستید",
+   "نیاز به یک سال دیگر آموزش دارید",
+   "فقط می‌توانید تیکت ثبت کنید",
+   "باید از اول شروع کنید"
+  ],
+  "a": 0,
+  "ref": "فصل ۵ — تمرین جامع پایان فصل تخصصی"
+ },
+ {
+  "ch": 0,
+  "q": "در سازمان، کارشناس مختص هر حوزه تخصصی چند نفر است؟",
+  "o": [
+   "دو نفر",
+   "سه نفر",
+   "یک نفر مشخص",
+   "هر کسی که وقت داشته باشد"
+  ],
+  "a": 2,
+  "ref": "فصل ۰ — ساختار تخصصی سازمان"
+ },
+ {
+  "ch": 0,
+  "q": "کدام‌یک از سه قانون ارجاع است؟",
+  "o": [
+   "ارجاع فقط با تیکت انجام می‌شود",
+   "ارجاع شفاهی هم معتبر است",
+   "بعد از ارجاع، پیگیری با کارشناس مختص است",
+   "ارجاع بدون بررسی اولیه هم ارجاع است"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — سه قانون ارجاع"
+ },
+ {
+  "ch": 0,
+  "q": "بعد از ارجاع تیکت به کارشناس مختص، پیگیری و اطلاع‌رسانی به کاربر تا بسته‌شدن تیکت با کیست؟",
+  "o": [
+   "کارشناس مختص",
+   "سرپرست",
+   "خود کاربر",
+   "راهبر سیستم"
+  ],
+  "a": 3,
+  "ref": "فصل ۰ — سه قانون ارجاع"
+ },
+ {
+  "ch": 0,
+  "q": "در راه‌اندازی ایستگاه کاری استاندارد برای کاربر جدید، حساب کاربری با چه دسترسی‌ای ساخته می‌شود؟",
+  "o": [
+   "دسترسی کامل ادمین",
+   "حداقل دسترسی لازم",
+   "دسترسی همه سامانه‌ها",
+   "بدون رمز و بدون محدودیت"
+  ],
+  "a": 1,
+  "ref": "فصل ۰ — گام ۲ — راه‌اندازی ایستگاه کاری استاندارد"
+ },
+ {
+  "ch": 0,
+  "q": "خروج هر قطعه از انبار مرکزی سازمان فقط با چه چیزی انجام می‌شود؟",
+  "o": [
+   "حواله و ثبت در موجودی و اموال",
+   "درخواست شفاهی",
+   "پیام به انبار",
+   "امضای سرپرست واحد"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۳ — انبار مرکزی قطعات"
+ },
+ {
+  "ch": 0,
+  "q": "کدام‌یک از مستندهای پایه است که از روز اول باید زنده و به‌روز نگه داشته شود؟",
+  "o": [
+   "فهرست مرخصی‌های کارکنان",
+   "صورت‌جلسه‌های جلسات",
+   "نقشه شبکه، فهرست IPها، فهرست دارایی‌ها و کتاب راهبر سیستم",
+   "فهرست تلفن‌های همراه شخصی"
+  ],
+  "a": 2,
+  "ref": "فصل ۰ — گام ۳ — مستند پایه"
+ },
+ {
+  "ch": 0,
+  "q": "شهرداری اراک چند معاونت دارد؟",
+  "o": [
+   "۷ معاونت",
+   "۵ معاونت",
+   "۹ معاونت",
+   "۳ معاونت"
+  ],
+  "a": 1,
+  "ref": "فصل ۰ — ساختار سازمانی شهرداری اراک"
+ },
+ {
+  "ch": 0,
+  "q": "قانون طلایی از روز اول چیست؟",
+  "o": [
+   "هر کاری که سریع انجام شود، درست است",
+   "تیکت فقط برای کارهای بزرگ لازم است",
+   "تحویل شفاهی کار کافی است",
+   "هر کاری که تیکت و سند ندارد، انجام نشده است"
+  ],
+  "a": 3,
+  "ref": "فصل ۰ — قانون طلایی"
+ },
+ {
+  "ch": 1,
+  "q": "کدام‌یک خارج از محدوده خدمت «پشتیبانی سخت‌افزار» است؟",
+  "o": [
+   "خرید و تعمیرات تخصصی خارج از سازمان",
+   "نصب پرینتر",
+   "تعویض قطعه",
+   "عیب‌یابی سخت‌افزار"
+  ],
+  "a": 0,
+  "ref": "فصل ۱ — کاتالوگ خدمات"
+ },
+ {
+  "ch": 1,
+  "q": "توسعه نرم‌افزار و تغییر کد سامانه، خارج از محدوده کدام خدمت است؟",
+  "o": [
+   "پشتیبانی سخت‌افزار",
+   "شبکه و دسترسی",
+   "پشتیبانی نرم‌افزار و سامانه‌ها",
+   "آموزش و مستندسازی"
+  ],
+  "a": 2,
+  "ref": "فصل ۱ — کاتالوگ خدمات"
+ },
+ {
+  "ch": 1,
+  "q": "سامانه سامان‌شهر به کدام کارشناس ارجاع می‌شود؟",
+  "o": [
+   "کارشناس سامانه اتوماسیون",
+   "مسئول سامانه سامان‌شهر",
+   "کارشناس تلفن VoIP",
+   "ادمین شبکه"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"
+ },
+ {
+  "ch": 1,
+  "q": "خطای سراسری سامانه (برای همه کاربران) یعنی چه و اولین اقدام چیست؟",
+  "o": [
+   "یعنی خرابی سیستم یک کاربر؛ سیستم او را دست‌کاری کنید",
+   "یعنی «حادثه» است؛ اول سیستم همه کاربران را ری‌استارت کنید",
+   "یعنی خطای مرورگر است؛ کش همه را پاک کنید",
+   "یعنی «حادثه» است؛ دست‌کاری سیستم کاربر ممنوع است و فوری به مسئول سامانه و سرپرست اطلاع داده می‌شود"
+  ],
+  "a": 3,
+  "ref": "فصل ۱ — قانون طلایی سامانه‌ها"
+ },
+ {
+  "ch": 1,
+  "q": "کارشناس جدید در هفته اول چگونه کار می‌کند؟",
+  "o": [
+   "با منتور کار می‌کند و بدون منتور تیکت نمی‌بندد",
+   "از روز اول به‌تنهایی تیکت می‌بندد",
+   "فقط تیکت‌های فوری را می‌بندد",
+   "هفته اول فقط آموزش تئوری می‌بیند و تیکت نمی‌گیرد"
+  ],
+  "a": 0,
+  "ref": "فصل ۱ — آموزش و شایستگی"
+ },
+ {
+  "ch": 1,
+  "q": "آموزش دوره‌ای کارشناسان هر چند وقت یک بار و به چه مدت است؟",
+  "o": [
+   "هفته‌ای ۳۰ دقیقه",
+   "سالانه ۳۰ دقیقه",
+   "ماهانه ۳۰ دقیقه",
+   "روزانه ۳۰ دقیقه"
+  ],
+  "a": 2,
+  "ref": "فصل ۱ — آموزش و شایستگی"
+ },
+ {
+  "ch": 1,
+  "q": "طبق خلاصه امنیت اطلاعات (ISO 27001)، اعطای دسترسی به کاربر فقط با چه چیزی انجام می‌شود؟",
+  "o": [
+   "درخواست شفاهی کاربر",
+   "درخواست رسمی + تأیید مدیر + ثبت در تیکت",
+   "تصمیم راهبر سیستم",
+   "ایمیل کاربر به راهبر"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — امنیت اطلاعات (ISO 27001)"
+ },
+ {
+  "ch": 1,
+  "q": "در گردش کار ارجاع، تیکت ارجاعی کامل شامل چه چیزهایی است؟",
+  "o": [
+   "فقط نام کاربر و شماره داخلی",
+   "فقط اسکرین‌شات خطا",
+   "فقط نتیجه بررسی کارشناس",
+   "شرح و زمان شروع خطا، یک‌نفره یا سراسری‌بودن، بررسی‌های انجام‌شده و نتیجه هرکدام، اسکرین‌شات و مشخصات شبکه"
+  ],
+  "a": 3,
+  "ref": "فصل ۱ — گردش کار ارجاع"
+ },
+ {
+  "ch": 2,
+  "q": "شرح وظایف راهبر سیستم چند وظیفه در چند گروه است؟",
+  "o": [
+   "۲۸ وظیفه در ۵ گروه",
+   "۳۱ وظیفه در ۶ گروه",
+   "۳۱ وظیفه در ۵ گروه",
+   "۲۵ وظیفه در ۶ گروه"
+  ],
+  "a": 1,
+  "ref": "فصل ۲ — شرح وظایف"
+ },
+ {
+  "ch": 2,
+  "q": "گروه ۳ «پشتیبانی نرم‌افزار و سامانه‌ها» چند وظیفه دارد؟",
+  "o": [
+   "۷ وظیفه",
+   "۵ وظیفه",
+   "۶ وظیفه",
+   "۴ وظیفه"
+  ],
+  "a": 0,
+  "ref": "فصل ۲ — گروه ۳"
+ },
+ {
+  "ch": 2,
+  "q": "هر تیکت حداکثر ظرف چه مدتی پس از ثبت، دسته‌بندی و اولویت‌بندی می‌شود؟",
+  "o": [
+   "۱۵ دقیقه",
+   "یک ساعت",
+   "۳۰ دقیقه",
+   "۲۴ ساعت"
+  ],
+  "a": 2,
+  "ref": "فصل ۲ — گروه ۱"
+ },
+ {
+  "ch": 2,
+  "q": "هیچ تیکتی بدون چه چیزی بسته نمی‌شود؟",
+  "o": [
+   "امضای سرپرست",
+   "ثبت در سامانه",
+   "تأیید کارشناس مختص",
+   "تأیید درخواست‌کننده"
+  ],
+  "a": 3,
+  "ref": "فصل ۲ — گروه ۱"
+ },
+ {
+  "ch": 2,
+  "q": "در مواجهه با مورد مشکوک امنیتی، سیستم باید حداکثر ظرف چه مدتی به مسئول امنیت گزارش شود؟",
+  "o": [
+   "یک ساعت",
+   "۱۵ دقیقه",
+   "۳۰ دقیقه",
+   "۲۴ ساعت"
+  ],
+  "a": 1,
+  "ref": "فصل ۲ — گروه ۴"
+ },
+ {
+  "ch": 2,
+  "q": "وصله‌های امنیتی حداکثر ظرف چه مدتی پس از انتشار نصب می‌شوند؟",
+  "o": [
+   "یک هفته",
+   "۲۴ ساعت",
+   "یک ماه",
+   "۱۵ دقیقه"
+  ],
+  "a": 0,
+  "ref": "فصل ۲ — گروه ۴"
+ },
+ {
+  "ch": 2,
+  "q": "کدام گزینه درباره آموزش کاربران نادرست است؟",
+  "o": [
+   "آموزش تخصصی سامانه‌ها با کارشناس مختص همان سامانه است",
+   "آموزش اولیه کاربر جدید حداقل ۳۰ دقیقه در روز اول انجام می‌شود",
+   "راهبر موظف به آموزش کاربران است",
+   "تهیه راهنمای تصویری مشکلات پرتکرار با راهبر است"
+  ],
+  "a": 2,
+  "ref": "فصل ۲ — گروه ۵"
+ },
+ {
+  "ch": 2,
+  "q": "راه‌حل‌های تأییدشده حداکثر ظرف چه مدتی پس از رفع، در سامانه تیکت ثبت می‌شوند؟",
+  "o": [
+   "۲۴ ساعت",
+   "یک هفته",
+   "یک ماه",
+   "۴۸ ساعت"
+  ],
+  "a": 3,
+  "ref": "فصل ۲ — گروه ۵"
+ },
+ {
+  "ch": 3,
+  "q": "در چک‌لیست نصب ویندوز، پارتیشن جدید C حداقل چند گیگ و با چه فرمتی ساخته می‌شود؟",
+  "o": [
+   "۱۰۰ گیگ با فرمت FAT32",
+   "۸۰ گیگ با فرمت NTFS",
+   "۱۲۰ گیگ با فرمت NTFS",
+   "۲۰۰ گیگ با فرمت exFAT"
+  ],
+  "a": 2,
+  "ref": "فصل ۳ — چک‌لیست ۱۳"
+ },
+ {
+  "ch": 3,
+  "q": "پیش از نصب دوباره ویندوز، کدام تأیید از کاربر گرفته می‌شود؟",
+  "o": [
+   "تأیید کتبی برای پاک‌شدن درایو C",
+   "تأیید شفاهی برای خاموش‌کردن سیستم",
+   "تأیید کتبی برای تعویض مانیتور",
+   "تأیید سرپرست برای نصب آفیس"
+  ],
+  "a": 0,
+  "ref": "فصل ۳ — چک‌لیست ۱۳"
+ },
+ {
+  "ch": 3,
+  "q": "در سرویس دوره‌ای کامپیوتر، گردگیری داخل کیس با چه چیزی انجام می‌شود؟",
+  "o": [
+   "جاروبرقی مستقیم",
+   "دستمال خیس",
+   "برس فلزی",
+   "دمنده، بدون جاروبرقی مستقیم"
+  ],
+  "a": 3,
+  "ref": "فصل ۳ — چک‌لیست ۱۴"
+ },
+ {
+  "ch": 3,
+  "q": "در تعویض قطعه، پیش از باز کردن کیس کدام نکته ایمنی رعایت می‌شود؟",
+  "o": [
+   "روشن‌گذاشتن سیستم",
+   "رعایت ESD (دستبند یا لمس بدنه) و جدا کردن برق",
+   "اتصال فلش به سیستم",
+   "باز کردن همه پیچ‌ها هم‌زمان"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۱۵"
+ },
+ {
+  "ch": 3,
+  "q": "دمای هدف داخل رک چند درجه است و دمای بالای چند درجه فوراً گزارش می‌شود؟",
+  "o": [
+   "زیر ۲۰ درجه و بالای ۲۵ درجه",
+   "زیر ۲۵ درجه و بالای ۲۷ درجه",
+   "زیر ۲۷ درجه و بالای ۳۰ درجه",
+   "زیر ۳۰ درجه و بالای ۳۵ درجه"
+  ],
+  "a": 2,
+  "ref": "فصل ۳ — چک‌لیست ۱۶"
+ },
+ {
+  "ch": 3,
+  "q": "پیش از هر تغییر روی سوییچ، چه کاری اجباری است؟",
+  "o": [
+   "بکاپ کانفیگ سوییچ",
+   "خاموش‌کردن رک",
+   "جدا کردن همه کابل‌ها",
+   "ری‌استارت سوییچ"
+  ],
+  "a": 0,
+  "ref": "فصل ۳ — چک‌لیست ۱۶"
+ },
+ {
+  "ch": 3,
+  "q": "در چک‌لیست واکنش سریع به حوادث امنیتی، کدام کار با سیستم آلوده ممنوع است؟",
+  "o": [
+   "ثبت تیکت P1",
+   "تماس با سرپرست",
+   "پایش سیستم‌های همجوار",
+   "اتصال فلش یا هارد اکسترنال به سیستم آلوده"
+  ],
+  "a": 3,
+  "ref": "فصل ۳ — چک‌لیست ۱۸"
+ },
+ {
+  "ch": 3,
+  "q": "در چک‌لیست امنیت شبکه، پورت‌سکیوریتی روی پورت‌های دسترسی با چه سقفی فعال می‌شود؟",
+  "o": [
+   "سه مک مجاز",
+   "یک مک مجاز",
+   "پنج مک مجاز",
+   "بدون سقف"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۲۱"
+ },
+ {
+  "ch": 4,
+  "q": "در جابجایی داخلی، سند مبنا چیست؟",
+  "o": [
+   "ابلاغ مدیر واحد مقصد",
+   "درخواست شفاهی کارمند",
+   "ابلاغ منابع انسانی",
+   "برگه تسویه"
+  ],
+  "a": 0,
+  "ref": "فصل ۴ — چهار نوع جابجایی"
+ },
+ {
+  "ch": 4,
+  "q": "در خروج موقت (مأموریت یا مرخصی بلندمدت)، یوزر شبکه (AD) چه سرنوشتی پیدا می‌کند؟",
+  "o": [
+   "حذف می‌شود",
+   "برای همیشه غیرفعال می‌شود",
+   "تعلیق می‌شود و با ابلاغ بازگشت دوباره فعال می‌شود",
+   "بدون تغییر می‌ماند"
+  ],
+  "a": 2,
+  "ref": "فصل ۴ — چک‌لیست ۳"
+ },
+ {
+  "ch": 4,
+  "q": "در جابجایی داخلی، VPN (دورکاری) در چه صورتی حفظ می‌شود؟",
+  "o": [
+   "همیشه حفظ می‌شود",
+   "فقط اگر سمت تازه نیاز به دورکاری دارد، وگرنه قطع می‌شود",
+   "همیشه قطع می‌شود",
+   "فقط با تأیید حراست حفظ می‌شود"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — چک‌لیست ۱"
+ },
+ {
+  "ch": 4,
+  "q": "در ورود کارمند جدید، ساخت یوزر شبکه (AD) با کیست و تا کی باید انجام شود؟",
+  "o": [
+   "راهبر، روز اول",
+   "ادمین شبکه، روز اول",
+   "کارشناس اتوماسیون، دو روز",
+   "کارشناس اداری، پیش از روز اول"
+  ],
+  "a": 3,
+  "ref": "فصل ۴ — چک‌لیست ۲"
+ },
+ {
+  "ch": 4,
+  "q": "کدام گزینه از اصول ثابت در هر چهار نوع جابجایی است؟",
+  "o": [
+   "درخواست شفاهی یا تلفنی برای دادن، تغییر یا قطع دسترسی پذیرفته نمی‌شود",
+   "دسترسی با شخص جابه‌جا می‌شود",
+   "راهبر تیکت جابجایی را خودش ثبت می‌کند",
+   "اگر ابلاغ چیزی نگفت، راهبر دسترسی حدس می‌زند"
+  ],
+  "a": 0,
+  "ref": "فصل ۴ — اصول ثابت در هر چهار نوع"
+ },
+ {
+  "ch": 4,
+  "q": "صدور، تعلیق یا باطل‌کردن دسترسی پرینت در جابجایی‌ها با کدام نقش است؟",
+  "o": [
+   "ادمین شبکه",
+   "کارشناس اتوماسیون",
+   "حراست",
+   "کارشناس تلفن VoIP"
+  ],
+  "a": 2,
+  "ref": "فصل ۴ — نقش‌ها و مسئولیت‌ها"
+ },
+ {
+  "ch": 4,
+  "q": "ثبت، تعلیق و حذف دسترسی چهره و اثر انگشت با کیست؟",
+  "o": [
+   "ادمین شبکه",
+   "کارشناس شبکه و سخت‌افزار",
+   "کارشناس اداری",
+   "حراست"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — نقش‌ها و مسئولیت‌ها"
+ },
+ {
+  "ch": 4,
+  "q": "در خروج دائم، همه دسترسی‌ها قطع و تجهیزات پس گرفته می‌شود؛ مهلت آن چه زمانی است؟",
+  "o": [
+   "دو روز پس از خروج",
+   "روز شروع غیبت",
+   "پیش از روز اول کاری",
+   "روز آخر کاری"
+  ],
+  "a": 3,
+  "ref": "فصل ۴ — چهار نوع جابجایی"
+ },
+ {
+  "ch": 0,
+  "q": "نقش راهبر سیستم در سازمان چیست؟",
+  "o": [
+   "نقطه ورود و هماهنگی درخواست‌ها",
+   "تنها حلقه پشتیبانی سازمان",
+   "جایگزین کارشناس مختص هر حوزه",
+   "مسئول خرید تجهیزات سازمان"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — ساختار تخصصی سازمان"
+ },
+ {
+  "ch": 0,
+  "q": "مسئول فیبر نوری، کارشناس مختص کدام حوزه است؟",
+  "o": [
+   "فیبر نوری",
+   "پرینتر و اسکنر",
+   "اتوماسیون اداری",
+   "تلفن داخلی"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — ساختار تخصصی سازمان"
+ },
+ {
+  "ch": 0,
+  "q": "در راه‌اندازی ایستگاه کاری استاندارد، کدام نرم‌افزارهای سازمانی نصب می‌شوند؟",
+  "o": [
+   "اتوماسیون اداری، آنتی‌ویروس و آفیس",
+   "فقط مرورگر و بازی",
+   "نرم‌افزار حسابداری شخصی",
+   "هیچ‌کدام؛ کاربر خودش نصب می‌کند"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۲ — راه‌اندازی ایستگاه کاری استاندارد"
+ },
+ {
+  "ch": 0,
+  "q": "مشخصات سیستم کاربر جدید پس از راه‌اندازی کجا ثبت می‌شود؟",
+  "o": [
+   "فهرست دارایی‌ها (Asset Register)",
+   "دفترچه شخصی راهبر",
+   "فقط در حافظه",
+   "نیازی به ثبت نیست"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۲ — راه‌اندازی ایستگاه کاری استاندارد"
+ },
+ {
+  "ch": 0,
+  "q": "کانال‌های دریافت درخواست در تیم راهبر سیستم کدام‌اند؟",
+  "o": [
+   "تلفن داخلی، سامانه تیکتینگ و مراجعه حضوری",
+   "فقط پیامک",
+   "فقط ایمیل شخصی",
+   "فقط مراجعه حضوری"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۳ — روز اول تیم راهبر سیستم"
+ },
+ {
+  "ch": 0,
+  "q": "واحدها درباره انبار قطعات چه وضعی دارند؟",
+  "o": [
+   "موجودی جدا و سایه نگه نمی‌دارند",
+   "هر واحد انبار جداگانه خودش را دارد",
+   "قطعه بدون حواله برمی‌دارند",
+   "انبار مرکزی وجود ندارد"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۳ — انبار مرکزی قطعات"
+ },
+ {
+  "ch": 0,
+  "q": "مستند پایه (نقشه شبکه، فهرست IPها، فهرست دارایی‌ها و کتاب) از چه زمانی باید زنده و به‌روز نگه داشته شود؟",
+  "o": [
+   "از روز اول",
+   "فقط آخر سال",
+   "وقتی مشکلی پیش آمد",
+   "هرگز؛ مستند ثابت است"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — گام ۳ — مستند پایه"
+ },
+ {
+  "ch": 0,
+  "q": "شهرداری اراک چند سازمان دارد؟",
+  "o": [
+   "۹ سازمان",
+   "۵ سازمان",
+   "۷ سازمان",
+   "۱۲ سازمان"
+  ],
+  "a": 0,
+  "ref": "فصل ۰ — ساختار سازمانی شهرداری اراک"
+ },
+ {
+  "ch": 1,
+  "q": "کدام‌یک جزو خدمت «پشتیبانی سخت‌افزار» است؟",
+  "o": [
+   "خرید و تعمیرات تخصصی خارج از سازمان",
+   "تعویض قطعه",
+   "توسعه نرم‌افزار",
+   "تغییر زیرساخت شبکه"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — کاتالوگ خدمات"
+ },
+ {
+  "ch": 1,
+  "q": "تغییر زیرساخت شبکه و سرور، خارج از محدوده کدام خدمت است؟",
+  "o": [
+   "پشتیبانی نرم‌افزار و سامانه‌ها",
+   "آموزش و مستندسازی",
+   "شبکه و دسترسی",
+   "پشتیبانی سخت‌افزار"
+  ],
+  "a": 2,
+  "ref": "فصل ۱ — کاتالوگ خدمات"
+ },
+ {
+  "ch": 1,
+  "q": "اتوماسیون اداری برای چه کاری استفاده می‌شود؟",
+  "o": [
+   "مدیریت مالی و ذی‌حسابی",
+   "نقشه GIS و شهرسازی",
+   "مکاتبات رسمی سازمان: ثبت، ارجاع، پیگیری و بایگانی نامه‌ها",
+   "مدیریت حضور و غیاب"
+  ],
+  "a": 2,
+  "ref": "فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"
+ },
+ {
+  "ch": 1,
+  "q": "کاربر وارد اتوماسیون نمی‌شود؛ اقدام اول کارشناس چیست؟",
+  "o": [
+   "دست‌کاری مستقیم داده سامانه",
+   "بررسی حساب و دسترسی کاربر، مرورگر و کش",
+   "تعویض سرور اتوماسیون",
+   "حذف حساب کاربر"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"
+ },
+ {
+  "ch": 1,
+  "q": "ساخت کاربر تازه در اکتیو دایرکتوری با کیست؟",
+  "o": [
+   "راهبر سیستم",
+   "مدیر واحد",
+   "کارشناس اداری",
+   "خود کاربر"
+  ],
+  "a": 2,
+  "ref": "فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"
+ },
+ {
+  "ch": 1,
+  "q": "تلفن VoIP روشن نمی‌شود؛ اقدام اول چیست؟",
+  "o": [
+   "تعویض مرکز تلفن",
+   "بررسی برق PoE و چراغ تلفن",
+   "تغییر شماره داخلی",
+   "حذف کاربر از دامین"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — سامانه‌ها و نرم‌افزارهای مهم سازمان"
+ },
+ {
+  "ch": 1,
+  "q": "پیش از تعمیر یا تعویض سیستم کاربر، چه کاری اجباری است؟",
+  "o": [
+   "خاموش‌کردن آنتی‌ویروس",
+   "بکاپ از داده‌های کاربر",
+   "حذف حساب کاربری",
+   "تعویض رمز وای‌فای"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — امنیت اطلاعات (ISO 27001)"
+ },
+ {
+  "ch": 1,
+  "q": "در حادثه امنیتی (ویروس یا باج‌افزار)، اولین اقدام چیست؟",
+  "o": [
+   "پاک‌کردن فایل مشکوک و خاموش‌کردن سیستم",
+   "جدا کردن سیستم از شبکه و گزارش فوری به واحد امنیت",
+   "ادامه کار تا پایان وقت اداری",
+   "اطلاع‌رسانی به همه کاربران"
+  ],
+  "a": 1,
+  "ref": "فصل ۱ — امنیت اطلاعات (ISO 27001)"
+ },
+ {
+  "ch": 2,
+  "q": "گروه ۱ «دریافت، ثبت و پیگیری» چند وظیفه دارد؟",
+  "o": [
+   "۵ وظیفه",
+   "۷ وظیفه",
+   "۶ وظیفه",
+   "۳ وظیفه"
+  ],
+  "a": 2,
+  "ref": "فصل ۲ — گروه ۱"
+ },
+ {
+  "ch": 2,
+  "q": "گروه ۲ «پشتیبانی سخت‌افزار» چند وظیفه دارد؟",
+  "o": [
+   "۵ وظیفه",
+   "۶ وظیفه",
+   "۷ وظیفه",
+   "۴ وظیفه"
+  ],
+  "a": 0,
+  "ref": "فصل ۲ — گروه ۲"
+ },
+ {
+  "ch": 2,
+  "q": "گروه ۴ «شبکه، دسترسی و امنیت» چند وظیفه دارد؟",
+  "o": [
+   "۵ وظیفه",
+   "۴ وظیفه",
+   "۷ وظیفه",
+   "۶ وظیفه"
+  ],
+  "a": 3,
+  "ref": "فصل ۲ — گروه ۴"
+ },
+ {
+  "ch": 2,
+  "q": "گروه ۶ «سنجش و بهبود» چند وظیفه دارد؟",
+  "o": [
+   "۶ وظیفه",
+   "۳ وظیفه",
+   "۵ وظیفه",
+   "۴ وظیفه"
+  ],
+  "a": 1,
+  "ref": "فصل ۲ — گروه ۶"
+ },
+ {
+  "ch": 2,
+  "q": "راهبر در چه حالت‌هایی به‌جای کارمند تیکت ثبت می‌کند؟",
+  "o": [
+   "همیشه؛ ثبت تیکت وظیفه راهبر است",
+   "فقط وقتی کارمند حوصله ندارد",
+   "درخواست خودش از کارشناس بالادستی یا شرایط اضطراری",
+   "فقط برای مدیران ارشد"
+  ],
+  "a": 2,
+  "ref": "فصل ۲ — گروه ۱"
+ },
+ {
+  "ch": 2,
+  "q": "حساب کاربر خروجی حداکثر ظرف چه مدتی غیرفعال می‌شود؟",
+  "o": [
+   "۷۲ ساعت",
+   "یک هفته",
+   "۲۴ ساعت",
+   "۳۰ روز"
+  ],
+  "a": 2,
+  "ref": "فصل ۲ — گروه ۳"
+ },
+ {
+  "ch": 2,
+  "q": "تجهیزات جلسه حداقل چه مدتی پیش از شروع، تست کامل می‌شوند؟",
+  "o": [
+   "۵ دقیقه",
+   "۳۰ دقیقه",
+   "۲ ساعت",
+   "روز قبل"
+  ],
+  "a": 1,
+  "ref": "فصل ۲ — گروه ۲"
+ },
+ {
+  "ch": 2,
+  "q": "تحلیل تیکت‌های پرتکرار هر چند وقت یک بار همراه با پیشنهاد عملی ارائه می‌شود؟",
+  "o": [
+   "هر هفته",
+   "هر ماه حداقل یک تحلیل",
+   "هر سال یک بار",
+   "فقط وقتی سرپرست بخواهد"
+  ],
+  "a": 1,
+  "ref": "فصل ۲ — گروه ۶"
+ },
+ {
+  "ch": 3,
+  "q": "فلش بوت ویندوز با چه ابزاری و چه فرمتی ساخته می‌شود؟",
+  "o": [
+   "Rufus — GPT / FAT32",
+   "فقط با کپی فایل‌ها روی فلش",
+   "NTFS بدون ابزار",
+   "با DVD بدون ISO"
+  ],
+  "a": 0,
+  "ref": "فصل ۳ — چک‌لیست ۱۳"
+ },
+ {
+  "ch": 3,
+  "q": "نصب درایورها به چه ترتیبی انجام می‌شود؟",
+  "o": [
+   "شبکه، صدا، گرافیک، چیپ‌ست",
+   "چیپ‌ست، گرافیک، صدا، شبکه، سایر",
+   "فقط درایور شبکه کافی است",
+   "به ترتیب حروف الفبا"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۱۳"
+ },
+ {
+  "ch": 3,
+  "q": "در نصب دوباره ویندوز، کدام پارتیشن‌ها حذف می‌شوند؟",
+  "o": [
+   "همه پارتیشن‌ها از جمله D و E",
+   "فقط پارتیشن D",
+   "فقط C و System؛ به D و E دست نمی‌زنیم",
+   "فقط پارتیشن System"
+  ],
+  "a": 2,
+  "ref": "فصل ۳ — چک‌لیست ۱۳"
+ },
+ {
+  "ch": 3,
+  "q": "قطعه معیوب پس از تعویض چه سرنوشتی دارد؟",
+  "o": [
+   "دور انداخته می‌شود",
+   "با برچسب مشخص به انبار تحویل داده می‌شود",
+   "در کیس کاربر می‌ماند",
+   "به واحد دیگری داده می‌شود"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۱۵"
+ },
+ {
+  "ch": 3,
+  "q": "در سرویس دوره‌ای سوییچ، پورت‌های استفاده‌نشده چه می‌شوند؟",
+  "o": [
+   "باز می‌مانند تا بعداً استفاده شوند",
+   "خاموش می‌شوند",
+   "به VLAN اصلی منتقل می‌شوند",
+   "کابلشان جدا و دور انداخته می‌شود"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۱۶"
+ },
+ {
+  "ch": 3,
+  "q": "در تحویل ایستگاه کاری به کاربر جدید، آموزش نکات امنیتی چند دقیقه است؟",
+  "o": [
+   "۵ دقیقه",
+   "۶۰ دقیقه",
+   "۱۵ دقیقه",
+   "آموزش لازم نیست"
+  ],
+  "a": 2,
+  "ref": "فصل ۳ — چک‌لیست ۱۷"
+ },
+ {
+  "ch": 3,
+  "q": "در واکنش سریع به حادثه امنیتی، تیکت با چه اولویتی ثبت می‌شود؟",
+  "o": [
+   "P3",
+   "عادی",
+   "P1",
+   "بدون اولویت"
+  ],
+  "a": 2,
+  "ref": "فصل ۳ — چک‌لیست ۱۸"
+ },
+ {
+  "ch": 3,
+  "q": "در ممیزی تجهیزات IT، شناسنامه اموال (IPها و سریال‌ها) با چه چیزی تطبیق داده می‌شود؟",
+  "o": [
+   "حافظه راهبر",
+   "مستندات پایه",
+   "لیست خرید سال قبل",
+   "هیچ‌چیز؛ ممیزی لازم نیست"
+  ],
+  "a": 1,
+  "ref": "فصل ۳ — چک‌لیست ۱۹"
+ },
+ {
+  "ch": 4,
+  "q": "جابجایی پرسنل چند نوع دارد؟",
+  "o": [
+   "۲ نوع",
+   "۳ نوع",
+   "۴ نوع",
+   "۵ نوع"
+  ],
+  "a": 2,
+  "ref": "فصل ۴ — چهار نوع جابجایی"
+ },
+ {
+  "ch": 4,
+  "q": "بازگشت از خروج موقت: دسترسی‌های تعلیق‌شده چه زمانی دوباره فعال می‌شوند؟",
+  "o": [
+   "خودبه‌خود پس از یک ماه",
+   "روز اول بازگشت، با ابلاغ بازگشت و تیکت کارمند",
+   "فقط با درخواست شفاهی",
+   "هرگز؛ باید از صفر ساخته شوند"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — چک‌لیست ۳"
+ },
+ {
+  "ch": 4,
+  "q": "آیا دسترسی‌های واحد قبلی با کارمند به واحد تازه منتقل می‌شوند؟",
+  "o": [
+   "بله؛ دسترسی با شخص جابه‌جا می‌شود",
+   "خیر؛ دسترسی با شخص جابه‌جا نمی‌شود و هر دسترسی تازه فقط با ابلاغ مدیر واحد مقصد داده می‌شود",
+   "فقط دسترسی اتوماسیون منتقل می‌شود",
+   "فقط اگر کارمند بخواهد"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — اصول ثابت در هر چهار نوع"
+ },
+ {
+  "ch": 4,
+  "q": "اصل «کمترین دسترسی لازم» یعنی چه؟",
+  "o": [
+   "همه دسترسی‌های واحد قبلی حفظ شود",
+   "فقط دسترسی‌هایی داده می‌شود که سمت تازه واقعاً به آن‌ها نیاز دارد",
+   "هیچ دسترسی‌ای داده نشود",
+   "دسترسی‌ها را مدیر واحد قبلی تعیین می‌کند"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — اصول ثابت در هر چهار نوع"
+ },
+ {
+  "ch": 4,
+  "q": "در جابجایی داخلی، یوزر شبکه (AD) چه سرنوشتی دارد؟",
+  "o": [
+   "حذف و از صفر ساخته می‌شود",
+   "حفظ می‌شود؛ عضویت در گروه‌های واحد مبدأ حذف و گروه‌های واحد مقصد اضافه می‌شود",
+   "بدون تغییر می‌ماند",
+   "به کارشناس اداری واگذار می‌شود"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — چک‌لیست ۱"
+ },
+ {
+  "ch": 4,
+  "q": "در جابجایی داخلی، رمزهای مشترک واحد مبدأ (وای‌فای و سامانه‌های مشترک) چه می‌شوند؟",
+  "o": [
+   "بدون تغییر می‌مانند",
+   "تغییر می‌کنند",
+   "حذف می‌شوند",
+   "به کارمند تحویل داده می‌شوند"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — چک‌لیست ۱"
+ },
+ {
+  "ch": 4,
+  "q": "تراست مک‌آدرس دستگاه کارمند تازه با چه کسی است؟",
+  "o": [
+   "راهبر سیستم",
+   "مدیر واحد",
+   "کارشناس اداری",
+   "ادمین شبکه"
+  ],
+  "a": 2,
+  "ref": "فصل ۴ — چک‌لیست ۲"
+ },
+ {
+  "ch": 4,
+  "q": "تیکت جابجایی چه زمانی بسته می‌شود؟",
+  "o": [
+   "هم‌زمان با صدور ابلاغ",
+   "وقتی همه ردیف‌های چک‌لیست انجام و تیک خورده، تجهیزات تحویل و امضاها کامل شده و ابلاغ کتبی به تیکت پیوست شده است",
+   "پس از یک هفته خودبه‌خود",
+   "با درخواست شفاهی کارمند"
+  ],
+  "a": 1,
+  "ref": "فصل ۴ — چک‌لیست بستن تیکت جابجایی"
+ }
+];
 const BOOK_BASE = {
  "chapters": [
   {
@@ -17076,7 +18765,7 @@ document.getElementById('delivQ').addEventListener('input', () => { delivPage = 
 /* ---- units: where am I (my-unit) ---- */
 const UNIT_GROUPS = ['معاونت‌ها', 'سازمان‌ها', 'اداره‌ها', 'منطقه‌ها', 'حوزه شهردار'];
 const DEFAULT_UNITS = [
-  { g: 'معاونت‌ها', n: 'مالی و اقتصادی', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
+  { g: 'معاونت‌ها', n: 'مالی و اقتصادی', b: 'شهرداری مرکز', sup: 'حسین همدانی', supId: 'U-P001' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */ /* v2.40-DATA (D15): مدیر واحد از users.json (post='مدیر واحد') */,
   { g: 'معاونت‌ها', n: 'خدمات شهری', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'معاونت‌ها', n: 'امور زیربنایی و حمل‌ونقل شهری', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'معاونت‌ها', n: 'برنامه‌ریزی و توسعه سرمایه انسانی', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
@@ -17094,16 +18783,16 @@ const DEFAULT_UNITS = [
   { g: 'اداره‌ها', n: 'حراست', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'اداره‌ها', n: 'برنامه و بودجه' },
   { g: 'اداره‌ها', n: 'خزانه‌داری' },
-  { g: 'اداره‌ها', n: 'درآمدهای عمومی' },
-  { g: 'اداره‌ها', n: 'ارتباطات و امور بین‌الملل' },
+  { g: 'اداره‌ها', n: 'درآمدهای عمومی', sup: 'بابک مازندرانی', supId: 'U-P047' }, /* v2.40-DATA (D15) */
+  { g: 'اداره‌ها', n: 'ارتباطات و امور بین‌الملل', sup: 'شبنم اردبیلی', supId: 'U-P084' }, /* v2.40-DATA (D15) */
   { g: 'اداره‌ها', n: 'مدیریت تشخیص و وصول درآمد' },
-  { g: 'منطقه‌ها', n: 'منطقه ۱' },
-  { g: 'منطقه‌ها', n: 'منطقه ۲' },
+  { g: 'منطقه‌ها', n: 'منطقه ۱', sup: 'مجید هاشمی', supId: 'U-P090' }, /* v2.40-DATA (D15) */
+  { g: 'منطقه‌ها', n: 'منطقه ۲', sup: 'علی شعبانی', supId: 'U-P093' }, /* v2.40-DATA (D15) */
   { g: 'منطقه‌ها', n: 'منطقه ۳' },
   { g: 'منطقه‌ها', n: 'منطقه ۴' },
   { g: 'منطقه‌ها', n: 'منطقه ۵' },
   { g: 'منطقه‌ها', n: 'منطقه ۶' },
-  { g: 'حوزه شهردار', n: 'حوزه شهردار و امور شورای شهر' }
+  { g: 'حوزه شهردار', n: 'حوزه شهردار و امور شورای شهر', sup: 'لیلا قمی', supId: 'U-P082' } /* v2.40-DATA (D15) */
 ];
 const KEY_U = 'kb-units-v3';   /* units list: synced (inside stats) + local mirror */
 const KEY_MU = 'kb-my-unit-v3'; /* my unit: THIS device only, never synced */
@@ -17119,7 +18808,12 @@ function cleanUnits(arr) {
     if (!n || seen.has(n)) continue;
     seen.add(n);
     const b = String(u.b || '').trim(); /*VISUAL-FIX-v2.1: keep the building (محل استقرار) */
-    out.push({ g, n, b });
+    const sup = String(u.sup || u.supervisor || '').trim(); /* v2.40-DATA (D15): راهبر/مدیر واحد */
+    const supId = String(u.supId || u.supervisorId || '').trim();
+    const o = { g, n, b };
+    if (sup) o.sup = sup;
+    if (supId) o.supId = supId;
+    out.push(o);
   }
   return out.length ? out : null;
 }
@@ -21886,6 +23580,40 @@ function topoBuildGraph() {
   (units || []).forEach(function (u) {
     if (u.b) addEdge('unit:' + u.n, 'building:' + u.b, 'belongs', '', ['building:' + u.b, 'unit:' + u.n]);
   });
+  /* v2.40-DATA (D8): یال «واحد ← سامانه/سرور» — واحد از چه سامانه‌هایی استفاده می‌کند.
+     سه قاعدهٔ مستند، فقط از دادهٔ موجود در ریپو (بدون حدس و بدون نام/آی‌پی تازه):
+     R1: سامانه، واحدِ مالک خودش را دارد (s.unit) — ۸ یال.
+     R2: نام سامانه، نام واحد را دارد (پس از حذف پیشوند «مدیریت/سازمان/اداره/معاونت»)
+         و تطابق یکتاست — ۲ یال (پسماند ← SV-P17، حمل‌ونقل ← SV-P18).
+     R3: تیکتِ واحد دربارهٔ سرور/سامانه است (requester.unit × ticket.serverId) — ۶ یال.
+     نوع یال 'depends' است: خرابی سامانه/سرور، واحد را متأثر می‌کند (imp پیش‌فرض [to, from]).
+     یال تکراری ساخته نمی‌شود. */
+  const unitCoreName = function (n) { return String(n || '').replace(/^(مدیریت|سازمان|اداره|معاونت)\s+/, ''); };
+  const hasTopoEdge = function (f, t, k) { return edges.some(function (e) { return e.from === f && e.to === t && e.kind === k; }); };
+  (servers || []).forEach(function (s) {
+    if (s.kind !== 'system' || !s.unit) return;
+    if (!hasTopoEdge('unit:' + s.unit, 'server:' + s.id, 'depends'))
+      addEdge('unit:' + s.unit, 'server:' + s.id, 'depends');
+  });
+  (servers || []).forEach(function (s) {
+    if (s.kind !== 'system') return;
+    (units || []).forEach(function (u) {
+      const core = unitCoreName(u.n);
+      if (core.length < 4 || (s.name || '').indexOf(core) < 0) return;
+      if (u.n === s.unit) return;
+      const ambiguous = (units || []).some(function (x) { return x.n !== u.n && unitCoreName(x.n).length >= 4 && (s.name || '').indexOf(unitCoreName(x.n)) >= 0; });
+      if (ambiguous) return;
+      if (!hasTopoEdge('unit:' + u.n, 'server:' + s.id, 'depends'))
+        addEdge('unit:' + u.n, 'server:' + s.id, 'depends');
+    });
+  });
+  (tickets || []).forEach(function (t) {
+    if (!t.serverId) return;
+    const rq = (users || []).find(function (x) { return x.id === t.requesterId; }) || {};
+    if (!rq.unit) return;
+    if (!hasTopoEdge('unit:' + rq.unit, 'server:' + t.serverId, 'depends'))
+      addEdge('unit:' + rq.unit, 'server:' + t.serverId, 'depends');
+  });
   /* سلامت: واحد بی‌پوشش، دسته بی‌مالک، SSL در شرف انقضا */
   const coveredUnits = {};
   edges.forEach(function (e) { if (e.kind === 'coverage' && e.to.indexOf('unit:') === 0) coveredUnits[e.to.slice(5)] = true; });
@@ -22848,7 +24576,7 @@ function topoOpenCard(id) {
     if (sup) btns.push('<button class="btn ghost btn-sm" data-card-act="unit">ثبت در فهرست واحدها</button>');
   } else if (n.kind === 'unit') {
     const cover = (admin.roster || []).filter(function (r) { return (r.scopes || []).some(function (s) { return scopeCoversUnit([s], n.dataId); }); }).map(function (r) { return r.name; });
-    body = dl([['گروه', n.data.g || '—'], ['ساختمان', n.data.b || '—'], ['پوشش‌دهندگان', cover.join('، ') || 'هیچ‌کس — واحد بی‌پوشش است']]);
+    body = dl([['گروه', n.data.g || '—'], ['ساختمان', n.data.b || '—'], ['راهبر واحد', n.data.sup || 'تعیین نشده'], ['پوشش‌دهندگان', cover.join('، ') || 'هیچ‌کس — واحد بی‌پوشش است']]); /* v2.40-DATA (D15): راهبر واحد = مدیر واحد از داده */
     if (sup) btns.push('<button class="btn ghost btn-sm" data-card-act="unit">اتصال‌های واحد</button>');
   } else if (n.kind === 'building') {
     const us = (units || []).filter(function (u) { return u.b === n.dataId; }).map(function (u) { return u.n; });
@@ -23182,7 +24910,7 @@ function topoBuildOrgTree(g) {
   (units || []).forEach(function (u) {
     if (firstHolder[u.n]) return;
     const row = unitRow(u.n);
-    if (row) { row.sub = 'بی‌پوشش — راهبر ندارد'; root.children.push(row); }
+    if (row) { row.sub = u.sup ? 'راهبر واحد: ' + u.sup : 'بی‌پوشش — راهبر ندارد'; root.children.push(row); } /* v2.40-DATA (D15): واحدِ دارای مدیر، دیگر «راهبر ندارد» نیست */
   });
   // جست‌وجو: فقط گره منطبق + اجدادش می‌مانند؛ شاخه‌های مسیر باز می‌شوند.
   if (q) {
