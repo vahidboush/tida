@@ -872,7 +872,7 @@ dialog { border-radius: var(--radius); }
 .quiz-opt { border-radius: var(--radius); }
 .steps label { border-radius: var(--radius); }
 .drow input[type=text], .arow input[type=text] { border-radius: var(--radius); }
-.form-grid input:focus, .form-grid select:focus, .card input:focus, .card textarea:focus, .search-row input[type=search]:focus, .toolbar input[type=search]:focus, .toolbar select:focus, dialog input:focus, dialog select:focus, dialog textarea:focus { box-shadow: 0 0 0 3px rgba(111,102,194,.18); }
+.form-grid input:focus, .form-grid select:focus, .card input:focus, .card textarea:focus, .search-row input[type=search]:focus, .toolbar input[type=search]:focus, .toolbar select:focus, dialog input:focus, dialog select:focus, dialog textarea:focus { box-shadow: 0 0 0 3px rgba(34,211,238,.18); }
 /*SOFT-SKIN-v1: help (?) button — small circle, sits at the end of a box header */
 .help-btn { font-family: inherit; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--blue); font-size: 14px; font-weight: bold; line-height: 1; cursor: pointer; padding: 0; margin-inline-end: 8px; } /* v2.29-U4-HELP-MARGIN (audit U-4): the (?) button sat flush against the card edge in box headers — 8px on the edge side (left in RTL). */
 .help-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue-dark); }
@@ -1134,6 +1134,9 @@ body.v2-locked #loginView{display:flex}
 .login-bg{position:absolute;inset:0;background:radial-gradient(1000px 520px at 85% -10%,rgba(34,211,238,.16),transparent 62%),radial-gradient(800px 480px at 0% 110%,rgba(124,108,220,.12),transparent 62%),var(--map-dots) center/cover no-repeat,linear-gradient(160deg,#f2f7fc 0%,#e6eef7 100%);background-size:cover;background-position:center;background-color:#eef4fa} /*GALACTIC-UI-v3: faint dotted world map + cyan wash on light sky; a supervisor-chosen photo still overrides it */
 .login-bg::after{content:'';position:absolute;inset:0;background:rgba(250,248,245,.10)}
 [data-theme="dark"] .login-bg::after{background:rgba(10,8,10,.22)}
+.login-theme-btn{position:absolute;top:16px;left:16px;z-index:3;background:rgba(255,255,255,.75);color:#0b1e33;border:1px solid rgba(8,145,178,.35);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer} /*v2.40-FIX-LOGINBG: دکمهٔ تم روی صفحهٔ ورود */
+.login-theme-btn svg{width:20px;height:20px}
+[data-theme="dark"] .login-theme-btn{background:rgba(11,20,38,.55);color:#e8f1ff;border-color:rgba(34,211,238,.35)}
 .login-card{position:relative;z-index:1;width:min(430px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:22px 24px;margin:16px;text-align:center}
 .login-brand{margin-bottom:14px}
 .login-logo{max-width:320px;margin:0 auto 8px;background:#fff;border-radius:var(--radius);padding:10px 14px} /* v2.32-BRAND (item 16): white chip for the org logo (the JPEG has a white background) — v2.32-ADACCESS-FIX: var(--radius) (V224-2) */
@@ -1289,6 +1292,9 @@ input[data-jalali]{cursor:pointer}
 .topo-main{display:flex;gap:10px;align-items:flex-start}
 .topo-side{display:none;flex:0 0 232px;flex-direction:column;gap:10px}
 #view-topomap.topo-mind .topo-side{display:flex}
+#view-topomap.topo-side-hidden .topo-side{display:none} /*v2.40-FIX-D5: پنل راهنما جمع‌شونده — در صفحه‌های باریک روی گره‌ها نمی‌افتد */
+@media (max-width:1400px){ #view-topomap.topo-mind .topo-side{display:none} #view-topomap.topo-mind.topo-side-shown .topo-side{display:flex} } /*v2.40-FIX-D5: تا ۱۴۰۰ پیکسل راهنما پیش‌فرض پنهان است */
+#view-topomap:not(.topo-mind) #topoLegendBtn{display:none} /*v2.40-FIX-D5: دکمهٔ راهنما فقط در نمای ذهنی معنا دارد */
 #view-topomap.topo-mind .topo-layers-bar{display:none}
 .topo-side-legend,.topo-side-signs{border:1px solid var(--line);border-radius:var(--radius); /*v2.36-RADIUS*/background:var(--card);padding:10px 12px;box-shadow:0 3px 10px rgba(16,32,44,.08)}
 .topo-side h4{margin:2px 0 8px;font-size:14px;font-weight:800}
@@ -1347,6 +1353,8 @@ input[data-jalali]{cursor:pointer}
 .topo-node.topo-dep-down{border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.4)}
 .topo-node.topo-dep-focus{box-shadow:0 0 0 3px var(--accent)}
 #topoDepBtn.on{outline:2px solid var(--accent);outline-offset:1px} /*v2.40-MAPDEPS: حالت روشن دکمه مسیر وابستگی */
+#topoLegendBtn.on{outline:2px solid var(--accent);outline-offset:1px} /*v2.40-FIX-D5 */
+#aiMenuBtn.off{opacity:.55} /*v2.40-FIX-D10: آیتم AI وقتی خاموش است کم‌رنگ می‌شود، نه پنهان */
 .topo-wrap.topo-mind .topo-svg .gnode.topo-dep-up .topo-halo{fill:#fbbf24;opacity:.55} /*v2.40-MAPDEPS: نمای زنده */
 .topo-wrap.topo-mind .topo-svg .gnode.topo-dep-down .topo-halo{fill:#22d3ee;opacity:.55}
 .topo-wrap.topo-mind .topo-svg .gnode.topo-dep-focus .topo-core{stroke:#fff;stroke-width:2.5}
@@ -1453,7 +1461,7 @@ input[data-jalali]{cursor:pointer}
 /*MODERN-UI-v1 (2026-11-26): visual restyle — tokens live in :root above;
   this block holds refinements that must win over the AdminLTE-era rules
   without touching layout, IDs, or JS hooks. */
-:is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(111,102,194,.18)}
+:is(input,select,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
 dialog::backdrop{background:rgba(46,42,38,.42);backdrop-filter:blur(2px)}
 .table th{background:var(--chip)}
 .table td{border-top-color:var(--line)}
@@ -1509,10 +1517,11 @@ body{line-height:1.65}
 
 </head>
 <body class="v2-locked">
-<!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: a soft low-opacity violet/teal/peach wash on warm cream by default (set in v2ShowLoginPage); a supervisor-chosen photo (stats.loginBg) overrides it. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
+<!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: pure CSS per data-theme (light sky / dark starfield); a supervisor-chosen photo (stats.loginBg) overrides it via v2ShowLoginPage. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
 <!-- v2.40-PORTALMERGE: one login for everyone — the employee portal merged into this page (role-emp lands on tickets, no /portal route anymore). -->
 <div id="loginView" aria-label="ورود به سامانه">
   <div class="login-bg" id="loginBg"></div>
+  <button class="btn ghost login-theme-btn" id="loginThemeBtn" type="button" title="حالت تاریک / روشن"></button><!--v2.40-FIX-LOGINBG: تغییر تم از صفحهٔ ورود -->
   <div class="login-card">
     <div class="login-brand">
       <div class="login-logo"><img src="__ORG_LOGO_DATA__" alt="لوگوی سازمان فناوری اطلاعات و ارتباطات شهرداری اراک"></div> <!-- v2.32-BRAND (item 16): org logo on the login page -->
@@ -1550,7 +1559,7 @@ body{line-height:1.65}
     <button class="btn ghost pb-back" id="pbBackBtn" type="button">← برگشت به ورود</button>
   </div>
 </div>
-<!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: a soft low-opacity violet/teal/peach wash on warm cream by default (set in v2ShowLoginPage); a supervisor-chosen photo (stats.loginBg) overrides it. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
+<!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: pure CSS per data-theme (light sky / dark starfield); a supervisor-chosen photo (stats.loginBg) overrides it via v2ShowLoginPage. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
 <header class="main-header">
   <button class="hbtn" id="sidebarToggle" title="منو"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
   <div class="logo"><img src="__ORG_ICON_DATA__" class="head-logo-img" alt=""> <!-- v2.32-BRAND (item 16): org icon in the header --> سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای <small>شهرداری اراک</small></div>
@@ -1580,7 +1589,7 @@ body{line-height:1.65}
     <li><button data-view="agents"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="lbl">موجودی سیستم‌ها</span> <span class="notif-badge" id="agentsBadge" style="display:none"></span></button></li> <!--v2.6-AGENTS-->
     <li><button data-view="users"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="lbl">لیست پرسنل</span></button></li>
     <li><button id="navPhonebookBtn"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span class="lbl">دفترچه تلفن</span></button></li> <!--v2.34-PHONEBOOK-MENU-->
-    <li><button data-view="mizito"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="lbl">میزکار</span><span class="dev-tag" id="mizitoDevTag"> (در حال توسعه)</span> <span class="notif-badge" id="mizitoBadge" style="display:none"></span></button></li>
+    <li><button data-view="mizito"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="lbl">میزکار</span> <span class="notif-badge" id="mizitoBadge" style="display:none"></span></button></li>
     <li><button data-view="tickets"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span><span class="lbl">تیکت‌ها</span> <span class="notif-badge" id="ticketBadge" style="display:none"></span></button></li>
     <li><button data-view="messenger"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="lbl">پیام‌رسان</span> <span class="notif-badge" id="msgBadge" style="display:none"></span></button></li><!--v2.7-MSG-MENU-->
     <li><button data-view="servers"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span><span class="lbl">سرورها و سامانه‌ها</span> <span class="notif-badge" id="serverBadge" style="display:none"></span></button></li>
@@ -1885,7 +1894,7 @@ body{line-height:1.65}
 
   <section class="view" id="view-mizito">
     <div class="view-head">
-      <h2>میزکار<span class="dev-tag" id="mizitoDevTagH"> (در حال توسعه)</span></h2>
+      <h2>میزکار</h2>
       <div class="snipe-toolbar">
         <button class="btn accent" id="mzProjectAddBtn" type="button">＋ پروژه تازه</button>
         <button class="btn" id="mzSetupProjectBtn" type="button" style="display:none">＋ پروژه راه‌اندازی سرور/سامانه</button> <!-- v2.21-SETUP -->
@@ -2198,6 +2207,7 @@ body{line-height:1.65}
           <button class="btn ghost btn-sm" id="topoReplayBtn" type="button">بازپخش امروز</button>
           <button class="btn ghost btn-sm" id="topoAutoBtn" type="button">چیدمان خودکار</button>
           <button class="btn ghost btn-sm" id="topoDepBtn" type="button" title="زنجیره وابستگی گره انتخاب‌شده را روشن کن">مسیر وابستگی</button><!--v2.40-MAPDEPS-->
+          <button class="btn ghost btn-sm" id="topoLegendBtn" type="button" title="نمایش/پنهان‌کردن پنل راهنما">راهنما</button><!--v2.40-FIX-D5-->
           <button class="btn ghost btn-sm" id="topoDepClearBtn" type="button" style="display:none">✕ پاک کردن مسیر</button><!--v2.40-MAPDEPS-->
           <span id="topoZoomCtl" class="topo-zoomctl" style="display:none"><button class="btn ghost btn-sm" id="topoZoomOut" type="button" title="کوچک‌نمایی">−</button><span id="topoZoomPct" class="topo-zoom-pct">۱۰۰٪</span><button class="btn ghost btn-sm" id="topoZoomIn" type="button" title="بزرگ‌نمایی">＋</button><button class="btn ghost btn-sm" id="topoZoomFit" type="button">نمایش همه</button></span>
         </div>
@@ -2358,7 +2368,7 @@ body{line-height:1.65}
     <h4 style="margin:12px 0 2px">پیکربندی یکپارچه</h4>
     <div id="configMgr"></div>
     <div class="row"><button class="btn ghost" id="configSaveBtn" type="button">ثبت پیکربندی</button></div>
-    <div id="devTagRow" style="margin-top:16px"><!--v2.7-DEV-TAGS: supervisor-only switch (item 30) — hides the «در حال توسعه» labels next to میزکار and پایگاه دانش; default shown; persisted in stats.showDevTags.-->
+    <div id="devTagRow" style="margin-top:16px"><!--v2.7-DEV-TAGS: supervisor-only switch (item 30) — hides the «در حال توسعه» label next to پایگاه دانش (v2.40-FIX-D11: میزکار now a finished view — its label was removed); default shown; persisted in stats.showDevTags.-->
       <h4 style="margin:0 0 2px">برچسب «در حال توسعه»</h4>
       <p class="hint">برچسب کنار «میزکار» و «پایگاه دانش» در منو (و تیتر میزکار) — فقط سرپرست می‌تواند آن را خاموش یا روشن کند.</p>
       <label class="row" style="align-items:center;gap:8px"><input type="checkbox" id="devTagSwitch"> نمایش برچسب «(در حال توسعه)»</label>
@@ -3481,14 +3491,68 @@ function v2RecWritable(coll, id) {
   if (V2_SUP_ONLY_COLLS.indexOf(coll) >= 0) return false;
   if (coll === 'singletons' && (id === 'stats' || id === 'bookOverrides')) return false;
   if (coll === 'cleared' && (V2_SUP_ONLY_COLLS.indexOf(id) >= 0 || id === 'stats' || id === 'bookOverrides')) return false;
+  if (coll === 'cleared' && (id === 'trash' || id === 'history' || id === 'msgSpaces' || id === 'msgMessages')) return false; /*v2.40-FIX-OP403: آینه گیت سرور (roles.go cleared): سطل/تاریخچه/پیام فقط سرپرست*/
   if (coll === 'msgSpaces' || coll === 'msgMessages') return false;
   if (coll === 'trash' || coll === 'history') return false;
   var rid = admin.roleId || '';
   var sw = rid === 'role-sw' || (rid !== '' && rid !== 'role-op' && rid !== 'role-net');
   if (sw) {
     if (coll === 'netEquip') return false;
+    if (coll === 'lessons') return false; /*v2.40-FIX-OP403: آینه گیت سرور (roles.go lessons): book:false برای کارشناس نرم‌افزار*/
     if (coll === 'deliveries' || coll === 'posts' || coll === 'loginLog' || coll === 'accessReviews' || coll === 'ablaghs') return false;
     if (coll === 'cleared' && (id === 'netEquip' || id === 'deliveries' || id === 'posts' || id === 'loginLog' || id === 'accessReviews' || id === 'ablaghs')) return false;
+  }
+  return true;
+}
+/* v2.40-FIX-OP403: آینهٔ رکوردبه‌رکورد گیت نوشتن سرور (roles.go
+   recordWriteAllowed) — فقط برای رکوردهایی که سرور حتماً دارد (در
+   اسنپ‌شات یا در _recSnapSeen)؛ رکورد تازه‌ساخته‌شده هرگز اینجا نمی‌آید،
+   چون قاعدهٔ سرور برای رکورد تازه فرق می‌کند (مثلاً تیکت تازهٔ بدون
+   ارجاع مجاز است). */
+function v2MzVisible(coll, id, o) {
+  var uid = '';
+  try {
+    (typeof users !== 'undefined' ? users : []).forEach(function (u) {
+      if (u && (u.name || u.fullName || '') === (admin.name || '')) uid = u.id || u._id || '';
+    });
+  } catch (e) {}
+  if (coll === 'projects') {
+    var p = o || {};
+    var members = p.memberIds || p.members || [];
+    if (uid && members.indexOf(uid) >= 0) return true;
+    var hasTask = false;
+    try { (typeof tasks !== 'undefined' ? tasks : []).forEach(function (t) { if (t && t.projectId === id && uid && t.assigneeId === uid) hasTask = true; }); } catch (e) {}
+    if (hasTask) return true;
+    /* projectsByUnits فقط برای role-op است (opView)؛ برای sw/emp/guest
+       قاعدهٔ واحدی نیست، پس پروژه‌ای که عضو/وظیفه‌ای ندارد دیده نمی‌شود. */
+    return false;
+  }
+  var t = o || {};
+  if (uid && t.assigneeId === uid) return true;
+  var proj = null;
+  try { (typeof projects !== 'undefined' ? projects : []).forEach(function (p) { if (p && (p.id || p._id) === t.projectId) proj = p; }); } catch (e) {}
+  if (proj) return v2MzVisible('projects', t.projectId, proj);
+  return false;
+}
+function v2RecWritableRec(coll, id, o) {
+  if (admin.level === 'sup' || admin.roleId === 'role-admin' || admin.roleId === 'role-sup') return true;
+  var rid = admin.roleId || '';
+  /* سرورها: کارشناس محدوده فقط سرورهای serverScope خودش (roles.go servers). */
+  if (coll === 'servers') {
+    var sc = (typeof serverScopeIds === 'function') ? serverScopeIds() : [];
+    if (sc && sc.length && sc.indexOf(id) < 0) return false;
+  }
+  /* تیکت‌ها: کارشناس نرم‌افزار فقط تیکت ارجاع‌شده به خودش (roles.go tickets:
+     نسخهٔ سرور هم باید ارجاع‌شده به او باشد — همان رکورد است). */
+  if (coll === 'tickets' && rid === 'role-sw') {
+    if ((o && (o.assigneeId || '')) !== admin.accountId) return false;
+  }
+  /* topoPrefs: فقط رکورد نمای خودِ اپراتور (roles.go topoPrefs). */
+  if (coll === 'topoPrefs' && id !== 'topoview:' + (admin.accountId || '')) return false;
+  /* پروژه‌ها/وظیفه‌ها: فقط آنچه برای این اپراتور دیده می‌شود (roles.go
+     mizitoProjectVisible / mizitoTaskVisible). */
+  if ((coll === 'projects' || coll === 'tasks') && (rid === 'role-sw' || rid === 'role-emp' || rid === 'role-guest')) {
+    if (!v2MzVisible(coll, id, o)) return false;
   }
   return true;
 }
@@ -3524,12 +3588,13 @@ function v2RecDiff(store, snapOverride) {
       if (!id) { needWhole = true; return; }
       var key = coll + ':' + id; seen[key] = 1;
       var cur = snap[key];
-      if (cur) { if (cur.h !== v2Hash(JSON.stringify(o))) items.push({ collection: coll, id: id, data: o, baseVersion: cur.v }); return; }
+      if (cur) { if (cur.h !== v2Hash(JSON.stringify(o))) { if (!v2RecWritable(coll, id) || !v2RecWritableRec(coll, id, o)) return; items.push({ collection: coll, id: id, data: o, baseVersion: cur.v }); } return; } /*v2.40-FIX-OP403: اختلاف هش هم بدون آینهٔ نوشتن نفرست — رکورد مرجعِ فیلترشده (مثل ticketCategories) دسته را ۴۰۳ می‌کرد*/
       /* v2.25-BUG8-BV0-WRITE: loaded but never in the snapshot — skip
          ONLY when this client may not write the collection (a filtered
          reference record); a writable record the server lacks is a
          client-seeded record and must still be uploaded with bv=0. */
-      if (snapSeen[key] && !v2RecWritable(coll, id)) return;
+      if (!v2RecWritable(coll, id)) return; /*v2.40-FIX-OP403: گیت مجموعه‌ای همیشه — رکوردی که بعد از اسنپ‌شات رسیده هم اگر برای این نقش غیرقابل‌نوشتن است نفرست (سرور دسته را ۴۰۳ می‌کند؛ سرپرست همیشه true است پس سید او دست نمی‌خورد)*/
+      if (snapSeen[key] && !v2RecWritableRec(coll, id, o)) return; /*v2.40-FIX-OP403: گیت رکوردبه‌رکورد فقط برای رکوردی که سرور دارد*/
       items.push({ collection: coll, id: id, data: o, baseVersion: 0 });
     });
   });
@@ -3548,6 +3613,7 @@ function v2RecDiff(store, snapOverride) {
          save would wipe them server-side and only the next whole-state
          save would restore them. */
       if (V2_REC_COLLS.indexOf(coll) < 0) return;
+      if (!v2RecWritable(coll, id)) return; /*v2.40-FIX-OP403: حذفِ مجموعهٔ غیرقابل‌نوشتن هم دسته را ۴۰۳ می‌کند*/
       items.push({ collection: coll, id: id, deleted: true, baseVersion: snap[key].v });
     }
   });
@@ -4148,7 +4214,7 @@ window.v2RenderAdminPanels = function () {
    overrides it. */
 function v2ShowLoginPage() {
   const bg = document.getElementById('loginBg');
-  if (bg && !bg.style.backgroundImage) bg.style.backgroundImage = (document.documentElement.getAttribute('data-theme') === 'dark' ? 'radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.75), transparent 60%),radial-gradient(1px 1px at 28% 6%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 48% 26%, rgba(165,220,255,.7), transparent 60%),radial-gradient(1px 1px at 66% 10%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 84% 34%, rgba(255,255,255,.6), transparent 60%),radial-gradient(1.5px 1.5px at 92% 62%, rgba(165,220,255,.55), transparent 60%),radial-gradient(1px 1px at 14% 52%, rgba(255,255,255,.45), transparent 60%),radial-gradient(1px 1px at 38% 68%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 60% 58%, rgba(255,255,255,.4), transparent 60%),radial-gradient(1px 1px at 76% 82%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 4% 86%, rgba(165,220,255,.5), transparent 60%),radial-gradient(1px 1px at 96% 12%, rgba(255,255,255,.45), transparent 60%),var(--map-dots),linear-gradient(160deg,#05070f 0%,#04060f 100%)' : 'radial-gradient(1000px 520px at 85% -10%,rgba(34,211,238,.16),transparent 62%),radial-gradient(800px 480px at 0% 110%,rgba(124,108,220,.12),transparent 62%),var(--map-dots),linear-gradient(160deg,#f2f7fc 0%,#e6eef7 100%)'); /*GALACTIC-UI-v3: starfield/dotted-map default per theme; a supervisor-chosen photo still overrides it via /api/login-bg */
+
   /* v2.30-LOGINBG (item 16): the supervisor-chosen background
      (stats.loginBg, served by /api/login-bg) overrides the tile
      placeholder; the AD domain on the login form comes from
@@ -4159,7 +4225,7 @@ function v2ShowLoginPage() {
       store._fetch('/api/login-bg', {}, 5000).then(r => r.json()).then(j => {
         const u = (j && j.loginBg) || '';
         const bgEl = document.getElementById('loginBg');
-        if (u && bgEl) bgEl.style.backgroundImage = 'url(' + u + ')';
+        if (u && bgEl) { bgEl.style.backgroundImage = 'url(' + u + ')'; bgEl.dataset.loginPhoto = '1'; } /*v2.40-FIX-LOGINBG: عکس سرپرست اینلاین می‌ماند و تغییر تم آن را پاک نمی‌کند */
       }).catch(() => {});
       store._fetch('/api/health', {}, 5000).then(r => r.json()).then(j => {
         const d = (j && j.adDomain) || '';
@@ -5091,6 +5157,14 @@ const store = {
     if (!this.serverUrl) { this.setStatus(); return; }
     try {
       const _tok = (typeof admin !== 'undefined' && admin.token) ? ('?token=' + encodeURIComponent(admin.token)) : '';
+      /* v2.40-FIX-D12: پیش از GET وضعیت، با /api/admin/status (عمومی، بدون 401) بپرس سرپرست تعیین شده یا نه؛ اگر شده و توکن نداریم، همان مسیر «ورود لازم است» را بدون شلیک درخواست 401 برو — کنسول پیش از ورود تمیز می‌ماند. */
+      if (!_tok) {
+        try {
+          const _st = await this._fetch('/api/admin/status', {}, 5000);
+          const _sj = _st.ok ? await _st.json().catch(function () { return null; }) : null;
+          if (_sj && _sj.hasSup) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); return; }
+        } catch (e) { /* سرور قدیمی یا آفلاین — مسیر قدیمی ادامه می‌یابد */ }
+      }
       /* v2.25-INIT-RACE: fingerprint local state before the GET — a save
          made while it is in flight must not be wiped by _applyState. */
       const _fpBefore = v2LocalFp();
@@ -13929,7 +14003,7 @@ async function refreshAIState(force) {
 function updateAIVisibility() {
   const on = aiAvailable();
   const btn = document.getElementById('aiMenuBtn');
-  if (btn) btn.style.display = on ? '' : 'none';
+  if (btn) { btn.style.display = ''; btn.classList.toggle('off', !on); btn.title = on ? 'دستیار هوش مصنوعی — فرمان با زبان طبیعی' : 'هوش مصنوعی خاموش است — برای فعال‌کردن کلیک کن'; } /*v2.40-FIX-D10: آیتم کناری مثل دکمهٔ سربرگ همیشه دیده می‌شود؛ فقط وقتی AI خاموش است کم‌رنگ است */
   const hb = document.getElementById('headAiBtn');
   if (hb) { hb.classList.toggle('off', !on); hb.title = on ? 'دستیار هوش مصنوعی — فرمان با زبان طبیعی' : 'هوش مصنوعی خاموش است — برای فعال‌کردن کلیک کن'; if (!hb._wired) { hb._wired = true; hb.onclick = openHeadAi; } } /*v2.8-AIBTN */
   const box = document.getElementById('aiAlertsBox');
@@ -15479,6 +15553,8 @@ document.getElementById('closeTicketBtn').onclick = () => document.getElementByI
 function applyTheme() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   document.getElementById('themeBtn').innerHTML = dark ? IC.sun : IC.moon;
+  const ltb = document.getElementById('loginThemeBtn'); /*v2.40-FIX-LOGINBG: آیکون دکمهٔ تم صفحهٔ ورود هم هم‌زمان عوض می‌شود */
+  if (ltb) ltb.innerHTML = dark ? IC.sun : IC.moon;
 }
 document.getElementById('themeBtn').onclick = () => {
   const a = loadAppearance();
@@ -15487,6 +15563,8 @@ document.getElementById('themeBtn').onclick = () => {
   saveAppearance(a);
   applyAppearance();
 };
+const _ltb = document.getElementById('loginThemeBtn'); /*v2.40-FIX-LOGINBG: همان چرخهٔ تم سربرگ، روی صفحهٔ ورود */
+if (_ltb) _ltb.onclick = document.getElementById('themeBtn').onclick;
 /*v2.11-APPEARANCE: theme (light/dark/auto), palette, font size, density,
   corner radius, animations, hints, background — CSS vars + classes on
   <html>, per-device localStorage (kb-appearance-v1), no server change. */
@@ -16801,6 +16879,7 @@ function loadDeliverySettingsLocal() {
 }
 function deliverySettings() { return deliverySettingsCache || loadDeliverySettingsLocal(); }
 async function refreshDeliverySettings() {
+  if (!admin.token) return deliverySettings(); /*v2.40-FIX-D12: پیش از ورود، این درخواست با توکن خالی 401 می‌داد (در بوت صدا می‌شود، :25456) — تا وقتی نشستی نیست، تنظیمات از حافظهٔ محلی/پیش‌فرض می‌آیند */
   try {
     const r = await aiFetchJSON('/api/delivery-settings?token=' + encodeURIComponent(admin.token), {}, 5000);
     if (r.ok && r.data) {
@@ -19788,11 +19867,11 @@ function bookTocHtml() {
   const hasFull = Array.isArray(BOOK.full) && BOOK.full.length;
   const rows = BOOK.chapters.map((ch, ci) => {
     const no = bookView === 'book' ? `<td class="toc-no">${faNum(ci + 1)}</td>` : '';
-    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer">${no}<td>${esc(ch.title)}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
+    if (hasFull) return `<tr data-bfull="${ch.id}" style="cursor:pointer">${no}<td>${esc(ch.title.replace(/^فصل صفر/, 'فصل ۰'))}</td><td><span class="label label-green">خواندن متن کامل</span></td></tr>`;
     const go = { c6: 'duties', c9: 'checklists', c14: 'lessons', gloss: 'glossary' };
     const g = go[ch.id];
     const badge = g ? '<span class="label label-green">مشاهده</span>' : '<span class="label label-gray">در نسخه بعد</span>';
-    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}">${no}<td>${esc(ch.title)}</td><td>${badge}</td></tr>`;
+    return `<tr${g ? ' data-chgo="' + g + '"' : ''} style="${g ? 'cursor:pointer' : ''}">${no}<td>${esc(ch.title.replace(/^فصل صفر/, 'فصل ۰'))}</td><td>${badge}</td></tr>`;
   }).join('');
   /*SOFT-SKIN-BOOK-v1: cover counts, computed from BOOK (never hardcoded). */
   const bcDuties = (BOOK.dutyGroups || []).reduce((a, g) => a + (Array.isArray(g.duties) ? g.duties.length : 0), 0);
@@ -19914,7 +19993,7 @@ function bookFullIndex() {
   if (bookFullIdx) return bookFullIdx;
   const idx = [];
   bookFullChapters().forEach(ch => {
-    idx.push({ kind: 'ch', ref: ch.id === 'gloss' ? 'واژه‌نامه' : 'فصل ' + ch.num, title: ch.title, ch: ch.id, text: bookPlainText(ch.html) });
+    idx.push({ kind: 'ch', ref: ch.id === 'gloss' ? 'واژه‌نامه' : 'فصل ' + (ch.num === 'صفر' ? '۰' : ch.num), title: ch.title, ch: ch.id, text: bookPlainText(ch.html) }); /*v2.40-FIX-D6: «فصل صفر» با رقم نوشته می‌شود */
   });
   (BOOK.dutyGroups || []).forEach(g => (g.duties || []).forEach(d => {
     idx.push({ kind: 'duty', ref: 'وظیفه ' + faNum(d.num), title: d.title, ch: 'c6', dutyNum: d.num, text: d.title + ' ' + (d.fields || []).map(f => f.k + ' ' + f.v).join(' ') });
@@ -24034,15 +24113,17 @@ function topoDepCompute(g, focusId) {
     (impOut[e.imp[0]] = impOut[e.imp[0]] || {})[e.imp[1]] = e.id;
     (impIn[e.imp[1]] = impIn[e.imp[1]] || {})[e.imp[0]] = e.id;
   });
+  const claimed = {}; /*v2.40-FIX-D4: یک مجموعهٔ دیده‌شدهٔ مشترک برای هر دو جهت — در گرافِ دارای چرخه، گره (و یالش) که هم بالادست هم پایین‌دست است فقط یک‌بار، به جهتی که زودتر رسید، شمرده می‌شود */
   const bfs = function (start, adj) {
     const seen = {}, edges = {}, q = [start];
-    seen[start] = true;
+    seen[start] = true; claimed[start] = true;
     while (q.length) {
       const cur = q.shift();
       const next = adj[cur] || {};
       Object.keys(next).forEach(function (nx) {
+        if (claimed[nx]) return; /* این گره و یالش را جهت دیگر گرفته است */
         edges[next[nx]] = true;
-        if (!seen[nx]) { seen[nx] = true; q.push(nx); }
+        seen[nx] = true; claimed[nx] = true; q.push(nx);
       });
     }
     delete seen[start];
@@ -24077,13 +24158,13 @@ function topoDepSyncBtns() {
 }
 // وضعیت زنده سرورها از GET /api/map-health — هر ۶۰ ثانیه فقط وقتی نقشه باز
 // است؛ خرابی شبکه یا سرور قدیمی یعنی «نامشخص»، نه خطا.
-let topoLive = {}, topoLiveAt = 0, topoLiveBusy = false, topoLiveTimer = null;
+let topoLive = {}, topoLiveAt = 0, topoLiveBusy = false, topoLiveTimer = null, topoLiveComplete = false; /*v2.40-FIX-D2: آیا آخرین پاسخ همهٔ سرورهای فعلی را پوشش می‌دهد */
 function topoServerLive(s) { return (s && s.id && topoLive[s.id]) || null; }
-function topoServerStatus(s) { /* وضعیت نمایشی سرور: زنده اگر داریم، وگرنه ثبت‌شده */
+function topoServerStatus(s) { /* v2.40-FIX-D1: وضعیت نمایشی سرور فقط از پایش زنده می‌آید؛ سروری که هرگز بررسی نشده «نامشخص» است — وضعیت ثبت‌شده (serverEffStatus) هرگز جای زنده را نمی‌گیرد. وضعیت ثبت‌شده جداگانه در کارت جزئیات («وضعیت پایش») دیده می‌شود. */
   if (s && s.retired) return 'retired';
   const live = topoServerLive(s);
   if (live) return live.status;
-  return serverEffStatus(s);
+  return 'unknown';
 }
 function topoRelTime(iso) {
   if (!iso) return '';
@@ -24108,14 +24189,39 @@ async function topoFetchLive() {
       r.targets.forEach(function (t) { if (t && t.id) next[t.id] = t; });
       topoLive = next;
       topoLiveAt = Date.now();
+      topoLiveComplete = r.complete !== false && !topoLiveMissingKnown(next); /*v2.40-FIX-D2: پاسخی که سرورهای شناخته‌شدهٔ مشتری را ندارد کامل نیست — حتی اگر سرور complete=true فرستاده باشد (واکشیِ پیش از همگام‌سازی، وقتی state هنوز خالی بود) */
       if (typeof view !== 'undefined' && view === 'topomap' && topoGraph) renderTopoMap();
+      if (!topoLiveComplete && typeof view !== 'undefined' && view === 'topomap') setTimeout(function () { if (typeof view !== 'undefined' && view === 'topomap' && !topoLiveComplete) topoFetchLive(); }, 10000); /*v2.40-FIX-D2: تا کامل‌شدن چرخهٔ اول، هر ۱۰ ثانیه دوباره بپرس */
     }
   } catch (e) { /* آفلاین یا سرور قدیمی — داده قبلی می‌ماند، نقشه «نامشخص» نشان می‌دهد */ }
   topoLiveBusy = false;
 }
+// آیا پاسخِ پایش، همهٔ سرورهایی را که مشتری می‌شناسد پوشش می‌دهد؟
+// سرور complete را نسبت به state خودش می‌سنجد؛ اگر واکشی پیش از
+// همگام‌سازی انجام شده باشد، state خالی بوده و complete=trueِ آن گمراه‌کننده است.
+function topoLiveMissingKnown(next) {
+  try {
+    const known = (typeof servers !== 'undefined' && Array.isArray(servers)) ? servers : [];
+    for (let i = 0; i < known.length; i++) {
+      const id = known[i] && known[i].id;
+      if (id && !next[id]) return true;
+    }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+// آیا نقشهٔ فعلی سروری دارد که هنوز در topoLive نیست؟ (تور ایمنیِ رندر)
+function topoLiveHasAllServers(g) {
+  if (!g || !Array.isArray(g.nodes)) return true;
+  for (let i = 0; i < g.nodes.length; i++) {
+    const n = g.nodes[i];
+    if (n && n.kind === 'server' && n.dataId && !topoLive[n.dataId]) return false;
+  }
+  return true;
+}
 function topoLiveSummaryHtml() {
   const ids = Object.keys(topoLive);
   if (!ids.length) return '<span class="topo-live-strip">پایش زنده: هنوز بررسی نشده</span>';
+  if (!topoLiveComplete) return '<span class="topo-live-strip">پایش زنده: در حال بررسی…</span>'; /*v2.40-FIX-D2: شمارهای ناقصِ چرخهٔ اول کامل جلوه نکنند */
   let up = 0, down = 0, unk = 0;
   ids.forEach(function (id) { const s = topoLive[id].status; if (s === 'up') up++; else if (s === 'down') down++; else unk++; });
   const ctl = topoLive['local:app'];
@@ -24155,14 +24261,13 @@ function topoNodeCardHtml(n, L, ctx) {
   const depCls = topoDepNodeCls(n.id); /*v2.40-MAPDEPS */
   const meta = [];
   if (n.kind === 'server') {
-    const st = topoServerStatus(n.data); /*v2.40-MAPHEALTH: وضعیت زنده بر ثبت‌شده اولویت دارد */
+    const st = topoServerStatus(n.data); /*v2.40-FIX-D1: فقط وضعیت زنده — بی‌پایش یعنی «نامشخص» */
     const live = topoServerLive(n.data);
     if (live) {
       if (st === 'down') meta.push('<span class="tag live-down">● زنده: قطع</span>');
       else if (st === 'up') meta.push('<span class="tag live-up">● زنده: در دسترس</span>');
       else if (st !== 'retired') meta.push('<span class="tag live-unknown">● زنده: نامشخص</span>');
     }
-    if (st === 'down' && !live) meta.push('<span class="tag st-down">قطع</span>');
     if (st === 'retired') meta.push('<span class="tag">خارج از سرویس</span>');
     if (n.data.sysVersion) meta.push('<span class="tag">' + esc(n.data.sysVersion) + '</span>');
   }
@@ -24434,6 +24539,25 @@ function topoBindSvg() {
   };
   world.addEventListener('pointerup', endDrag);
   world.addEventListener('pointercancel', function () { topoDrag = null; topoWire = null; topoPan = null; const tmp = document.getElementById('topoWireTmp'); if (tmp) tmp.remove(); });
+  wrap.addEventListener('pointerdown', function (ev) { /*v2.40-FIX-D7: پن از حاشیهٔ خالیِ بیرون #topoWorld هم شروع می‌شود — در زوم دور جهان کوچک است و حاشیه‌ها بزرگ‌اند */
+    if (topoViewGet() === 'org') return;
+    if (ev.target !== wrap) return;
+    topoCloseCard();
+    const zm0 = topoZoomCur();
+    topoPan = { x: ev.clientX, y: ev.clientY, ox: zm0.x, oy: zm0.y, moved: 0 };
+    try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault();
+  });
+  wrap.addEventListener('pointermove', function (ev) { /*v2.40-FIX-D7 */
+    if (!topoPan) return;
+    const dx = ev.clientX - topoPan.x, dy = ev.clientY - topoPan.y;
+    topoPan.moved = Math.max(topoPan.moved, Math.abs(dx) + Math.abs(dy));
+    const zm = topoZoomCur();
+    zm.x = topoPan.ox + dx;
+    zm.y = topoPan.oy + dy;
+    topoFitWorld();
+  });
+  wrap.addEventListener('pointerup', function () { if (topoPan) topoPan = null; }); /*v2.40-FIX-D7 */
   wrap.addEventListener('dragover', function (ev) { ev.preventDefault(); });
   wrap.addEventListener('drop', function (ev) {
     ev.preventDefault();
@@ -24734,6 +24858,19 @@ function topoInit() {
   };
   const dc = document.getElementById('topoDepClearBtn');
   if (dc) dc.onclick = function () { topoState.depFocus = null; topoState.depMode = false; topoDepSyncBtns(); renderTopoMap(); };
+  const lg = document.getElementById('topoLegendBtn'); /*v2.40-FIX-D5: جمع/باز کردن پنل راهنما */
+  if (lg) {
+    lg.classList.toggle('on', window.innerWidth >= 1400); /* پیش‌فرضِ دکمه با پیش‌فرضِ CSS (پنهان تا ۱۴۰۰ پیکسل) هم‌خوان است */
+    lg.onclick = function () {
+      const v = document.getElementById('view-topomap');
+      if (!v) return;
+      const panel = document.getElementById('topoSidePanel');
+      const visible = panel && getComputedStyle(panel).display !== 'none';
+      v.classList.toggle('topo-side-hidden', !!visible);
+      v.classList.toggle('topo-side-shown', !visible);
+      lg.classList.toggle('on', !visible);
+    };
+  }
   if (!topoLiveTimer) topoLiveTimer = setInterval(function () { /*v2.40-MAPHEALTH: پولینگ زنده فقط وقتی نقشه باز است */
     if (typeof view !== 'undefined' && view === 'topomap' && Date.now() - topoLiveAt > 55000) topoFetchLive();
   }, 60000);
@@ -25077,13 +25214,13 @@ function renderTopoMap() {
   topoGraph = g;
   topoDep = topoDepCompute(g); /*v2.40-MAPDEPS: مسیر وابستگی کانونی، هر رندر از نو */
   topoDepSyncBtns();
-  if (typeof view !== 'undefined' && view === 'topomap' && Date.now() - topoLiveAt > 60000) topoFetchLive(); /*v2.40-MAPHEALTH: حداکثر هر ۶۰ ثانیه */
+  if (typeof view !== 'undefined' && view === 'topomap' && (Date.now() - topoLiveAt > 60000 || (Date.now() - topoLiveAt > 5000 && !topoLiveHasAllServers(g)))) topoFetchLive(); /*v2.40-FIX-D2: اگر نقشه سرورهایی دارد که هنوز پایش نشده‌اند، واکشیِ تازه را ۶۰ ثانیه معطل نکن — کف ۵ ثانیه تا در چرخهٔ اول، رندرهای پی‌درپی endpoint را نکوبند */
   topoRenderHealth(g);
   topoRenderLegend(g);
   if (topoViewGet() === 'org') topoRenderOrg(g); else topoRenderSvg(g); /*v2.37-ORGVIEW*/
   updateTopoViewToggle();
   const hint = document.getElementById('topoHint');
-  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش. /*v2.36-RAHNAMA: «لجند» یعنی «راهنما»*/' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است.';
+  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش.' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است.';
 }
 
 function renderAll() {

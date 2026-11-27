@@ -225,6 +225,103 @@ func (m *mapHealth) maybeRefresh(getServers func() []json.RawMessage) {
 	go m.tryRunCycle(getServers)
 }
 
+// refreshIfMissing launches a fresh cycle in the background when the
+// state's server list contains ids the cache has never probed — e.g.
+// right after a pilot sync pushes servers that were not there at boot.
+// Unlike maybeRefresh it does not wait for the 60s staleness threshold,
+// so the first full cycle starts as soon as the servers are loaded
+// (v2.40-FIX-D2).
+func (m *mapHealth) refreshIfMissing(getServers func() []json.RawMessage) {
+	servers := getServers()
+	m.mu.RLock()
+	missing := false
+	for _, raw := range servers {
+		var rec struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(raw, &rec) != nil || rec.ID == "" {
+			continue
+		}
+		if _, ok := m.results[rec.ID]; !ok {
+			missing = true
+			break
+		}
+	}
+	m.mu.RUnlock()
+	if !missing {
+		return
+	}
+	go m.tryRunCycle(getServers)
+}
+
+// hasResultsFor reports whether at least one cycle has run and every id
+// in ids has a probe result in the cache — the "complete" flag for the
+// live bar, so it can tell "still checking" apart from "checked, these
+// are the counts" (v2.40-FIX-D2).
+func (m *mapHealth) hasResultsFor(ids []string) bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if m.checkedAt.IsZero() {
+		return false
+	}
+	for _, id := range ids {
+		if _, ok := m.results[id]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// filterMapHealthTargets applies the caller's ServerScope to a snapshot,
+// the same way /api/state does (filterStateForView, roles.go). The
+// localhost control target is always visible — it is the app itself, not
+// a registered server. Employees see no servers at all (v2.40-FIX-D3).
+func filterMapHealthTargets(targets []*mapHealthResult, v roleView) []*mapHealthResult {
+	if v.full {
+		return targets
+	}
+	out := make([]*mapHealthResult, 0, len(targets))
+	for _, t := range targets {
+		if t.Kind == "control" {
+			out = append(out, t)
+			continue
+		}
+		if v.employee {
+			continue
+		}
+		if v.serversScoped && len(v.serverScope) > 0 && !scopeContains(v.serverScope, t.ID) {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
+}
+
+// visibleServerIDs lists the server ids a caller may see, from the state
+// records — the denominator for the "complete" flag. Same scope rule as
+// filterMapHealthTargets: a full view sees all, an employee sees none, a
+// scoped operator sees only their serverScope (an empty scope list means
+// all servers, like /api/state).
+func visibleServerIDs(servers []json.RawMessage, v roleView) []string {
+	if v.employee {
+		return nil
+	}
+	ids := make([]string, 0, len(servers))
+	for _, raw := range servers {
+		var rec struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(raw, &rec) != nil || rec.ID == "" {
+			continue
+		}
+		if v.serversScoped && len(v.serverScope) > 0 && !scopeContains(v.serverScope, rec.ID) {
+			continue
+		}
+		ids = append(ids, rec.ID)
+	}
+	return ids
+}
+
 // mapHealthTargets snapshots the server records under the state lock.
 func (s *server) mapHealthTargets() []json.RawMessage {
 	s.mu.RLock()
@@ -249,16 +346,33 @@ func (s *server) handleMapHealth(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusUnauthorized, "not authorized")
 		return
 	}
-	// v2.40-MAPHEALTH: a stale cache (e.g. servers synced after boot)
-	// triggers a background refresh; this response still serves the cache.
-	s.mapHealth.maybeRefresh(s.mapHealthTargets)
+	// v2.40-FIX-D2: a stale cache (e.g. servers synced after boot)
+	// triggers a background refresh, and a state that lists servers the
+	// cache has never seen triggers one immediately, without waiting for
+	// the 60s staleness threshold. Either way this response still serves
+	// the cache — plus a "complete" flag (below) so the map can tell
+	// "still checking" apart from "checked, these are the counts".
+	servers := s.mapHealthTargets()
+	s.mapHealth.refreshIfMissing(func() []json.RawMessage { return servers })
+	s.mapHealth.maybeRefresh(func() []json.RawMessage { return servers })
 	checkedAt, targets := s.mapHealth.snapshot()
+	// v2.40-FIX-D3: scope the targets like /api/state does — a scoped
+	// operator only sees their own servers' host/port + live status.
+	view := s.requestView(tok, s.clientIP(r))
+	targets = filterMapHealthTargets(targets, view)
 	if targets == nil {
 		targets = []*mapHealthResult{}
 	}
+	// v2.40-FIX-D2 (follow-up): "complete" is measured against the servers
+	// the requester can see in STATE — not against what the cache already
+	// holds. Measuring against the cache made a snapshot with only the
+	// control target report complete=true while 20 servers were still
+	// unprobed, so the live bar showed "۱ در دسترس • ۰ قطع • ۰ نامشخص" as
+	// if it were the final count.
+	visible := visibleServerIDs(servers, view)
 	checked := ""
 	if !checkedAt.IsZero() {
 		checked = checkedAt.Format(time.RFC3339)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"checkedAt": checked, "targets": targets})
+	writeJSON(w, http.StatusOK, map[string]any{"checkedAt": checked, "targets": targets, "complete": s.mapHealth.hasResultsFor(visible)})
 }

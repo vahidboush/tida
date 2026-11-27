@@ -3,6 +3,9 @@ package main
 import (
 	"encoding/json"
 	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -135,7 +138,198 @@ func TestMapHealthSnapshotTargetsDedup(t *testing.T) {
 	}
 }
 
-// v2.40-MAPHEALTH: maybeRefresh launches a cycle only when the cache is stale.
+// v2.40-FIX-D2: refreshIfMissing launches a cycle for servers the cache
+// has never probed, even when the cache is not stale.
+func TestMapHealthRefreshIfMissing(t *testing.T) {
+	up := listenUp(t)
+	m := newMapHealth(up)
+	m.runCycle(nil) // control only; cache is fresh now
+	servers := []json.RawMessage{rawServer("SV-1", "one", "127.0.0.1", up)}
+	m.refreshIfMissing(func() []json.RawMessage { return servers })
+	found := false
+	deadline := time.Now().Add(6 * time.Second)
+	for !found {
+		_, targets := m.snapshot()
+		for _, r := range targets {
+			if r.ID == "SV-1" {
+				found = true
+			}
+		}
+		if !found {
+			if time.Now().After(deadline) {
+				t.Fatalf("refreshIfMissing did not probe the missing server")
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+	// Nothing missing anymore: no new cycle is launched.
+	m.mu.RLock()
+	at := m.checkedAt
+	m.mu.RUnlock()
+	m.refreshIfMissing(func() []json.RawMessage { return servers })
+	time.Sleep(500 * time.Millisecond)
+	m.mu.RLock()
+	after := m.checkedAt
+	m.mu.RUnlock()
+	if !after.Equal(at) {
+		t.Fatalf("refreshIfMissing launched a cycle with nothing missing")
+	}
+}
+
+// v2.40-FIX-D2: hasResultsFor is false before any cycle and true only
+// once every listed server has a probe result.
+func TestMapHealthHasResultsFor(t *testing.T) {
+	up := listenUp(t)
+	m := newMapHealth(up)
+	if m.hasResultsFor(nil) {
+		t.Fatalf("no cycle yet: want false")
+	}
+	m.runCycle(nil)
+	if !m.hasResultsFor(nil) {
+		t.Fatalf("control-only cycle: want true for an empty list")
+	}
+	if m.hasResultsFor([]string{"SV-9"}) {
+		t.Fatalf("unprobed server: want false")
+	}
+	m.runCycle([]json.RawMessage{rawServer("SV-9", "nine", "127.0.0.1", up)})
+	if !m.hasResultsFor([]string{"SV-9"}) {
+		t.Fatalf("probed server: want true")
+	}
+}
+
+// v2.40-FIX-D3: the scope filter keeps the control + in-scope servers
+// only, and hides every server from employees.
+func TestMapHealthScopeFilter(t *testing.T) {
+	targets := []*mapHealthResult{
+		{mapHealthTarget: mapHealthTarget{ID: "local:app", Kind: "control"}, Status: "up"},
+		{mapHealthTarget: mapHealthTarget{ID: "SV-1", Name: "one", Host: "10.0.0.1", Port: 80, Kind: "server"}, Status: "up"},
+		{mapHealthTarget: mapHealthTarget{ID: "SV-2", Name: "two", Host: "10.0.0.2", Port: 80, Kind: "server"}, Status: "down"},
+	}
+	ids := func(rs []*mapHealthResult) []string {
+		out := make([]string, 0, len(rs))
+		for _, r := range rs {
+			out = append(out, r.ID)
+		}
+		return out
+	}
+	scoped := filterMapHealthTargets(targets, roleView{serversScoped: true, serverScope: []string{"SV-1"}})
+	if got := ids(scoped); len(got) != 2 || got[0] != "local:app" || got[1] != "SV-1" {
+		t.Fatalf("scoped view: got %v, want [local:app SV-1]", got)
+	}
+	if scoped[1].Host != "10.0.0.1" {
+		t.Fatalf("scoped view: in-scope host must stay, got %q", scoped[1].Host)
+	}
+	emp := filterMapHealthTargets(targets, roleView{employee: true})
+	if got := ids(emp); len(got) != 1 || got[0] != "local:app" {
+		t.Fatalf("employee view: got %v, want [local:app]", got)
+	}
+	full := filterMapHealthTargets(targets, fullView())
+	if len(full) != 3 {
+		t.Fatalf("supervisor view: got %d targets, want 3", len(full))
+	}
+}
+
+// v2.40-FIX-D2/D3: the handler reports complete=false before any cycle
+// covers the servers, complete=true after, and scopes targets per token.
+func TestHandleMapHealthScopeAndComplete(t *testing.T) {
+	up := listenUp(t)
+	down := closedPort(t)
+	dir := t.TempDir()
+	s := &server{
+		state:       emptyState(),
+		dir:         dir,
+		dataPath:    dir + "/kb-data.json",
+		backupDir:   dir + "/backups",
+		adminPath:   dir + "/admin.json",
+		adminTokens: map[string]adminToken{},
+		adminFails:  map[string]adminFail{},
+		mapHealth:   newMapHealth(up),
+	}
+	s.admin.Sup = adminPwCreds{Salt: "00112233445566778899aabbccddeeff", Hash: testSupHash}
+	s.adminTokens["test-sup-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "sup"}
+	s.adminTokens["test-op-scoped"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", OperatorID: "R-SW1", RoleID: "role-sw", ServerScope: []string{"SV-1"}}
+	s.adminTokens["test-op-emp"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", OperatorID: "U-1", RoleID: "role-emp"}
+	s.state.Servers = []json.RawMessage{
+		rawServer("SV-1", "one", "127.0.0.1", up),
+		rawServer("SV-2", "two", "127.0.0.1", down),
+	}
+	call := func(tok string) (int, map[string]any) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/api/map-health?token="+tok, nil)
+		rec := httptest.NewRecorder()
+		s.handleMapHealth(rec, req)
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatalf("bad json for token %s: %v", tok, err)
+		}
+		return rec.Code, body
+	}
+	idsOf := func(body map[string]any) []string {
+		ts, _ := body["targets"].([]any)
+		out := []string{}
+		for _, x := range ts {
+			if m, ok := x.(map[string]any); ok {
+				out = append(out, m["id"].(string))
+			}
+		}
+		return out
+	}
+	// Before any cycle: incomplete, and no server targets at all.
+	// Hold the cycle lock so the background refresh the handler kicks
+	// off cannot complete (or even start) before the snapshot — the
+	// pre-cycle response must be deterministic, not a scheduling race.
+	s.mapHealth.cycleMu.Lock()
+	code, body := call("test-sup-token")
+	s.mapHealth.cycleMu.Unlock()
+	if code != 200 || body["complete"] != false {
+		t.Fatalf("pre-cycle sup: code=%d complete=%v, want 200/false", code, body["complete"])
+	}
+	if got := idsOf(body); len(got) != 0 {
+		t.Fatalf("pre-cycle sup: targets=%v, want none", got)
+	}
+	// One synchronous cycle, then every caller sees complete=true.
+	s.mapHealth.runCycle(s.mapHealthTargets())
+	code, body = call("test-sup-token")
+	if code != 200 || body["complete"] != true {
+		t.Fatalf("sup: code=%d complete=%v, want 200/true", code, body["complete"])
+	}
+	if got := idsOf(body); len(got) != 3 {
+		t.Fatalf("sup: targets=%v, want control + SV-1 + SV-2", got)
+	}
+	code, body = call("test-op-scoped")
+	if code != 200 || body["complete"] != true {
+		t.Fatalf("scoped op: code=%d complete=%v, want 200/true", code, body["complete"])
+	}
+	if got := idsOf(body); len(got) != 2 || got[0] != "local:app" || got[1] != "SV-1" {
+		t.Fatalf("scoped op: targets=%v, want [local:app SV-1]", got)
+	}
+	if strings.Contains(string(mustJSON(t, body)), "SV-2") {
+		t.Fatalf("scoped op: response leaks the out-of-scope server")
+	}
+	code, body = call("test-op-emp")
+	if code != 200 {
+		t.Fatalf("employee: code=%d, want 200", code)
+	}
+	if got := idsOf(body); len(got) != 1 || got[0] != "local:app" {
+		t.Fatalf("employee: targets=%v, want [local:app]", got)
+	}
+	// No token at all: supervisor is set, so 401.
+	req := httptest.NewRequest(http.MethodGet, "/api/map-health", nil)
+	rec := httptest.NewRecorder()
+	s.handleMapHealth(rec, req)
+	if rec.Code != 401 {
+		t.Fatalf("no token: code=%d, want 401", rec.Code)
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	return b
+}
 func TestMapHealthMaybeRefresh(t *testing.T) {
 	m := newMapHealth(3999)
 	// Fresh data -> no refresh is launched.
@@ -160,5 +354,70 @@ func TestMapHealthMaybeRefresh(t *testing.T) {
 			t.Fatalf("maybeRefresh did not run a cycle")
 		}
 		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+func TestHandleMapHealthCompleteAfterLateServers(t *testing.T) {
+	// v2.40-FIX-D2 (follow-up regression): a cycle that ran while the state
+	// had no servers must NOT make a later response "complete" — servers
+	// that arrived after the cycle (e.g. via a pilot sync) are unprobed
+	// until the next cycle finishes, and the live bar must show
+	// "در حال بررسی…" meanwhile, not "۱ در دسترس • ۰ قطع • ۰ نامشخص".
+	up := listenUp(t)
+	down := closedPort(t)
+	dir := t.TempDir()
+	s := &server{
+		state:       emptyState(),
+		dir:         dir,
+		dataPath:    dir + "/kb-data.json",
+		backupDir:   dir + "/backups",
+		adminPath:   dir + "/admin.json",
+		adminTokens: map[string]adminToken{},
+		adminFails:  map[string]adminFail{},
+		mapHealth:   newMapHealth(up),
+	}
+	s.admin.Sup = adminPwCreds{Salt: "00112233445566778899aabbccddeeff", Hash: testSupHash}
+	s.adminTokens["test-sup-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "sup"}
+	call := func(tok string) (int, map[string]any) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/api/map-health?token="+tok, nil)
+		rec := httptest.NewRecorder()
+		s.handleMapHealth(rec, req)
+		var body map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatalf("bad json: %v", err)
+		}
+		return rec.Code, body
+	}
+	// Cycle 1: state has no servers — only the control is probed.
+	s.mapHealth.runCycle(s.mapHealthTargets())
+	code, body := call("test-sup-token")
+	if code != 200 || body["complete"] != true {
+		t.Fatalf("no servers yet: code=%d complete=%v, want 200/true", code, body["complete"])
+	}
+	// Servers arrive after the cycle (pilot sync). The handler's background
+	// refresh is held off with the cycle lock so this response is
+	// deterministic: the cache still holds only the control.
+	s.state.Servers = []json.RawMessage{
+		rawServer("SV-1", "one", "127.0.0.1", up),
+		rawServer("SV-2", "two", "127.0.0.1", down),
+	}
+	s.mapHealth.cycleMu.Lock()
+	code, body = call("test-sup-token")
+	s.mapHealth.cycleMu.Unlock()
+	if code != 200 || body["complete"] != false {
+		t.Fatalf("servers arrived after cycle: code=%d complete=%v, want 200/false", code, body["complete"])
+	}
+	if ts, _ := body["targets"].([]any); len(ts) != 1 {
+		t.Fatalf("servers arrived after cycle: targets=%d, want 1 (control only)", len(ts))
+	}
+	// One synchronous cycle with the servers present: complete again.
+	s.mapHealth.runCycle(s.mapHealthTargets())
+	code, body = call("test-sup-token")
+	if code != 200 || body["complete"] != true {
+		t.Fatalf("after cycle with servers: code=%d complete=%v, want 200/true", code, body["complete"])
+	}
+	if ts, _ := body["targets"].([]any); len(ts) != 3 {
+		t.Fatalf("after cycle with servers: targets=%d, want 3", len(ts))
 	}
 }
