@@ -501,7 +501,7 @@ async function main() {
     var visCanvas = document.getElementById('topoZoomCtl').style.display !== 'none';
     return JSON.stringify({visMind: visMind, hasBtns: hasBtns, z2: z2, pct2: pct2, z1: z1, pct1: pct1, visCanvas: visCanvas});
   })()`);
-  check('V236-48 zoom controls: visible only in mind view; zoomTo(2) sets z=2 + pct; reset returns to 100%', zoomCtl.visMind === true && zoomCtl.hasBtns === true && zoomCtl.z2 === 2 && zoomCtl.z1 === 1 && zoomCtl.visCanvas === false, JSON.stringify(zoomCtl));
+  check('V236-48 zoom controls: visible in mind + canvas views (not org); zoomTo(2) sets z=2 + pct; reset returns to 100%', zoomCtl.visMind === true && zoomCtl.hasBtns === true && zoomCtl.z2 === 2 && zoomCtl.z1 === 1 && zoomCtl.visCanvas === true, JSON.stringify(zoomCtl));
 
   // ---- TOPOVISUAL: thin/faint edges + soft halos like the mockups ----
   check('V236-49 static: dot-halo + topo toggle symbols present in build', built.indexOf('topo-dot-halo') >= 0 && built.indexOf('__v2TopoEnabled') >= 0 && built.indexOf('apTopoMap') >= 0 && built.indexOf('topoMapEnabled') >= 0, 'halo=' + built.indexOf('topo-dot-halo'));
@@ -512,7 +512,7 @@ async function main() {
     var cs = getComputedStyle(e);
     return JSON.stringify({n: document.querySelectorAll('#topoSvg .topo-edge').length, w: cs.strokeWidth, o: cs.strokeOpacity});
   })()`);
-  check('V236-50 canvas edges are thin + faint like the mockup (1.5px / 0.55)', cv.n > 0 && cv.w === '1.5px' && cv.o === '0.55', JSON.stringify(cv));
+  check('V236-50 canvas edges are thin + faint like the mockup (1.5px / 0.6)', cv.n > 0 && cv.w === '1.5px' && cv.o === '0.6', JSON.stringify(cv));
   const mv = await evj(`(function(){
     topoViewSet('mind'); topoMindZoomReset(); renderTopoMap();
     var dots = document.querySelectorAll('#topoSvg .topo-dot').length;
@@ -521,12 +521,12 @@ async function main() {
     var cs = e ? getComputedStyle(e) : null;
     var stroke = cs ? cs.stroke : '', w = cs ? cs.strokeWidth : ''; /* snapshot NOW: getComputedStyle is live — after the view switches back the element is detached and reads "" */
     var op0 = 0, emptyStroke = 0, greenStroke = 0;
-    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ if (p.getAttribute('opacity') === '0.15') op0++; var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(138, 163, 147)') greenStroke++; });
+    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ if (p.getAttribute('opacity') === '0.15') op0++; var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(34, 211, 238)') greenStroke++; });
     var viewGet = (typeof topoViewGet === 'function' ? topoViewGet() : '?');
     topoViewSet('canvas'); renderTopoMap();
     return JSON.stringify({dots: dots, halos: halos, stroke: stroke, w: w, op0: op0, viewGet: viewGet, emptyStroke: emptyStroke, greenStroke: greenStroke});
   })()`);
-  check('V236-51 mind: soft halo on every dot; edges mockup green (#8aa393, 1.4px); weight-0 edges faint (0.15)', mv.dots > 0 && mv.halos === mv.dots && mv.stroke === 'rgb(138, 163, 147)' && mv.w === '1.4px' && mv.op0 > 0, JSON.stringify(mv));
+  check('V236-51 mind: soft halo on every dot; edges galactic cyan (#22d3ee, 1.4px); weight-0 edges faint (0.15)', mv.dots > 0 && mv.halos === mv.dots && mv.stroke === 'rgb(34, 211, 238)' && mv.w === '1.4px' && mv.op0 > 0, JSON.stringify(mv));
 
   // ---- TOPOTOGGLE: map on/off switch (supervisor-only, server-wide) ----
   const offApi = await api('/api/admin/server-config', sup2.token, { token: sup2.token, topoMapEnabled: false });
@@ -586,14 +586,14 @@ async function main() {
     var cs = e ? getComputedStyle(e) : null;
     var stroke = cs ? cs.stroke : '', w = cs ? cs.strokeWidth : ''; /* snapshot before switching back — live declaration on a detached element reads "" */
     var emptyStroke = 0, greenStroke = 0, otherStroke = {};
-    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(77, 122, 99)') greenStroke++; else otherStroke[s] = (otherStroke[s] || 0) + 1; });
+    document.querySelectorAll('#topoSvg .topo-edge').forEach(function(p){ var s = getComputedStyle(p).stroke; if (s === '') emptyStroke++; else if (s === 'rgb(34, 211, 238)') greenStroke++; else otherStroke[s] = (otherStroke[s] || 0) + 1; });
     var viewGet = (typeof topoViewGet === 'function' ? topoViewGet() : '?');
     var li = document.querySelector('.sidebar-menu [data-view="topomap"]');
     var menuVisible = li ? li.closest('li').style.display !== 'none' : false;
     topoViewSet('canvas'); renderTopoMap();
     return JSON.stringify({menuVisible: menuVisible, stroke: stroke, w: w, theme: document.documentElement.getAttribute('data-theme'), viewGet: viewGet, emptyStroke: emptyStroke, greenStroke: greenStroke, otherStroke: otherStroke});
   })()`);
-  check('V236-56 dark theme: map on + menu visible, mind edges mockup green (#4d7a63)', darkUi.theme === 'dark' && darkUi.menuVisible === true && darkUi.stroke === 'rgb(77, 122, 99)', JSON.stringify(darkUi));
+  check('V236-56 dark theme: map on + menu visible, mind edges galactic cyan (#22d3ee)', darkUi.theme === 'dark' && darkUi.menuVisible === true && darkUi.stroke === 'rgb(34, 211, 238)', JSON.stringify(darkUi));
   await setTheme(false);
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----

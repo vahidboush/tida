@@ -56,9 +56,9 @@
    "ok": true,
    "extra": "{\"saved\":true,\"err\":\"\"}"
   },
-  "R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)": {
+  "R8 daily backup (client-side) removed by design: no __backup hook, restore-points UI present in backup section": {
    "ok": true,
-   "extra": "{\"names\":[\"دارایی-1405-09-05.xlsx\",\"کاربران-1405-09-05.xlsx\",\"داده-کامل-1405-09-05.json\"],\"colls\":{\"tickets\":15,\"servers\":20,\"netEquip\":24,\"posts\":8,\"roles\":8,\"ticketCategories\":9,\"accessTypes\":17,\"userStatuses\":5,\"cannedReplies\":3,\"loginLog\":1,\"accessReviews\":0,\"trash\":0,\"deliveries\":33,\"users\":101},\"pk\":true,\"files\":3}"
+   "extra": "{\"hasHook\":false,\"hasFn\":false,\"rpBtn\":true,\"secTxt\":\"پشتیبان‌گیرینقاط بازیابی تنظیمات\"}"
   },
   "R10 CSV round-trip: export -> CSV -> clear -> re-import restores every checked item": {
    "ok": true,

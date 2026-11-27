@@ -70,7 +70,7 @@ body { overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
 .hbtn:hover { background: var(--chip); } /*MODERN-UI-v1: header buttons are ink-on-card now */
 .main-sidebar { position: fixed; top: var(--head-h); right: 0; bottom: 0; width: var(--side-w); /*RESPONSIVE-FIT-v1*/ background: var(--sidebar); color: var(--sidebar-ink); z-index: 90; padding-top: 10px; transition: width .2s ease, transform .2s ease; display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid var(--line); } /*MODERN-UI-v1: divider between sidebar and content */ /*SHELL-FIT-v2: flex column; the menu scrolls inside, the foot stays put*/
 .sidebar-menu { list-style: none; margin: 0; padding: 0 0 8px; flex: 1 1 auto; min-height: 0; overflow-y: auto; } /*SHELL-FIT-v2: flexes; foot is static now, no dead padding*/
-.sidebar-menu li button { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); background: none; border: none; border-radius: 10px; margin: 1px 8px; color: var(--sidebar-ink); font-family: inherit; font-size: 14px; padding: 8px 12px; /*SHELL-FIT-v1*/ cursor: pointer; text-align: right; } /*MODERN-UI-v1: pill items instead of the 3px edge bar */
+.sidebar-menu li button { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); background: none; border: none; border-radius: var(--radius); margin: 1px 8px; color: var(--sidebar-ink); font-family: inherit; font-size: 14px; padding: 8px 12px; /*SHELL-FIT-v1*/ cursor: pointer; text-align: right; } /*MODERN-UI-v1: pill items instead of the 3px edge bar */
 .sidebar-menu li button:hover { background: var(--sidebar2); color: var(--ink); }
 .sidebar-menu li button.on { background: var(--side-active-bg); color: var(--side-active-ink); font-weight: 700; } /*SOFT-UI-v2: soft lavender active pill */
 .sidebar-menu .ic { font-size: 16px; width: 24px; text-align: center; flex: none; display: inline-flex; align-items: center; justify-content: center; }
@@ -849,7 +849,7 @@ input::placeholder, textarea::placeholder { color: #8a97a0; opacity: 1; }
   body.print-checklist #printArea { display: block !important; color: #000; background: #fff; }
 }
 /*v2.24-RADIUS: single radius system — every surface radius follows
-  var(--radius) (normal 12px / round 12px / sharp 0); pills (999px) and
+  var(--radius) (normal 16px / round 16px / sharp 0); pills (999px) and
   circles (50%) keep their shape. SOFT-SKIN's hardcoded px radii were
   the bug: they overrode the setting on every main surface. */
 /*SOFT-SKIN-v1: soft modern skin — rounded cards, soft diffused shadows,
@@ -1134,7 +1134,7 @@ body.v2-locked #loginView{display:flex}
 .login-bg{position:absolute;inset:0;background:radial-gradient(1000px 520px at 85% -10%,rgba(34,211,238,.16),transparent 62%),radial-gradient(800px 480px at 0% 110%,rgba(124,108,220,.12),transparent 62%),var(--map-dots) center/cover no-repeat,linear-gradient(160deg,#f2f7fc 0%,#e6eef7 100%);background-size:cover;background-position:center;background-color:#eef4fa} /*GALACTIC-UI-v3: faint dotted world map + cyan wash on light sky; a supervisor-chosen photo still overrides it */
 .login-bg::after{content:'';position:absolute;inset:0;background:rgba(250,248,245,.10)}
 [data-theme="dark"] .login-bg::after{background:rgba(10,8,10,.22)}
-.login-theme-btn{position:absolute;top:16px;left:16px;z-index:3;background:rgba(255,255,255,.75);color:#0b1e33;border:1px solid rgba(8,145,178,.35);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer} /*v2.40-FIX-LOGINBG: دکمهٔ تم روی صفحهٔ ورود */
+.login-theme-btn{position:absolute;top:16px;left:16px;z-index:3;background:rgba(255,255,255,.75);color:#0b1e33;border:1px solid rgba(8,145,178,.35);border-radius:var(--radius);width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer} /*v2.40-FIX-LOGINBG: دکمهٔ تم روی صفحهٔ ورود */
 .login-theme-btn svg{width:20px;height:20px}
 [data-theme="dark"] .login-theme-btn{background:rgba(11,20,38,.55);color:#e8f1ff;border-color:rgba(34,211,238,.35)}
 .login-card{position:relative;z-index:1;width:min(430px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:22px 24px;margin:16px;text-align:center}
@@ -1468,7 +1468,7 @@ dialog::backdrop{background:rgba(46,42,38,.42);backdrop-filter:blur(2px)}
 body.sidebar-collapse .main-sidebar .sidebar-menu li button{margin:1px 4px;width:calc(100% - 8px);padding:8px 5px;justify-content:center}
 
 /*MODERN-UI-v1: glass login card over the gradient background. */
-.login-card{border-radius:18px;padding:26px 28px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.login-card{border-radius:var(--radius);padding:26px 28px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 [data-theme="dark"] .login-card{background:rgba(30,41,59,.92)}
 
 /*SOFT-UI-v2 (2026-11-26): soft professional restyle — warm off-white, muted
@@ -1477,12 +1477,12 @@ body.sidebar-collapse .main-sidebar .sidebar-menu li button{margin:1px 4px;width
   Tokens live in :root above; this block holds refinements that must win over
   earlier rules without touching layout, IDs, or JS hooks. */
 body{line-height:1.65}
-.btn,.icon-btn,.side-foot-btn{border-radius:10px}
-:is(input,select,textarea){border-radius:10px}
+.btn,.icon-btn,.side-foot-btn{border-radius:var(--radius)}
+:is(input,select,textarea){border-radius:var(--radius)}
 .hero{background-image:linear-gradient(115deg,rgba(34,211,238,.07),rgba(124,108,220,.05) 55%,rgba(251,191,36,.04))} /*GALACTIC-UI-v3 */
 
 /*SOFT-UI-v2: warm-white glass login card (16px, not 18px) over the soft wash. */
-.login-card{border-radius:16px;background:rgba(255,255,255,.96);border:1px solid rgba(8,145,178,.20);box-shadow:0 12px 40px -12px rgba(11,30,51,.25)} /*GALACTIC-UI-v3 */
+.login-card{border-radius:var(--radius);background:rgba(255,255,255,.96);border:1px solid rgba(8,145,178,.20);box-shadow:0 12px 40px -12px rgba(11,30,51,.25)} /*GALACTIC-UI-v3 */
 [data-theme="dark"] .login-card{background:rgba(10,18,38,.88);border:1px solid rgba(34,211,238,.28);box-shadow:0 0 40px -8px rgba(34,211,238,.28),0 12px 40px -12px rgba(0,0,0,.6)} /*GALACTIC-UI-v3: dark glass */
 [data-theme="dark"] .login-bg{background:radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.75), transparent 60%),radial-gradient(1px 1px at 28% 6%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 48% 26%, rgba(165,220,255,.7), transparent 60%),radial-gradient(1px 1px at 66% 10%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 84% 34%, rgba(255,255,255,.6), transparent 60%),radial-gradient(1.5px 1.5px at 92% 62%, rgba(165,220,255,.55), transparent 60%),radial-gradient(1px 1px at 14% 52%, rgba(255,255,255,.45), transparent 60%),radial-gradient(1px 1px at 38% 68%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 60% 58%, rgba(255,255,255,.4), transparent 60%),radial-gradient(1px 1px at 76% 82%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 4% 86%, rgba(165,220,255,.5), transparent 60%),radial-gradient(1px 1px at 96% 12%, rgba(255,255,255,.45), transparent 60%),var(--map-dots) center/cover no-repeat,linear-gradient(160deg,#05070f 0%,#04060f 100%);background-color:#04060f} /*GALACTIC-UI-v3: starfield + dotted world map */
 
@@ -1589,7 +1589,7 @@ body{line-height:1.65}
     <li><button data-view="agents"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="lbl">موجودی سیستم‌ها</span> <span class="notif-badge" id="agentsBadge" style="display:none"></span></button></li> <!--v2.6-AGENTS-->
     <li><button data-view="users"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="lbl">لیست پرسنل</span></button></li>
     <li><button id="navPhonebookBtn"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span class="lbl">دفترچه تلفن</span></button></li> <!--v2.34-PHONEBOOK-MENU-->
-    <li><button data-view="mizito"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="lbl">میزکار</span> <span class="notif-badge" id="mizitoBadge" style="display:none"></span></button></li>
+    <li><button data-view="mizito"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="lbl">میزکار</span><span class="dev-tag" id="mizitoDevTag"> (در حال توسعه)</span> <span class="notif-badge" id="mizitoBadge" style="display:none"></span></button></li>
     <li><button data-view="tickets"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span><span class="lbl">تیکت‌ها</span> <span class="notif-badge" id="ticketBadge" style="display:none"></span></button></li>
     <li><button data-view="messenger"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="lbl">پیام‌رسان</span> <span class="notif-badge" id="msgBadge" style="display:none"></span></button></li><!--v2.7-MSG-MENU-->
     <li><button data-view="servers"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span><span class="lbl">سرورها و سامانه‌ها</span> <span class="notif-badge" id="serverBadge" style="display:none"></span></button></li>
@@ -1894,7 +1894,7 @@ body{line-height:1.65}
 
   <section class="view" id="view-mizito">
     <div class="view-head">
-      <h2>میزکار</h2>
+      <h2>میزکار<span class="dev-tag" id="mizitoDevTagH"> (در حال توسعه)</span></h2>
       <div class="snipe-toolbar">
         <button class="btn accent" id="mzProjectAddBtn" type="button">＋ پروژه تازه</button>
         <button class="btn" id="mzSetupProjectBtn" type="button" style="display:none">＋ پروژه راه‌اندازی سرور/سامانه</button> <!-- v2.21-SETUP -->
@@ -3720,6 +3720,8 @@ window.v2RecordSave = async function () {
   if (!st._recSnapFull) {
     /* v2.30-LOGINBG (item 16, F3): capture the META baseline BEFORE establish refreshes it — establish() rewrites _recMeta from the CURRENT globals, so a meta-only change (e.g. stats.loginBg deleted by «بازگشت به پیش‌فرض») would compare equal and needWhole would stay false; the record diff then succeeds and the whole-state POST (the only carrier of stats) never runs, so the server keeps the stale value (V230-73: local null, server still had the image, no /api/state POST at all). The RECORD snapshot must still come from the fresh establish (v2.25-SNAP-EMPTY), only the meta baseline is pre-establish. */
     var _oldMeta = st._recMeta || {};
+    /* v2.40-FIX-SETUP-SYNC (V221-32): capture the SEEN baseline BEFORE establish refreshes it — establish() rewrites _recSnapSeen from the CURRENT globals, so a record created after the last sync (e.g. a setup project just created by a scoped role) looks "seen" and v2RecDiff skips it as not-writable-rec; the save still succeeds on the other records, so the whole-state fallback never runs and the new record never reaches the server. Same pattern as the F3 meta baseline above. */
+    var _oldSeen = st._recSnapSeen || {};
     var established = await window.v2EstablishSnapshot(true);
     if (!established) return false; /* fall back to whole-state below */
     /* v2.25-SNAP-EMPTY (V211-16, V29-18): this branch is only entered when
@@ -3735,7 +3737,7 @@ window.v2RecordSave = async function () {
        the OLD snapshot for 409 semantics on concurrently changed records)
        applies only when the old snapshot is complete, and then
        _recSnapFull is true and this branch is not taken. */
-    diffSnap = { snap: st._recSnap || {}, meta: _oldMeta, seen: st._recSnapSeen || {} }; /* v2.30-LOGINBG (F3): meta baseline is pre-establish — see above */
+    diffSnap = { snap: st._recSnap || {}, meta: _oldMeta, seen: _oldSeen }; /* v2.30-LOGINBG (F3): meta baseline is pre-establish — see above; v2.40-FIX-SETUP-SYNC (V221-32): seen baseline is pre-establish too */
   }
   var diff = v2RecDiff(st, diffSnap);
   if (diff.needWhole || !diff.items.length) return false;
@@ -5162,7 +5164,7 @@ const store = {
         try {
           const _st = await this._fetch('/api/admin/status', {}, 5000);
           const _sj = _st.ok ? await _st.json().catch(function () { return null; }) : null;
-          if (_sj && _sj.hasSup) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); return; }
+          if (_sj && _sj.hasSup) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); if (typeof window.v2BootGate === 'function') window.v2BootGate(); /* v2.40-FIX-BOOTGATE-2 (V230-71): this early-return "login required" branch must also engage the gate — otherwise the lock wrapper is never installed and admin.lock never shows the login page */ return; }
         } catch (e) { /* سرور قدیمی یا آفلاین — مسیر قدیمی ادامه می‌یابد */ }
       }
       /* v2.25-INIT-RACE: fingerprint local state before the GET — a save
@@ -5170,7 +5172,7 @@ const store = {
       const _fpBefore = v2LocalFp();
       const _verBefore = this.version;
       const r = await this._fetch('/api/state' + _tok, {}, 5000);
-      if (r.status === 401) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); /* v2.13-SERVER-FIRST (G10): the server answered, so any boot-time server-down dialog closes and the login gate takes over */ toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); return; }
+      if (r.status === 401) { this.mode = 'network'; this.online = true; this.setStatus(); this.closeServerDown(); /* v2.13-SERVER-FIRST (G10): the server answered, so any boot-time server-down dialog closes and the login gate takes over */ toast('برای دیدن داده شبکه وارد شوید (رمز راهبر یا سرپرست).'); renderAll(); if (typeof window.v2BootGate === 'function') window.v2BootGate(); /* v2.40-FIX-BOOTGATE-2 (V230-71): this early-return "login required" branch must also engage the gate — otherwise the lock wrapper is never installed and admin.lock never shows the login page */ return; }
       if (!r.ok) throw new Error('state failed');
       const d = await r.json();
       const st = d.state || d;
@@ -5209,6 +5211,8 @@ const store = {
       admin.syncWithServer();
       renderAll();
       v2StartRecPull();
+      /* v2.40-FIX-BOOTGATE (V230-71): install the login gate on programmatic init too — the boot chain calls v2BootGate() at page load, before the driver sets the server URL, so it returns early (no server) and the lock wrapper is never installed; a later store.init() with a live server must engage the gate, otherwise admin.lock never shows the login page and the custom background is never applied. Idempotent: v2BootGate returns early when logged in and guards double-wrapping. */
+      if (typeof window.v2BootGate === 'function') window.v2BootGate();
       /* v2.25-INIT-RACE: a save requested while init was in flight
          (mode was 'offline') only persisted locally — flush it now
          that we are back online. _saveOnce clears _savePending on
@@ -22235,6 +22239,13 @@ const admin = {
       return (Array.isArray(srv) ? srv : []).map(sr => {
         const local = byId[sr.id];
         if (local) { /* UNIFIED-v1: carry the new roster fields down. */
+          /* v2.40-FIX-ROSTER-LOCAL (V212-16): a local-only entry carries an
+             un-pushed edit — the server's copy is OLDER. Overwriting the
+             local fields with the server's values silently discards the
+             offline edit (the mark is then dropped below because the server
+             already has the id). Keep the local fields; the version
+             comparison below pushes the edit to the server. */
+          if ((this.rosterLocalOnly || []).indexOf(sr.id) >= 0) return local;
           if (sr.username !== undefined) local.username = sr.username;
           if (sr.roleId) local.roleId = sr.roleId;
           if (Array.isArray(sr.scopes)) local.scopes = sr.scopes;
@@ -22265,6 +22276,13 @@ const admin = {
       const srv = await this.fetchRoster();
       if (srv) srvRoster = srv.roster;
     }
+    /* v2.40-FIX-ROSTER-LOCAL (V212-16): the sync started while online, but
+       the app may have gone offline during the awaits (an init started
+       before an offline edit completes after it — probe-v212 saw the sync
+       land +197ms after the edit). Applying the merge then would clobber
+       the local-only edit with the server's older copy. Re-validate
+       before touching the roster. */
+    if (srvRoster && (!store.online || !store.serverUrl)) return;
     if (srvRoster) {
       /*v2.12-ROSTER-SYNC: local-only entries (created offline / push failed) must survive a server merge — mergeRoster() maps over the server roster only, so without this the operator is silently lost. Their version bump below makes the merged roster newer than the server's, so it gets pushed back. */
       var self = this;
@@ -22287,7 +22305,14 @@ const admin = {
       /*v2.12-ROSTER-SYNC: re-attach the local-only entries the merge dropped, and unmark the ones the server already has. */
       var preserved = false;
       localOnlyKept.forEach(function (e) {
-        if (srvRoster.some(function (s) { return s.id === e.id; })) { self.unmarkRosterLocalOnly(e.id); return; }
+        var srvE = null;
+        srvRoster.some(function (s) { if (s.id === e.id) srvE = s; return !!srvE; });
+        /* v2.40-FIX-ROSTER-LOCAL (V212-16): only unmark when the server's
+           copy actually matches the local edit — the server merely having
+           the id is NOT enough (an offline edit to an existing entry leaves
+           the server with the OLD values; unmarking then drops the edit's
+           only protection and the next merge overwrites it). */
+        if (srvE && srvE.username === e.username && JSON.stringify(srvE.scopes || []) === JSON.stringify(e.scopes || []) && (srvE.roleId || '') === (e.roleId || '')) { self.unmarkRosterLocalOnly(e.id); return; }
         if (!self.roster.some(function (r) { return r.id === e.id; })) { self.roster.push(e); preserved = true; }
       });
       if (preserved) {
@@ -22302,6 +22327,35 @@ const admin = {
       }
     }
     this.pruneRosterLocalOnly(); /*v2.12-ROSTER-SYNC: keep the local-only set consistent with the merged roster*/
+    /* v2.40-FIX-SCOPE-SYNC (V234-12): the roster sync can change the signed-in
+       operator's own coverage (a supervisor narrows it) — the session fields
+       must follow the merged entry. admin.scopes is otherwise frozen at its
+       login-time value (the login reads the stale cached roster), so a
+       narrowed expert keeps the old wide scope and waitScopes never settles,
+       even though the roster entry already has the new scopes. */
+    if (this.level && this.level !== 'none' && this.accountId) {
+      var _acct = this.accountId;
+      var _me = this.roster.find(function (r) { return r.id === _acct; });
+      if (_me) {
+        var _sc = Array.isArray(_me.scopes) ? _me.scopes : [];
+        if (JSON.stringify(_sc.slice().sort()) !== JSON.stringify((this.scopes || []).slice().sort())
+            || JSON.stringify(_me.permGrant || []) !== JSON.stringify(this.permGrant || [])
+            || JSON.stringify(_me.permDeny || []) !== JSON.stringify(this.permDeny || [])
+            || !!_me.allowKeyEdit !== !!this.allowKeyEdit || !!_me.allowAblagh !== !!this.allowAblagh) {
+          this.scopes = _sc.slice();
+          this.permGrant = Array.isArray(_me.permGrant) ? _me.permGrant.slice() : [];
+          this.permDeny = Array.isArray(_me.permDeny) ? _me.permDeny.slice() : [];
+          this.allowKeyEdit = !!_me.allowKeyEdit;
+          this.allowAblagh = !!_me.allowAblagh;
+          try {
+            var _sess = JSON.parse(localStorage.getItem('kb-session-v1') || 'null');
+            if (_sess && _sess.token === this.token) { _sess.scopes = this.scopes.slice(); localStorage.setItem('kb-session-v1', JSON.stringify(_sess)); }
+          } catch (e) {}
+          changed = true;
+          try { renderAll(); } catch (e) {}
+        }
+      }
+    }
     if (changed) { this.saveLocal(); refreshAdminSettings(); }
     // Push a local supervisor password the server lacks (first-run offline case).
     // v2.40-M3: a seeded (pilot) supervisor has no recovery code yet

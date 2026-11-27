@@ -10,7 +10,7 @@
     },
     "V211-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=9466a686"
+      "extra": "tok=5a8aba20"
     },
     "V211 seed roster pushed (14)": {
       "ok": true,
@@ -110,11 +110,11 @@
     },
     "V211-24 green palette + large font apply live (CSS vars + class)": {
       "ok": true,
-      "extra": "{\"accent\":\"#00c292\",\"fsLg\":true,\"stored\":\"{\\\"theme\\\":\\\"dark\\\",\\\"palette\\\":\\\"green\\\",\\\"fontSize\\\":\\\"large\\\",\\\"density\\\":\\\"normal\\\",\\\"radius\\\":\\\"round\\\",\\\"bg\\\":\\\"white\\\",\\\"animations\\\":true,\\\"hints\\\":true}\"}"
+      "extra": "{\"accent\":\"#6ee7b7\",\"fsLg\":true,\"stored\":\"{\\\"theme\\\":\\\"dark\\\",\\\"palette\\\":\\\"green\\\",\\\"fontSize\\\":\\\"large\\\",\\\"density\\\":\\\"normal\\\",\\\"radius\\\":\\\"round\\\",\\\"bg\\\":\\\"white\\\",\\\"animations\\\":true,\\\"hints\\\":true}\"}"
     },
     "V211-25 appearance resets to blue / normal": {
       "ok": true,
-      "extra": "{\"accent\":\"#4aa3d8\",\"fsLg\":false}"
+      "extra": "{\"accent\":\"#67e8f9\",\"fsLg\":false}"
     },
     "V211-26 settings cards: appearance + delivery present": {
       "ok": true,

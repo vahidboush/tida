@@ -251,7 +251,7 @@ async function run() {
     var radius = getComputedStyle(document.documentElement).getPropertyValue('--radius').trim();
     return JSON.stringify({ font: cs.fontFamily === bs.fontFamily, radius: cs.borderRadius, radiusVar: radius, bg: cs.backgroundColor === is.backgroundColor, color: cs.color === is.color, fontFam: cs.fontFamily });
   })()`);
-  check('V229-10 select matches the theme in dark mode (font/border/radius/colors)', selDark.font === true && selDark.radius === selDark.radiusVar && selDark.radiusVar === '12px' && selDark.bg === true && selDark.color === true, JSON.stringify(selDark));
+  check('V229-10 select matches the theme in dark mode (font/border/radius/colors)', selDark.font === true && selDark.radius === selDark.radiusVar && selDark.radiusVar === '16px' && selDark.bg === true && selDark.color === true, JSON.stringify(selDark));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(500);
 
@@ -282,7 +282,7 @@ async function run() {
     var radius = getComputedStyle(document.documentElement).getPropertyValue('--radius').trim();
     return JSON.stringify({ font: cs.fontFamily === bs.fontFamily, radius: cs.borderRadius, radiusVar: radius, bg: cs.backgroundColor === is.backgroundColor, color: cs.color === is.color });
   })()`);
-  check('V229-12 select matches the theme in light mode too', selLight.font === true && selLight.radius === selLight.radiusVar && selLight.radiusVar === '12px' && selLight.bg === true && selLight.color === true, JSON.stringify(selLight));
+  check('V229-12 select matches the theme in light mode too', selLight.font === true && selLight.radius === selLight.radiusVar && selLight.radiusVar === '16px' && selLight.bg === true && selLight.color === true, JSON.stringify(selLight));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
   await sleep(500);
   await openSettings('delivery');

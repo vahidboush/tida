@@ -113,8 +113,8 @@ async function run() {
   const alOff = await srvCall('/api/ai/alerts', null, tok);
   check('V25-8 triage/draft/command/alerts when off: all 503 ai disabled', trOff.status === 503 && drOff.status === 503 && cmdOff.status === 503 && alOff.status === 503, [trOff.status, drOff.status, cmdOff.status, alOff.status].join('/'));
   await ev(`(async function(){ await refreshAIState(true); return 'ok'; })()`);
-  const offUI = await evj(`(function(){ return JSON.stringify({ menu: (document.getElementById('aiMenuBtn')||{style:{}}).style.display, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, footer: (document.querySelector('.main-footer')||{textContent:''}).textContent }); })()`);
-  check('V25-9 AI off: menu hidden, alerts box hidden, footer shows v2.40', offUI.menu === 'none' && offUI.alerts === 'none' && offUI.footer.indexOf('v2.40') >= 0, JSON.stringify(offUI));
+  const offUI = await evj(`(function(){ var b=document.getElementById('aiMenuBtn'); return JSON.stringify({ menu: b?b.style.display:'', off: b?b.classList.contains('off'):false, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, footer: (document.querySelector('.main-footer')||{textContent:''}).textContent }); })()`);
+  check('V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v2.40', offUI.menu !== 'none' && offUI.off === true && offUI.alerts === 'none' && offUI.footer.indexOf('v2.40') >= 0, JSON.stringify(offUI));
 
   // ================= 2. Enable AI (mock Ollama) + model change =================
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
@@ -240,8 +240,8 @@ async function run() {
   const hDead = await srvCall('/api/ai/health', null, tok);
   check('V25-33 Ollama down: health reachable=false', dead.status === 200 && hDead.body.reachable === false, JSON.stringify(hDead.body));
   await ev(`(async function(){ await refreshAIState(true); return 'ok'; })()`);
-  const downUI = await evj(`(function(){ return JSON.stringify({ menu: (document.getElementById('aiMenuBtn')||{style:{}}).style.display, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display }); })()`);
-  check('V25-34 Ollama down: menu + alerts hidden again (classic behavior)', downUI.menu === 'none' && downUI.alerts === 'none', JSON.stringify(downUI));
+  const downUI = await evj(`(function(){ var b=document.getElementById('aiMenuBtn'); return JSON.stringify({ menu: b?b.style.display:'', off: b?b.classList.contains('off'):false, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display }); })()`);
+  check('V25-34 Ollama down: menu dimmed again (off class), alerts hidden', downUI.menu !== 'none' && downUI.off === true && downUI.alerts === 'none', JSON.stringify(downUI));
   const trDead = await srvCall('/api/ai/triage', { token: tok, ticketId: 'T-P01' });
   check('V25-35 triage with Ollama down: 503 ollama unreachable', trDead.status === 503, 'status=' + trDead.status);
   const back = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });

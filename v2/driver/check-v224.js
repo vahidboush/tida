@@ -133,8 +133,8 @@ async function run() {
   const pxRadii = (built.match(/border-radius:[0-9]+px/g) || []).filter(s => s !== 'border-radius:999px');
   check('V224-2 radius system: >=100 var(--radius), no px radii left but 999px pills',
     varRadius >= 100 && pxRadii.length === 0, 'varRadius=' + varRadius + ' pxRadii=' + JSON.stringify(pxRadii));
-  check('V224-3 radius scale: sharp 0 / round 12px / normal 12px',
-    built.indexOf('html.rad-sharp{--radius:0}') >= 0 && built.indexOf('html.rad-round{--radius:12px}') >= 0 && built.indexOf('--radius:12px') >= 0);
+  check('V224-3 radius scale: sharp 0 / round 16px / normal 16px',
+    built.indexOf('html.rad-sharp{--radius:0}') >= 0 && built.indexOf('html.rad-round{--radius:16px}') >= 0 && built.indexOf('--radius:16px') >= 0);
   check('V224-4 snipe-tabs keep their tab shape (var(--radius) 0 0 var(--radius))',
     built.indexOf('border-radius:var(--radius) 0 0 var(--radius)') >= 0);
   // Bug 4 (static): the unified-report print window uses Samim — unquoted,
@@ -220,11 +220,11 @@ async function run() {
   await ev(`(function(){ var a=loadAppearance(); a.radius='round'; saveAppearance(a); applyAppearance(); return 'ok'; })()`);
   await sleep(400);
   const rRound = await cardRadius();
-  check('V224-18 radius "round" -> card 12px', rRound.found && rRound.r.indexOf('12px') === 0, JSON.stringify(rRound));
+  check('V224-18 radius "round" -> card 16px', rRound.found && rRound.r.indexOf('16px') === 0, JSON.stringify(rRound));
   await ev(`(function(){ var a=loadAppearance(); a.radius='normal'; saveAppearance(a); applyAppearance(); return 'ok'; })()`);
   await sleep(400);
   const rNormal = await cardRadius();
-  check('V224-19 radius "normal" -> card 12px', rNormal.found && rNormal.r.indexOf('12px') === 0, JSON.stringify(rNormal));
+  check('V224-19 radius "normal" -> card 16px', rNormal.found && rNormal.r.indexOf('16px') === 0, JSON.stringify(rNormal));
   await shot('v224-settings-dark.png');
 
   // ---- Bug 7 live: the dark overrides really apply ----

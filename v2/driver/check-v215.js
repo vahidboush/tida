@@ -196,6 +196,11 @@ async function run() {
     'status=' + noTicket.status + ' www-auth=' + ((noTicket.headers || {})['www-authenticate'] || ''));
 
   // ---- server + supervisor, add the Kerberos roster user ----
+  // v2.40-FIX-BOOTGATE: store.init() now runs v2BootGate(), which spends one
+  // auth request on a (ticket-less) Kerberos attempt — pace for it, or the
+  // auth bucket (10/min, fixed window) is exhausted by V215-11's button
+  // exchange and the negotiate fetch gets 429 (PROBE-B proved it).
+  await paceAuth(1);
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
   await sleep(1500);
   const sup = await loginAs('supervisor', '1234', 'sup');

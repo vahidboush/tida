@@ -290,12 +290,12 @@ async function run() {
   await ev(`(function(){ var p = document.getElementById('apPalette'); p.value = 'green'; p.dispatchEvent(new Event('change', {bubbles:true})); var f = document.getElementById('apFontSize'); f.value = 'large'; f.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`);
   await sleep(500);
   const ap2 = await evj(`(function(){ return JSON.stringify({ accent: document.documentElement.style.getPropertyValue('--accent'), fsLg: document.documentElement.classList.contains('fs-lg'), stored: localStorage.getItem('kb-appearance-v1') || '' }); })()`);
-  check('V211-24 green palette + large font apply live (CSS vars + class)', (ap2.accent === '#00a65a' || ap2.accent === '#00c292') && ap2.fsLg === true && ap2.stored.indexOf('green') >= 0, JSON.stringify(ap2));
+  check('V211-24 green palette + large font apply live (CSS vars + class)', (ap2.accent === '#6ee7b7') && ap2.fsLg === true && ap2.stored.indexOf('green') >= 0, JSON.stringify(ap2));
   await shot('v211-appearance.png');
   await ev(`(function(){ var p = document.getElementById('apPalette'); p.value = 'blue'; p.dispatchEvent(new Event('change', {bubbles:true})); var f = document.getElementById('apFontSize'); f.value = 'normal'; f.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`);
   await sleep(400);
   const ap3 = await evj(`(function(){ return JSON.stringify({ accent: document.documentElement.style.getPropertyValue('--accent'), fsLg: document.documentElement.classList.contains('fs-lg') }); })()`);
-  check('V211-25 appearance resets to blue / normal', (ap3.accent === '#3c8dbc' || ap3.accent === '#4aa3d8') && ap3.fsLg === false, JSON.stringify(ap3));
+  check('V211-25 appearance resets to blue / normal', (ap3.accent === '#67e8f9') && ap3.fsLg === false, JSON.stringify(ap3));
   // Settings cards for both new sections exist (sup sees both).
   const cards = await evj(`(function(){ return JSON.stringify({ ap: !!document.querySelector('[data-setsec="appearance"]'), dl: !!document.querySelector('[data-setsec="delivery"]') }); })()`);
   check('V211-26 settings cards: appearance + delivery present', cards.ap === true && cards.dl === true, JSON.stringify(cards));

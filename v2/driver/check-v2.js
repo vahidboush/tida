@@ -1015,15 +1015,10 @@ async function run() {
     const forged = await srvCall('/api/records', { token: pTok, records: [{ collection: 'tickets', id: 'T-V22-FORGED', data: { id: 'T-V22-FORGED', title: 'جعلی', requesterId: pilotUsers[1].id }, baseVersion: 0 }] }, pTok);
     const created = await srvCall('/api/records', { token: pTok, records: [{ collection: 'tickets', id: 'T-V22-OWN', data: { id: 'T-V22-OWN', title: 'تست کارمند', desc: 'اینترنت قطع است', categoryId: '', requesterId: 'U-AD238' }, baseVersion: 0 }] }, pTok);
     const stAfter = await evj(`(function(){ return store._fetch('/api/state?token=' + encodeURIComponent(admin.token), {}, 5000).then(function(r){ return r.json(); }).then(function(d){ var ts = (d.state || d).tickets || []; var t = ts.find(function(x){ return x.id === 'T-V22-OWN'; }); var f = ts.find(function(x){ return x.id === 'T-V22-FORGED'; }); return JSON.stringify({ found: !!t, requester: t ? t.requesterId : null, forgedFound: !!f }); }).catch(function(e){ return JSON.stringify({ err: String(e) }); }); })()`);
-    check('V22 employee ticket: forged requesterId refused (403), own ticket created with requester = session user', forged.status === 403 && created.status === 200 && stAfter.found === true && stAfter.requester === 'U-AD238' && stAfter.forgedFound === false, JSON.stringify({ forged: forged.status, created: created.status, stAfter: stAfter }));    // V23: desktop download — default unconfigured, then supervisor sets a link, then a local desktop.zip wins
-    const dl0 = await srvCall('/api/desktop-link', null);
-    const setDl = await srvCall('/api/admin/desktop-link', { token: tok, url: 'https://example.invalid/kb-desktop.zip' });
-    const dl1 = await srvCall('/api/desktop-link', null);
-    fs.writeFileSync(SRV_DIR + '/desktop.zip', Buffer.from('PK\x03\x04FAKEZIP'));
-    const dl2 = await srvCall('/api/desktop-link', null);
-    const dlFile = await srvCall('/download/desktop', null);
-    check('V23 desktop download: unconfigured -> supervisor link -> local desktop.zip wins', dl0.body.local === false && dl0.body.url === '' && setDl.body.ok === true && dl1.body.url === 'https://example.invalid/kb-desktop.zip' && dl2.body.local === true && dlFile.status === 200, JSON.stringify({ dl0: dl0.body, dl1: dl1.body, dl2: dl2.body, dlFile: dlFile.status }));
-    fs.unlinkSync(SRV_DIR + '/desktop.zip');
+    check('V22 employee ticket: forged requesterId refused (403), own ticket created with requester = session user', forged.status === 403 && created.status === 200 && stAfter.found === true && stAfter.requester === 'U-AD238' && stAfter.forgedFound === false, JSON.stringify({ forged: forged.status, created: created.status, stAfter: stAfter }));    // V23: desktop download endpoints were removed with the cancelled desktop app (fix round) — they must 404
+    const dlGone = await srvCall('/api/desktop-link', null);
+    const dlFileGone = await srvCall('/download/desktop', null);
+    check('V23 desktop download endpoints removed (404)', dlGone.status === 404 && dlFileGone.status === 404, JSON.stringify({ link: dlGone.status, file: dlFileGone.status }));
     // V24: web root serves the operator app HTML (app.html next to the exe)
     const rootPage = await srvCall('/', null);
     check('V24 GET / serves the operator web app', rootPage.status === 200, JSON.stringify({ status: rootPage.status }));

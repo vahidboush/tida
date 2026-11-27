@@ -236,18 +236,19 @@ async function run() {
   })()`);
   check('R9 edit user with empty nationalId saves (NID-EDIT-v1)', r9.saved === true, JSON.stringify(r9));
 
-  // R8 backup content: buildBackupFiles -> JSON contains all 12 new collections
-  const r8 = await evj(`(async function(){
-    var files = await window.__backup.buildBackupFiles();
-    var names = files.map(f => f.name);
-    var jsonFile = files.find(f => f.name.indexOf('.json') >= 0);
-    var text = new TextDecoder().decode(jsonFile.data);
-    var d = JSON.parse(text);
-    var colls = {tickets: (d.tickets||[]).length, servers: (d.servers||[]).length, netEquip: (d.netEquip||[]).length, posts: (d.posts||[]).length, roles: (d.roles||[]).length, ticketCategories: (d.ticketCategories||[]).length, accessTypes: (d.accessTypes||[]).length, userStatuses: (d.userStatuses||[]).length, cannedReplies: (d.cannedReplies||[]).length, loginLog: (d.loginLog||[]).length, accessReviews: (d.accessReviews||[]).length, trash: (d.trash||[]).length, deliveries: (d.deliveries||[]).length, users: (d.users||[]).length};
-    var pk = files.filter(f => f.name.indexOf('.xlsx') >= 0).every(f => { var u = new Uint8Array(f.data); return u[0] === 0x50 && u[1] === 0x4B; });
-    return JSON.stringify({names, colls, pk, files: files.length});
+  // R8 (v2.40-FIX-BACKUP-REMOVED): the client-side daily backup was
+  // deliberately removed upstream (4e3f6ca — replaced by settings restore
+  // points; window.__backup / buildBackupFiles no longer exist). Assert the
+  // removal is complete and the replacement UI is present in the backup
+  // section instead of calling the deleted hook.
+  const r8 = await evj(`(function(){
+    var hasHook = typeof window.__backup !== 'undefined';
+    var hasFn = typeof buildBackupFiles !== 'undefined';
+    var rpBtn = document.getElementById('rpCreateBtn');
+    var sec = document.querySelector('[data-setsec="backup"]');
+    return JSON.stringify({hasHook: hasHook, hasFn: hasFn, rpBtn: !!rpBtn, secTxt: sec ? sec.textContent.slice(0, 80) : ''});
   })()`);
-  check('R8 daily backup files include JSON with all 12 new collections + 2 xlsx (PK magic)', r8.files === 3 && r8.pk === true && r8.colls.tickets === 15 && r8.colls.servers === 20 && r8.colls.netEquip === 24 && r8.colls.posts === 8 && r8.colls.roles === 8 /* v2.4: +role-guest; v2.33: +role-topic; v2.40: +role-emp */ && r8.colls.accessTypes === 17 && r8.colls.deliveries === 33 && r8.colls.users === 101, JSON.stringify(r8));
+  check('R8 daily backup (client-side) removed by design: no __backup hook, restore-points UI present in backup section', r8.hasHook === false && r8.hasFn === false && r8.rpBtn === true && r8.secTxt.indexOf('نقاط بازیابی تنظیمات') >= 0, JSON.stringify(r8));
 
   // R10 CSV round-trip (release skill): export -> CSV -> clear -> re-import
   // via processDeliveryImport. Expectations are computed live before the

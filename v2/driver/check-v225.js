@@ -124,7 +124,7 @@ async function run() {
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
   check('V225-1 built HTML shows v2.33', built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.40"') >= 0);
-  check('V225-2 radius default is 12px (no 3px left)', built.indexOf('--radius:12px') >= 0 && built.indexOf('--radius:3px') < 0, '12px=' + (built.split('--radius:12px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
+  check('V225-2 radius default is 16px (no 3px left)', built.indexOf('--radius:16px') >= 0 && built.indexOf('--radius:3px') < 0, '16px=' + (built.split('--radius:16px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V225-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V225-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
   check('V225-5 login page present (loginView + SSO + AD form + AM.LOCAL)', built.indexOf('id="loginView"') >= 0 && built.indexOf('id="loginSsoBtn"') >= 0 && built.indexOf('id="loginAdForm"') >= 0 && built.indexOf('AM.LOCAL') >= 0);
@@ -315,7 +315,7 @@ async function run() {
   await ev(winB, `(function(){ var a=loadAppearance(); a.radius='normal'; saveAppearance(a); applyAppearance(); return 'ok'; })()`);
   await sleep(400);
   const rNormal = await evj(winB, `(function(){ var c=document.querySelector('.card'); if(!c) return JSON.stringify({found:false}); return JSON.stringify({found:true, r: getComputedStyle(c).borderRadius, helper: (typeof cardRadius==='function' ? cardRadius('normal') : '?')}); })()`);
-  check('V225-42 radius "normal" -> card 12px (item 19)', rNormal.found && rNormal.r.indexOf('12px') === 0, JSON.stringify(rNormal));
+  check('V225-42 radius "normal" -> card 16px (item 19)', rNormal.found && rNormal.r.indexOf('16px') === 0, JSON.stringify(rNormal));
   await shot(winB, 'v225-settings-dark.png');
 
   // ---- item 18 (REAUTH): sup changes own password; session must survive ----
