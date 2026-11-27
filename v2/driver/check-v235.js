@@ -127,7 +127,7 @@ async function main() {
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
   check('V235-0 built HTML shows v2.40 (APP_VERSION + migration fn + combo + new cat ids)', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('migrateTicketCatsV235') >= 0 && built.indexOf('v2.35-REQFILTER') >= 0 && built.indexOf('tc-sibna') >= 0 && built.indexOf('tc-timecard-1') >= 0 && built.indexOf('ticketRequesterInput') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0));
-  check('V235-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V235-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   win = new BrowserWindow({ width: 1914, height: 1020, show: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: false, partition: 'persist:v235' } });
   win.webContents.on('console-message', (e) => {

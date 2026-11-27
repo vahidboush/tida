@@ -61,11 +61,15 @@ async function paceAuth(maxPerMin) {
   if (wait > 0) await sleep(wait);
   lastAuth = Date.now();
 }
-async function waitFor(fn, ms, label) {
+async function waitFor(fn, ms, label, stepMs) {
+  // v2.40-FIX-POLL429 (battery 1): the default 200ms poll fires general-API
+  // requests at 5/s; a long wait (V240-8, up to 75s x2) fills the server's
+  // 300/min general-API bucket and the next calls 429. The scheduler ticks
+  // once a minute, so V240-8 polls every 2s instead (~38 req per 75s).
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     try { if (await fn()) return true; } catch (e) {}
-    await sleep(200);
+    await sleep(stepMs || 200);
   }
   console.log('TIMEOUT waiting for ' + (label || '?'));
   return false;
@@ -136,7 +140,7 @@ async function main() {
 
   // ---- static checks on the built HTML (no server needed) ----
   check('V240-0 built HTML shows v2.40 + restore-point + employee markers', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('restorePtsList') >= 0 && built.indexOf('rpCreateBtn') >= 0 && built.indexOf('rpPreviewDlg') >= 0 && built.indexOf('loadRestorePts') >= 0 && built.indexOf('rpSchedHour') >= 0 && built.indexOf('role-emp') >= 0 && built.indexOf('v2.40-PORTALMERGE') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0) + ' rp=' + (built.indexOf('restorePtsList') >= 0) + ' emp=' + (built.indexOf('role-emp') >= 0));
-  check('V240-0b clean build has no pilot names and shows 2.40', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('APP_VERSION="2.40"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V240-0b clean build has no pilot names and shows 2.40', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.40"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });
@@ -220,13 +224,13 @@ async function main() {
   let autoOk = await waitFor(async () => {
     const pts = await rpList(supTok);
     return pts.some(function (p) { return p.auto === true; });
-  }, 75000, 'automatic restore point');
+  }, 75000, 'automatic restore point', 2000);
   if (!autoOk) {
     await setRpHour();
     autoOk = await waitFor(async () => {
       const pts = await rpList(supTok);
       return pts.some(function (p) { return p.auto === true; });
-    }, 75000, 'automatic restore point (retry)');
+    }, 75000, 'automatic restore point (retry)', 2000);
   }
   check('V240-8 scheduler created an automatic point (daily 02:00)', autoOk === true, 'auto point appeared');
 

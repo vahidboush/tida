@@ -14,11 +14,11 @@
     },
     "V216-3 supervisor login": {
       "ok": true,
-      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"token\":\"0606d8cf4959192907c505f05be7994d\"}"
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"token\":\"f6857c736acba6d12a8c878bac3c81b3\"}"
     },
     "V216-4 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=0606d8cf"
+      "extra": "tok=f6857c73"
     },
     "V216 seed roster pushed (14)": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "V216-19 login as R-P07 (راهبر, assignee of T-P07)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P07\",\"token\":\"111d907d8454eb6de2efd78f08449083\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P07\",\"token\":\"97b08b847334b54477e597d6e3fb2132\"}"
     },
     "V216-20 R-P07 sees T-P07 in scope (assignee) despite unit خارج از پوشش": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "V216-23 login as R-P22 (کارشناس شبکه)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"token\":\"638e979add46be4897e65a2536892860\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"token\":\"413f0573ab6719ef743300bca881123f\"}"
     },
     "V216-24 R-P22 opens T-P07 (referred to them) with the refer box": {
       "ok": true,
@@ -114,7 +114,7 @@
     },
     "V216-26 login as R-P12 (کارشناس نرم‌افزار)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"token\":\"8c18d302852ea628071f4aa60151d064\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"token\":\"b1c16d50d9d55d8b2dc5ee1b2cb22364\"}"
     },
     "V216-25 net->sw: R-P22 referred T-P07 to R-P12 (UI, seen by the destination)": {
       "ok": true,
@@ -126,7 +126,7 @@
     },
     "V216-29 login as R-P03 (راهبر, covers منطقه ۲)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"token\":\"12885d71db7a4c7caf4008419167a4d0\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"token\":\"0a8572ec0ed70f73b1b346f71e6b8b0a\"}"
     },
     "V216-28 sw->op: R-P12 referred T-P07 to R-P03 (UI, in coverage, seen by the destination)": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "V216-33 login as R-P13 (کارشناس نرم‌افزار, current assignee)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P13\",\"token\":\"357e06f78b03f37ccaaae55631554f1c\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P13\",\"token\":\"6695a2f5ee8f8098df233e7f4241cad6\"}"
     },
     "V216-34 API: referring to an op outside the requester coverage is refused (400)": {
       "ok": true,

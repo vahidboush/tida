@@ -125,7 +125,7 @@ async function main() {
 
   // ---- static checks on the built HTML (no server needed) ----
   check('V237-0 built HTML shows v2.40 (APP_VERSION + nav markers + org view)', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('v2.37-PENCILS') >= 0 && built.indexOf('v2.37-MENURESET') >= 0 && built.indexOf('v2.37-RETURNS') >= 0 && built.indexOf('v2.37-ORGVIEW') >= 0 && built.indexOf('topoViewOrgBtn') >= 0 && built.indexOf('topoOrgWrap') >= 0 && built.indexOf('نمای ستونی') >= 0 && built.indexOf('نمای زنده') >= 0 && built.indexOf('نمای سازمانی') >= 0 && built.indexOf('v2.37-ACCTOGGLE') >= 0 && built.indexOf('v2.37-CHAT-TITLE') >= 0 && built.indexOf('v2.37-ABLGH-FLUSH') >= 0 && built.indexOf('v2.37-SYNC-VER') >= 0 && built.indexOf('v2.37-SYNC-429') >= 0 && built.indexOf('v2.37-ABLGH-EMPTYPE') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0));
-  check('V237-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V237-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });
@@ -324,17 +324,21 @@ async function main() {
     if (tw) tw.click();
     await new Promise(function(r){ setTimeout(r, 500); });
     var urow = document.querySelector('.topo-org-row[data-org-kind="unit"]');
-    var unitCard = false, unitKind = '';
+    var unitCard = false, unitKind = '', unitLabel = '', unitSup = '', cardTxt = '';
     if (urow) {
+      unitLabel = ((urow.querySelector('.topo-org-lb') || {}).textContent || '').trim();
       urow.click();
       await new Promise(function(r){ setTimeout(r, 500); });
       unitCard = !!(card && card.style.display !== 'none');
       unitKind = (card.querySelector('.kind') || {}).textContent || '';
+      cardTxt = (card && card.textContent) || '';
+      try { var uu = (units || []).find(function(x){ return x.n === unitLabel; }); unitSup = (uu && uu.sup) ? uu.sup : 'تعیین نشده'; } catch (e) { unitSup = '?'; }
       topoCloseCard();
     }
-    return JSON.stringify({prow: true, personCard: personCard, unitCard: unitCard, unitKind: unitKind});
+    return JSON.stringify({prow: true, personCard: personCard, unitCard: unitCard, unitKind: unitKind, unitLabel: unitLabel, unitSup: unitSup, cardTxt: cardTxt});
   })()`);
   check('V237-13 ORGVIEW: clicking a person row and a unit row opens their floating cards', orgCard.prow === true && orgCard.personCard === true && orgCard.unitCard === true && orgCard.unitKind.indexOf('واحدها') >= 0, JSON.stringify(orgCard));
+  check('V237-13b ORGVIEW: unit card shows the unit supervisor (v2.40-DATA D15)', orgCard.unitCard === true && orgCard.cardTxt.indexOf('راهبر واحد') >= 0 && orgCard.cardTxt.indexOf(orgCard.unitSup) >= 0, JSON.stringify({unit: orgCard.unitLabel, sup: orgCard.unitSup}));
 
   // ---- ORGVIEW: view persists per-user (server record + local mirror) ----
   const orgPersist = await evj(`(function(){

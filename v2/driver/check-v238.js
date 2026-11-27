@@ -147,7 +147,7 @@ async function main() {
 
   // ---- static checks on the built HTML (no server needed) ----
   check('V238-0 built HTML shows v2.40 + widget markers (no portal)', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('dashLayoutGet') >= 0 && built.indexOf('DASH_WIDGETS') >= 0 && built.indexOf('dashEditDlg') >= 0 && built.indexOf('dashpref:') >= 0 && built.indexOf('homeWidgets') >= 0 && built.indexOf('myTicketsBox') >= 0 && built.indexOf('serverStatusBox') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0));
-  check('V238-0b clean build has no pilot names and shows 2.40', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('APP_VERSION="2.40"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V238-0b clean build has no pilot names and shows 2.40', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.40"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });

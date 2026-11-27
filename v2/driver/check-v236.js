@@ -127,7 +127,7 @@ async function main() {
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
   check('V236-0 built HTML shows v2.40 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.40"') >= 0 && built.indexOf('v2.40 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.40"') >= 0));
-  check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
 
@@ -171,9 +171,10 @@ async function main() {
   // ---- graph counts: units 28, categories 9, accesses 17 ----
   const g = await evj(`(function(){
     var gr = topoBuildGraph();
-    return JSON.stringify({units: gr.nodes.filter(function(n){ return n.kind === 'unit'; }).length, cats: gr.nodes.filter(function(n){ return n.kind === 'category'; }).length, accs: gr.nodes.filter(function(n){ return n.kind === 'access'; }).length, persons: gr.nodes.filter(function(n){ return n.kind === 'person'; }).length, servers: gr.nodes.filter(function(n){ return n.kind === 'server'; }).length, edges: gr.edges.length});
+    return JSON.stringify({units: gr.nodes.filter(function(n){ return n.kind === 'unit'; }).length, cats: gr.nodes.filter(function(n){ return n.kind === 'category'; }).length, accs: gr.nodes.filter(function(n){ return n.kind === 'access'; }).length, persons: gr.nodes.filter(function(n){ return n.kind === 'person'; }).length, servers: gr.nodes.filter(function(n){ return n.kind === 'server'; }).length, edges: gr.edges.length, depUnit: gr.edges.filter(function(e){ return e.kind === 'depends' && e.from.indexOf('unit:') === 0; }).length});
   })()`);
   check('V236-5 graph: 28 units + 9 categories + 17 accesses + persons + servers + edges', g.units === 28 && g.cats === 9 && g.accs === 17 && g.persons > 0 && g.servers > 0 && g.edges > 0, JSON.stringify(g));
+  check('V236-5b graph: 16 unit->server depends edges (v2.40-DATA D8: R1 8 + R2 2 + R3 6)', g.depUnit === 16, JSON.stringify({depUnit: g.depUnit}));
 
   // ---- SYSID: open the server form, set identity fields, save ----
   const srv0 = await evj(`(function(){

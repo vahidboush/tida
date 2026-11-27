@@ -8,9 +8,9 @@
    "ok": true,
    "extra": "{\"online\":true,\"url\":\"http://127.0.0.1:3323\"}"
   },
-  "R0 baseline pilot: 33/28/30/133/100/96/17 + 15 tickets + 20 servers + 24 neteq": {
+  "R0 baseline pilot: 33/28/30/133/100/136/17 + 15 tickets + 20 servers + 24 neteq": {
    "ok": true,
-   "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":96,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"posts\":8,\"roles\":8}"
+   "extra": "{\"entries\":33,\"lessons\":28,\"deliveries\":30,\"items\":133,\"users\":100,\"quiz\":136,\"catalog\":17,\"tickets\":15,\"servers\":20,\"neteq\":24,\"posts\":8,\"roles\":8}"
   },
   "R7 import behind supervisor gate: locked out -> login dialog opens": {
    "ok": true,

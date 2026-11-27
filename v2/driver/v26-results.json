@@ -10,7 +10,7 @@
     },
     "v26-2 supervisor session token issued": {
       "ok": true,
-      "extra": "token=5741bf1f..."
+      "extra": "token=8f376e94..."
     },
     "v26-3 agent token readable by supervisor (64 hex)": {
       "ok": true,
@@ -42,19 +42,19 @@
     },
     "v26-10 PC1001 row: کد ملی + نام + واحد/محل + متصل": {
       "ok": true,
-      "extra": "{\"pc\":\"PC1001\",\"nid\":\"۱۳۸۹۲۹۶۰۷۸\",\"person\":\"حسین همدانی\",\"place\":\"مالی و اقتصادی — ساختمان منطقه ۲\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۱۳:۰۹\",\"status\":\"متصل\",\"hasTemp\":false,\"hasTransfer\":false}"
+      "extra": "{\"pc\":\"PC1001\",\"nid\":\"۱۳۸۹۲۹۶۰۷۸\",\"person\":\"حسین همدانی\",\"place\":\"مالی و اقتصادی — ساختمان منطقه ۲\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۲۰:۱۵\",\"status\":\"متصل\",\"hasTemp\":false,\"hasTransfer\":false}"
     },
     "v26-11 PC1002 row: هشدار انتقال + نام تازه + هر دو دکمه": {
       "ok": true,
-      "extra": "{\"pc\":\"PC1002\",\"nid\":\"۱۱۸۶۳۳۵۱۱۶\",\"person\":\"حسین همدانی\",\"place\":\"مالی و اقتصادی — ساختمان منطقه ۲\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۱۳:۱۰\",\"status\":\"هشدار انتقال\",\"hasTemp\":true,\"hasTransfer\":true}"
+      "extra": "{\"pc\":\"PC1002\",\"nid\":\"۱۱۸۶۳۳۵۱۱۶\",\"person\":\"حسین همدانی\",\"place\":\"مالی و اقتصادی — ساختمان منطقه ۲\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۲۰:۱۵\",\"status\":\"هشدار انتقال\",\"hasTemp\":true,\"hasTransfer\":true}"
     },
     "v26-12 PC1003 row: کشف‌شده": {
       "ok": true,
-      "extra": "{\"pc\":\"PC1003\",\"nid\":\"\",\"person\":\"—\",\"place\":\"—\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۱۳:۱۰\",\"status\":\"کشف‌شده\",\"hasTemp\":false,\"hasTransfer\":false}"
+      "extra": "{\"pc\":\"PC1003\",\"nid\":\"\",\"person\":\"—\",\"place\":\"—\",\"seen\":\"۲۰۲۶-۱۱-۲۷ ۲۰:۱۵\",\"status\":\"کشف‌شده\",\"hasTemp\":false,\"hasTransfer\":false}"
     },
     "v26-13 shot 35 agents view captured": {
       "ok": true,
-      "extra": "168071 bytes"
+      "extra": "167639 bytes"
     },
     "v26-14 click «موقت است» on PC1002": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v26-17 shot 36 after temporary captured": {
       "ok": true,
-      "extra": "154929 bytes"
+      "extra": "155367 bytes"
     },
     "v26-18 seed pc1001 pending alert (مهسا شیرازی)": {
       "ok": true,
@@ -86,7 +86,7 @@
     },
     "v26-21 shot 37 after transfer captured": {
       "ok": true,
-      "extra": "155230 bytes"
+      "extra": "155162 bytes"
     },
     "v26-22 settings token card shows the 64-hex token": {
       "ok": true,
@@ -98,7 +98,7 @@
     },
     "v26-24 shot 38 settings token captured": {
       "ok": true,
-      "extra": "255971 bytes"
+      "extra": "255795 bytes"
     },
     "v26-25 search filters to PC1003": {
       "ok": true,
@@ -109,19 +109,19 @@
   "shots": [
     {
       "name": "35-v26-agents-view.png",
-      "bytes": 168071
+      "bytes": 167639
     },
     {
       "name": "36-v26-after-temporary.png",
-      "bytes": 154929
+      "bytes": 155367
     },
     {
       "name": "37-v26-after-transfer.png",
-      "bytes": 155230
+      "bytes": 155162
     },
     {
       "name": "38-v26-settings-token.png",
-      "bytes": 255971
+      "bytes": 255795
     }
   ]
 }

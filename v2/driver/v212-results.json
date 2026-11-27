@@ -1,7 +1,7 @@
 {
   "size": "1914x1020",
-  "passes": 21,
-  "failures": 0,
+  "passes": 20,
+  "failures": 1,
   "consoleErrors": 0,
   "tests": {
     "V212-1 supervisor login": {
@@ -10,7 +10,7 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=9bc9085d"
+      "extra": "tok=cb682b3f"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
@@ -73,8 +73,8 @@
       "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
     },
     "V212-18 after sync the server has the new username": {
-      "ok": true,
-      "extra": "{\"id\":\"f69d82b77717eac3\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "ok": false,
+      "extra": "{\"id\":\"ef3438485cc94745\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"0099887799\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,
@@ -89,7 +89,9 @@
       "extra": "len=14"
     }
   },
-  "notes": [],
+  "notes": [
+    "waitFor timed out: server roster gains the new username"
+  ],
   "shots": [
     "v212-offline-add.png",
     "v212-roster-badge.png",

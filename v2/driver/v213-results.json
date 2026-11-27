@@ -10,7 +10,7 @@
     },
     "V213-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=d8dac0f4"
+      "extra": "tok=c6c07a64"
     },
     "V213-3b client learns the first realistic op on sync": {
       "ok": true,
@@ -66,7 +66,7 @@
     },
     "V213-15 AD pick adds the operator (username=SAM, adLinked)": {
       "ok": true,
-      "extra": "{\"id\":\"5824d847e7aac4aa\",\"name\":\"مسعود محمدیان\",\"mustChange\":false,\"username\":\"m.mhmdian\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":true,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
+      "extra": "{\"id\":\"92795cb1c0d13810\",\"name\":\"مسعود محمدیان\",\"mustChange\":false,\"username\":\"m.mhmdian\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":true,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
     },
     "V213-16 AD operator row shows the «AD» badge + \"ورود با رمز AD\"": {
       "ok": true,
@@ -78,7 +78,7 @@
     },
     "V213-18 SSO login as the AD operator works (token + role-op)": {
       "ok": true,
-      "extra": "status=200 {\"fromAD\":true,\"insecureTransport\":true,\"level\":\"op\",\"name\":\"مسعود محمدیان\",\"ok\":true,\"roleId\":\"role-op\",\"token\":\"dc95a47edc1f31d6da615b450a64968e\",\"username\":\""
+      "extra": "status=200 {\"fromAD\":true,\"insecureTransport\":true,\"level\":\"op\",\"name\":\"مسعود محمدیان\",\"ok\":true,\"roleId\":\"role-op\",\"token\":\"bf82a934a219f3598219780cf25a6b2e\",\"username\":\""
     },
     "V213-19 dead server URL: store stays offline (no local fall-back)": {
       "ok": true,

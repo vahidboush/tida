@@ -34,7 +34,7 @@
     },
     "visual-v25: shot 32 AI command + confirm card captured": {
       "ok": true,
-      "extra": "180726 bytes"
+      "extra": "180945 bytes"
     },
     "visual-v25: dashboard AI alerts box visible with >=1 alert": {
       "ok": true,
@@ -65,7 +65,7 @@
     },
     {
       "name": "32-v25-ai-command.png",
-      "bytes": 180726
+      "bytes": 180945
     },
     {
       "name": "33-v25-dashboard-alerts.png",
