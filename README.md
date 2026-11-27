@@ -11,7 +11,7 @@
 ```bash
 # بیلد v2
 python3 v2/build_v2.py
-# خروجی: v2/work/built-v2.html — md5 باید 5c022f27b5f082e9c1017e70ee11e46f شود (v2.40)
+# خروجی: v2/work/built-v2.html — md5 باید 3d788a9bf72fa00f3b1f16c676e6c9d6 شود (v2.40)
 # سرور: cd v2/work && go build -mod=vendor .
 # اجرا/تست: ./v2/run-v2.sh
 ```
