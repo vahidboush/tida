@@ -238,27 +238,41 @@ async function run() {
   check('V212-14 operator completes the forced password change and is op', op, 'see v212-console.log');
 
   // ---- Offline edit (username): warning + badge, then sync ----
-  // v2.40-FIX-ROSTER-PUSH (V212-18 regression): the post-login background sync
-  // races the offline edit — without a stall the sync usually lands first and
-  // the race never shows. Delay the sync's roster/state GETs by 900ms so the
-  // race is exercised deterministically on every run (probe-v212-r3 proved the
-  // stall reproduces the pre-fix failure). The waitFor poll below uses srvCall
-  // (Node-side), not store._fetch, so the 15s window is unaffected.
+  // v2.40-FIX-ROSTER-QUIESCE (V212-16): install a PASSIVE _fetch tap before
+  // the login so the login sync's fetches can be watched. It only observes
+  // (counts in-flight + last settle time for /api/admin/roster* and
+  // /api/state); it never delays or reorders anything, so it cannot change
+  // app timing the way the removed 900ms stall wrapper did. The original
+  // is captured in a closure (never re-read off window at fire time).
   await ev(`(function(){
-    if (window.__r3fetch) return 'already';
-    window.__r3fetch = store._fetch;
-    store._fetch = function(u, o, t){
+    if (window.__r3q) return 'already';
+    var orig = store._fetch;
+    var q = window.__r3q = { inflight: 0, seen: 0, lastSettle: 0, log: [], orig: orig };
+    store._fetch = function(u, o, tt){
       var self = store;
-      var m = (o && o.method) || 'GET';
-      if (typeof u === 'string' && m === 'GET' && (u.indexOf('/api/admin/roster') === 0 || u.indexOf('/api/state') === 0)) {
-        return new Promise(function(res, rej){ setTimeout(function(){ window.__r3fetch.call(self, u, o, t).then(res, rej); }, 900); });
-      }
-      return window.__r3fetch.call(self, u, o, t);
+      var watched = (typeof u === 'string') && (u.indexOf('/api/admin/roster') === 0 || u === '/api/state');
+      var p;
+      if (watched) { q.inflight++; q.seen++; q.log.push({u:u, t:Date.now(), ev:'start'}); }
+      try { p = orig.call(self, u, o, tt); } catch (e) { if (watched) { q.inflight--; q.lastSettle = Date.now(); } throw e; }
+      if (watched && p && typeof p.then === 'function') {
+        p.then(function(){ q.inflight--; q.lastSettle = Date.now(); q.log.push({u:u, t:Date.now(), ev:'ok'}); }, function(){ q.inflight--; q.lastSettle = Date.now(); q.log.push({u:u, t:Date.now(), ev:'err'}); });
+      } else if (watched) { q.inflight--; q.lastSettle = Date.now(); }
+      return p;
     };
     return 'ok';
   })()`);
   const sup3 = await loginAs('supervisor', '1234', 'sup');
   check('V212-15 supervisor login again', sup3.level === 'sup', JSON.stringify(sup3));
+  // v2.40-FIX-ROSTER-QUIESCE (V212-16): wait until the login sync's watched
+  // fetches have settled (at least one seen, none in flight, 500ms quiet)
+  // before flipping offline. Otherwise the sync can land after the edit,
+  // push it (client version > server) and clear the local-only flag before
+  // the V212-16 read — the app recovering correctly, the check flaking.
+  const quiesced = await waitFor(async () => {
+    const q = await evj(`(function(){ var q = window.__r3q; if (!q) return JSON.stringify({inflight:-1, seen:0, lastSettle:0}); return JSON.stringify({inflight:q.inflight, seen:q.seen, lastSettle:q.lastSettle}); })()`);
+    return q.seen > 0 && q.inflight === 0 && (Date.now() - q.lastSettle) > 500;
+  }, 20000, 'roster/state fetch quiescence after V212-15 login');
+  check('V212-15b login sync quiesced before offline edit', quiesced === true, 'quiesced=' + quiesced);
   await openRosterSettings();
   await ev(`(function(){
     var e = admin.roster.find(function(r){ return r.name === 'راهبر آفلاین'; });
@@ -269,6 +283,7 @@ async function run() {
     if (!inp) return 'noinput';
     store.online = false;
     inp.value = 'raahbar-test';
+    window.__r3editT = Date.now();
     row.querySelector('[data-roster-save]').click();
     return 'ok';
   })()`);
@@ -276,9 +291,12 @@ async function run() {
   const edited = await evj(`(function(){
     var e = admin.roster.find(function(r){ return r.name === 'راهبر آفلاین'; });
     var t = document.getElementById('toast');
-    return JSON.stringify({ user: e ? e.username : '', localOnly: e ? admin.isRosterLocalOnly(e.id) : false, toast: t ? t.textContent : '', listTxt: (document.getElementById('adminRosterList') || {textContent:''}).textContent });
+    var q = window.__r3q;
+    var qDuring = q ? q.log.filter(function(x){ return x.t > (window.__r3editT || 0) && x.ev === 'start'; }).length : -1;
+    return JSON.stringify({ user: e ? e.username : '', localOnly: e ? admin.isRosterLocalOnly(e.id) : false, qDuring: qDuring, toast: t ? t.textContent : '', listTxt: (document.getElementById('adminRosterList') || {textContent:''}).textContent });
   })()`);
   check('V212-16 offline username edit: warning toast + «فقط محلی» badge', edited.user === 'raahbar-test' && edited.localOnly === true && edited.toast.indexOf('روی سرور ثبت نشد') >= 0 && edited.listTxt.indexOf('فقط محلی') >= 0, JSON.stringify(edited).slice(0, 200));
+  await ev(`(function(){ var q = window.__r3q; if (q && q.orig) { store._fetch = q.orig; } delete window.__r3q; delete window.__r3editT; return 'ok'; })()`); /* v2.40-FIX-ROSTER-QUIESCE: remove the passive fetch tap — later checks run untapped */
   await closeSettings();
   await ev(`(function(){ store.online = true; return 'ok'; })()`);
   const sup4 = await loginAs('supervisor', '1234', 'sup');
@@ -291,7 +309,6 @@ async function run() {
   }, 15000, 'server roster gains the new username');
   const roster2 = await srvCall('/api/admin/roster', null, tok4);
   const editedSrv = (roster2.body && roster2.body.roster || []).find(r => r.name === 'راهبر آفلاین');
-  await ev(`(function(){ if (window.__r3fetch) { store._fetch = window.__r3fetch; delete window.__r3fetch; } return 'ok'; })()`); /* v2.40-FIX-ROSTER-PUSH: remove the sync-stall wrapper — later checks run undelayed */
   check('V212-18 after sync the server has the new username', editSynced && roster2.status === 200 && editedSrv && editedSrv.username === 'raahbar-test', JSON.stringify(editedSrv || {}));
 
   // ---- Offline remove: warning, then sync removes it from the server ----

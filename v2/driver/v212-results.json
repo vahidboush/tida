@@ -1,6 +1,6 @@
 {
   "size": "1914x1020",
-  "passes": 21,
+  "passes": 22,
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
@@ -10,7 +10,7 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=99a6fef8"
+      "extra": "tok=9bf6b421"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
@@ -64,9 +64,13 @@
       "ok": true,
       "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
     },
+    "V212-15b login sync quiesced before offline edit": {
+      "ok": true,
+      "extra": "quiesced=true"
+    },
     "V212-16 offline username edit: warning toast + «فقط محلی» badge": {
       "ok": true,
-      "extra": "{\"user\":\"raahbar-test\",\"localOnly\":true,\"toast\":\"«راهبر آفلاین» ذخیره شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود.\",\"listTxt\":\"\\n      \\n        راهبر آفل"
+      "extra": "{\"user\":\"raahbar-test\",\"localOnly\":true,\"qDuring\":0,\"toast\":\"«راهبر آفلاین» ذخیره شد ولی روی سرور ثبت نشد؛ فقط روی همین دستگاه ذخیره شد — بعد از اتصال به سرور همگام می‌شود.\",\"listTxt\":\"\\n      \\n     "
     },
     "V212-17 supervisor re-login (syncs the edit)": {
       "ok": true,
@@ -74,7 +78,7 @@
     },
     "V212-18 after sync the server has the new username": {
       "ok": true,
-      "extra": "{\"id\":\"915e76bbd76ef832\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "extra": "{\"id\":\"f9e2c7c001387e3f\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,
@@ -89,9 +93,7 @@
       "extra": "len=14"
     }
   },
-  "notes": [
-    "waitFor timed out: loginAs supervisor attempt 0"
-  ],
+  "notes": [],
   "shots": [
     "v212-offline-add.png",
     "v212-roster-badge.png",
