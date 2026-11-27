@@ -18920,7 +18920,7 @@ document.getElementById('delivQ').addEventListener('input', () => { delivPage = 
 /* ---- units: where am I (my-unit) ---- */
 const UNIT_GROUPS = ['معاونت‌ها', 'سازمان‌ها', 'اداره‌ها', 'منطقه‌ها', 'حوزه شهردار'];
 const DEFAULT_UNITS = [
-  { g: 'معاونت‌ها', n: 'مالی و اقتصادی', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
+  { g: 'معاونت‌ها', n: 'مالی و اقتصادی', b: 'شهرداری مرکز', sup: 'حسین همدانی', supId: 'U-P001' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */ /* v2.40-DATA (D15): مدیر واحد از users.json (post='مدیر واحد') */,
   { g: 'معاونت‌ها', n: 'خدمات شهری', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'معاونت‌ها', n: 'امور زیربنایی و حمل‌ونقل شهری', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'معاونت‌ها', n: 'برنامه‌ریزی و توسعه سرمایه انسانی', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
@@ -18938,16 +18938,16 @@ const DEFAULT_UNITS = [
   { g: 'اداره‌ها', n: 'حراست', b: 'شهرداری مرکز' } /*VISUAL-FIX-v2.1: located in شهرداری مرکز */,
   { g: 'اداره‌ها', n: 'برنامه و بودجه' },
   { g: 'اداره‌ها', n: 'خزانه‌داری' },
-  { g: 'اداره‌ها', n: 'درآمدهای عمومی' },
-  { g: 'اداره‌ها', n: 'ارتباطات و امور بین‌الملل' },
+  { g: 'اداره‌ها', n: 'درآمدهای عمومی', sup: 'بابک مازندرانی', supId: 'U-P047' }, /* v2.40-DATA (D15) */
+  { g: 'اداره‌ها', n: 'ارتباطات و امور بین‌الملل', sup: 'شبنم اردبیلی', supId: 'U-P084' }, /* v2.40-DATA (D15) */
   { g: 'اداره‌ها', n: 'مدیریت تشخیص و وصول درآمد' },
-  { g: 'منطقه‌ها', n: 'منطقه ۱' },
-  { g: 'منطقه‌ها', n: 'منطقه ۲' },
+  { g: 'منطقه‌ها', n: 'منطقه ۱', sup: 'مجید هاشمی', supId: 'U-P090' }, /* v2.40-DATA (D15) */
+  { g: 'منطقه‌ها', n: 'منطقه ۲', sup: 'علی شعبانی', supId: 'U-P093' }, /* v2.40-DATA (D15) */
   { g: 'منطقه‌ها', n: 'منطقه ۳' },
   { g: 'منطقه‌ها', n: 'منطقه ۴' },
   { g: 'منطقه‌ها', n: 'منطقه ۵' },
   { g: 'منطقه‌ها', n: 'منطقه ۶' },
-  { g: 'حوزه شهردار', n: 'حوزه شهردار و امور شورای شهر' }
+  { g: 'حوزه شهردار', n: 'حوزه شهردار و امور شورای شهر', sup: 'لیلا قمی', supId: 'U-P082' } /* v2.40-DATA (D15) */
 ];
 const KEY_U = 'kb-units-v3';   /* units list: synced (inside stats) + local mirror */
 const KEY_MU = 'kb-my-unit-v3'; /* my unit: THIS device only, never synced */
@@ -18963,7 +18963,12 @@ function cleanUnits(arr) {
     if (!n || seen.has(n)) continue;
     seen.add(n);
     const b = String(u.b || '').trim(); /*VISUAL-FIX-v2.1: keep the building (محل استقرار) */
-    out.push({ g, n, b });
+    const sup = String(u.sup || u.supervisor || '').trim(); /* v2.40-DATA (D15): راهبر/مدیر واحد */
+    const supId = String(u.supId || u.supervisorId || '').trim();
+    const o = { g, n, b };
+    if (sup) o.sup = sup;
+    if (supId) o.supId = supId;
+    out.push(o);
   }
   return out.length ? out : null;
 }
@@ -23730,6 +23735,40 @@ function topoBuildGraph() {
   (units || []).forEach(function (u) {
     if (u.b) addEdge('unit:' + u.n, 'building:' + u.b, 'belongs', '', ['building:' + u.b, 'unit:' + u.n]);
   });
+  /* v2.40-DATA (D8): یال «واحد ← سامانه/سرور» — واحد از چه سامانه‌هایی استفاده می‌کند.
+     سه قاعدهٔ مستند، فقط از دادهٔ موجود در ریپو (بدون حدس و بدون نام/آی‌پی تازه):
+     R1: سامانه، واحدِ مالک خودش را دارد (s.unit) — ۸ یال.
+     R2: نام سامانه، نام واحد را دارد (پس از حذف پیشوند «مدیریت/سازمان/اداره/معاونت»)
+         و تطابق یکتاست — ۲ یال (پسماند ← SV-P17، حمل‌ونقل ← SV-P18).
+     R3: تیکتِ واحد دربارهٔ سرور/سامانه است (requester.unit × ticket.serverId) — ۶ یال.
+     نوع یال 'depends' است: خرابی سامانه/سرور، واحد را متأثر می‌کند (imp پیش‌فرض [to, from]).
+     یال تکراری ساخته نمی‌شود. */
+  const unitCoreName = function (n) { return String(n || '').replace(/^(مدیریت|سازمان|اداره|معاونت)\s+/, ''); };
+  const hasTopoEdge = function (f, t, k) { return edges.some(function (e) { return e.from === f && e.to === t && e.kind === k; }); };
+  (servers || []).forEach(function (s) {
+    if (s.kind !== 'system' || !s.unit) return;
+    if (!hasTopoEdge('unit:' + s.unit, 'server:' + s.id, 'depends'))
+      addEdge('unit:' + s.unit, 'server:' + s.id, 'depends');
+  });
+  (servers || []).forEach(function (s) {
+    if (s.kind !== 'system') return;
+    (units || []).forEach(function (u) {
+      const core = unitCoreName(u.n);
+      if (core.length < 4 || (s.name || '').indexOf(core) < 0) return;
+      if (u.n === s.unit) return;
+      const ambiguous = (units || []).some(function (x) { return x.n !== u.n && unitCoreName(x.n).length >= 4 && (s.name || '').indexOf(unitCoreName(x.n)) >= 0; });
+      if (ambiguous) return;
+      if (!hasTopoEdge('unit:' + u.n, 'server:' + s.id, 'depends'))
+        addEdge('unit:' + u.n, 'server:' + s.id, 'depends');
+    });
+  });
+  (tickets || []).forEach(function (t) {
+    if (!t.serverId) return;
+    const rq = (users || []).find(function (x) { return x.id === t.requesterId; }) || {};
+    if (!rq.unit) return;
+    if (!hasTopoEdge('unit:' + rq.unit, 'server:' + t.serverId, 'depends'))
+      addEdge('unit:' + rq.unit, 'server:' + t.serverId, 'depends');
+  });
   /* سلامت: واحد بی‌پوشش، دسته بی‌مالک، SSL در شرف انقضا */
   const coveredUnits = {};
   edges.forEach(function (e) { if (e.kind === 'coverage' && e.to.indexOf('unit:') === 0) coveredUnits[e.to.slice(5)] = true; });
@@ -24692,7 +24731,7 @@ function topoOpenCard(id) {
     if (sup) btns.push('<button class="btn ghost btn-sm" data-card-act="unit">ثبت در فهرست واحدها</button>');
   } else if (n.kind === 'unit') {
     const cover = (admin.roster || []).filter(function (r) { return (r.scopes || []).some(function (s) { return scopeCoversUnit([s], n.dataId); }); }).map(function (r) { return r.name; });
-    body = dl([['گروه', n.data.g || '—'], ['ساختمان', n.data.b || '—'], ['پوشش‌دهندگان', cover.join('، ') || 'هیچ‌کس — واحد بی‌پوشش است']]);
+    body = dl([['گروه', n.data.g || '—'], ['ساختمان', n.data.b || '—'], ['راهبر واحد', n.data.sup || 'تعیین نشده'], ['پوشش‌دهندگان', cover.join('، ') || 'هیچ‌کس — واحد بی‌پوشش است']]); /* v2.40-DATA (D15): راهبر واحد = مدیر واحد از داده */
     if (sup) btns.push('<button class="btn ghost btn-sm" data-card-act="unit">اتصال‌های واحد</button>');
   } else if (n.kind === 'building') {
     const us = (units || []).filter(function (u) { return u.b === n.dataId; }).map(function (u) { return u.n; });
@@ -25026,7 +25065,7 @@ function topoBuildOrgTree(g) {
   (units || []).forEach(function (u) {
     if (firstHolder[u.n]) return;
     const row = unitRow(u.n);
-    if (row) { row.sub = 'بی‌پوشش — راهبر ندارد'; root.children.push(row); }
+    if (row) { row.sub = u.sup ? 'راهبر واحد: ' + u.sup : 'بی‌پوشش — راهبر ندارد'; root.children.push(row); } /* v2.40-DATA (D15): واحدِ دارای مدیر، دیگر «راهبر ندارد» نیست */
   });
   // جست‌وجو: فقط گره منطبق + اجدادش می‌مانند؛ شاخه‌های مسیر باز می‌شوند.
   if (q) {
