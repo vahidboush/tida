@@ -398,7 +398,7 @@ func adTestUserRecord() map[string]any {
 		"id": "U-TEST", "nationalId": "1234567890",
 		"firstName": "تست", "lastName": "کاربر",
 		"unit": "منطقه ۱", "ou": "OU=People,DC=shahrdari,DC=local",
-		"office": "برنامه‌ریزی و توسعه سرمایه انسانی",
+		"office":        "برنامه‌ریزی و توسعه سرمایه انسانی",
 		"internalPhone": "2100", "status": "active", "email": "old@x.y",
 		"orgTitle": "کارشناس", "post": "post-1",
 		"accesses": []any{"a01", "a04"},
@@ -411,11 +411,11 @@ func TestADAccessRecordsPath(t *testing.T) {
 	adSeedUser(t, s, adTestUserRecord())
 
 	inc := adTestUserRecord()
-	inc["internalPhone"] = "9999" // allowed (default)
-	inc["orgTitle"] = "مدیر"      // allowed (default)
-	inc["post"] = "post-9"        // allowed (default)
-	inc["status"] = "inactive"    // NOT allowed -> server wins
-	inc["email"] = "new@x.y"      // NOT allowed -> server wins
+	inc["internalPhone"] = "9999"  // allowed (default)
+	inc["orgTitle"] = "مدیر"       // allowed (default)
+	inc["post"] = "post-9"         // allowed (default)
+	inc["status"] = "inactive"     // NOT allowed -> server wins
+	inc["email"] = "new@x.y"       // NOT allowed -> server wins
 	inc["accesses"] = []any{"a01"} // NOT allowed -> server wins
 	rec := adPostJSON(t, s, s.handleRecordsPost, map[string]any{
 		"token": opOp,
@@ -465,7 +465,6 @@ func TestADAccessWholeStateMerge(t *testing.T) {
 		t.Fatalf("disallowed edits not re-injected: %v", got)
 	}
 }
-
 
 // adFindPersonDN returns the DN of one person by SAM (direct LDAP list).
 func adFindPersonDN(t *testing.T, ldapsURL, sam string) string {

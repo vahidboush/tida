@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build v2 HTML from the v2 template (template-v2.html) + pilot data.
 
-Reads unified-v1/work/template-patched.html, injects:
-  - kb/lessons/book/quiz from ~/workspace/your_files/payegeh-danesh-app/
+Reads work/template-v2.html, injects:
+  - kb/lessons/book/quiz from data/ in this repo
     (unchanged reference content, NOT personal data)
   - deliveries/tickets/servers/netequip/users/sup from pilot-data/
     (fake, realistic-looking demo data; real seed files are untouched)
   - Samim fonts (base64) like build_v3.py
-Writes unified-v1/work/built-test.html and node --checks its script block.
+Writes work/built-v2.html (or built-v2-clean.html with --clean) and node --checks all 3 script blocks.
 """
 import base64
 import hashlib
@@ -21,7 +21,7 @@ import sys
 U = pathlib.Path(__file__).resolve().parent
 WORK = U / 'work'
 PILOT = U / 'pilot-data'
-SRC_DIR = pathlib.Path('/home/hatch/workspace/your_files/payegeh-danesh-app')
+SRC_DIR = U.parent / 'data'  # v2.40-QUIZ-FIX: reference data lives in the repo — a fresh build must not depend on an absolute path outside the repo
 TPL = WORK / 'template-v2.html'
 OUT = WORK / 'built-v2.html'
 # v2.4.4: esbuild for JS/CSS minify — durable install under ~/workspace
@@ -58,6 +58,22 @@ def read_text(p):
     return pathlib.Path(p).read_text(encoding='utf-8')
 
 
+def ensure_decoded(path):
+    """Decode <path>.b64 -> <path> when the decoded file is missing.
+    Fonts and brand assets are committed as .b64 only (see .gitignore)
+    and decoded at build time, so a fresh clone builds with no manual
+    step and no absolute path outside the repo is ever needed."""
+    p = pathlib.Path(path)
+    if p.is_file():
+        return p
+    b64 = pathlib.Path(str(p) + '.b64')
+    if not b64.is_file():
+        raise FileNotFoundError(f'{p} missing and no {b64} to decode')
+    p.write_bytes(base64.b64decode(b64.read_bytes()))
+    print(f'decoded {b64.name} -> {p.name}')
+    return p
+
+
 def brand_data_uri(path, size, fmt='PNG', quality=82):
     """v2.32-BRAND (item 16): resize an org asset to a small data URI.
     The login logo (1536x408 JPEG) becomes ~360px wide; the icon
@@ -65,7 +81,7 @@ def brand_data_uri(path, size, fmt='PNG', quality=82):
     (apple-touch). The full files are never inlined."""
     from PIL import Image
     import io
-    im = Image.open(path)
+    im = Image.open(ensure_decoded(path))
     im.thumbnail(size, Image.LANCZOS)
     buf = io.BytesIO()
     if fmt == 'JPEG':
@@ -109,8 +125,8 @@ def main():
         '__TASKS_DATA__': '[]' if clean else read_json_compact(PILOT / 'tasks.json'),  # v2.3: Mizito
         '__TASKTEMPLATES_DATA__': '[]' if clean else read_json_compact(PILOT / 'tasktemplates.json'),  # v2.4: Mizito — task templates
         '__ABLAGHS_DATA__': '[]',  # v2.7: no pilot ابلاغs — empty seed
-        '__FONT_REG__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim.ttf', 'rb').read()).decode(),
-        '__FONT_BOLD__': base64.b64encode(open('/home/hatch/workspace/fonts/Samim-Bold.ttf', 'rb').read()).decode(),
+        '__FONT_REG__': base64.b64encode(ensure_decoded(U.parent / 'fonts' / 'Samim.ttf').read_bytes()).decode(),  # v2.40-M4: repo fonts, decoded from .b64 on demand
+        '__FONT_BOLD__': base64.b64encode(ensure_decoded(U.parent / 'fonts' / 'Samim-Bold.ttf').read_bytes()).decode(),
         '__ORG_LOGO_DATA__': brand_data_uri(U / 'assets' / 'org-logo.jpg', (360, 360), 'JPEG'),  # v2.32-BRAND (item 16): login-page logo
         '__ORG_ICON_DATA__': brand_data_uri(U / 'assets' / 'org-icon.png', (48, 48)),  # v2.32-BRAND: header icon
         '__ORG_FAVICON_DATA__': brand_data_uri(U / 'assets' / 'org-icon.png', (32, 32)),  # v2.32-BRAND: favicon
@@ -124,7 +140,7 @@ def main():
         assert ph not in tpl, f'placeholder left: {ph}'
     # v2.32-BRAND: the full 143KB org icon must never be inlined whole —
     # only the small resized versions above go into the HTML.
-    _full_icon_b64 = base64.b64encode((U / 'assets' / 'org-icon.png').read_bytes()).decode()
+    _full_icon_b64 = base64.b64encode(ensure_decoded(U / 'assets' / 'org-icon.png').read_bytes()).decode()
     assert _full_icon_b64[:200] not in tpl, 'full org icon inlined!'
 
     # ---- pilot seeding: users / supervisor (literal defaults) ----

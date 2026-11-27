@@ -594,7 +594,6 @@ window.v2RenderAdminPanels = function () {
   wrap.innerHTML =
     '<div class="admin-sec"><h3>وضعیت سرور و پایش</h3><div id="v2StatusBox"><p class="meta">در حال بارگذاری…</p></div><div class="row"><button class="btn btn-sm" id="v2StatusRefresh" type="button">به‌روزرسانی</button><button class="btn btn-sm" id="v2BackupNow" type="button">پشتیبان فوری</button></div></div>' +
     '<div class="admin-sec"><h3>سیاست نگهداری داده</h3><div class="row"><label>بایگانی تیکت‌های بسته پس از (روز)<input id="v2RetArchive" type="number" min="30" style="width:90px"></label><label>حذف قطعی سطل پس از (روز)<input id="v2RetPurge" type="number" min="7" style="width:90px"></label><label>نگه‌داشتن پشتیبان‌ها (تعداد)<input id="v2RetKeep" type="number" min="7" style="width:90px"></label><button class="btn btn-sm" id="v2RetSave" type="button">ثبت سیاست</button></div><p class="meta">تیکت‌های بسته قدیمی‌تر از این آستانه به‌صورت خودکار بایگانی می‌شوند؛ رکوردهای سطل قدیمی‌تر حذف قطعی می‌شوند.</p></div>' +
-    '<div class="admin-sec"><h3>دانلود نسخه دسکتاپ</h3><div class="row"><input id="v2DeskUrl" dir="ltr" style="flex:1;text-align:left" placeholder="لینک دانلود (https://…) — پیش‌فرض: لینک درایو زیپ تحویلی"><button class="btn btn-sm" id="v2DeskSave" type="button">ثبت لینک</button></div><p class="meta" id="v2DeskNote">اگر فایل desktop.zip کنار kb-server.exe باشد، دانلود مستقیم از همان سرور انجام می‌شود و این لینک لازم نیست.</p></div>' +
     '<div class="admin-sec"><h3>مدیریت اکتیو دایرکتوری</h3>' +
     '<div class="row"><input id="v2AdQ" placeholder="جست‌وجوی کاربر در AD (نام یا نام کاربری)" style="flex:1"><button class="btn btn-sm" id="v2AdSearch" type="button">جست‌وجو</button><button class="btn btn-sm ghost" id="v2AdAudit" type="button">لاگ حسابرسی AD</button><button class="btn btn-sm ghost" id="v2AdReview" type="button">بازبینی دسترسی</button></div>' +
     '<div id="v2AdResults"></div>' +
@@ -645,25 +644,6 @@ window.v2RenderAdminPanels = function () {
       var r = await store._fetch('/api/admin/retention', { method: 'POST', body: JSON.stringify({ token: admin.token, archiveAfterDays: +document.getElementById('v2RetArchive').value || 180, purgeTrashAfterDays: +document.getElementById('v2RetPurge').value || 30, backupKeep: +document.getElementById('v2RetKeep').value || 30 }) }, 5000);
       var d = await r.json().catch(function () { return {}; });
       toast(d.ok ? 'سیاست نگهداری ثبت شد.' : 'ثبت نشد.');
-    } catch (e) { toast('سرور در دسترس نیست.'); }
-  };
-  /* desktop download link (supervisor sets the external link; a local
-     desktop.zip next to the exe takes precedence and needs no link) */
-  (async function () {
-    try {
-      var r = await store._fetch('/api/admin/desktop-link?token=' + encodeURIComponent(admin.token), {}, 5000);
-      var d = await r.json();
-      if (d.ok) {
-        document.getElementById('v2DeskUrl').value = d.url || '';
-        if (d.local) document.getElementById('v2DeskNote').textContent = 'بسته دسکتاپ کنار سرور هست و مستقیم از همین سرور دانلود می‌شود.';
-      }
-    } catch (e) {}
-  })();
-  document.getElementById('v2DeskSave').onclick = async function () {
-    try {
-      var r = await store._fetch('/api/admin/desktop-link', { method: 'POST', body: JSON.stringify({ token: admin.token, url: document.getElementById('v2DeskUrl').value.trim() }) }, 5000);
-      var d = await r.json().catch(function () { return {}; });
-      toast(d.ok ? 'لینک دانلود ثبت شد.' : 'ثبت نشد — لینک باید با http:// یا https:// شروع شود.');
     } catch (e) { toast('سرور در دسترس نیست.'); }
   };
   /* AD search + row actions */
@@ -745,27 +725,6 @@ window.v2RenderAdminPanels = function () {
   };
 };
 
-/* --- desktop download link in the sidebar (web mode only) --- */
-window.v2WireDesktopLink = function () {
-  if (document.getElementById('v2DeskDl')) return;
-  var btn = document.getElementById('serverBtn'); if (!btn || !btn.parentNode) return;
-  var a = document.createElement('a');
-  a.id = 'v2DeskDl'; a.className = 'side-foot-btn'; a.style.display = 'none';
-  a.textContent = 'دانلود نسخه دسکتاپ'; a.target = '_blank'; a.rel = 'noopener';
-  btn.parentNode.insertBefore(a, btn.nextSibling);
-  var base = '';
-  try { base = (typeof store !== 'undefined' && store._base) ? store._base() : ''; } catch (e) {}
-  var apiUrl = base ? base + '/api/desktop-link' : ((location.protocol || '').indexOf('http') === 0 ? location.origin + '/api/desktop-link' : '');
-  if (!apiUrl) return;
-  fetch(apiUrl).then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.ok && (d.local || d.url)) {
-      a.href = d.local ? (base || location.origin) + '/download/desktop' : d.url;
-      a.style.display = '';
-    }
-  }).catch(function () {});
-};
-setTimeout(window.v2WireDesktopLink, 1500);
-setTimeout(window.v2WireDesktopLink, 5000);
 
 /* --- login gate (v2): nothing is shown before login --- */
 /* On open, the app asks for username+password immediately and hides the
@@ -773,8 +732,7 @@ setTimeout(window.v2WireDesktopLink, 5000);
    someone logs in. The old guest mode (browse/search without a password)
    is closed in v2. After login, views render per the user's role and
    capabilities (the app's existing canCap / role gating). Locking again
-   (idle timeout or manual lock) re-opens the gate. The desktop-download
-   link may stay on the login screen: it shows no data. */
+   (idle timeout or manual lock) re-opens the gate. */
 window.v2BootGate = async function () {
   try {
     if (typeof admin === 'undefined' || admin.level !== 'none') return;
@@ -824,26 +782,6 @@ window.v2BootGate = async function () {
     openLoginDialog('ورود به سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای', null, 'op');
     var c = document.getElementById('adminCancel');
     if (c) c.style.display = 'none';
-    /* Desktop download on the login screen (shows no data). */
-    var body = document.getElementById('adminDlgBody');
-    if (body && !document.getElementById('v2GateDlRow')) {
-      var p = document.createElement('p');
-      p.className = 'hint'; p.id = 'v2GateDlRow'; p.style.marginTop = '10px';
-      p.innerHTML = 'نسخه دسکتاپ (ویندوز): <a href="#" id="v2GateDl">دانلود</a>';
-      body.appendChild(p);
-      document.getElementById('v2GateDl').onclick = function (ev) {
-        ev.preventDefault();
-        var base = '';
-        try { base = (typeof store !== 'undefined' && store._base) ? store._base() : ''; } catch (e) {}
-        var apiUrl = base ? base + '/api/desktop-link' : ((location.protocol || '').indexOf('http') === 0 ? location.origin + '/api/desktop-link' : '');
-        if (!apiUrl) { p.style.display = 'none'; return; }
-        fetch(apiUrl).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && d.ok && d.local) location.href = (base || location.origin) + '/download/desktop';
-          else if (d && d.ok && d.url) window.open(d.url, '_blank');
-          else p.style.display = 'none';
-        }).catch(function () { p.style.display = 'none'; });
-      };
-    }
   } catch (e) { /* the gate must never break boot */ }
 };
 

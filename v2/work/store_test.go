@@ -708,13 +708,13 @@ func TestM4FreshBootstrapNonLoopbackRefused(t *testing.T) {
 func TestMizitoRoleScoping(t *testing.T) {
 	s := newStoreServer(t)
 	s.admin.Roster = []adminRosterEntry{
-		{ID: "R-P02", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
-		{ID: "R-P22", Name: "نسرین هاشمی", RoleID: "role-net", Scopes: []string{"بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"}},
-		{ID: "R-P12", Name: "عبدالله صادقی", RoleID: "role-sw", Scopes: []string{"مالی و اقتصادی"}},
+		{ID: "op-01", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
+		{ID: "op-03", Name: "نسرین هاشمی", RoleID: "role-net", Scopes: []string{"بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"}},
+		{ID: "op-02", Name: "عبدالله صادقی", RoleID: "role-sw", Scopes: []string{"مالی و اقتصادی"}},
 	}
-	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "R-P02"}
-	s.adminTokens["test-net-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-net", OperatorID: "R-P22"}
-	s.adminTokens["test-sw-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-sw", OperatorID: "R-P12"}
+	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "op-01"}
+	s.adminTokens["test-net-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-net", OperatorID: "op-03"}
+	s.adminTokens["test-sw-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-sw", OperatorID: "op-02"}
 	rec := postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": 0, "token": "test-sup-token",
 		"users": []json.RawMessage{

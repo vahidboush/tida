@@ -58,7 +58,7 @@ func TestWholeStateNIDReinjectSup(t *testing.T) {
 	// تحویل تازه با nationalId خالی از روی custodian حل می‌شود.
 	rec = postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": s.state.Version, "token": "test-sup-token",
-		"users":      []json.RawMessage{json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی","nationalId":"1111111111","internalPhone":"2101"}`)},
+		"users": []json.RawMessage{json.RawMessage(`{"id":"U-1","firstName":"حسین","lastName":"همدانی","nationalId":"1111111111","internalPhone":"2101"}`)},
 		"deliveries": []json.RawMessage{
 			json.RawMessage(`{"id":"D-1","custodianId":"U-1","nationalId":"1389296078"}`),
 			json.RawMessage(`{"id":"D-2","custodianId":"U-1","nationalId":""}`),

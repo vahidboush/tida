@@ -401,7 +401,6 @@ func (s *server) handleRetention(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-
 // --- server config (v2.30-SELFSUP): session timeout, supervisor-configured ---
 // The session timeout (minutes) lives in meta as server.sessionTimeoutMin
 // (default adminSessionMin = 30, range 5-480). It applies to tokens

@@ -189,6 +189,7 @@ type server struct {
 	krbKeytab       *keytab.Keytab    /*v2.15: Kerberos keytab for Windows auto-login (nil = disabled) */
 	krbRealm        string            /*v2.15: expected Kerberos realm ("" = any realm accepted) */
 	ragIdx          *ragIndex         /*v2.10: RAG index (book + tickets), lazy */
+	mapHealth       *mapHealth        /*v2.40-MAPHEALTH: periodic liveness probing for the system map */
 }
 
 // seedRoles returns the six standard login roles — the same list the
@@ -516,7 +517,7 @@ func (w *gzipWriter) Close() error {
 
 // withCORS echoes an allowlisted Origin and answers preflight OPTIONS
 // requests. Allowed: empty Origin (non-browser / same-origin call),
-// "null" (Electron file://), http://localhost:* and http://127.0.0.1:*.
+// "null" (file://), http://localhost:* and http://127.0.0.1:*.
 // Any other Origin gets no Access-Control-Allow-Origin header.
 // v2: also applies per-IP rate limiting (CC6.8) and request metrics.
 func (s *server) withCORS(next http.HandlerFunc) http.HandlerFunc {
@@ -734,9 +735,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.RoutingRules = orEmpty(req.RoutingRules)
 	req.Absences = orEmpty(req.Absences)
 	req.MapPositions = orEmpty(req.MapPositions) /* v2.36-TOPOMAP */
-	req.SysRefLists = orEmpty(req.SysRefLists) /* v2.36-SYSID */
-	req.TopoPrefs = orEmpty(req.TopoPrefs) /* v2.36-TOPOVIEW */
-	req.DashPrefs = orEmpty(req.DashPrefs) /* v2.38-DASHWIDGETS */
+	req.SysRefLists = orEmpty(req.SysRefLists)   /* v2.36-SYSID */
+	req.TopoPrefs = orEmpty(req.TopoPrefs)       /* v2.36-TOPOVIEW */
+	req.DashPrefs = orEmpty(req.DashPrefs)       /* v2.38-DASHWIDGETS */
 	req.SkinPrefs = orEmpty(req.SkinPrefs)       /* v2.39-SKINS */
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
@@ -770,9 +771,9 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.RoutingRules = req.RoutingRules
 	s.state.Absences = req.Absences
 	s.state.MapPositions = req.MapPositions /* v2.36-TOPOMAP */
-	s.state.SysRefLists = req.SysRefLists /* v2.36-SYSID */
-	s.state.TopoPrefs = req.TopoPrefs /* v2.36-TOPOVIEW */
-	s.state.DashPrefs = req.DashPrefs /* v2.38-DASHWIDGETS */
+	s.state.SysRefLists = req.SysRefLists   /* v2.36-SYSID */
+	s.state.TopoPrefs = req.TopoPrefs       /* v2.36-TOPOVIEW */
+	s.state.DashPrefs = req.DashPrefs       /* v2.38-DASHWIDGETS */
 	s.state.SkinPrefs = req.SkinPrefs       /* v2.39-SKINS */
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
@@ -1581,7 +1582,7 @@ func validRosterEntry(e adminRosterEntry) bool {
 		}
 	}
 	return true
-} /*UNIFIED-v1: username/role/scopes validated (username may be empty on old entries; the client migrates it). ID is an opaque key, not hex-only: pilot/legacy ids like R-P02 must sync. Salt/hash stay strict.*/
+} /*UNIFIED-v1: username/role/scopes validated (username may be empty on old entries; the client migrates it). ID is an opaque key, not hex-only. Salt/hash stay strict.*/
 
 // خواندن admin.json (رمزهای سرپرست/اپراتورها).
 // Loads admin.json (supervisor/operator passwords).
@@ -2739,6 +2740,7 @@ func main() {
 		adminFails:  map[string]adminFail{},
 		limiter:     newRateLimiter(),
 		metrics:     &serverMetrics{startedAt: time.Now()},
+		mapHealth:   newMapHealth(*port), /*v2.40-MAPHEALTH*/
 	}
 	s.loadAdmin() // v2: before load() — the supervisor hash unlocks encrypted backup restore
 	s.krbRealm = *krbRealm
@@ -2780,6 +2782,10 @@ func main() {
 	// v2.40-RESTOREPTS: automatic restore point on the supervisor-configured
 	// schedule (default daily 02:00) — see runRestoreScheduler in restorepts.go.
 	go runRestoreScheduler(s)
+	// v2.40-MAPHEALTH: probe registered servers + the localhost control
+	// every 5 min (first cycle a few seconds after boot, once the listener
+	// is up); GET /api/map-health serves it.
+	s.mapHealth.start(s.mapHealthTargets)
 	go func() {
 		t := time.NewTicker(24 * time.Hour)
 		defer t.Stop()
@@ -2839,6 +2845,7 @@ func main() {
 	mux.HandleFunc("/api/admin/roster/reset", s.withCORS(s.handleAdminRosterReset))
 	mux.HandleFunc("/api/admin/roster/sync", s.withCORS(s.handleAdminRosterSync))
 	mux.HandleFunc("/api/servers/check", s.withCORS(s.handleServerCheck)) /*UNIFIED-v1*/
+	mux.HandleFunc("/api/map-health", s.withCORS(s.handleMapHealth))      /*v2.40-MAPHEALTH: live liveness for the system map */
 	mux.HandleFunc("/api/ad/status", s.withCORS(s.handleADStatus))        /*UNIFIED-v1 item 9*/
 	mux.HandleFunc("/api/ad/test", s.withCORS(s.handleADTest))
 	mux.HandleFunc("/api/ad/settings", s.withCORS(s.handleADSettings))
@@ -2900,12 +2907,9 @@ func main() {
 	mux.HandleFunc("/api/messenger/spaces", s.withCORS(s.handleMessengerSpaces))         /*v2.7-MSG: پیام‌رسان — list/create spaces*/
 	mux.HandleFunc("/api/messenger/spaces/", s.withCORS(s.handleMessengerSpace))         /*v2.7-MSG: پیام‌رسان — one space: detail/messages/read/manage*/
 	mux.HandleFunc("/api/agents/alerts/resolve", s.withCORS(s.handleAgentsAlertResolve)) /*v2.6: answer a transfer warning*/
-	mux.HandleFunc("/portal", s.withCORS(func(w http.ResponseWriter, r *http.Request) { /*v2.40-PORTALMERGE: the separate employee portal is gone — one login for everyone on the main page*/
+	mux.HandleFunc("/portal", s.withCORS(func(w http.ResponseWriter, r *http.Request) {  /*v2.40-PORTALMERGE: the separate employee portal is gone — one login for everyone on the main page*/
 		http.Redirect(w, r, "/", http.StatusFound)
 	}))
-	mux.HandleFunc("/api/desktop-link", s.withCORS(s.handleDesktopLink))                 /*v2: desktop download link (public)*/
-	mux.HandleFunc("/download/desktop", s.withCORS(s.handleDesktopDownload))             /*v2: serve desktop.zip or redirect*/
-	mux.HandleFunc("/api/admin/desktop-link", s.withCORS(s.handleAdminDesktopLink))      /*v2: supervisor sets the download link*/
 	mux.HandleFunc("/api/export/deliveries.xlsx", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, true) }))
 	mux.HandleFunc("/api/export/deliveries.csv", s.withCORS(func(w http.ResponseWriter, r *http.Request) { s.handleExport(w, r, false) }))
 	mux.HandleFunc("/", s.withCORS(s.handleRoot))

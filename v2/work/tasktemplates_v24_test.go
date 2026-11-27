@@ -17,9 +17,9 @@ import (
 func TestTaskTemplatesRecordSync(t *testing.T) {
 	s := newStoreServer(t)
 	s.admin.Roster = []adminRosterEntry{
-		{ID: "R-P02", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
+		{ID: "op-01", Name: "وحید اصفهانی", RoleID: "role-op", Scopes: []string{"منطقه ۱"}},
 	}
-	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "R-P02"}
+	s.adminTokens["test-op-token"] = adminToken{Expires: time.Now().Add(time.Hour), Kind: "session", Level: "op", RoleID: "role-op", OperatorID: "op-01"}
 	rec := postJSON(t, s, s.handleStatePost, map[string]any{
 		"baseVersion": 0, "token": "test-sup-token",
 		"users": []json.RawMessage{json.RawMessage(`{"id":"U-P002","firstName":"وحید","lastName":"اصفهانی"}`)},
