@@ -638,6 +638,9 @@ body.dark .tick2 { color: #81c784; }
 .head-panel .hp-row { display: block; width: 100%; text-align: right; font-family: inherit; background: none; border: none; padding: 8px 10px; font-size: 13px; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line); }
 .head-panel .hp-row:hover { background: var(--chip); }
 .head-panel .hp-row .hp-t { display: block; color: var(--muted); font-size: 11px; }
+/*v2.42-NOTIF-DISMISS: per-item dismiss (×) in the header notif panel — small ghost button, right side of the row. */
+.head-panel .hp-row .hp-x { float: left; background: none; border: none; padding: 0 2px; font-size: 16px; line-height: 1; color: var(--muted); cursor: pointer; }
+.head-panel .hp-row .hp-x:hover { color: var(--ink); }
 .hbtn { position: relative; }
 .hbtn .notif-badge { position: absolute; top: -4px; left: -4px; }
 .dev-tag { color: var(--muted); font-size: 12px; font-weight: 400; }
@@ -1567,7 +1570,7 @@ body{line-height:1.65}
   <!--v2.7-HEAD-ICONS: header bell + urgent-alert icons (item 24) — bell shows the dashboard notifs, triangle shows urgent items; both role-filtered via notifVisible; badges hidden at zero.-->
   <div class="head-icon-wrap">
     <button class="hbtn" id="headNotifBtn" type="button" title="اعلان‌ها" aria-label="اعلان‌ها"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="notif-badge" id="headNotifBadge" style="display:none"></span></button>
-    <div class="head-menu head-panel" id="headNotifPanel" hidden><div class="hp-head"><b>اعلان‌ها</b><button class="btn ghost btn-sm" id="headNotifReadAll" type="button">خوانده‌شدن همه</button></div><div id="headNotifList"></div></div>
+    <div class="head-menu head-panel" id="headNotifPanel" hidden><div class="hp-head"><b>اعلان‌ها</b><span><button class="btn ghost btn-sm" id="headNotifClearAll" type="button">پاک کردن همه</button> <button class="btn ghost btn-sm" id="headNotifReadAll" type="button">خوانده‌شدن همه</button></span></div><div id="headNotifList"></div></div>
   </div>
   <div class="head-icon-wrap">
     <button class="hbtn" id="headUrgentBtn" type="button" title="هشدارهای فوری" aria-label="هشدارهای فوری"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="notif-badge" id="headUrgentBadge" style="display:none"></span></button>
@@ -1612,7 +1615,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.41 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.42 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2488,7 +2491,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.41 • <span id="footStats"></span></footer>
+  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.42 • <span id="footStats"></span></footer>
 </div>
 <div id="printArea"></div>
 
@@ -6867,6 +6870,11 @@ function notifVisible(n) {
   return true;
 }
 function markNotifsRead() { notifs.forEach(n => n.read = true); saveColl(KEY_NOTIF, notifs); updateNotifBadges(); }
+/*v2.42-NOTIF-DISMISS: dismiss one notification from the header panel, or
+  clear them all — header panel only; the ticket notif box, notifVisible
+  filtering, the 50-item cap and pushNotif/unread semantics are untouched. */
+function dismissNotif(id) { notifs = notifs.filter(n => n.id !== id); saveColl(KEY_NOTIF, notifs); updateNotifBadges(); renderHeadNotifPanel(); }
+function clearNotifs() { notifs = []; saveColl(KEY_NOTIF, notifs); updateNotifBadges(); renderHeadNotifPanel(); }
 // به‌روزرسانی بج‌های اعلان.
 // Updates the notification badges.
 function updateNotifBadges() {
@@ -7366,7 +7374,8 @@ function updateHeadBadges() {
 function renderHeadNotifPanel() {
   const list = document.getElementById('headNotifList'); if (!list) return;
   const vis = notifs.filter(notifVisible);
-  list.innerHTML = vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row" style="cursor:default">' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>';
+  list.innerHTML = vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row" style="cursor:default"><button class="hp-x" type="button" data-nid="' + esc(n.id) + '" title="حذف" aria-label="حذف اعلان">×</button>' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>';
+  list.querySelectorAll('[data-nid]').forEach(b => b.onclick = ev => { ev.stopPropagation(); dismissNotif(b.dataset.nid); }); /*v2.42-NOTIF-DISMISS*/
 }
 // رندر پنل هشدارهای فوری هدر.
 // Renders the header urgent alerts panel.
@@ -7391,6 +7400,8 @@ function bindHeadPanels() {
   if (ub) ub.onclick = ev => { ev.stopPropagation(); const p = document.getElementById('headUrgentPanel'); const other = document.getElementById('headNotifPanel'); if (other) other.hidden = true; if (!p) return; p.hidden = !p.hidden; if (!p.hidden) renderHeadUrgentPanel(); };
   const ra = document.getElementById('headNotifReadAll');
   if (ra) ra.onclick = () => { markNotifsRead(); renderHeadNotifPanel(); };
+  const ca = document.getElementById('headNotifClearAll');
+  if (ca) ca.onclick = () => { clearNotifs(); }; /*v2.42-NOTIF-DISMISS: clearNotifs re-renders the panel itself */
   document.addEventListener('click', ev => {
     const p1 = document.getElementById('headNotifPanel'), p2 = document.getElementById('headUrgentPanel');
     if (p1 && !p1.hidden && !p1.contains(ev.target) && !(nb && nb.contains(ev.target))) p1.hidden = true;
@@ -13869,7 +13880,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.41'; /*v2.40*/
+const APP_VERSION = '2.42'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it

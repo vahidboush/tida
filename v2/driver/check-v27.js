@@ -637,6 +637,23 @@ async function run() {
   await sleep(400);
   const bellRead = await evj(`(function(){ var b=document.getElementById('headNotifBadge'); return JSON.stringify({ hidden: !b || b.style.display === 'none' }); })()`);
   check('v27-48b «خوانده‌شدن همه» clears the bell badge', bellRead.hidden, JSON.stringify(bellRead));
+
+  // ---- v2.42-NOTIF-DISMISS: per-item dismiss (×) + clear-all in the header panel ----
+  const disBase = await evj(`(function(){ var l=document.getElementById('headNotifList'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1 }); })()`);
+  await ev(`(function(){ pushNotif('info', 'اعلان تستی حذف v27-48e', ''); renderHeadNotifPanel(); return 'ok'; })()`);
+  await sleep(400);
+  const disPushed = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, hasX: !!l && !!l.querySelector('[data-nid]'), badgeShown: !!b && b.style.display !== 'none', badge: b ? b.textContent : '' }); })()`);
+  check('v27-48e pushed test notif appears in the panel with a dismiss button + badge', disPushed.rows === disBase.rows + 1 && disPushed.hasX && disPushed.badgeShown, JSON.stringify({ base: disBase.rows, pushed: disPushed }));
+  await ev(`(function(){ var l=document.getElementById('headNotifList'); var x=l.querySelector('[data-nid]'); if (x) x.click(); return 'ok'; })()`);
+  await sleep(400);
+  const disGone = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); var gone = l ? l.textContent.indexOf('اعلان تستی حذف v27-48e') < 0 : false; return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, gone: gone, badgeHidden: !b || b.style.display === 'none' }); })()`);
+  check('v27-48e dismiss (×) removes that one notif and the badge drops', disGone.rows === disBase.rows && disGone.gone && disGone.badgeHidden, JSON.stringify(disGone));
+  await ev(`(function(){ pushNotif('info', 'اعلان تستی پاک‌کردن ۱', ''); pushNotif('info', 'اعلان تستی پاک‌کردن ۲', ''); renderHeadNotifPanel(); return 'ok'; })()`);
+  await sleep(400);
+  await ev(`(function(){ var b=document.getElementById('headNotifClearAll'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(400);
+  const clrAll = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ empty: !!l && l.textContent.indexOf('اعلانی نیست') >= 0, rows: l ? l.querySelectorAll('.hp-row').length : -1, badgeHidden: !b || b.style.display === 'none' }); })()`);
+  check('v27-48f «پاک کردن همه» empties the panel and hides the badge', clrAll.empty && clrAll.rows === 0 && clrAll.badgeHidden, JSON.stringify(clrAll));
   await ev(`(function(){ document.getElementById('headUrgentBtn').click(); return 'ok'; })()`);
   await sleep(400);
   const urgOpen = await evj(`(function(){ var p=document.getElementById('headUrgentPanel'); var l=document.getElementById('headUrgentList'); return JSON.stringify({ shown: !!p && !p.hidden, hasList: !!l }); })()`);
@@ -668,7 +685,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.40', ver.ver.indexOf('v2.40') >= 0, ver.ver);
+  check('v27-35 footer version v2.42', ver.ver.indexOf('v2.42') >= 0, ver.ver);
 }
 
 async function main() {
