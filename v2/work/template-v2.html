@@ -1617,7 +1617,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.47 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.48 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2270,6 +2270,7 @@ body{line-height:1.65}
   <button type="button" class="set-card" data-setsec="appearance" onclick="showSettingsSection('appearance');renderAppearanceSettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg><span class="set-tx"><b>ظاهر</b><span class="set-d">تم، پالت رنگی، فونت، تراکم و… — فقط همین دستگاه</span></span></button> <!--v2.11-APPEARANCE-->
   <button type="button" class="set-card" data-setsec="delivery" onclick="showSettingsSection('delivery');renderDeliverySettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="set-tx"><b>دارایی‌ها و تحویل</b><span class="set-d">هشدارهای تحویل‌گیرنده و بهره‌بردار</span></span></button> <!--v2.11-DELIVERY-->
   <button type="button" class="set-card" data-setsec="debug" onclick="showSettingsSection('debug');renderDebugSection()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="set-tx"><b>لاگ و دیباگ</b><span class="set-d">لاگ سراسری و حالت دیباگ</span></span></button> <!--v2.22-DEBUG-->
+  <button type="button" class="set-card" data-setsec="about" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
   </div>
   <div id="adminSettings">
   <div class="set-sec admin-sec" data-setsec="security">
@@ -2449,6 +2450,15 @@ body{line-height:1.65}
     <div class="row"><button class="btn ghost" id="appLogCopyBtn" type="button">کپی لاگ</button> <button class="btn ghost" id="appLogDownloadBtn" type="button">دانلود لاگ (.log)</button> <button class="btn ghost" id="appLogClearBtn" type="button">پاک‌کردن لاگ</button></div>
     <div class="app-log" id="appLogList"><p class="meta">هنوز موردی ثبت نشده است.</p></div>
   </div> <!--v2.22-DEBUG-->
+  <div class="set-sec admin-sec" data-setsec="about"> <!-- v2.48-ABOUT: «درباره سامانه» — name meaning, acronym, description, creator, version -->
+    <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
+    <h3>درباره سامانه</h3>
+    <p><b>تیدا</b> — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای</p>
+    <p>نام <b>تیدا</b> سرنامِ <b>تیکت + دانش + دارایی</b> است؛ و در ریشه اوستایی به‌معنای <b>«زاده خورشید»</b> است (تی = خورشید و نور + دا = زاده).</p>
+    <p class="hint">تیدا پایگاه دانش راهبر سیستم، تیکت و پشتیبانی، مدیریت دارایی و تحویل تجهیزات، آزمون و کتاب راهبر، پورتال کارمندان و نقشه زنده سامانه‌ها را در یک سامانه برای سازمان فناوری اطلاعات و ارتباطات شهرداری اراک گرد هم آورده است.</p>
+    <p>سازنده و توسعه‌دهنده: <b>وحید بوش</b></p>
+    <p class="meta" id="aboutVersion">نسخه …</p>
+  </div>
   </div>
   <div class="set-sec ss-sec" data-setsec="server">
     <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
@@ -2498,7 +2508,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.47 • <span id="footStats"></span></footer>
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.48 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -13887,7 +13897,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.47'; /*v2.40*/
+const APP_VERSION = '2.48'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -25677,6 +25687,7 @@ function showSettingsSection(key) {
   else if (key === 'ad') renderAdSettings(); /* v2.32-ADACCESS-FIX: re-render the AD box on open — otherwise a non-sup user sees the previous session's rendered HTML (access tables + enabled controls) */
   else if (key === 'routing') renderRoutingMgr(); /*v2.33-ROUTE*/
   else if (key === 'backup') { loadRestorePts(); loadRestorePtsSchedule(); } /*v2.40-RESTOREPTS*/
+  else if (key === 'about') { var _av = document.getElementById('aboutVersion'); if (_av) _av.textContent = 'نسخه ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''); } /* v2.48-ABOUT: version from APP_VERSION, not hardcoded */
   document.querySelectorAll('#view-settings .set-sec').forEach(function (s) { s.classList.toggle('on', !!key && s.getAttribute('data-setsec') === key); }); /* v2.21-MGMT-PANEL */
   document.querySelectorAll('#settingsCards .set-card').forEach(function (c) { c.classList.toggle('on', !!key && c.getAttribute('data-setsec') === key); });
   var d = document.getElementById('view-settings');
