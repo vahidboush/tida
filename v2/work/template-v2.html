@@ -1615,7 +1615,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.44 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.45 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2209,6 +2209,8 @@ body{line-height:1.65}
           </select>
           <button class="btn ghost btn-sm" id="topoReplayBtn" type="button">بازپخش امروز</button>
           <button class="btn ghost btn-sm" id="topoAutoBtn" type="button">چیدمان خودکار</button>
+          <button class="btn ghost btn-sm" id="topoSaveLayoutBtn" type="button" title="چیدمان فعلی نقشه را ذخیره کن">ذخیره چیدمان</button>
+          <button class="btn ghost btn-sm" id="topoResetLayoutBtn" type="button" title="بازگشت به چیدمان پیش‌فرض">بازنشانی چیدمان</button>
           <button class="btn ghost btn-sm" id="topoDepBtn" type="button" title="زنجیره وابستگی گره انتخاب‌شده را روشن کن">مسیر وابستگی</button><!--v2.40-MAPDEPS-->
           <button class="btn ghost btn-sm" id="topoLegendBtn" type="button" title="نمایش/پنهان‌کردن پنل راهنما">راهنما</button><!--v2.40-FIX-D5-->
           <button class="btn ghost btn-sm" id="topoDepClearBtn" type="button" style="display:none">✕ پاک کردن مسیر</button><!--v2.40-MAPDEPS-->
@@ -2493,7 +2495,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.44 • <span id="footStats"></span></footer>
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.45 • <span id="footStats"></span></footer>
 </div>
 <div id="printArea"></div>
 
@@ -13882,7 +13884,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.44'; /*v2.40*/
+const APP_VERSION = '2.45'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -24569,6 +24571,45 @@ function topoRenderMind(g, laid) {
   });
   svg.innerHTML = h;
 }
+/* v2.45-SAVELAYOUT: ذخیره چیدمان نقشه — اسنپ‌شات چیدمان فعلیِ نمایش‌داده‌شده
+   (همه گره‌های دیده‌شده، شامل جای محاسبه‌شده خودکار) در mapPositions + سرور.
+   گره‌های پنهان (لایه/جست‌وجو) جای ذخیره‌شده قبلی‌شان را نگه می‌دارند. */
+function topoSaveLayout() {
+  if (!supOnly()) { toast('ذخیره چیدمان فقط با سرپرست است.'); return false; }
+  if (typeof topoViewGet === 'function' && topoViewGet() === 'org') { toast('ذخیره چیدمان در نمای سازمانی ممکن نیست.'); return false; }
+  renderTopoMap();
+  const laid = (typeof topoLayout !== 'undefined' && topoLayout) || {};
+  const ids = Object.keys(laid);
+  if (!ids.length) { toast('گره‌ای برای ذخیره نیست.'); return false; }
+  const next = (typeof mapPositions !== 'undefined' ? mapPositions.slice() : []);
+  ids.forEach(function (id) {
+    const L = laid[id]; if (!L) return;
+    const rec = normalizeMapPosition({ id: id, x: L.x, y: L.y });
+    const ex = next.find(function (p) { return p.id === id; });
+    if (ex) { ex.x = rec.x; ex.y = rec.y; } else next.push(rec);
+  });
+  mapPositions = next;
+  saveColl(KEY_MAPPOS, mapPositions);
+  if (typeof store !== 'undefined' && store.save) store.save();
+  toast('چیدمان نقشه ذخیره شد.');
+  return true;
+}
+/* v2.45-SAVELAYOUT: پاک‌کردن جای ذخیره‌شده همه گره‌ها (بازنشانی + چیدمان خودکار).
+   کش چیدمان ذهن هم باطل می‌شود — وگرنه نمای ذهن چیدمان کهنه کش‌شده را نشان می‌دهد. */
+function topoClearSavedPositions() {
+  mapPositions = [];
+  saveColl(KEY_MAPPOS, []);
+  topoMindCache = { sig: '', layout: null, H: 560 };
+  if (typeof store !== 'undefined' && store.save) store.save();
+}
+function topoResetLayout() {
+  if (!supOnly()) { toast('بازنشانی چیدمان فقط با سرپرست است.'); return false; }
+  if (!confirm('جای ذخیره‌شده همه گره‌ها پاک شود و چیدمان پیش‌فرض برگردد؟')) return false;
+  topoClearSavedPositions();
+  renderTopoMap();
+  toast('چیدمان نقشه به پیش‌فرض برگشت.');
+  return true;
+}
 function topoSavePos(id, x, y) {
   if (!supOnly()) return;
   const ex = (typeof mapPositions !== 'undefined' ? mapPositions : []).find(function (p) { return p.id === id; });
@@ -24951,12 +24992,14 @@ function topoInit() {
   if (ab) ab.onclick = function () {
     if (!supOnly()) { toast('چیدمان خودکار فقط با سرپرست است.'); return; }
     if (!confirm('جای ذخیره‌شده همه گره‌ها پاک شود و چیدمان ستونی از نو ساخته شود؟')) return;
-    mapPositions = [];
-    saveColl(KEY_MAPPOS, []);
-    if (typeof store !== 'undefined' && store.save) store.save();
+    topoClearSavedPositions(); /* v2.45-SAVELAYOUT: پاک‌کردن مشترک + باطل‌کردن کش ذهن */
     renderTopoMap();
     toast('چیدمان خودکار اعمال شد.');
   };
+  const slb = document.getElementById('topoSaveLayoutBtn');
+  if (slb) slb.onclick = topoSaveLayout; /* v2.45-SAVELAYOUT */
+  const rlb = document.getElementById('topoResetLayoutBtn');
+  if (rlb) rlb.onclick = topoResetLayout; /* v2.45-SAVELAYOUT */
   const zi = document.getElementById('topoZoomIn');
   if (zi) zi.onclick = function () { topoMindZoomTo(topoZoomCur().z * 1.4); }; /*GALACTIC-UI-v3 */
   const zo = document.getElementById('topoZoomOut');

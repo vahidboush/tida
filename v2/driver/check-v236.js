@@ -126,7 +126,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.44 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.44"') >= 0 && built.indexOf('v2.44 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.44"') >= 0));
+  check('V236-0 built HTML shows v2.45 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.45"') >= 0 && built.indexOf('v2.45 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.45"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -148,7 +148,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.44', health.status === 200 && health.data && health.data.appVersion === '2.44', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.45', health.status === 200 && health.data && health.data.appVersion === '2.45', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -596,6 +596,69 @@ async function main() {
   })()`);
   check('V236-56 dark theme: map on + menu visible, mind edges galactic cyan (#22d3ee)', darkUi.theme === 'dark' && darkUi.menuVisible === true && darkUi.stroke === 'rgb(34, 211, 238)', JSON.stringify(darkUi));
   await setTheme(false);
+
+  // ---- v2.45-SAVELAYOUT: save layout / restore on load / reset to default ----
+  check('V236-57 static: save-layout + reset-layout buttons and functions present in build', built.indexOf('topoSaveLayoutBtn') >= 0 && built.indexOf('topoResetLayoutBtn') >= 0 && built.indexOf('topoSaveLayout') >= 0 && built.indexOf('topoResetLayout') >= 0 && built.indexOf('topoClearSavedPositions') >= 0 && built.indexOf('ذخیره چیدمان') >= 0 && built.indexOf('بازنشانی چیدمان') >= 0, 'saveBtn=' + built.indexOf('topoSaveLayoutBtn'));
+  const sup3 = await loginAs('supervisor', '1234', 'sup');
+  const before = await evj(`(function(){
+    showView('topomap'); topoViewSet('canvas'); renderTopoMap();
+    var ids = Object.keys(topoLayout || {});
+    var sampleId = ids.length ? ids[0] : '';
+    var s = sampleId ? topoLayout[sampleId] : null;
+    var drag = topoLayout['person:1149495006'] || null;
+    return JSON.stringify({n: ids.length, sampleId: sampleId, sx: s ? s.x : -1, sy: s ? s.y : -1, dragX: drag ? drag.x : -1, dragY: drag ? drag.y : -1, hasSaveBtn: !!document.getElementById('topoSaveLayoutBtn'), hasResetBtn: !!document.getElementById('topoResetLayoutBtn')});
+  })()`);
+  await ev(`(function(){ document.getElementById('topoSaveLayoutBtn').click(); return 'ok'; })()`);
+  await sleep(500);
+  const saved = await evj(`(function(){
+    var rec = mapPositions.find(function(p){ return p.id === 'person:1149495006'; });
+    var sm = mapPositions.find(function(p){ return p.id === ${J(before.sampleId)}; });
+    var viaLoad = []; try { viaLoad = loadColl(KEY_MAPPOS, []); } catch(e){}
+    return JSON.stringify({n: mapPositions.length, drag: rec ? [rec.x, rec.y] : null, sampleOk: !!(sm && sm.x === ${before.sx} && sm.y === ${before.sy}), inLs: viaLoad.length});
+  })()`);
+  await sleep(2000);
+  let srvState = await api('/api/state', sup3.token);
+  let srvMp = (srvState.data && srvState.data.mapPositions) || [];
+  if (srvMp.length < before.n) { await sleep(3000); srvState = await api('/api/state', sup3.token); srvMp = (srvState.data && srvState.data.mapPositions) || []; }
+  check('V236-58 save layout: button snapshots the shown layout (memory + localStorage + server)', sup3.ok && before.n > 20 && before.hasSaveBtn === true && before.hasResetBtn === true && before.dragX === 111 && before.dragY === 222 && saved.n >= before.n && saved.drag && saved.drag[0] === 111 && saved.drag[1] === 222 && saved.sampleOk === true && saved.inLs >= before.n && srvMp.length >= before.n, JSON.stringify({before: before, saved: saved, srvMp: srvMp.length}));
+  // prove the restore comes from the SERVER, not localStorage: drop the local copy, reload
+  const errBeforeReload = await errCount();
+  await ev(`(function(){ try { localStorage.removeItem(KEY_MAPPOS); } catch(e){} return 'ok'; })()`);
+  await win.loadURL(HTML);
+  await sleep(2500);
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  // v2.28: the session survives a reload (token in kb-session-v1 + boot
+  // validation), so after reload the page may land on the dashboard with
+  // the sup session already restored instead of on the login page — wait
+  // for either state, then loginAs (it locks first) either way.
+  const locked2 = await waitFor(async () => {
+    const s = await evj(`(function(){ var v=document.getElementById('loginView'); var d = v ? getComputedStyle(v).display : ''; return JSON.stringify({login: d, level: (typeof admin !== 'undefined' ? admin.level : '')}); })()`);
+    return s.login === 'flex' || s.level === 'sup';
+  }, 30000, 'login page or restored session after reload');
+  const sup4 = await loginAs('supervisor', '1234', 'sup');
+  const restored = await evj(`(function(){
+    showView('topomap'); topoViewSet('canvas'); renderTopoMap();
+    var rec = mapPositions.find(function(p){ return p.id === 'person:1149495006'; });
+    var L = topoLayout['person:1149495006'] || null;
+    return JSON.stringify({mem: rec ? [rec.x, rec.y] : null, lay: L ? [L.x, L.y] : null, n: mapPositions.length});
+  })()`);
+  check('V236-59 restore on load: saved layout returns from the server after reload (localStorage dropped)', locked2 && sup4.ok && Number(errBeforeReload) === 0 && restored.mem && restored.mem[0] === 111 && restored.mem[1] === 222 && restored.lay && restored.lay[0] === 111 && restored.lay[1] === 222 && restored.n >= before.n, JSON.stringify({restored: restored, errBeforeReload: errBeforeReload}));
+  await ev(`(function(){ window.confirm = () => true; window.alert = () => {}; return 'ok'; })()`);
+  await ev(`(function(){ document.getElementById('topoResetLayoutBtn').click(); return 'ok'; })()`);
+  await sleep(500);
+  const cleared = await evj(`(function(){
+    var viaLoad = []; try { viaLoad = loadColl(KEY_MAPPOS, []); } catch(e){}
+    var L = topoLayout['person:1149495006'] || null;
+    topoViewSet('mind'); renderTopoMap();
+    var M = topoLayout['person:1149495006'] || null;
+    topoViewSet('canvas'); renderTopoMap();
+    return JSON.stringify({n: mapPositions.length, ls: viaLoad.length, lay: L ? [L.x, L.y] : null, mind: M ? [M.x, M.y] : null});
+  })()`);
+  await sleep(2000);
+  let srvState2 = await api('/api/state', sup4.token);
+  let srvMp2 = (srvState2.data && srvState2.data.mapPositions) || [];
+  if (srvMp2.length !== 0) { await sleep(3000); srvState2 = await api('/api/state', sup4.token); srvMp2 = (srvState2.data && srvState2.data.mapPositions) || []; }
+  check('V236-60 reset to default: saved positions cleared (memory + localStorage + server) and the dragged node returns to its computed place (canvas + mind)', cleared.n === 0 && cleared.ls === 0 && cleared.lay && !(cleared.lay[0] === 111 && cleared.lay[1] === 222) && cleared.mind && !(cleared.mind[0] === 77 && cleared.mind[1] === 188) && srvMp2.length === 0, JSON.stringify({cleared: cleared, srvMp: srvMp2.length}));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){
