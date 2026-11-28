@@ -208,7 +208,7 @@ func TestHealthAppVersion(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.AppVersion != "2.43" { // v2.43: version bump
+	if got.AppVersion != "2.44" { // v2.44: version bump
 		t.Fatalf("health appVersion: want 2.40, got %q", got.AppVersion)
 	}
 }

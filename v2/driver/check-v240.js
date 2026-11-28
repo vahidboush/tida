@@ -139,8 +139,8 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V240-0 built HTML shows v2.43 + restore-point + employee markers', built.indexOf('APP_VERSION="2.43"') >= 0 && built.indexOf('v2.43 • شبکه‌ای') >= 0 && built.indexOf('restorePtsList') >= 0 && built.indexOf('rpCreateBtn') >= 0 && built.indexOf('rpPreviewDlg') >= 0 && built.indexOf('loadRestorePts') >= 0 && built.indexOf('rpSchedHour') >= 0 && built.indexOf('role-emp') >= 0 && built.indexOf('v2.40-PORTALMERGE') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.43"') >= 0) + ' rp=' + (built.indexOf('restorePtsList') >= 0) + ' emp=' + (built.indexOf('role-emp') >= 0));
-  check('V240-0b clean build has no pilot names and shows 2.43', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.43"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V240-0 built HTML shows v2.44 + restore-point + employee markers', built.indexOf('APP_VERSION="2.44"') >= 0 && built.indexOf('v2.44 • شبکه‌ای') >= 0 && built.indexOf('restorePtsList') >= 0 && built.indexOf('rpSummary') >= 0 && built.indexOf('rpCreateBtn') >= 0 && built.indexOf('rpPreviewDlg') >= 0 && built.indexOf('loadRestorePts') >= 0 && built.indexOf('rpSchedHour') >= 0 && built.indexOf('role-emp') >= 0 && built.indexOf('v2.40-PORTALMERGE') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.44"') >= 0) + ' rp=' + (built.indexOf('restorePtsList') >= 0) + ' emp=' + (built.indexOf('role-emp') >= 0));
+  check('V240-0b clean build has no pilot names and shows 2.44', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.44"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });
@@ -156,7 +156,7 @@ async function main() {
   }, 30000, 'login page');
   check('V240-1b login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health');
-  check('V240-1 /api/health returns appVersion 2.43', health.status === 200 && health.data && health.data.appVersion === '2.43', JSON.stringify(health.data || health));
+  check('V240-1 /api/health returns appVersion 2.44', health.status === 200 && health.data && health.data.appVersion === '2.44', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -190,6 +190,11 @@ async function main() {
   await sleep(1200);
   const listShown = await ev(`(function(){ var l = document.getElementById('restorePtsList'); return l ? l.textContent : ''; })()`);
   check('V240-5b the new point appears in the settings list', ptId !== '' && listShown.indexOf('v240-test') >= 0, 'list=' + listShown.slice(0, 120));
+  // ---- v2.44-RP-SUMMARY: count + latest-point time in the settings card ----
+  const ptsNow = await rpList(supTok);
+  const faN = function (n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); };
+  const sumTxt = await ev(`(function(){ var s = document.getElementById('rpSummary'); return s ? s.textContent : ''; })()`);
+  check('V240-5c restore-points summary shows the saved count + latest-point time', sumTxt.indexOf(faN(ptsNow.length) + ' نقطه ذخیره شده است') >= 0 && sumTxt.indexOf('آخرین نقطه:') >= 0, JSON.stringify({ n: ptsNow.length, sum: sumTxt }));
 
   // ---- restore points: preview + restore round-trip (retention) ----
   const bumped = await api('/api/admin/retention', supTok, { token: supTok, archiveAfterDays: (rt0.archiveAfterDays || 180) + 1, purgeTrashAfterDays: rt0.purgeTrashAfterDays || 30, backupKeep: rt0.backupKeep || 30, backupIntervalH: rt0.backupIntervalH || 6 });
@@ -210,6 +215,12 @@ async function main() {
   const deleted = await api('/api/admin/restore-points/' + ptId, supTok, { token: supTok }, 'DELETE');
   const listAfterDel = await rpList(supTok);
   check('V240-7b delete removes the point', deleted.status === 200 && deleted.data.ok === true && !listAfterDel.some(function (p) { return p.id === ptId; }), JSON.stringify({ deleted: deleted.status, n: listAfterDel.length }));
+  // ---- v2.44-RP-SUMMARY: summary count follows the delete ----
+  await ev(`(function(){ showView('settings'); showSettingsSection('backup'); return 'ok'; })()`);
+  await sleep(1200);
+  const ptsAfter = await rpList(supTok);
+  const sumTxt2 = await ev(`(function(){ var s = document.getElementById('rpSummary'); return s ? s.textContent : ''; })()`);
+  check('V240-5d restore-points summary count drops after delete', sumTxt2.indexOf(faN(ptsAfter.length) + ' نقطه ذخیره شده است') >= 0, JSON.stringify({ n: ptsAfter.length, sum: sumTxt2 }));
 
   // ---- restore points: the scheduler creates one automatic point a day ----
   // The scheduler only fires when the hour matches (it ticks every minute),
