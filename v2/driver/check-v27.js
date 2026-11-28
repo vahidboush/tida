@@ -654,6 +654,22 @@ async function run() {
   await sleep(400);
   const clrAll = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ empty: !!l && l.textContent.indexOf('اعلانی نیست') >= 0, rows: l ? l.querySelectorAll('.hp-row').length : -1, badgeHidden: !b || b.style.display === 'none' }); })()`);
   check('v27-48f «پاک کردن همه» empties the panel and hides the badge', clrAll.empty && clrAll.rows === 0 && clrAll.badgeHidden, JSON.stringify(clrAll));
+
+  // ---- v2.43-NOTIF-READALL-VERIFY: «خوانده‌شدن همه» already exists (since v2.7:
+  // #headNotifReadAll + markNotifsRead, wired in bindHeadPanels) — these two
+  // checks lock in its behaviour: read-all hides the badge but keeps the
+  // items listed, and a fresh notif afterwards raises the badge again. ----
+  await ev(`(function(){ pushNotif('info', 'اعلان تستی خواندن همه ۱', ''); pushNotif('info', 'اعلان تستی خواندن همه ۲', ''); renderHeadNotifPanel(); return 'ok'; })()`);
+  await sleep(400);
+  const readBase = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, badgeShown: !!b && b.style.display !== 'none' }); })()`);
+  await ev(`(function(){ var b=document.getElementById('headNotifReadAll'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(400);
+  const readAll = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); var t = l ? l.textContent : ''; return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, kept1: t.indexOf('اعلان تستی خواندن همه ۱') >= 0, kept2: t.indexOf('اعلان تستی خواندن همه ۲') >= 0, badgeHidden: !b || b.style.display === 'none', unread: (typeof notifs !== 'undefined' ? notifs.filter(n => !n.read).length : -1) }); })()`);
+  check('v27-48g «خوانده‌شدن همه» hides the badge but keeps both notifs listed', readBase.rows === 2 && readBase.badgeShown && readAll.rows === 2 && readAll.kept1 && readAll.kept2 && readAll.badgeHidden && readAll.unread === 0, JSON.stringify({ base: readBase, after: readAll }));
+  await ev(`(function(){ pushNotif('info', 'اعلان تستی تازه بعد از خواندن همه', ''); renderHeadNotifPanel(); return 'ok'; })()`);
+  await sleep(400);
+  const fresh = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, badgeShown: !!b && b.style.display !== 'none', badge: b ? b.textContent : '' }); })()`);
+  check('v27-48h a new notif after mark-all-read shows the badge again', fresh.rows === readAll.rows + 1 && fresh.badgeShown, JSON.stringify(fresh));
   await ev(`(function(){ document.getElementById('headUrgentBtn').click(); return 'ok'; })()`);
   await sleep(400);
   const urgOpen = await evj(`(function(){ var p=document.getElementById('headUrgentPanel'); var l=document.getElementById('headUrgentList'); return JSON.stringify({ shown: !!p && !p.hidden, hasList: !!l }); })()`);
