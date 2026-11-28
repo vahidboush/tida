@@ -626,6 +626,20 @@ async function run() {
   await sleep(800);
   const tagsOn = await evj(`(function(){ var a=document.getElementById('mizitoDevTag'); return JSON.stringify({ a: !!a && a.style.display !== 'none' }); })()`);
   check('v27-47c sup turns it back on → tags shown', tagsOn.a, JSON.stringify(tagsOn));
+  // ---- v2.47-DEVTAG-NOWRAP: dev-tag in the collapsed (50px) sidebar ----
+  await ev(`(function(){ document.getElementById('sidebarToggle').click(); return 'ok'; })()`);
+  await sleep(800);
+  const tagCollapsed = await evj(`(function(){ var el=document.getElementById('mizitoDevTag'); var sb=document.querySelector('.main-sidebar'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), sidebarW: sb?Math.round(sb.getBoundingClientRect().width):null, display: cs?cs.display:'', h: r?Math.round(r.height):null }); })()`);
+  const s47e = await shot('55-v27-devtag-collapsed.png');
+  check('v27-47e collapsed sidebar hides the dev-tag (no vertical stack)', tagCollapsed.collapsed && tagCollapsed.sidebarW === 50 && tagCollapsed.display === 'none', JSON.stringify(tagCollapsed) + ' shot=' + s47e);
+  await ev(`(function(){ document.getElementById('sidebarToggle').click(); return 'ok'; })()`);
+  await sleep(800);
+  const tagExpanded = await evj(`(function(){ var el=document.getElementById('mizitoDevTag'); var sb=document.querySelector('.main-sidebar'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), sidebarW: sb?Math.round(sb.getBoundingClientRect().width):null, display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
+  check('v27-47f expanded sidebar shows the dev-tag on one line (nowrap)', !tagExpanded.collapsed && tagExpanded.sidebarW === 200 && tagExpanded.display !== 'none' && tagExpanded.whiteSpace === 'nowrap' && tagExpanded.h !== null && tagExpanded.h <= 20, JSON.stringify(tagExpanded));
+  await ev(`(function(){ showView('mizito'); return 'ok'; })()`);
+  await sleep(800);
+  const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
+  check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   // ---- Header panels (sup) ----
@@ -701,7 +715,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.46', ver.ver.indexOf('v2.46') >= 0, ver.ver);
+  check('v27-35 footer version v2.47', ver.ver.indexOf('v2.47') >= 0, ver.ver);
 }
 
 async function main() {
