@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.50') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.50', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.51') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.51', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.50') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.51') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -784,6 +784,47 @@ async function run() {
   const org50e2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none', get: orgLogoGet() }); })()`);
   check('v27-50e2 org-identity card visible again for sup + logo still default', org50e2.shown && org50e2.get === '', JSON.stringify(org50e2) + ' sup=' + JSON.stringify(sup50));
 
+  // ---- v2.51-SETSEARCH: live search in Settings ----
+  const vis51 = () => evj(`(function(){ var cards=[].slice.call(document.querySelectorAll('#settingsCards .set-card')); var vis=cards.filter(function(c){ return c.style.display !== 'none' && !c.classList.contains('set-search-hidden'); }); return JSON.stringify({ total: cards.length, shown: vis.map(function(c){ return c.getAttribute('data-setsec'); }), box: !!document.getElementById('settingsSearch'), ph: (document.getElementById('settingsSearch')||{}).placeholder||'', empty: (document.getElementById('settingsSearchEmpty')||{}).style.display||'', clr: (document.getElementById('settingsSearchClear')||{}).style.display||'', q: (document.getElementById('settingsSearch')||{}).value||'' }); })()`);
+  const type51 = async q => { await ev(`(function(){ var b=document.getElementById('settingsSearch'); b.value=${J(q)}; b.dispatchEvent(new Event('input', { bubbles: true })); return 'ok'; })()`); await sleep(400); };
+  const st51a = await vis51();
+  check('v27-51c settings search box exists (all 19 cards shown, empty + clear hidden)', st51a.box && st51a.ph.indexOf('جست‌وجو در تنظیمات') >= 0 && st51a.total === 19 && st51a.shown.length === 19 && st51a.empty === 'none' && st51a.clr === 'none', JSON.stringify(st51a));
+  await type51('لوگو');
+  const st51a2 = await vis51();
+  check('v27-51d search «لوگو» filters to the org-identity card only', st51a2.shown.length === 1 && st51a2.shown[0] === 'orgname' && st51a2.empty === 'none' && st51a2.clr !== 'none', JSON.stringify(st51a2));
+  await type51('آرم');
+  const st51b = await vis51();
+  check('v27-51e search «آرم» (data-setkeys synonym) filters to the org-identity card only', st51b.shown.length === 1 && st51b.shown[0] === 'orgname', JSON.stringify(st51b));
+  await type51('تیکت');
+  const st51c = await vis51();
+  check('v27-51f search «تیکت» shows tickets + routing cards only', st51c.shown.length === 2 && st51c.shown[0] === 'tickets' && st51c.shown[1] === 'routing', JSON.stringify(st51c));
+  await type51('زززز');
+  const st51d = await vis51();
+  check('v27-51g search with no match shows the Persian no-results message', st51d.shown.length === 0 && st51d.empty === '', JSON.stringify(st51d));
+  await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
+  await sleep(400);
+  const st51e = await vis51();
+  const s51 = await shot('59-v27-setsearch.png');
+  check('v27-51h clear button restores all 19 cards + hides empty message', st51e.q === '' && st51e.shown.length === 19 && st51e.empty === 'none' && st51e.clr === 'none', JSON.stringify(st51e) + ' shot=' + s51);
+  const op51 = await loginAs('عبدالله صادقی', '1234', 'op');
+  await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
+  await sleep(600);
+  const st51f = await vis51();
+  check('v27-51i operator without viewSettings sees no settings cards (V232-20 default)', st51f.shown.length === 0, JSON.stringify(st51f) + ' op=' + JSON.stringify(op51));
+  await type51('امنیت');
+  const st51f2 = await vis51();
+  check('v27-51j operator search «امنیت» reveals nothing', st51f2.shown.length === 0, JSON.stringify(st51f2));
+  await type51('اکتیو');
+  const st51f3 = await vis51();
+  check('v27-51k operator search «اکتیو» still reveals nothing (role-hidden AD card stays hidden even though it matches)', st51f3.shown.length === 0, JSON.stringify(st51f3));
+  const sup51 = await loginAs('supervisor', '1234', 'sup');
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
+  await sleep(400);
+  const st51g = await vis51();
+  check('v27-51l sup again: clear restores all 19 cards', st51g.q === '' && st51g.shown.length === 19 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
+
   // ---- Header panels (sup) ----
   await ev(`(function(){ document.getElementById('headNotifBtn').click(); return 'ok'; })()`);
   await sleep(400);
@@ -857,7 +898,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.50', ver.ver.indexOf('v2.50') >= 0, ver.ver);
+  check('v27-35 footer version v2.51', ver.ver.indexOf('v2.51') >= 0, ver.ver);
 }
 
 async function main() {

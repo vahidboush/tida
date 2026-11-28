@@ -917,6 +917,11 @@ dialog { border-radius: var(--radius); }
 .set-card .set-tx { flex: 1; min-width: 0; }
 .set-card b { display: block; font-size: 16px; } /* v2.26-SETTINGS-TITLE */
 .set-card .set-d { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
+/* v2.51-SETSEARCH: live filter of the settings cards by title, description and data-setkeys */
+#settingsCards .settings-search{display:flex;gap:6px;grid-column:1/-1}
+#settingsCards .settings-search input{flex:1;min-width:0}
+#settingsCards .settings-search-empty{grid-column:1/-1;margin:2px 0}
+#settingsCards .set-card.set-search-hidden{display:none}
 #view-settings .set-sec { display: none; } /* v2.21-MGMT-PANEL */
 #view-settings .set-sec.on { display: block; } /* v2.21-MGMT-PANEL */
 #view-settings .set-back { margin: 2px 0 10px; } /* v2.21-MGMT-PANEL */
@@ -1617,7 +1622,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.50 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.51 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2253,25 +2258,30 @@ body{line-height:1.65}
 
 <div class="mgmt-head"><!-- v2.26-SETTINGS-H2: the page title was duplicated here and in the view header --><p class="hint">همه تنظیمات سامانه در یک صفحه — امنیت، کارشناسان و راهبرها، پشتیبان‌گیری، تیکت‌ها، اکتیو دایرکتوری، اتصال به سرور، هوش مصنوعی و ظاهر. تغییرها از همین‌جا اعمال می‌شوند.</p><button class="btn ghost btn-sm" id="settingsReturnBtn" type="button" style="display:none">← بازگشت به نمای قبلی</button><!--v2.37-RETURNS--></div>
   <div id="settingsCards">
-  <button type="button" class="set-card" data-setsec="security" onclick="showSettingsSection('security')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="set-tx"><b>امنیت</b><span class="set-d">رمز سرپرست، کد بازیابی، نام کاربری و تاریخچه ورود <!--v2.16-USERNAME-LABEL: username-label -> «نام کاربری» در همه رشته‌های کاربرپسند--></span></span></button>
+  <div class="settings-search" id="settingsSearchWrap"><!--v2.51-SETSEARCH-->
+    <input type="search" id="settingsSearch" placeholder="جست‌وجو در تنظیمات…" aria-label="جست‌وجو در تنظیمات" oninput="filterSettingsCards(this.value)">
+    <button type="button" class="btn ghost btn-sm" id="settingsSearchClear" title="پاک‌کردن جست‌وجو" onclick="clearSettingsSearch()" style="display:none">پاک‌کردن</button>
+  </div>
+  <p class="hint settings-search-empty" id="settingsSearchEmpty" style="display:none">موردی با این جست‌وجو پیدا نشد. عبارت دیگری را امتحان کن.</p>
+  <button type="button" class="set-card" data-setsec="security" data-setkeys="گذرواژه پسورد" onclick="showSettingsSection('security')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="set-tx"><b>امنیت</b><span class="set-d">رمز سرپرست، کد بازیابی، نام کاربری و تاریخچه ورود <!--v2.16-USERNAME-LABEL: username-label -> «نام کاربری» در همه رشته‌های کاربرپسند--></span></span></button>
   <button type="button" class="set-card" data-setsec="admins" onclick="showSettingsSection('admins')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="set-tx"><b>کارشناسان، راهبرها و نقش‌ها</b><span class="set-d">لیست کارشناسان و راهبرها و نقش‌های سازمانی</span></span></button>
-  <button type="button" class="set-card" data-setsec="backup" onclick="showSettingsSection('backup')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="set-tx"><b>پشتیبان‌گیری</b><span class="set-d">نقاط بازیابی تنظیمات</span></span></button>
+  <button type="button" class="set-card" data-setsec="backup" data-setkeys="بکاپ" onclick="showSettingsSection('backup')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="set-tx"><b>پشتیبان‌گیری</b><span class="set-d">نقاط بازیابی تنظیمات</span></span></button>
   <button type="button" class="set-card" data-setsec="users" onclick="showSettingsSection('users')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="set-tx"><b>کاربران و واحدها</b><span class="set-d">فهرست واحدها، وضعیت‌ها، بررسی جابه‌جایی و نوع‌های دسترسی</span></span></button>
   <button type="button" class="set-card" data-setsec="tickets" onclick="showSettingsSection('tickets')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span class="set-tx"><b>تیکت‌ها</b><span class="set-d">دسته‌بندی تیکت و SLA، پاسخ‌های آماده</span></span></button>
   <button type="button" class="set-card" data-setsec="routing" onclick="showSettingsSection('routing')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span class="set-tx"><b>مسیریابی تیکت</b><span class="set-d">گروه‌های پوشش، مالک موضوع، قوانین ارجاع، غیبت‌ها و شبیه‌ساز</span></span></button>
-  <button type="button" class="set-card" data-setsec="ad" onclick="showSettingsSection('ad')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span class="set-tx"><b>اکتیو دایرکتوری</b><span class="set-d">اتصال AD، همگام‌سازی Office و OU و ریست رمز</span></span></button>
+  <button type="button" class="set-card" data-setsec="ad" data-setkeys="LDAP" onclick="showSettingsSection('ad')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span class="set-tx"><b>اکتیو دایرکتوری</b><span class="set-d">اتصال AD، همگام‌سازی Office و OU و ریست رمز</span></span></button>
   <button type="button" class="set-card" data-setsec="server" onclick="showSettingsSection('server')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="set-tx"><b>اتصال به سرور</b><span class="set-d">آدرس سرور شبکه و نام کاربر</span></span></button>
   <button type="button" class="set-card" data-setsec="config" onclick="showSettingsSection('config')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span class="set-tx"><b>پیکربندی یکپارچه</b><span class="set-d">همه تنظیمات مرجع در یک جا</span></span></button>
   <button type="button" class="set-card" data-setsec="neteq" onclick="showSettingsSection('neteq')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg><span class="set-tx"><b>تجهیزات شبکه</b><span class="set-d">نوع‌های تجهیزات شبکه (سوییچ، روتر و…)</span></span></button> <!--v2.28-NETEQ-TYPES-MGR-->
   <button type="button" class="set-card" data-setsec="sysref" onclick="showSettingsSection('sysref')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="set-tx"><b>شناسنامه سامانه</b><span class="set-d">فهرست‌های مرجع شناسنامه: دسته‌بندی، چرخه حیات، احراز هویت، حساسیت و SLA</span></span></button> <!--v2.36-SYSID-->
   <button type="button" class="set-card" data-setsec="tags" onclick="showSettingsSection('tags')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="set-tx"><b>برچسب‌ها</b><span class="set-d">برچسب مشترک اقلام تحویل و تجهیزات شبکه</span></span></button> <!--v2.28-ASSET-TAGS-->
-  <button type="button" class="set-card" data-setsec="ai" onclick="showSettingsSection('ai');renderAISettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span class="set-tx"><b>هوش مصنوعی</b><span class="set-d">فعال/غیرفعال، آدرس Ollama و مدل</span></span></button> <!--v2.5-AI-->
+  <button type="button" class="set-card" data-setsec="ai" data-setkeys="مدل" onclick="showSettingsSection('ai');renderAISettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span class="set-tx"><b>هوش مصنوعی</b><span class="set-d">فعال/غیرفعال، آدرس Ollama و مدل</span></span></button> <!--v2.5-AI-->
   <button type="button" class="set-card" data-setsec="agents" onclick="showSettingsSection('agents');renderAgentSettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="set-tx"><b>توکن ایجنت سیستم‌ها</b><span class="set-d">توکن Bearer کلاینت‌های PC — نمایش، کپی و تازه‌کردن</span></span></button> <!--v2.6-AGENTS-->
-  <button type="button" class="set-card" data-setsec="appearance" onclick="showSettingsSection('appearance');renderAppearanceSettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg><span class="set-tx"><b>ظاهر</b><span class="set-d">تم، پالت رنگی، فونت، تراکم و… — فقط همین دستگاه</span></span></button> <!--v2.11-APPEARANCE-->
+  <button type="button" class="set-card" data-setsec="appearance" data-setkeys="تاریک روشن" onclick="showSettingsSection('appearance');renderAppearanceSettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg><span class="set-tx"><b>ظاهر</b><span class="set-d">تم، پالت رنگی، فونت، تراکم و… — فقط همین دستگاه</span></span></button> <!--v2.11-APPEARANCE-->
   <button type="button" class="set-card" data-setsec="delivery" onclick="showSettingsSection('delivery');renderDeliverySettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="set-tx"><b>دارایی‌ها و تحویل</b><span class="set-d">هشدارهای تحویل‌گیرنده و بهره‌بردار</span></span></button> <!--v2.11-DELIVERY-->
   <button type="button" class="set-card" data-setsec="debug" onclick="showSettingsSection('debug');renderDebugSection()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="set-tx"><b>لاگ و دیباگ</b><span class="set-d">لاگ سراسری و حالت دیباگ</span></span></button> <!--v2.22-DEBUG-->
-  <button type="button" class="set-card" data-setsec="about" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
-  <button type="button" class="set-card" data-setsec="orgname" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام و لوگوی سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
+  <button type="button" class="set-card" data-setsec="about" data-setkeys="خورشید وحید بوش" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
+  <button type="button" class="set-card" data-setsec="orgname" data-setkeys="آرم نشان" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام و لوگوی سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
   </div>
   <div id="adminSettings">
   <div class="set-sec admin-sec" data-setsec="security">
@@ -2527,7 +2537,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.50 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.51 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -13932,7 +13942,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.50'; /*v2.40*/
+const APP_VERSION = '2.51'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -25860,6 +25870,34 @@ function refreshLoginBgPreview() {
 // Shows the settings section.
 // نمای مبدا برای دکمه «بازگشت به نمای قبلی» در تنظیمات — فقط پرش‌های کامل (openHeadAi و تغییر آدرس سرور) آن را می‌گذارند؛ هر ناوبری دیگر پاکش می‌کند. /*v2.37-RETURNS*/
 let settingsReturnView = null;
+/* v2.51-SETSEARCH: live client-side filter of the settings cards by title,
+   description and data-setkeys. Role visibility is never touched here:
+   cards hidden by updateSupLogNav keep their inline display:none, so a
+   search can never reveal an admin card to a non-sup user. Clearing the
+   query restores every role-visible card. */
+function filterSettingsCards(q) {
+  var box = document.getElementById('settingsSearch');
+  var query = norm((q == null ? (box ? box.value : '') : q) || '');
+  var shown = 0, visible = 0;
+  document.querySelectorAll('#settingsCards .set-card').forEach(function (c) {
+    if (c.style.display === 'none') { c.classList.remove('set-search-hidden'); return; } /* role-hidden: leave alone */
+    visible++;
+    var hay = norm((c.textContent || '') + ' ' + (c.getAttribute('data-setkeys') || ''));
+    var match = !query || hay.indexOf(query) >= 0;
+    c.classList.toggle('set-search-hidden', !match);
+    if (match) shown++;
+  });
+  var empty = document.getElementById('settingsSearchEmpty');
+  if (empty) empty.style.display = (query && visible > 0 && shown === 0) ? '' : 'none';
+  var clr = document.getElementById('settingsSearchClear');
+  if (clr) clr.style.display = query ? '' : 'none';
+}
+function clearSettingsSearch() {
+  var box = document.getElementById('settingsSearch');
+  if (box) box.value = '';
+  filterSettingsCards('');
+  if (box) box.focus();
+}
 function showSettingsSection(key) {
   /* v2.27-SETTINGS-RENDER: render the section's controls here, not only from the
      card onclick — any other caller of showSettingsSection used to open an empty
