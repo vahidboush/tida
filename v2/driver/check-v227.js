@@ -136,7 +136,7 @@ async function run() {
   check('V227-8b Q-SEARCH-03: server collection mapped to singular go', built.indexOf('_v2goMap=') >= 0 && built.indexOf('users:"user"') >= 0);
   check('V227-8c Q-SEARCH-02: Enter handler hides the results box', built.indexOf('_gsBox=document.getElementById("globalSearchResults")') >= 0);
   check('V227-8d Q-UI-01: user tab reads «تجهیزات تحویل‌شده»', built.indexOf('تجهیزات تحویل‌شده') >= 0);
-  check('V227-8e Q-SETTINGS-01: showSettingsSection renders ai/agents/appearance/delivery/debug', built.indexOf("key===\"ai\"?renderAISettings()") >= 0);
+  check('V227-8e Q-SETTINGS-01: showSettingsSection renders ai/agents/appearance/delivery/debug', built.indexOf('key==="ai")renderAISettings()') >= 0 && built.indexOf('key==="agents")renderAgentSettings()') >= 0 && built.indexOf('key==="appearance")renderAppearanceSettings()') >= 0 && built.indexOf('key==="delivery")renderDeliverySettings()') >= 0 && built.indexOf('key==="debug")renderDebugSection()') >= 0); /* v2.55-AUDIT: the check used to expect a ternary (key==="ai"?renderAISettings()) but showSettingsSection has always been an if/else chain (v2.27-SETTINGS-RENDER, template line ~26027) and esbuild minifies it to key==="ai")renderAISettings(); the behaviour is unchanged — now assert all five branches in their real minified form */
 
   // ---- health ----
   const health = await api('/api/health', '');

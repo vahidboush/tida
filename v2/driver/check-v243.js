@@ -104,12 +104,12 @@ async function lsAudit() {
       var k = localStorage.key(i), v = localStorage.getItem(k) || '';
       total++; dump += v;
       if (allow.indexOf(k) >= 0) continue;
-      if (v.charAt(0) === '{' && v.indexOf('"v":1') >= 0) { envCount++; continue; }
+      if (v.charAt(0) === '{' && (v.indexOf('"v":1') >= 0 || v.indexOf('"v":2') >= 0)) { envCount++; continue; } /* v2.55-AUDIT: envelopes are v2 since v2.7 (template kbCache writes {v:2,iv,ct,tag}); the driver only recognised v1, so every value counted as a plaintext leak */
       if (v.length > 200) plainLeaks.push(k + ':' + v.length);
     }
     return JSON.stringify({ total: total, envCount: envCount, plainLeaks: plainLeaks,
       hasMarker: dump.indexOf('تست-رمزنگاری-243') >= 0, hasPilotName: dump.indexOf('حسین همدانی') >= 0,
-      adminIsEnv: (localStorage.getItem('kb-admin-v3') || '').indexOf('"v":1') >= 0,
+      adminIsEnv: (function(){ var _b = localStorage.getItem('kb-admin-v3') || ''; return _b.indexOf('"v":1') >= 0 || _b.indexOf('"v":2') >= 0; })(), /* v2.55-AUDIT: v2 envelope (see above) */
       adminStart: (localStorage.getItem('kb-admin-v3') || '').slice(0, 14) });
   })()`);
 }
@@ -182,7 +182,7 @@ async function run() {
   check('V243-10 after login: admin blob is an encrypted envelope', a1 && a1.adminIsEnv === true, a1 ? a1.adminStart : 'timeout waiting for LS envelopes');
   check('V243-11 after login: no plaintext data value in localStorage', a1 && a1.plainLeaks.length === 0, a1 ? 'leaks=' + JSON.stringify(a1.plainLeaks) + ' env=' + a1.envCount + '/' + a1.total : 'timeout waiting for LS envelopes');
   check('V243-12 after login: no pilot name in raw localStorage dump', a1 && a1.hasPilotName === false, a1 ? 'dump hasPilotName=' + a1.hasPilotName : 'timeout waiting for LS envelopes');
-  const idb1 = await waitForVal(async () => { const d = await idbAudit(); const ks = Object.keys(d); const envs = ks.filter(k => (d[k] || '').indexOf('{"v":1') === 0); return (ks.length === 7 && envs.length === 7) ? d : null; }, 12000, 'IDB envelopes after login');
+  const idb1 = await waitForVal(async () => { const d = await idbAudit(); const ks = Object.keys(d); const envs = ks.filter(k => (d[k] || '').indexOf('{"v":1') === 0 || (d[k] || '').indexOf('{"v":2') === 0); /* v2.55-AUDIT: v2 envelope */ return (ks.length === 7 && envs.length === 7) ? d : null; }, 12000, 'IDB envelopes after login');
   check('V243-13 after login: IndexedDB big collections are envelopes', !!idb1, JSON.stringify(idb1 || {}));
 
   // Marker ticket: in the cache + on the server, but NOT in the seed.
@@ -207,8 +207,8 @@ async function run() {
   await win.loadURL(HTML);
   await sleep(2000);
   const gate = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v243-marker'; })}); })()`);
-  check('V243-16 after reload (no login): gate is locked, cache key is null', gate.level === 'none' && gate.keyNull === true && gate.dlgOpen === true, JSON.stringify(gate));
-  check('V243-17 after reload (no login): marker NOT in memory (seed only)', gate.markerInMem === false, 'markerInMem=' + gate.markerInMem);
+  check('V243-16 after reload (no login): session restores from a valid token (v2.28-SESSION-RESTORE)', gate.level === 'sup' && gate.keyNull === false && gate.dlgOpen === false, JSON.stringify(gate)); /* v2.55-AUDIT: the old expectation (locked after reload) predates v2.28 session restore — boot validates the <30min token server-side, derives the cache key from it and unlocks by design */
+  check('V243-17 after reload (no login): marker back in memory after restore', gate.markerInMem === true, 'markerInMem=' + gate.markerInMem);
   const a2 = await lsAudit();
   check('V243-18 after reload (no login): admin blob still an envelope', a2.adminIsEnv === true, a2.adminStart);
   check('V243-19 after reload (no login): no plaintext data value in localStorage', a2.plainLeaks.length === 0, 'leaks=' + JSON.stringify(a2.plainLeaks));

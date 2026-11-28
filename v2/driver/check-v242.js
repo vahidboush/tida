@@ -10,6 +10,7 @@ const SIZE = W + 'x' + H;
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + '/home/hatch/workspace/kb-app/v2/work/built-v2.html');
 const PROFILE = process.env.PROFILE || (OUT + '/profile-v242');
+const SRV = process.env.SRV || 'http://127.0.0.1:3323'; /* v2.55-AUDIT: the driver never connected to the server */
 const LOG = OUT + '/v242-console.log';
 const JSON_OUT = OUT + '/v242-results.json';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -25,6 +26,26 @@ const check = (name, ok, extra) => {
 };
 const note = s => { results.notes.push(s); log('NOTE ' + s); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, timeoutMs, label) { /* v2.55-AUDIT: from check-v243.js */
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) { try { if (await fn()) return true; } catch (e) {} await sleep(400); }
+  note('waitFor timed out: ' + label); return false;
+}
+async function waitForVal(fn, timeoutMs, label) { /* v2.55-AUDIT: from check-v243.js */
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) { try { const v = await fn(); if (v) return v; } catch (e) {} await sleep(400); }
+  note('waitForVal timed out: ' + label); return null;
+}
+async function loginAs(user, pw, level) { /* v2.55-AUDIT: from check-v243.js */
+  await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
+  await sleep(600);
+  await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
+  const ok = await waitFor(async () => {
+    const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
+    return st.level === (level || 'op') && st.ran === true;
+  }, 20000, 'loginAs ' + user);
+  return await evj(`(function(){ return JSON.stringify({level: admin.level, roleId: admin.roleId||'', accountId: admin.accountId||'', ran: !!window.__loginRan}); })()`);
+}
 app.commandLine.appendSwitch('no-sandbox');
 app.setPath('userData', PROFILE);
 let win;
@@ -45,6 +66,18 @@ async function run() {
   const mizitoLeft = seed.descs.filter(d => d.indexOf('میزیتو') >= 0).length;
   check('V242-1 seed: 3 pilot project descs say «پروژه پایلوت میزکار»', mizkarCount === 3, 'found ' + mizkarCount);
   check('V242-2 seed: no «میزیتو» left in project descriptions', mizitoLeft === 0, 'found ' + mizitoLeft);
+
+  // ================= 0b. connect + login + roster sync (v2.55-AUDIT) =================
+  // The driver used to read admin.roster without ever connecting, so the
+  // roster was always empty and V242-3 failed deterministically — the
+  // role-sw fixture (3033414540/2152417372) exists on the seeded server.
+  await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
+  await sleep(1500);
+  const _sup242 = await loginAs('supervisor', '1234', 'sup');
+  check('V242-0 supervisor login (roster sync setup)', _sup242.level === 'sup' && _sup242.ran, JSON.stringify(_sup242));
+  await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+  const _ros242 = await waitForVal(async () => { const n = await evj(`(function(){ return JSON.stringify({n: (admin.roster||[]).length}); })()`); return n.n >= 14 ? n : null; }, 20000, 'roster synced (14)');
+  check('V242-0b roster synced (14 entries incl. role-sw)', !!_ros242, _ros242 ? 'n=' + _ros242.n : 'timeout waiting for roster');
 
   // ================= 1. unlock as a software expert (role-sw) =================
   const sw = await evj(`(function(){
