@@ -1567,7 +1567,7 @@ body{line-height:1.65}
 <!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: pure CSS per data-theme (light sky / dark starfield); a supervisor-chosen photo (stats.loginBg) overrides it via v2ShowLoginPage. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
 <header class="main-header">
   <button class="hbtn" id="sidebarToggle" title="منو"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-  <div class="logo"><img src="__ORG_ICON_DATA__" class="head-logo-img" alt=""> <!-- v2.32-BRAND (item 16): org icon in the header --> تیدا <small id="headOrgShort">شهرداری اراک</small></div>
+  <div class="logo"><img src="__ORG_ICON_DATA__" id="headOrgIcon" class="head-logo-img" alt=""> <!-- v2.32-BRAND (item 16): org icon in the header --> تیدا <small id="headOrgShort">شهرداری اراک</small></div>
   <div class="head-lookup"><input id="headLookup" type="text" placeholder="جست‌وجوی سراسری با شماره اموال…" title="شماره اموال یا سریال را بنویسید و Enter بزنید"><div id="globalSearchResults" style="display:none"></div></div>
   <!--v2.7-HEAD-ICONS: header bell + urgent-alert icons (item 24) — bell shows the dashboard notifs, triangle shows urgent items; both role-filtered via notifVisible; badges hidden at zero.-->
   <div class="head-icon-wrap">
@@ -1617,7 +1617,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.49 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.50 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2271,7 +2271,7 @@ body{line-height:1.65}
   <button type="button" class="set-card" data-setsec="delivery" onclick="showSettingsSection('delivery');renderDeliverySettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="set-tx"><b>دارایی‌ها و تحویل</b><span class="set-d">هشدارهای تحویل‌گیرنده و بهره‌بردار</span></span></button> <!--v2.11-DELIVERY-->
   <button type="button" class="set-card" data-setsec="debug" onclick="showSettingsSection('debug');renderDebugSection()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="set-tx"><b>لاگ و دیباگ</b><span class="set-d">لاگ سراسری و حالت دیباگ</span></span></button> <!--v2.22-DEBUG-->
   <button type="button" class="set-card" data-setsec="about" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
-  <button type="button" class="set-card" data-setsec="orgname" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام کامل و کوتاه سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
+  <button type="button" class="set-card" data-setsec="orgname" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام و لوگوی سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
   </div>
   <div id="adminSettings">
   <div class="set-sec admin-sec" data-setsec="security">
@@ -2470,6 +2470,13 @@ body{line-height:1.65}
     <input id="orgShortInput" dir="rtl" placeholder="شهرداری اراک">
     <div class="row"><button class="btn" id="orgNameSaveBtn" type="button" onclick="orgNameSaveFromSettings()">ذخیره</button> <button class="btn ghost" id="orgNameResetBtn" type="button" onclick="orgNameResetFromSettings()">بازنشانی به پیش‌فرض</button></div>
     <p class="hint" id="orgNameStatus"></p>
+    <hr> <!-- v2.50-ORGLOGO: لوگوی سازمان — آپلود + پیش‌نمایش + بازنشانی، فقط سرپرست -->
+    <label>لوگوی سازمان</label>
+    <p class="hint">تصویر لوگو در سربرگ و صفحه ورود نمایش داده می‌شود. فقط فایل تصویر (PNG، JPG و…) تا ۵۱۲ کیلوبایت؛ بدون لوگوی سفارشی، لوگوی پیش‌فرض سامانه نشان داده می‌شود.</p>
+    <div class="row"><img id="orgLogoPreview" alt="پیش‌نمایش لوگوی سازمان" style="max-height:64px;max-width:220px;border:1px solid #ccc;padding:4px;background:#fff"></div>
+    <input type="file" id="orgLogoFileInput" accept="image/*" onchange="orgLogoFileChanged(event)">
+    <div class="row"><button class="btn ghost" id="orgLogoResetBtn" type="button" onclick="orgLogoResetFromSettings()">بازنشانی به لوگوی پیش‌فرض</button></div>
+    <p class="hint" id="orgLogoStatus"></p>
   </div>
   </div>
   <div class="set-sec ss-sec" data-setsec="server">
@@ -2520,7 +2527,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.49 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.50 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -3160,6 +3167,7 @@ var V2_COLLS = {
   dashPrefs:       { get: function () { return dashPrefs; },     set: function (v) { dashPrefs = (v || []).map(normalizeDashPref); } }, /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/ /*v2.36-TOPOVIEW: نمای ستونی/زنده/سازمانی هر کاربر*/
   skinPrefs:       { get: function () { return skinPrefs; },     set: function (v) { skinPrefs = (v || []).map(normalizeSkinPref); } }, /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
   orgNamePrefs:    { get: function () { return orgNamePrefs; },  set: function (v) { orgNamePrefs = (v || []).map(normalizeOrgNamePref); } }, /*v2.49-ORGNAME: نام سازمان*/
+  orgLogoPrefs:    { get: function () { return orgLogoPrefs; },  set: function (v) { orgLogoPrefs = (v || []).map(normalizeOrgLogoPref); } }, /*v2.50-ORGLOGO: لوگوی سازمان*/
   cannedReplies:  { get: function () { return cannedReplies; }, set: function (v) { cannedReplies = v; } },
   loginLog:       { get: function () { return loginLog; },       set: function (v) { loginLog = v; } },
   accessReviews:  { get: function () { return accessReviews; }, set: function (v) { accessReviews = v; } },
@@ -3167,7 +3175,7 @@ var V2_COLLS = {
   history:        { get: function () { return changeLog; },      set: function (v) { changeLog = v; } },
   quizResults:    { get: function () { return quizResults; },    set: function (v) { quizResults = v; } }
 };
-var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs','orgNamePrefs']; /*v2.49-ORGNAME*/ /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
+var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs','orgNamePrefs','orgLogoPrefs']; /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
 /* NOTE: 'history' (changeLog) and 'quizResults' are NOT record collections on
    the server (quizResults is a singleton object, history syncs only via
    whole-state posts) — iterating them here threw in v2RecDiff. */
@@ -3516,7 +3524,7 @@ window.v2EstablishSnapshot = async function (force) {
    Derived from admin.level / admin.roleId only (the server view is
    viewForRole(level, roleId)); unknown roles take the most restrictive
    view, like the server. */
-var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists', 'orgNamePrefs']; /*v2.49-ORGNAME*/ /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
+var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists', 'orgNamePrefs', 'orgLogoPrefs']; /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
 function v2RecWritable(coll, id) {
   if (admin.level === 'sup' || admin.roleId === 'role-admin' || admin.roleId === 'role-sup') return true;
   if (admin.roleId === 'role-emp') return coll === 'tickets'; /*v2.40-PORTALMERGE: کارمند فقط تیکت می‌نویسد*/
@@ -5123,6 +5131,11 @@ const store = {
       else if (st.cleared && st.cleared.orgNamePrefs && (!_seenClr.orgNamePrefs || st.cleared.orgNamePrefs > _seenClr.orgNamePrefs)) orgNamePrefs = [];
       try { if (typeof applyOrgName === 'function') applyOrgName(); } catch (e) {}
     }
+    if (Array.isArray(st.orgLogoPrefs)) { /*v2.50-ORGLOGO*/
+      if (st.orgLogoPrefs.length) orgLogoPrefs = st.orgLogoPrefs.map(normalizeOrgLogoPref);
+      else if (st.cleared && st.cleared.orgLogoPrefs && (!_seenClr.orgLogoPrefs || st.cleared.orgLogoPrefs > _seenClr.orgLogoPrefs)) orgLogoPrefs = [];
+      try { if (typeof applyOrgLogo === 'function') applyOrgLogo(); } catch (e) {}
+    }
     if (Array.isArray(st.accessTypes)) {
       if (st.accessTypes.length) ACCESS_CATALOG = st.accessTypes;
       else if (st.cleared && st.cleared.accessTypes && (!_seenClr.accessTypes || st.cleared.accessTypes > _seenClr.accessTypes)) ACCESS_CATALOG = [];
@@ -5221,7 +5234,7 @@ const store = {
         /* SYNC-FIX-v1: fresh server (version 0, empty state) — seed it with
            local data instead of applying its empty state (which used to wipe
            lessons and entries on every connect). */
-        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
+        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
         const sd = await sr.json().catch(() => ({}));
         if (sr.status === 409) { _stashPending409(); const sst = sd.state || sd; this._applyState(sst); if (typeof sd.version === 'number') this.version = sd.version; }
         else {
@@ -5287,7 +5300,7 @@ const store = {
     if (this.mode === 'network' && this.online) {
       try {
                 _updateClearedMarkers();
-        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
+        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
         if (await v2RecordSave.call(this)) { this._savePending = false; this._postHistory(); return; }
         if (_flushRecordsOnly) { /* v2.25-INIT-RACE-FLUSH: the record path could not express this flush (no writable diff / meta change / establish failed) — never whole-state POST it with the guard-held stale version (spurious 409, V225-26). The change is already persisted locally and reaches the server on the next correct-version save. */
           this._savePending = false; this._persistLocal(); return; }
@@ -5397,6 +5410,7 @@ const KEY_TOPOPREF = 'kb-topo-prefs-v3'; /*v2.36-TOPOVIEW*/
 const KEY_DASHPREF = 'kb-dash-prefs-v1'; /*v2.38-DASHWIDGETS*/
 const KEY_SKINPREF = 'kb-skin-prefs-v1'; /*v2.39-SKINS*/
 const KEY_ORGNAME = 'kb-org-name-v1'; /*v2.49-ORGNAME*/
+const KEY_ORGLOGO = 'kb-org-logo-v1'; /*v2.50-ORGLOGO*/
 // کاتالوگ ویجت‌های داشبورد (ترتیب پیش‌فرض).
 // Dashboard widget catalog (default order).
 const DASH_WIDGETS = [
@@ -5670,6 +5684,7 @@ let topoPrefs = loadColl(KEY_TOPOPREF, []).map(normalizeTopoPref); /*v2.36-TOPOV
 let dashPrefs = loadColl(KEY_DASHPREF, []).map(normalizeDashPref); /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/
 let skinPrefs = loadColl(KEY_SKINPREF, []).map(normalizeSkinPref); /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
 let orgNamePrefs = loadColl(KEY_ORGNAME, []).map(normalizeOrgNamePref); /*v2.49-ORGNAME: نام سازمان — یک رکورد سراسری orgname*/
+let orgLogoPrefs = loadColl(KEY_ORGLOGO, []).map(normalizeOrgLogoPref); /*v2.50-ORGLOGO: لوگوی سازمان — یک رکورد سراسری orglogo (data URL تصویر)*/
 /*v2.33-CATS-MIG: نصب‌های قدیمی ۶ دسته بدون موضوع دارند — یک‌بار: دسته‌های سیدِ جاافتاده اضافه و موضوع‌های سید به دسته‌هایی که موضوع ندارند داده می‌شوند. نام دسته را دست نمی‌زنیم (سرپرست ممکن است عوض کرده باشد). */
 try {
   if (!localStorage.getItem('kb-seed-mig-v2.33-cats')) {
@@ -13917,7 +13932,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.49'; /*v2.40*/
+const APP_VERSION = '2.50'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -15662,6 +15677,7 @@ function applyAppearance() {
   if (tb) tb.title = a.theme === 'auto' ? 'تم خودکار (دنبال سیستم)' : (dark ? 'تم تیره' : 'تم روشن');
   applySkin(); /*v2.39-SKINS*/
   applyOrgName(); /*v2.49-ORGNAME: نام ذخیره‌شده سازمان از همان بوت اعمال شود*/
+  applyOrgLogo(); /*v2.50-ORGLOGO: لوگوی ذخیره‌شده سازمان از همان بوت اعمال شود*/
   applyTheme();
 }
 function renderAppearanceSettings() {
@@ -17901,6 +17917,88 @@ function orgNameSaveFromSettings() { /* v2.49-ORGNAME */
 function orgNameResetFromSettings() { /* v2.49-ORGNAME */
   var st = document.getElementById('orgNameStatus');
   if (orgNameReset()) { renderOrgNameSettings(); if (st) st.textContent = 'نام سازمان به پیش‌فرض برگشت.'; toast('نام سازمان به پیش‌فرض برگشت.'); }
+}
+/* v2.50-ORGLOGO: لوگوی سازمان (هویت سازمان، وایت‌لیبل) — یک رکورد سراسری
+   orglogo در کالکشن orgLogoPrefs که مثل orgNamePrefs با رکورد به سرور
+   می‌رسد (V2_REC_COLLS + whole-state) و در نقاط بازیابی تنظیمات هم هست؛
+   نوشتن فقط سرپرست (V2_SUP_ONLY_COLLS + گیت سرور roles.go).
+   تصویر به‌صورت data URL ذخیره می‌شود (فقط image/*، سقف ۵۱۲ کیلوبایت) و
+   روی آیکون سربرگ (#headOrgIcon) + لوگوی ورود (#loginOrgLogo) اعمال
+   می‌شود؛ بدون لوگوی سفارشی، لوگوهای پیش‌فرض داخلی (که در بیلد جای
+   __ORG_ICON_DATA__ / __ORG_LOGO_DATA__ می‌نشینند) برمی‌گردند. */
+var ORGLOGO_MAX_BYTES = 512 * 1024; /* v2.50-ORGLOGO: سقف اندازه فایل لوگو */
+var ORGLOGO_DEFAULT_LOGIN = null, ORGLOGO_DEFAULT_ICON = null; /* v2.50-ORGLOGO: لوگوهای پیش‌فرض داخلی — در نخستین applyOrgLogo از src فعلی گرفته می‌شوند */
+function normalizeOrgLogoPref(p) { /* v2.50-ORGLOGO */
+  p = p || {};
+  var d = String(p.data || '');
+  if (d && (d.indexOf('data:image/') !== 0 || d.length > ORGLOGO_MAX_BYTES * 4 / 3 + 64)) d = '';
+  return { id: 'orglogo', data: d };
+}
+// لوگوی سفارشی ذخیره‌شده (data URL)؛ خالی یعنی پیش‌فرض داخلی.
+// The stored custom logo (data URL); empty means the built-in logo.
+function orgLogoGet() { /* v2.50-ORGLOGO */
+  var list = (typeof orgLogoPrefs !== 'undefined' ? orgLogoPrefs : []);
+  var rec = list.find(function (p) { return p.id === 'orglogo'; });
+  return rec ? (rec.data || '') : '';
+}
+// ذخیره لوگوی سازمان روی سرور و اعمالش (فقط سرپرست).
+// Saves the org logo on the server and applies it (supervisor only).
+function orgLogoSet(dataUrl) { /* v2.50-ORGLOGO */
+  if (!supOnly()) { toast('تغییر لوگوی سازمان فقط با سرپرست است.'); return false; }
+  dataUrl = String(dataUrl || '');
+  if (dataUrl && (dataUrl.indexOf('data:image/') !== 0 || dataUrl.length > ORGLOGO_MAX_BYTES * 4 / 3 + 64)) { toast('لوگو باید تصویر (PNG، JPG و…) تا ۵۱۲ کیلوبایت باشد.'); return false; }
+  var list = (typeof orgLogoPrefs !== 'undefined' ? orgLogoPrefs : []);
+  var ex = list.find(function (p) { return p.id === 'orglogo'; });
+  if (ex) { ex.data = dataUrl; }
+  else if (typeof orgLogoPrefs !== 'undefined') orgLogoPrefs.push(normalizeOrgLogoPref({ id: 'orglogo', data: dataUrl }));
+  saveColl(KEY_ORGLOGO, orgLogoPrefs);
+  if (typeof store !== 'undefined' && store.save) store.save();
+  applyOrgLogo();
+  return true;
+}
+// بازنشانی لوگوی سازمان به پیش‌فرض داخلی (فقط سرپرست).
+// Resets the org logo to the built-in one (supervisor only).
+function orgLogoReset() { /* v2.50-ORGLOGO */
+  if (!supOnly()) { toast('بازنشانی لوگوی سازمان فقط با سرپرست است.'); return false; }
+  return orgLogoSet('');
+}
+// اعمال لوگوی ذخیره‌شده روی آیکون سربرگ + لوگوی ورود (+ پیش‌نمایش تنظیمات).
+// Applies the stored logo on the header icon + login logo (+ settings preview).
+function applyOrgLogo() { /* v2.50-ORGLOGO */
+  var lg = document.getElementById('loginOrgLogo'), ic = document.getElementById('headOrgIcon');
+  if (ORGLOGO_DEFAULT_LOGIN === null && lg && lg.src) ORGLOGO_DEFAULT_LOGIN = lg.src;
+  if (ORGLOGO_DEFAULT_ICON === null && ic && ic.src) ORGLOGO_DEFAULT_ICON = ic.src;
+  var d = orgLogoGet();
+  var loginSrc = d || ORGLOGO_DEFAULT_LOGIN, iconSrc = d || ORGLOGO_DEFAULT_ICON;
+  if (lg && loginSrc) lg.src = loginSrc;
+  if (ic && iconSrc) ic.src = iconSrc;
+  var pv = document.getElementById('orgLogoPreview'); if (pv && loginSrc) pv.src = loginSrc;
+}
+// پرکردن پیش‌نمایش لوگو در بخش «هویت سازمان» از لوگوی ذخیره‌شده.
+// Fills the logo preview in the org-identity section from the stored logo.
+function renderOrgLogoSettings() { /* v2.50-ORGLOGO */
+  var pv = document.getElementById('orgLogoPreview');
+  if (pv) { var d = orgLogoGet(); if (d) pv.src = d; else if (ORGLOGO_DEFAULT_LOGIN) pv.src = ORGLOGO_DEFAULT_LOGIN; }
+  var fi = document.getElementById('orgLogoFileInput'); if (fi) fi.value = '';
+}
+// خواندن فایل انتخاب‌شده و ذخیره‌اش به‌عنوان لوگو (با اعتبارسنجی نوع/اندازه).
+// Reads the chosen file and saves it as the logo (validating type/size).
+function orgLogoFileChanged(ev) { /* v2.50-ORGLOGO */
+  var st = document.getElementById('orgLogoStatus');
+  var f = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+  if (!f) return;
+  if (!/^image\//.test(f.type || '')) { if (st) st.textContent = 'فایل انتخاب‌شده تصویر نیست؛ یک فایل تصویری (PNG، JPG و…) انتخاب کنید.'; toast('فایل انتخاب‌شده تصویر نیست.'); return; }
+  if (f.size > ORGLOGO_MAX_BYTES) { if (st) st.textContent = 'حجم لوگو بیشتر از ۵۱۲ کیلوبایت است؛ یک تصویر کوچک‌تر انتخاب کنید.'; toast('حجم لوگو بیشتر از ۵۱۲ کیلوبایت است.'); return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    if (orgLogoSet(String(rd.result || ''))) { renderOrgLogoSettings(); if (st) st.textContent = 'لوگوی سازمان ذخیره شد و در سربرگ و صفحه ورود اعمال شد.'; toast('لوگوی سازمان ذخیره شد.'); }
+  };
+  rd.onerror = function () { if (st) st.textContent = 'خواندن فایل لوگو ناموفق بود؛ دوباره تلاش کنید.'; toast('خواندن فایل لوگو ناموفق بود.'); };
+  rd.readAsDataURL(f);
+}
+function orgLogoResetFromSettings() { /* v2.50-ORGLOGO */
+  var st = document.getElementById('orgLogoStatus');
+  if (orgLogoReset()) { renderOrgLogoSettings(); if (st) st.textContent = 'لوگوی سازمان به پیش‌فرض برگشت.'; toast('لوگوی سازمان به پیش‌فرض برگشت.'); }
 }
 // اعمال چیدمان روی داشبورد: ترتیب DOM + پنهان‌کردن ویجت‌های بیرون + پیام خالی + پنهان‌سازی role-sw.
 // Applies the layout to the dashboard: DOM order + hides off-layout widgets + empty message + role-sw hiding.
@@ -25777,7 +25875,7 @@ function showSettingsSection(key) {
   else if (key === 'ad') renderAdSettings(); /* v2.32-ADACCESS-FIX: re-render the AD box on open — otherwise a non-sup user sees the previous session's rendered HTML (access tables + enabled controls) */
   else if (key === 'routing') renderRoutingMgr(); /*v2.33-ROUTE*/
   else if (key === 'backup') { loadRestorePts(); loadRestorePtsSchedule(); } /*v2.40-RESTOREPTS*/
-  else if (key === 'orgname') renderOrgNameSettings(); /* v2.49-ORGNAME */
+  else if (key === 'orgname') { renderOrgNameSettings(); renderOrgLogoSettings(); } /* v2.49-ORGNAME */ /* v2.50-ORGLOGO */
   else if (key === 'about') { var _av = document.getElementById('aboutVersion'); if (_av) _av.textContent = 'نسخه ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''); } /* v2.48-ABOUT: version from APP_VERSION, not hardcoded */
   document.querySelectorAll('#view-settings .set-sec').forEach(function (s) { s.classList.toggle('on', !!key && s.getAttribute('data-setsec') === key); }); /* v2.21-MGMT-PANEL */
   document.querySelectorAll('#settingsCards .set-card').forEach(function (c) { c.classList.toggle('on', !!key && c.getAttribute('data-setsec') === key); });

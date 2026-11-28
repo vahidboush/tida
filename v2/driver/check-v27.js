@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.49') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.49', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.50') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.50', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.49') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.50') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -683,6 +683,106 @@ async function run() {
   const org49e2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none' }); })()`);
   check('v27-49e2 org-identity card visible again for sup', org49e2.shown, JSON.stringify(org49e2) + ' sup=' + JSON.stringify(sup49));
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
+
+  // ---- v2.50-ORGLOGO: logo upload in Settings (admin-only) ----
+  const logoB64 = fs.readFileSync('/home/hatch/workspace/v250-test-logo.png').toString('base64');
+  const logoDataUrl = 'data:image/png;base64,' + logoB64;
+  const nodeHash = str => { let x = 0; for (let i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) >>> 0; return x; };
+  const built50 = fs.readFileSync('/home/hatch/workspace/kb-app/v2/work/built-v2.html', 'utf8');
+  const defLogin50 = (built50.match(/src="([^"]+)" id="loginOrgLogo"/) || [])[1] || '';
+  const defIcon50 = (built50.match(/src="([^"]+)" id="headOrgIcon"/) || [])[1] || '';
+  const defLoginHash50 = nodeHash(defLogin50), defIconHash50 = nodeHash(defIcon50);
+  const hashStr = `function h(s){ var x=0; for (var i=0;i<s.length;i++) x=(x*31+s.charCodeAt(i))>>>0; return x; }`;
+  const org50a = await evj(`(function(){ ${hashStr}
+    document.getElementById('serverBtn').click(); showSettingsSection('orgname');
+    var inp=document.getElementById('orgLogoFileInput'), pv=document.getElementById('orgLogoPreview'), rb=document.getElementById('orgLogoResetBtn');
+    var lg=document.getElementById('loginOrgLogo'), ic=document.getElementById('headOrgIcon');
+    window.__v250def = { login: lg ? lg.src : '', icon: ic ? ic.src : '' };
+    return JSON.stringify({ inp: !!inp, accept: inp ? inp.getAttribute('accept') : '', pv: !!pv, rb: !!rb, pvEqLogin: !!pv && !!lg && pv.src === lg.src, loginHash: lg ? h(lg.src) : 0, iconHash: ic ? h(ic.src) : 0, loginIsData: !!lg && lg.src.indexOf('data:image/') === 0, iconIsData: !!ic && ic.src.indexOf('data:image/') === 0, get: orgLogoGet() }); })()`);
+  await sleep(600);
+  check('v27-50a logo upload controls exist in org-identity section + preview shows built-in logo', org50a.inp && org50a.accept === 'image/*' && org50a.pv && org50a.rb && org50a.pvEqLogin && org50a.loginIsData && org50a.iconIsData && org50a.get === '' && org50a.loginHash === defLoginHash50 && org50a.iconHash === defIconHash50, JSON.stringify(org50a) + ' defLogin=' + defLoginHash50 + ' defIcon=' + defIconHash50);
+  const up50 = await evj(`(function(){ ${hashStr}
+    try {
+      var b64 = ${J(logoB64)};
+      var bytes = atob(b64); var arr = new Uint8Array(bytes.length);
+      for (var i=0;i<bytes.length;i++) arr[i]=bytes.charCodeAt(i);
+      var f = new File([arr], 'v250-test-logo.png', { type: 'image/png' });
+      var dt = new DataTransfer(); dt.items.add(f);
+      var inp = document.getElementById('orgLogoFileInput');
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      return JSON.stringify({ dispatched: true, files: inp.files.length });
+    } catch (e) { return JSON.stringify({ dispatched: false, err: String(e && e.message || e) }); }
+  })()`);
+  await sleep(1500);
+  const org50b = await evj(`(function(){ ${hashStr}
+    var lg=document.getElementById('loginOrgLogo'), ic=document.getElementById('headOrgIcon'), pv=document.getElementById('orgLogoPreview');
+    var want = ${J(logoDataUrl)};
+    return JSON.stringify({ loginHash: lg ? h(lg.src) : 0, iconHash: ic ? h(ic.src) : 0, pvHash: pv ? h(pv.src) : 0, wantHash: h(want), getHash: h(orgLogoGet()), getEq: orgLogoGet() === want, st: (document.getElementById('orgLogoStatus')||{}).textContent||'' }); })()`);
+  const tok50 = await ev(`(function(){ return admin.token || ''; })()`);
+  const srv50 = await waitFor(async () => { const st = await srvCall('/api/state', null, tok50); const recs = (st.body && st.body.orgLogoPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.id === 'orglogo' && o.data === logoDataUrl; } catch (e) { return false; } }); }, 15000, 'org logo record reaches server');
+  const s50 = await shot('58-v27-orglogo.png');
+  check('v27-50b upload test logo via file input updates header icon + login logo + preview + reaches server', up50.dispatched && org50b.loginHash === org50b.wantHash && org50b.iconHash === org50b.wantHash && org50b.pvHash === org50b.wantHash && org50b.getEq && srv50, JSON.stringify(org50b) + ' up=' + JSON.stringify(up50) + ' server=' + srv50 + ' shot=' + s50);
+  // oversize + non-image files are rejected with a message, logo unchanged
+  const big50 = await evj(`(function(){ ${hashStr}
+    try {
+      var f = new File([new Uint8Array(600*1024)], 'big-logo.png', { type: 'image/png' });
+      var dt = new DataTransfer(); dt.items.add(f);
+      var inp = document.getElementById('orgLogoFileInput');
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      return JSON.stringify({ dispatched: true });
+    } catch (e) { return JSON.stringify({ dispatched: false, err: String(e && e.message || e) }); }
+  })()`);
+  await sleep(1200);
+  const big50b = await evj(`(function(){ ${hashStr}
+    var lg=document.getElementById('loginOrgLogo');
+    return JSON.stringify({ st: (document.getElementById('orgLogoStatus')||{}).textContent||'', loginHash: lg ? h(lg.src) : 0, wantHash: h(${J(logoDataUrl)}), getEq: orgLogoGet() === ${J(logoDataUrl)} }); })()`);
+  check('v27-50f oversize logo (>512KB) rejected with message, logo unchanged', big50.dispatched && big50b.st.indexOf('۵۱۲') >= 0 && big50b.loginHash === big50b.wantHash && big50b.getEq, JSON.stringify(big50b));
+  const txt50 = await evj(`(function(){
+    try {
+      var f = new File(['not an image'], 'note.txt', { type: 'text/plain' });
+      var dt = new DataTransfer(); dt.items.add(f);
+      var inp = document.getElementById('orgLogoFileInput');
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      return JSON.stringify({ dispatched: true });
+    } catch (e) { return JSON.stringify({ dispatched: false, err: String(e && e.message || e) }); }
+  })()`);
+  await sleep(1200);
+  const txt50b = await evj(`(function(){ return JSON.stringify({ st: (document.getElementById('orgLogoStatus')||{}).textContent||'', getEq: orgLogoGet() === ${J(logoDataUrl)} }); })()`);
+  check('v27-50g non-image file rejected with message, logo unchanged', txt50.dispatched && txt50b.st.indexOf('تصویر نیست') >= 0 && txt50b.getEq, JSON.stringify(txt50b));
+  await win.webContents.reload();
+  const boot50 = await waitFor(async () => { try { const st = await evj(`(function(){ ${hashStr} var ic=document.getElementById('headOrgIcon'); return JSON.stringify({ level: admin.level, iconHash: ic ? h(ic.src) : 0, wantHash: h(${J(logoDataUrl)}) }); })()`); return st.level === 'sup' && st.iconHash === st.wantHash; } catch (e) { return false; } }, 30000, 'reload restores sup session + custom logo');
+  if (!boot50) { await loginAs('supervisor', '1234', 'sup'); }
+  await sleep(800);
+  const org50c = await evj(`(function(){ ${hashStr}
+    var lg=document.getElementById('loginOrgLogo'), ic=document.getElementById('headOrgIcon');
+    return JSON.stringify({ loginHash: lg ? h(lg.src) : 0, iconHash: ic ? h(ic.src) : 0, wantHash: h(${J(logoDataUrl)}), getEq: orgLogoGet() === ${J(logoDataUrl)} }); })()`);
+  check('v27-50c custom logo persists across reload (header + login)', org50c.loginHash === org50c.wantHash && org50c.iconHash === org50c.wantHash && org50c.getEq, JSON.stringify(org50c));
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ showSettingsSection('orgname'); return 'ok'; })()`);
+  await sleep(600);
+  await ev(`(function(){ document.getElementById('orgLogoResetBtn').click(); return 'ok'; })()`);
+  await sleep(1200);
+  const org50d = await evj(`(function(){ ${hashStr}
+    var lg=document.getElementById('loginOrgLogo'), ic=document.getElementById('headOrgIcon'), pv=document.getElementById('orgLogoPreview');
+    return JSON.stringify({ loginHash: lg ? h(lg.src) : 0, defLoginHash: ${defLoginHash50}, iconHash: ic ? h(ic.src) : 0, defIconHash: ${defIconHash50}, pvHash: pv ? h(pv.src) : 0, get: orgLogoGet() }); })()`);
+  check('v27-50d reset restores built-in logos in header + login + preview', org50d.loginHash === org50d.defLoginHash && org50d.iconHash === org50d.defIconHash && org50d.pvHash === org50d.defLoginHash && org50d.get === '', JSON.stringify(org50d));
+  const op50 = await loginAs('عبدالله صادقی', '1234', 'op');
+  await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
+  await sleep(600);
+  const org50e = await evj(`(function(){ ${hashStr}
+    var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]');
+    var before = document.getElementById('headOrgIcon') ? h(document.getElementById('headOrgIcon').src) : 0;
+    var ok = orgLogoSet(${J(logoDataUrl)});
+    var after = document.getElementById('headOrgIcon') ? h(document.getElementById('headOrgIcon').src) : 0;
+    return JSON.stringify({ card: !!card, shown: !!card && card.style.display !== 'none', setOk: ok, unchanged: before === after, get: orgLogoGet() }); })()`);
+  check('v27-50e operator cannot set logo (card hidden + orgLogoSet refused + icon unchanged)', org50e.card && !org50e.shown && org50e.setOk === false && org50e.unchanged && org50e.get === '', JSON.stringify(org50e) + ' op=' + JSON.stringify(op50));
+  const sup50 = await loginAs('supervisor', '1234', 'sup');
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const org50e2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none', get: orgLogoGet() }); })()`);
+  check('v27-50e2 org-identity card visible again for sup + logo still default', org50e2.shown && org50e2.get === '', JSON.stringify(org50e2) + ' sup=' + JSON.stringify(sup50));
 
   // ---- Header panels (sup) ----
   await ev(`(function(){ document.getElementById('headNotifBtn').click(); return 'ok'; })()`);
@@ -757,7 +857,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.49', ver.ver.indexOf('v2.49') >= 0, ver.ver);
+  check('v27-35 footer version v2.50', ver.ver.indexOf('v2.50') >= 0, ver.ver);
 }
 
 async function main() {

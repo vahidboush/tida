@@ -1,6 +1,6 @@
 {
   "size": "1914x1020",
-  "passes": 22,
+  "passes": 25,
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
@@ -10,15 +10,15 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=9bf6b421"
+      "extra": "tok=a6aade2e"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
       "extra": "len=14"
     },
-    "V212-4 footer shows v2.40": {
+    "V212-4 footer shows v2.50": {
       "ok": true,
-      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+      "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
     "V212-5 offline add: temp dialog warns \"روی سرور ثبت نشد\"": {
       "ok": true,
@@ -78,7 +78,7 @@
     },
     "V212-18 after sync the server has the new username": {
       "ok": true,
-      "extra": "{\"id\":\"f9e2c7c001387e3f\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "extra": "{\"id\":\"cbd83ec8e6bb4091\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,
@@ -91,6 +91,18 @@
     "V212-21 after sync the server no longer has the operator": {
       "ok": true,
       "extra": "len=14"
+    },
+    "V212-22 roster filter input exists with all 14 options": {
+      "ok": true,
+      "extra": "{\"hasInput\":true,\"opts\":14,\"picked\":\"1149495006\"}"
+    },
+    "V212-22b filter by national ID leaves only the match + the picked entry": {
+      "ok": true,
+      "extra": "{\"n\":2,\"hasTarget\":true,\"hasPicked\":true,\"value\":\"1149495006\",\"picked\":\"1149495006\"}"
+    },
+    "V212-23 no-match filter keeps only the picked entry; clearing restores all 14": {
+      "ok": true,
+      "extra": "{\"noMatch\":{\"n\":1,\"onlyPicked\":true,\"value\":\"1149495006\"},\"cleared\":{\"n\":14}}"
     }
   },
   "notes": [],

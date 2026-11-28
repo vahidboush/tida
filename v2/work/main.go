@@ -102,6 +102,7 @@ type State struct {
 	DashPrefs        []json.RawMessage `json:"dashPrefs"`    /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر جدا (رکورد dashpref:<accountId>)*/
 	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	OrgNamePrefs     []json.RawMessage `json:"orgNamePrefs"` /*v2.49-ORGNAME: نام سازمان (رکورد سراسری orgname)*/
+	OrgLogoPrefs     []json.RawMessage `json:"orgLogoPrefs"` /*v2.50-ORGLOGO: لوگوی سازمان (رکورد سراسری orglogo)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -148,6 +149,7 @@ type stateRequest struct {
 	DashPrefs        []json.RawMessage `json:"dashPrefs"`    /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر جدا (رکورد dashpref:<accountId>)*/
 	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	OrgNamePrefs     []json.RawMessage `json:"orgNamePrefs"` /*v2.49-ORGNAME: نام سازمان (رکورد سراسری orgname)*/
+	OrgLogoPrefs     []json.RawMessage `json:"orgLogoPrefs"` /*v2.50-ORGLOGO: لوگوی سازمان (رکورد سراسری orglogo)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -742,6 +744,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.DashPrefs = orEmpty(req.DashPrefs)       /* v2.38-DASHWIDGETS */
 	req.SkinPrefs = orEmpty(req.SkinPrefs)       /* v2.39-SKINS */
 	req.OrgNamePrefs = orEmpty(req.OrgNamePrefs) /* v2.49-ORGNAME */
+	req.OrgLogoPrefs = orEmpty(req.OrgLogoPrefs) /* v2.50-ORGLOGO */
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
 	req.NetEqTypes = orEmpty(req.NetEqTypes)
@@ -779,6 +782,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.DashPrefs = req.DashPrefs       /* v2.38-DASHWIDGETS */
 	s.state.SkinPrefs = req.SkinPrefs       /* v2.39-SKINS */
 	s.state.OrgNamePrefs = req.OrgNamePrefs /* v2.49-ORGNAME */
+	s.state.OrgLogoPrefs = req.OrgLogoPrefs /* v2.50-ORGLOGO */
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
 	s.state.NetEqTypes = req.NetEqTypes
@@ -1512,7 +1516,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.49" /*v2.40*/
+const appVersion = "2.50" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
