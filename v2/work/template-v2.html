@@ -1622,7 +1622,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.53 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.54 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2537,7 +2537,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.53 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.54 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -13944,7 +13944,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.53'; /*v2.40*/
+const APP_VERSION = '2.54'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -23897,6 +23897,8 @@ const TOPO_KIND_FA = { person: 'اشخاص', role: 'نقش/سمت', group: 'گر
 const TOPO_KIND_COLOR = { person: '#22d3ee', role: '#38bdf8', group: '#a78bfa', unit: '#34d399', building: '#fbbf24', server: '#f87171', category: '#06b6d4', access: '#c084fc', unreg: '#94a3b8' }; /*GALACTIC-UI-v3: Cybermap glow palette */
 const TOPO_COL_OF = { person: 0, role: 0, group: 0, unit: 1, building: 1, server: 2, category: 3, access: 3, unreg: 1 };
 let topoState = { layers: { person: true, role: true, group: true, unit: true, building: true, server: true, category: true, access: true, unreg: true }, collapsed: {}, spotlight: null, lineKind: '', search: '', depFocus: null, depMode: false }; /*v2.40-MAPDEPS: depFocus = گره کانونی مسیر وابستگی */
+let topoFullRenderCount = 0; /* v2.54-MAP-PERF: شمارنده بازسازی کامل نقشه — جست‌وجو/درگ/پایش زنده نباید آن را زیاد کنند (چک‌های V236-67 تا V236-69) */
+let topoSearchTimer = null; /* v2.54-MAP-PERF: تایمر debounce جست‌وجوی نقشه (۲۰۰ میلی‌ثانیه) */
 try { topoState.collapsed = JSON.parse(localStorage.getItem('kb-topo-collapsed-v1') || '{}') || {}; } catch (e) { topoState.collapsed = {}; }
 let topoGraph = null, topoLayout = {}, topoDrag = null, topoWire = null, topoCardNode = null, topoInitDone = false, topoReplayTimers = [];
 /* نمای ستونی/زنده/سازمانی برای این کاربر — رکورد topoview:<accountId> روی سرور، با آینه لوکال. */
@@ -24448,6 +24450,23 @@ function topoMoveNodeEl(id, L) {
   if (topoViewGet() === 'mind') el.setAttribute('transform', 'translate(' + (L.x + L.w / 2) + ',' + (L.y + L.h / 2) + ')');
   else { el.style.left = L.x + 'px'; el.style.top = L.y + 'px'; }
 }
+/* v2.54-MAP-PERF: درگ فقط یال‌های گره کشیده‌شده را جابه‌جا می‌کند — مسیر (d) همان
+   یال‌ها با چیدمان تازه به‌روز می‌شود؛ بقیه گره‌ها و یال‌ها دست نمی‌خورند و
+   بازسازی کامل (topoRenderSvg) در هر فریم درگ دیگر انجام نمی‌شود. */
+function topoMoveNodeEdges(id) {
+  const svg = document.getElementById('topoSvg');
+  if (!svg || !topoGraph) return;
+  const mind = topoViewGet() === 'mind';
+  const byId = {};
+  topoGraph.edges.forEach(function (e) { byId[e.id] = e; });
+  svg.querySelectorAll('[data-edge]').forEach(function (p) {
+    const e = byId[p.dataset.edge];
+    if (!e || (e.from !== id && e.to !== id)) return;
+    const a = topoLayout[e.from], b = topoLayout[e.to];
+    if (!a || !b) return;
+    p.setAttribute('d', mind ? topoMindEdgePath(a, b, e.id) : topoEdgePath(a, b, e.id));
+  });
+}
 // مجموعه گره‌های نورافکن (سلامت/جست‌وجو) برای کم‌نورکردن بقیه. /*v2.36-TOPOVIEW*/
 function topoSpotSet(g) {
   const spotSet = {};
@@ -24556,7 +24575,7 @@ async function topoFetchLive() {
       topoLive = next;
       topoLiveAt = Date.now();
       topoLiveComplete = r.complete !== false && !topoLiveMissingKnown(next); /*v2.40-FIX-D2: پاسخی که سرورهای شناخته‌شدهٔ مشتری را ندارد کامل نیست — حتی اگر سرور complete=true فرستاده باشد (واکشیِ پیش از همگام‌سازی، وقتی state هنوز خالی بود) */
-      if (typeof view !== 'undefined' && view === 'topomap' && topoGraph) renderTopoMap();
+      if (typeof view !== 'undefined' && view === 'topomap' && topoGraph) topoApplyLive(); /* v2.54-MAP-PERF: پایش زنده فقط نقطه‌های سلامت را به‌روز می‌کند، نه کل نقشه */
       if (!topoLiveComplete && typeof view !== 'undefined' && view === 'topomap') setTimeout(function () { if (typeof view !== 'undefined' && view === 'topomap' && !topoLiveComplete) topoFetchLive(); }, 10000); /*v2.40-FIX-D2: تا کامل‌شدن چرخهٔ اول، هر ۱۰ ثانیه دوباره بپرس */
     }
   } catch (e) { /* آفلاین یا سرور قدیمی — داده قبلی می‌ماند، نقشه «نامشخص» نشان می‌دهد */ }
@@ -24652,6 +24671,76 @@ function topoNodeCardHtml(n, L, ctx) {
   }
   h += '<span class="port in" title="ورودی اتصال"></span><span class="port out" title="خروجی اتصال — برای وصل کردن بکشید"></span></div>';
   return h;
+}
+/* v2.54-MAP-PERF: جست‌وجوی افزایشی — فقط کلاس‌های کم‌نور (topo-dim) و برجسته
+   (topo-hit) روی گره‌ها و یال‌های موجود عوض می‌شوند؛ چیدمان به جست‌وجو وابسته
+   نیست، پس گراف/چیدمان/DOM از نو ساخته نمی‌شوند. شرط کم‌نورکردن دقیقاً همان
+   شرط رندر کامل است (نورافکن/مسیر وابستگی + جست‌وجو) تا نتیجه یکسان بماند.
+   نمای سازمانی از این مسیر مستثناست (جست‌وجو درخت را باز/بسته می‌کند) و به
+   رندر کامل برمی‌گردد؛ اگر DOM نقشه هنوز ساخته نشده هم همین‌طور. */
+function topoApplySearch() {
+  const q = norm(topoState.search || '');
+  if (topoViewGet() === 'org' || !topoGraph || !document.querySelector('.topo-node')) { renderTopoMap(); return; }
+  const g = topoGraph;
+  const hitSet = {};
+  if (q) g.nodes.forEach(function (n) { if (norm(n.label || '').indexOf(q) >= 0) hitSet[n.id] = true; });
+  const spotSet = topoSpotSet(g);
+  document.querySelectorAll('.topo-node').forEach(function (el) {
+    const id = el.dataset.id;
+    if (!id) return;
+    const dim = ((topoState.spotlight || topoDep) && !spotSet[id]) || (q && !hitSet[id]);
+    el.classList.toggle('topo-dim', !!dim);
+    el.classList.toggle('topo-hit', !!q && !!hitSet[id]);
+  });
+  const edgeById = {};
+  g.edges.forEach(function (e) { edgeById[e.id] = e; });
+  document.querySelectorAll('#topoSvg [data-edge]').forEach(function (p) {
+    const e = edgeById[p.dataset.edge];
+    if (!e) return;
+    const dim = ((topoState.spotlight || topoDep) && !spotSet[e.from] && !spotSet[e.to]) || (q && !hitSet[e.from] && !hitSet[e.to]);
+    p.classList.toggle('topo-dim', !!dim);
+  });
+}
+/* v2.54-MAP-PERF: به‌روزرسانی زنده فقط نقطه‌های سلامت را عوض می‌کند — نوار
+   سلامت (topoRenderHealth، ارزان) + برچسب/کلاس زنده گره‌های سرور در جای
+   خودشان؛ بدون بازسازی گراف/چیدمان/DOM. نمای سازمانی به رندر کامل برمی‌گردد. */
+function topoApplyLive() {
+  if (!topoGraph) { renderTopoMap(); return; }
+  if (topoViewGet() === 'org') { renderTopoMap(); return; }
+  topoRenderHealth(topoGraph);
+  const mind = topoViewGet() === 'mind';
+  topoGraph.nodes.forEach(function (n) {
+    if (n.kind !== 'server') return;
+    const st = topoServerStatus(n.data);
+    const live = topoServerLive(n.data);
+    const el = document.querySelector((mind ? '#topoSvg ' : '#topoNodes ') + '[data-id="' + CSS.escape(n.id) + '"]');
+    if (!el) return;
+    if (mind) {
+      el.classList.toggle('topo-live-up', st === 'up');
+      el.classList.toggle('topo-live-down', st === 'down');
+      const dotCol = st === 'up' ? '#34d399' : st === 'down' ? '#f87171' : st === 'retired' ? '#6b7280' : '#94a3b8'; /*v2.40-MAPHEALTH: همان رنگ نقطه در رندر ذهن */
+      el.querySelectorAll('.topo-dot, .topo-dot-halo').forEach(function (c) { c.setAttribute('fill', dotCol); });
+      return;
+    }
+    const tag = el.querySelector('.tag.live-up, .tag.live-down, .tag.live-unknown');
+    if (live && st !== 'retired') {
+      const label = st === 'down' ? '● زنده: قطع' : st === 'up' ? '● زنده: در دسترس' : '● زنده: نامشخص';
+      const cls = st === 'down' ? 'live-down' : st === 'up' ? 'live-up' : 'live-unknown';
+      if (tag) { tag.textContent = label; tag.className = 'tag ' + cls; }
+      else {
+        const s2 = document.createElement('span');
+        s2.className = 'tag ' + cls; s2.textContent = label;
+        const meta = el.querySelector('.n-meta');
+        if (meta) meta.appendChild(s2);
+        else {
+          const m2 = document.createElement('div');
+          m2.className = 'n-meta'; m2.appendChild(s2);
+          const port = el.querySelector('.port');
+          if (port) el.insertBefore(m2, port); else el.appendChild(m2);
+        }
+      }
+    } else if (tag) { tag.remove(); }
+  });
 }
 function topoRenderSvg(g) {
   const svg = document.getElementById('topoSvg');
@@ -24943,7 +25032,7 @@ function topoBindSvg() {
     L.x = Math.max(0, Math.min(TOPO_W - L.w, topoDrag.origX + dx));
     L.y = Math.max(0, topoDrag.origY + dy);
     topoMoveNodeEl(topoDrag.id, L);
-    if (!topoDrag.raf) topoDrag.raf = requestAnimationFrame(function () { topoDrag.raf = null; if (topoDrag) topoRenderSvg(topoGraph); });
+    if (!topoDrag.raf) topoDrag.raf = requestAnimationFrame(function () { topoDrag.raf = null; if (topoDrag) topoMoveNodeEdges(topoDrag.id); }); /* v2.54-MAP-PERF: درگ فقط یال‌های گره کشیده‌شده را جابه‌جا می‌کند — نه بازسازی کل نقشه در هر فریم */
   });
   const endDrag = function (ev) {
     if (topoPan) { topoPan = null; return; }
@@ -25239,7 +25328,7 @@ function topoInit() {
   topoInitDone = true;
   window.addEventListener('resize', topoFitWorld);
   const q = document.getElementById('topoSearch');
-  if (q) q.oninput = function () { topoState.search = q.value; renderTopoMap(); };
+  if (q) q.oninput = function () { topoState.search = q.value; if (topoSearchTimer) clearTimeout(topoSearchTimer); topoSearchTimer = setTimeout(topoApplySearch, 200); }; /* v2.54-MAP-PERF: جست‌وجوی نقشه debounce می‌شود (۲۰۰ میلی‌ثانیه) و فقط کلاس‌های کم‌نور/برجسته را عوض می‌کند — نه بازسازی کل نقشه در هر کلید */
   const lk = document.getElementById('topoLineKind');
   if (lk) lk.onchange = function () { topoSetLineKind(lk.value); };
   const cb = document.getElementById('topoViewCanvasBtn');
@@ -25638,6 +25727,7 @@ function topoRenderOrg(g) {
 
 function renderTopoMap() {
   if (topoDrag) return; /* حین درگ، پولینگ ۵ ثانیه‌ای بوم را تکان نمی‌دهد (§۶) */
+  topoFullRenderCount++; /* v2.54-MAP-PERF: شمارنده بازسازی کامل */
   topoInit();
   const g = topoBuildGraph();
   topoGraph = g;

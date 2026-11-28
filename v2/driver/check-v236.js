@@ -122,11 +122,12 @@ async function main() {
   app.setPath('userData', PROFILE);
   const built = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2.html'), 'utf8');
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
+  const tplSrc = fs.readFileSync(path.join(__dirname, '..', 'work', 'template-v2.html'), 'utf8'); /* v2.54-MAP-PERF: JS comments are minified away, so the version marker is asserted on the template source, not the build */
 
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.53 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.53"') >= 0 && built.indexOf('v2.53 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.53"') >= 0));
+  check('V236-0 built HTML shows v2.54 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.54"') >= 0 && built.indexOf('v2.54 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.54"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -148,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.53', health.status === 200 && health.data && health.data.appVersion === '2.53', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.54', health.status === 200 && health.data && health.data.appVersion === '2.54', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -717,6 +718,94 @@ async function main() {
   const fsOrgOff = await waitFor(async () => { const s = await fsState(); return s.fs === ''; }, 8000, 'Esc exits fullscreen (org)');
   await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
   check('V236-66 org view: zoom control hidden (org has no zoom), fullscreen still works and Esc exits', fsOrgPre.view === 'org' && fsOrgPre.zoomVis === false && fsOrgOn === true && fsOrgOff === true, JSON.stringify({pre: fsOrgPre, on: fsOrgOn, off: fsOrgOff}));
+
+  // ---- v2.54-MAP-PERF: search / drag / live update without a full rebuild ----
+  // NOTE (check setup): no showView/topoViewSet here — the view is already
+  // topomap/canvas from V236-66, and topoViewSet calls store.save(), whose
+  // completion renderAll + the 5s pull re-render would move the counter for
+  // reasons unrelated to the action under test. renderTopoMap() alone saves
+  // nothing, so the counter is stable until the tested action runs.
+  // The live monitor is also stopped for these checks: every probe
+  // completion calls applyCheckResult -> store.save() -> renderAll, which
+  // rebuilds the map (+1, plus +1 more when the pull re-applies the saved
+  // record) — that is background noise, not the tested action. It is
+  // restarted after V236-69.
+  await ev(`(function(){ if (typeof stopMonitor === 'function') stopMonitor(); return 'ok'; })()`);
+  await sleep(1000); /* let in-flight monitor probes finish so the counter is quiet */
+  const s67 = await evj(`(function(){
+    renderTopoMap();
+    var q = document.getElementById('topoSearch');
+    var before = topoFullRenderCount;
+    var nodes = document.querySelectorAll('.topo-node').length;
+    var person = topoGraph.nodes.filter(function(n){ return n.kind === 'person'; })[0];
+    var q0 = person ? person.label.split(' ')[0] : '';
+    q.value = q0; q.dispatchEvent(new Event('input', { bubbles: true }));
+    return JSON.stringify({before: before, nodes: nodes, q: q.value, q0: q0});
+  })()`);
+  await sleep(700); /* debounce 200ms + apply */
+  const s67b = await evj(`(function(){
+    var hits = document.querySelectorAll('.topo-node.topo-hit').length;
+    var dims = document.querySelectorAll('.topo-node.topo-dim').length;
+    var nodes = document.querySelectorAll('.topo-node').length;
+    var edgeDims = document.querySelectorAll('#topoSvg [data-edge].topo-dim').length;
+    return JSON.stringify({after: topoFullRenderCount, hits: hits, dims: dims, nodes: nodes, edgeDims: edgeDims, search: topoState.search});
+  })()`);
+  check('V236-67 v2.54-MAP-PERF search: typing filters in place — no full rebuild, node count stable, hits highlighted + rest dimmed', s67b.after === s67.before && s67b.nodes === s67.nodes && s67.q0.length >= 2 && s67b.hits > 0 && s67b.dims > 0 && s67b.edgeDims > 0 && s67b.search === s67.q0, JSON.stringify({before: s67, after: s67b}));
+  await ev(`(function(){ var q = document.getElementById('topoSearch'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); return 'ok'; })()`);
+  await sleep(700);
+  const s67c = await evj(`(function(){
+    return JSON.stringify({after: topoFullRenderCount, hits: document.querySelectorAll('.topo-node.topo-hit').length, dims: document.querySelectorAll('.topo-node.topo-dim').length});
+  })()`);
+  check('V236-67b v2.54-MAP-PERF search clear: highlight/dim classes removed, still no full rebuild', s67c.after === s67.before && s67c.hits === 0 && s67c.dims === 0, JSON.stringify(s67c));
+  const d68a = await evj(`(function(){
+    renderTopoMap();
+    var id = 'person:1149495006';
+    var el = document.querySelector('#topoNodes [data-id="' + id + '"]');
+    if (!el) return JSON.stringify({ok: false});
+    var r = el.getBoundingClientRect();
+    var e = topoGraph.edges.filter(function(x){ return x.from === id || x.to === id; })[0];
+    var p = e ? document.querySelector('#topoSvg [data-edge="' + CSS.escape(e.id) + '"]') : null;
+    return JSON.stringify({ok: true, id: id, x: r.left + r.width / 2, y: r.top + r.height / 2, left: el.style.left, top: el.style.top, edgeId: e ? e.id : '', d0: p ? p.getAttribute('d') : '', count: topoFullRenderCount});
+  })()`);
+  if (d68a.ok) {
+    await ev(`(function(){ var el = document.querySelector('#topoNodes [data-id="person:1149495006"]'); var r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1})); return 'ok'; })()`);
+    await sleep(100);
+    await ev(`(function(){ var w = document.getElementById('topoWorld'); var el = document.querySelector('#topoNodes [data-id="person:1149495006"]'); var r = el.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + 60, clientY: r.top + r.height / 2 + 40, pointerId: 1})); return 'ok'; })()`);
+    await sleep(400); /* rAF fires, topoMoveNodeEdges runs */
+  }
+  const d68b = await evj(`(function(){
+    var id = 'person:1149495006';
+    var el = document.querySelector('#topoNodes [data-id="' + id + '"]');
+    var e = topoGraph.edges.filter(function(x){ return x.from === id || x.to === id; })[0];
+    var p = e ? document.querySelector('#topoSvg [data-edge="' + CSS.escape(e.id) + '"]') : null;
+    return JSON.stringify({count: topoFullRenderCount, left: el ? el.style.left : '', top: el ? el.style.top : '', d1: p ? p.getAttribute('d') : '', drag: !!topoDrag, moved: topoDrag ? topoDrag.moved : -1});
+  })()`);
+  check('V236-68 v2.54-MAP-PERF drag: a drag frame moves only the dragged node + its edges — no full rebuild', d68a.ok === true && d68b.count === d68a.count && d68b.left !== d68a.left && d68b.d1 !== '' && d68b.d1 !== d68a.d0 && d68b.drag === true && d68b.moved >= 4, JSON.stringify({before: d68a, after: d68b}));
+  await ev(`(function(){ var w = document.getElementById('topoWorld'); var el = document.querySelector('#topoNodes [data-id="person:1149495006"]'); if (el) { var r = el.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1})); } return 'ok'; })()`);
+  await sleep(400);
+  await ev(`(function(){ topoClearSavedPositions(); renderTopoMap(); return 'ok'; })()`); /* drag test saved a moved position — restore the clean state V236-60 left */
+  await sleep(5500); /* the clear (and the drag-end save) complete async: their renderAll + the 5s pull re-apply must land BEFORE the next counter capture, not inside it */
+  const s69 = await evj(`(function(){
+    renderTopoMap();
+    var srv = null;
+    topoGraph.nodes.forEach(function(n){ if (!srv && n.kind === 'server' && document.querySelector('#topoNodes [data-id="' + CSS.escape(n.id) + '"]')) srv = n; });
+    if (!srv) return JSON.stringify({ok: false});
+    var before = topoFullRenderCount;
+    var prevLive = JSON.parse(JSON.stringify(topoLive));
+    var prevAt = topoLiveAt;
+    topoLive[srv.dataId] = { id: srv.dataId, status: 'down' };
+    topoLiveAt = Date.now(); topoLiveComplete = true;
+    topoApplyLive();
+    var el = document.querySelector('#topoNodes [data-id="' + CSS.escape(srv.id) + '"]');
+    var tag = el ? el.querySelector('.tag.live-down') : null;
+    var strip = (document.getElementById('topoHealth') || {}).textContent || '';
+    var r = {ok: true, before: before, after: topoFullRenderCount, hasTag: !!tag, tagText: tag ? tag.textContent : '', stripDown: strip.indexOf('قطع') >= 0, srvId: srv.id};
+    topoLive = prevLive; topoLiveAt = prevAt; topoApplyLive();
+    return JSON.stringify(r);
+  })()`);
+  check('V236-69 v2.54-MAP-PERF live update: topoApplyLive changes only the health strip + the server live tag — no full rebuild', s69.ok === true && s69.after === s69.before && s69.hasTag === true && s69.tagText.indexOf('قطع') >= 0 && s69.stripDown === true, JSON.stringify(s69));
+  await ev(`(function(){ if (typeof startMonitor === 'function') startMonitor(); return 'ok'; })()`); /* restart the live monitor stopped for the counter checks */
+  check('V236-70 v2.54-MAP-PERF static: incremental functions + counter + marker present (marker comment asserted on the template source — JS comments are minified out of the build, v2.34 lesson)', built.indexOf('topoApplySearch') >= 0 && built.indexOf('topoApplyLive') >= 0 && built.indexOf('topoMoveNodeEdges') >= 0 && built.indexOf('topoFullRenderCount') >= 0 && tplSrc.indexOf('v2.54-MAP-PERF') >= 0 && built.indexOf('topoApplySearch,200') >= 0, 'applySearch=' + built.indexOf('topoApplySearch') + ' marker=' + tplSrc.indexOf('v2.54-MAP-PERF'));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){
