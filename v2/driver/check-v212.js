@@ -150,7 +150,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v2.40', foot.indexOf('v2.40') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v2.43', foot.indexOf('v2.43') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();
@@ -341,6 +341,33 @@ async function run() {
   const roster3 = await srvCall('/api/admin/roster', null, tok5);
   const goneSrv = (roster3.body && roster3.body.roster || []).find(r => r.name === 'راهبر آفلاین');
   check('V212-21 after sync the server no longer has the operator', goneSynced && roster3.status === 200 && !goneSrv, 'len=' + ((roster3.body || {}).roster || []).length);
+
+  // ---- v2.43-ROSTER-FILTER: text filter over the roster dropdown (name or national ID) ----
+  await openRosterSettings();
+  const filt0 = await evj(`(function(){
+    var f = document.getElementById('rosterPickFilter');
+    var sel = document.getElementById('rosterPickSel');
+    return JSON.stringify({ hasInput: !!f, opts: sel ? sel.options.length : -1, picked: window.__rosterPickId || '' });
+  })()`);
+  check('V212-22 roster filter input exists with all 14 options', filt0.hasInput === true && filt0.opts === 14, JSON.stringify(filt0));
+  const rosterIds = await evj(`(function(){ return JSON.stringify({ ids: (admin.roster || []).map(function(r){ return r.id; }), picked: window.__rosterPickId || '' }); })()`);
+  const targetId = (rosterIds.ids || []).find(function(id){ return id !== rosterIds.picked; }) || '';
+  await ev(`(function(){ var f = document.getElementById('rosterPickFilter'); f.value = ${J(targetId)}; f.dispatchEvent(new Event('input', {bubbles: true})); return 'ok'; })()`);
+  await sleep(600);
+  const filt1 = await evj(`(function(){
+    var sel = document.getElementById('rosterPickSel');
+    var opts = sel ? Array.from(sel.options).map(function(o){ return o.value; }) : [];
+    return JSON.stringify({ n: opts.length, hasTarget: opts.indexOf(${J(targetId)}) >= 0, hasPicked: opts.indexOf(window.__rosterPickId) >= 0, value: sel ? sel.value : '', picked: window.__rosterPickId || '' });
+  })()`);
+  check('V212-22b filter by national ID leaves only the match + the picked entry', filt1.n === 2 && filt1.hasTarget && filt1.hasPicked && filt1.value === filt1.picked, JSON.stringify(filt1));
+  await ev(`(function(){ var f = document.getElementById('rosterPickFilter'); f.value = 'zzz-no-match'; f.dispatchEvent(new Event('input', {bubbles: true})); return 'ok'; })()`);
+  await sleep(600);
+  const filt2 = await evj(`(function(){ var sel = document.getElementById('rosterPickSel'); var opts = sel ? Array.from(sel.options).map(function(o){ return o.value; }) : []; return JSON.stringify({ n: opts.length, onlyPicked: opts.length === 1 && opts[0] === window.__rosterPickId, value: sel ? sel.value : '' }); })()`);
+  await ev(`(function(){ var f = document.getElementById('rosterPickFilter'); f.value = ''; f.dispatchEvent(new Event('input', {bubbles: true})); return 'ok'; })()`);
+  await sleep(600);
+  const filt3 = await evj(`(function(){ var sel = document.getElementById('rosterPickSel'); return JSON.stringify({ n: sel ? sel.options.length : -1 }); })()`);
+  check('V212-23 no-match filter keeps only the picked entry; clearing restores all 14', filt2.n === 1 && filt2.onlyPicked && filt3.n === 14, JSON.stringify({ noMatch: filt2, cleared: filt3 }));
+  await closeSettings();
 
   results.passes = passes; results.failures = failures; results.consoleErrors = consoleErrors;
   fs.writeFileSync(JSON_OUT, JSON.stringify(results, null, 2));

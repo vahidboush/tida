@@ -1615,7 +1615,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.42 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.43 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2289,6 +2289,7 @@ body{line-height:1.65}
     <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
     <h4 style="margin:12px 0 2px"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> کارشناسان و راهبرها</h4>
     <p class="hint">سرپرست کارشناس‌ها و راهبرها را اضافه و حذف می‌کند. رمز موقت هر کارشناس یا راهبر تازه تصادفی است و فقط یک بار به سرپرست نشان داده می‌شود؛ کارشناس یا راهبر موقع اولین ورود باید عوضش کند. اگر کارشناس یا راهبری رمزش را فراموش کند، سرپرست از همین‌جا برایش رمز موقت تازه می‌سازد.</p>
+    <div class="row"><label class="meta" style="flex:1">جست‌وجوی راهبر <input id="rosterPickFilter" placeholder="نام یا کد ملی…" style="width:100%"></label></div> <!-- v2.43-ROSTER-FILTER: text filter over the roster dropdown (name or national ID) -->
     <div class="row"><label class="meta" style="flex:1">راهبر/کارشناس <select id="rosterPickSel" style="width:100%"></select></label></div>
     <p class="hint">یکی را انتخاب کنید؛ تنظیمات همان شخص نمایش داده می‌شود.</p> <!-- v2.17-ROSTER-DROPDOWN -->
     <div id="adminRosterList"></div>
@@ -2491,7 +2492,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.42 • <span id="footStats"></span></footer>
+  <footer class="main-footer">سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.43 • <span id="footStats"></span></footer>
 </div>
 <div id="printArea"></div>
 
@@ -13880,7 +13881,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.42'; /*v2.40*/
+const APP_VERSION = '2.43'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -23530,6 +23531,9 @@ function refreshAdminSettingsV1() {
   supBtn.textContent = admin.hasSup() ? 'تغییر رمز سرپرست' : 'ثبت رمز سرپرست';
   const list = document.getElementById('adminRosterList');
   if (!list) return;
+  /* v2.43-ROSTER-FILTER: the filter input is static HTML (not rebuilt), so wire it once; typing re-renders the dropdown options. */
+  const fqEl = document.getElementById('rosterPickFilter');
+  if (fqEl && !fqEl.dataset.wired) { fqEl.dataset.wired = '1'; fqEl.addEventListener('input', () => refreshAdminSettings()); }
   if (!admin.roster.length) {
     const sel0 = document.getElementById('rosterPickSel');
     if (sel0) { sel0.innerHTML = ''; sel0.disabled = true; }
@@ -23539,7 +23543,12 @@ function refreshAdminSettingsV1() {
     /* لیست راهبرها کشویی شد؛ تنظیمات همان شخص نمایش داده می‌شود. */
     const sel = document.getElementById('rosterPickSel');
     if (sel) {
-      sel.innerHTML = admin.roster.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + ' — ' + esc((roleById(r.roleId || 'role-op') || {}).name || '') + (r.departmentId && departmentById(r.departmentId) ? ' • ' + esc(departmentById(r.departmentId).name) : '') + (r.test ? ' (تستی)' : '') + (r.disabled ? ' (غیرفعال)' : '') + '</option>').join('');
+      /* v2.43-ROSTER-FILTER: filter the dropdown by name or national ID; the picked entry is always kept visible so the selection is never lost by filtering. */
+      const fq = ((document.getElementById('rosterPickFilter') || {}).value || '').trim();
+      const pickId0 = admin.roster.some(r => r.id === window.__rosterPickId) ? window.__rosterPickId : admin.roster[0].id;
+      let shown = admin.roster.filter(r => !fq || (r.name || '').indexOf(fq) >= 0 || String(r.id || '').indexOf(fq) >= 0);
+      if (!shown.some(r => r.id === pickId0)) { const pk = admin.roster.find(r => r.id === pickId0); if (pk) shown.unshift(pk); }
+      sel.innerHTML = shown.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + ' — ' + esc((roleById(r.roleId || 'role-op') || {}).name || '') + (r.departmentId && departmentById(r.departmentId) ? ' • ' + esc(departmentById(r.departmentId).name) : '') + (r.test ? ' (تستی)' : '') + (r.disabled ? ' (غیرفعال)' : '') + '</option>').join('');
       sel.disabled = false;
       if (!sel.dataset.wired) { sel.dataset.wired = '1'; sel.onchange = () => pickRosterEntry(sel.value); }
     }

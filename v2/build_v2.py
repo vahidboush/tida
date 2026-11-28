@@ -17,6 +17,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 U = pathlib.Path(__file__).resolve().parent
 WORK = U / 'work'
@@ -119,8 +120,8 @@ def main():
         assert n_sup == 6 and n_supid == 6, f'clean scrub expected 6 sup + 6 supId, got {n_sup} + {n_supid}'
         print(f'clean scrub: blanked {n_sup} sup + {n_supid} supId values (no personal names)')
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.42 • شبکه‌ای' in tpl  # v2.40
-    assert "const APP_VERSION = '2.42';" in tpl  # v2.40 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.43 • شبکه‌ای' in tpl  # v2.40
+    assert "const APP_VERSION = '2.43';" in tpl  # v2.40 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {
@@ -207,15 +208,23 @@ def main():
     print(f'built {out_path} bytes={len(tpl.encode("utf-8"))} md5={hashlib.md5(out_path.read_bytes()).hexdigest()}')
 
     # node --check on EVERY script block after minify (was: only the last)
+    # v2.43-TESTSCRIPT: built-test-script.js holds the LAST script block of
+    # the STANDARD build only. Before this fix the clean build overwrote it
+    # with the clean variant (DELIVERIES_BASE=[]), so the committed file
+    # depended on which build ran last (std md5 5b62332f… vs clean a6b04442…)
+    # and a fresh rebuild did not reproduce it. In clean mode the check now
+    # uses a throwaway temp file and leaves built-test-script.js untouched.
     blocks = re.findall(r'<script[^>]*>(.*?)</script>', tpl, re.S)
+    check_js = WORK / 'built-test-script.js' if not clean else pathlib.Path(tempfile.mkstemp(suffix='-check.js')[1])
     for i, b in enumerate(blocks):
         assert '</script>' not in b, f'script block {i} contains </script>'
-        js = WORK / 'built-test-script.js'
-        js.write_text(b, encoding='utf-8')
-        r = subprocess.run(['node', '--check', str(js)], capture_output=True, text=True)
+        check_js.write_text(b, encoding='utf-8')
+        r = subprocess.run(['node', '--check', str(check_js)], capture_output=True, text=True)
         if r.returncode != 0:
             print(f'node --check failed on script block {i}:\n{r.stderr}')
             sys.exit(1)
+    if clean:
+        check_js.unlink(missing_ok=True)
     print(f'node --check OK ({len(blocks)} script blocks)')
 
 

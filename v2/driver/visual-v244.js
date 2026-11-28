@@ -99,8 +99,8 @@ async function run() {
     var ver = (document.querySelector('.side-ver') || {}).textContent || '';
     return JSON.stringify({title: document.title, logo: logo.trim(), foot: foot.trim(), ver: ver.trim()});
   })()`);
-  check('visual-v244: side version is v2.40', hd.ver.indexOf('v2.40') >= 0, hd.ver);
-  check('visual-v244: footer has new name + v2.40', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.40') >= 0, hd.foot.slice(0, 120));
+  check('visual-v244: side version is v2.43', hd.ver.indexOf('v2.43') >= 0, hd.ver);
+  check('visual-v244: footer has new name + v2.43', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.43') >= 0, hd.foot.slice(0, 120));
   check('visual-v244: document.title has the official name', hd.title.indexOf('سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای') >= 0, hd.title);
   await shot('28-v244-dashboard.png');
 
