@@ -126,7 +126,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.45 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.45"') >= 0 && built.indexOf('v2.45 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.45"') >= 0));
+  check('V236-0 built HTML shows v2.46 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.46"') >= 0 && built.indexOf('v2.46 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.46"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -148,7 +148,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.45', health.status === 200 && health.data && health.data.appVersion === '2.45', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.46', health.status === 200 && health.data && health.data.appVersion === '2.46', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -659,6 +659,64 @@ async function main() {
   let srvMp2 = (srvState2.data && srvState2.data.mapPositions) || [];
   if (srvMp2.length !== 0) { await sleep(3000); srvState2 = await api('/api/state', sup4.token); srvMp2 = (srvState2.data && srvState2.data.mapPositions) || []; }
   check('V236-60 reset to default: saved positions cleared (memory + localStorage + server) and the dragged node returns to its computed place (canvas + mind)', cleared.n === 0 && cleared.ls === 0 && cleared.lay && !(cleared.lay[0] === 111 && cleared.lay[1] === 222) && cleared.mind && !(cleared.mind[0] === 77 && cleared.mind[1] === 188) && srvMp2.length === 0, JSON.stringify({cleared: cleared, srvMp: srvMp2.length}));
+
+  // ---- v2.46-FULLSCREEN: fullscreen button + Esc exit, both views, zoom visible ----
+  // requestFullscreen needs a real user gesture: synthetic .click() via
+  // executeJavaScript has no transient activation, so click with real input
+  // events at the button's centre; Esc likewise via a real key event.
+  check('V236-61 static: fullscreen button + functions present in build', built.indexOf('topoFsBtn') >= 0 && built.indexOf('topoToggleFullscreen') >= 0 && built.indexOf('topoSyncFsBtn') >= 0 && built.indexOf('fullscreenchange') >= 0 && built.indexOf('تمام‌صفحه') >= 0 && built.indexOf('view-topomap:fullscreen') >= 0, 'fsBtn=' + built.indexOf('topoFsBtn'));
+  async function clickEl(id) {
+    const r = await evj(`(function(){ var b=document.getElementById(${J(id)}); if(!b) return JSON.stringify({ok:false}); var rc=b.getBoundingClientRect(); return JSON.stringify({ok:true, x: rc.left + rc.width/2, y: rc.top + rc.height/2}); })()`);
+    if (!r.ok) return false;
+    const x = Math.round(r.x), y = Math.round(r.y);
+    win.webContents.sendInputEvent({ type: 'mouseDown', x: x, y: y, button: 'left', clickCount: 1 });
+    win.webContents.sendInputEvent({ type: 'mouseUp', x: x, y: y, button: 'left', clickCount: 1 });
+    return true;
+  }
+  async function pressEsc() {
+    win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape', key: 'Escape', code: 'Escape' });
+    win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape', key: 'Escape', code: 'Escape' });
+  }
+  async function fsState() {
+    return evj(`(function(){ var z=document.getElementById('topoZoomCtl'); var b=document.getElementById('topoFsBtn'); return JSON.stringify({fs: document.fullscreenElement ? document.fullscreenElement.id : '', zoomVis: z ? (getComputedStyle(z).display !== 'none') : false, btn: b ? b.textContent : '', view: (typeof topoViewGet==='function'?topoViewGet():''), hasSave: !!document.getElementById('topoSaveLayoutBtn'), hasReset: !!document.getElementById('topoResetLayoutBtn')}); })()`);
+  }
+  await ev(`(function(){ showView('topomap'); topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(600);
+  const fsPre = await fsState();
+  const fsClicked = await clickEl('topoFsBtn');
+  const fsOn = await waitFor(async () => { const s = await fsState(); return s.fs === 'view-topomap'; }, 8000, 'fullscreen on (canvas)');
+  const fsCanvas = await fsState();
+  check('V236-62 canvas: fullscreen button enters fullscreen on the map section, zoom control visible, save/reset buttons present', fsPre.view === 'canvas' && fsPre.zoomVis === true && fsPre.hasSave === true && fsPre.hasReset === true && fsClicked === true && fsOn === true && fsCanvas.fs === 'view-topomap' && fsCanvas.zoomVis === true && fsCanvas.btn === 'خروج از تمام‌صفحه', JSON.stringify({pre: fsPre, clicked: fsClicked, on: fsOn, after: fsCanvas}));
+  await pressEsc();
+  const fsOff = await waitFor(async () => { const s = await fsState(); return s.fs === ''; }, 8000, 'Esc exits fullscreen (canvas)');
+  const fsAfterEsc = await fsState();
+  check('V236-63 Esc exits fullscreen (canvas) and the button label returns', fsOff === true && fsAfterEsc.fs === '' && fsAfterEsc.btn === 'تمام‌صفحه', JSON.stringify({off: fsOff, after: fsAfterEsc}));
+  await ev(`(function(){ topoViewSet('mind'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(600);
+  const fsMindPre = await fsState();
+  await clickEl('topoFsBtn');
+  const fsMindOn = await waitFor(async () => { const s = await fsState(); return s.fs === 'view-topomap'; }, 8000, 'fullscreen on (mind)');
+  const fsMind = await fsState();
+  await pressEsc();
+  const fsMindOff = await waitFor(async () => { const s = await fsState(); return s.fs === ''; }, 8000, 'Esc exits fullscreen (mind)');
+  check('V236-64 mind: zoom control visible, fullscreen enters and Esc exits', fsMindPre.view === 'mind' && fsMindPre.zoomVis === true && fsMindOn === true && fsMind.fs === 'view-topomap' && fsMind.btn === 'خروج از تمام‌صفحه' && fsMindOff === true, JSON.stringify({pre: fsMindPre, on: fsMindOn, after: fsMind, off: fsMindOff}));
+  await ev(`(function(){ window.confirm = () => true; return 'ok'; })()`);
+  await ev(`(function(){ document.getElementById('topoSaveLayoutBtn').click(); return 'ok'; })()`);
+  await sleep(500);
+  const fsSaved = await evj(`(function(){ return JSON.stringify({n: mapPositions.length}); })()`);
+  await ev(`(function(){ document.getElementById('topoResetLayoutBtn').click(); return 'ok'; })()`);
+  await sleep(500);
+  const fsCleared = await evj(`(function(){ return JSON.stringify({n: mapPositions.length}); })()`);
+  check('V236-65 save/reset buttons still work after the fullscreen cycle', fsSaved.n >= before.n && fsCleared.n === 0, JSON.stringify({saved: fsSaved, cleared: fsCleared, beforeN: before.n}));
+  await ev(`(function(){ topoViewSet('org'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(600);
+  const fsOrgPre = await fsState();
+  await clickEl('topoFsBtn');
+  const fsOrgOn = await waitFor(async () => { const s = await fsState(); return s.fs === 'view-topomap'; }, 8000, 'fullscreen on (org)');
+  await pressEsc();
+  const fsOrgOff = await waitFor(async () => { const s = await fsState(); return s.fs === ''; }, 8000, 'Esc exits fullscreen (org)');
+  await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  check('V236-66 org view: zoom control hidden (org has no zoom), fullscreen still works and Esc exits', fsOrgPre.view === 'org' && fsOrgPre.zoomVis === false && fsOrgOn === true && fsOrgOff === true, JSON.stringify({pre: fsOrgPre, on: fsOrgOn, off: fsOrgOff}));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){

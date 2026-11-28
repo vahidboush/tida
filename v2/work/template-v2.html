@@ -1321,6 +1321,8 @@ input[data-jalali]{cursor:pointer}
 .topo-sigdash{display:inline-block;width:2rem;height:0;border-top:2px dashed var(--muted);vertical-align:middle}
 .topo-sigblink{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc-red);box-shadow:0 0 8px 2px var(--tc-red)}
 .topo-wrap{flex:1;position:relative;border:1px solid var(--line);border-radius:var(--radius); /*v2.36-RADIUS*/background:var(--map-dots) center/cover no-repeat,radial-gradient(circle,var(--tc-grid) 1px,transparent 1.3px) 0 0/28px 28px,linear-gradient(#eef4fa,#e6eef7);overflow:hidden;min-height:420px;box-shadow:0 3px 10px rgba(11,30,51,.10)} /*GALACTIC-UI-v3: faint dotted world map on light sky */
+#view-topomap:fullscreen{background:var(--bg);padding:12px;overflow:auto} /*v2.46-FULLSCREEN: پس‌زمینه در تمام‌صفحه — وگرنه زیر نقشه سیاه می‌ماند */
+#view-topomap:fullscreen .topo-wrap{min-height:calc(100vh - 200px)} /*v2.46-FULLSCREEN: نقشه در تمام‌صفحه قد می‌کشد */
 .topo-wrap.topo-mind{background:var(--map-dots) center/cover no-repeat,radial-gradient(circle,var(--tc-grid) 1px,transparent 1.3px) 0 0/28px 28px,linear-gradient(#eef4fa,#e6eef7)} /*GALACTIC-UI-v3 */
 [data-theme="dark"] .topo-wrap.topo-mind{background:radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.75), transparent 60%),radial-gradient(1px 1px at 28% 6%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 48% 26%, rgba(165,220,255,.7), transparent 60%),radial-gradient(1px 1px at 66% 10%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 84% 34%, rgba(255,255,255,.6), transparent 60%),radial-gradient(1.5px 1.5px at 92% 62%, rgba(165,220,255,.55), transparent 60%),radial-gradient(1px 1px at 14% 52%, rgba(255,255,255,.45), transparent 60%),radial-gradient(1px 1px at 38% 68%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 60% 58%, rgba(255,255,255,.4), transparent 60%),radial-gradient(1px 1px at 76% 82%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 4% 86%, rgba(165,220,255,.5), transparent 60%),radial-gradient(1px 1px at 96% 12%, rgba(255,255,255,.45), transparent 60%),radial-gradient(circle,var(--tc-grid) 1px,transparent 1.3px) 0 0/28px 28px,var(--map-dots) center/cover no-repeat,linear-gradient(#04060f,#070d1f)} /*GALACTIC-UI-v3: starfield + dotted world map */
 .topo-world{position:absolute;top:0;right:0;transform-origin:top right}
@@ -1615,7 +1617,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.45 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.46 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2211,6 +2213,7 @@ body{line-height:1.65}
           <button class="btn ghost btn-sm" id="topoAutoBtn" type="button">چیدمان خودکار</button>
           <button class="btn ghost btn-sm" id="topoSaveLayoutBtn" type="button" title="چیدمان فعلی نقشه را ذخیره کن">ذخیره چیدمان</button>
           <button class="btn ghost btn-sm" id="topoResetLayoutBtn" type="button" title="بازگشت به چیدمان پیش‌فرض">بازنشانی چیدمان</button>
+          <button class="btn ghost btn-sm" id="topoFsBtn" type="button" title="نقشه را تمام‌صفحه کن (خروج: Esc)">تمام‌صفحه</button><!--v2.46-FULLSCREEN-->
           <button class="btn ghost btn-sm" id="topoDepBtn" type="button" title="زنجیره وابستگی گره انتخاب‌شده را روشن کن">مسیر وابستگی</button><!--v2.40-MAPDEPS-->
           <button class="btn ghost btn-sm" id="topoLegendBtn" type="button" title="نمایش/پنهان‌کردن پنل راهنما">راهنما</button><!--v2.40-FIX-D5-->
           <button class="btn ghost btn-sm" id="topoDepClearBtn" type="button" style="display:none">✕ پاک کردن مسیر</button><!--v2.40-MAPDEPS-->
@@ -2495,7 +2498,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.45 • <span id="footStats"></span></footer>
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.46 • <span id="footStats"></span></footer>
 </div>
 <div id="printArea"></div>
 
@@ -13884,7 +13887,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.45'; /*v2.40*/
+const APP_VERSION = '2.46'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -24610,6 +24613,26 @@ function topoResetLayout() {
   toast('چیدمان نقشه به پیش‌فرض برگشت.');
   return true;
 }
+/* v2.46-FULLSCREEN: تمام‌صفحه برای نقشه زنده — روی کل بخش نقشه (نوار ابزار هم
+   دیده می‌شود تا خروج با دکمه هم ممکن باشد)؛ خروج با Esc به‌صورت بومی مرورگر. */
+function topoToggleFullscreen() {
+  const v = document.getElementById('view-topomap');
+  if (!v) return false;
+  try {
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (v.requestFullscreen) { v.requestFullscreen(); }
+    else { toast('تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.'); return false; }
+  } catch (e) { toast('تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.'); return false; }
+  return true;
+}
+function topoSyncFsBtn() {
+  const b = document.getElementById('topoFsBtn');
+  if (!b) return;
+  const on = !!document.fullscreenElement;
+  b.textContent = on ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه';
+  b.classList.toggle('on', on);
+}
+document.addEventListener('fullscreenchange', topoSyncFsBtn); /* v2.46-FULLSCREEN */
 function topoSavePos(id, x, y) {
   if (!supOnly()) return;
   const ex = (typeof mapPositions !== 'undefined' ? mapPositions : []).find(function (p) { return p.id === id; });
@@ -25000,6 +25023,8 @@ function topoInit() {
   if (slb) slb.onclick = topoSaveLayout; /* v2.45-SAVELAYOUT */
   const rlb = document.getElementById('topoResetLayoutBtn');
   if (rlb) rlb.onclick = topoResetLayout; /* v2.45-SAVELAYOUT */
+  const fsb = document.getElementById('topoFsBtn');
+  if (fsb) fsb.onclick = topoToggleFullscreen; /* v2.46-FULLSCREEN */
   const zi = document.getElementById('topoZoomIn');
   if (zi) zi.onclick = function () { topoMindZoomTo(topoZoomCur().z * 1.4); }; /*GALACTIC-UI-v3 */
   const zo = document.getElementById('topoZoomOut');

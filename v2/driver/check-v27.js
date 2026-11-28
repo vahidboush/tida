@@ -701,7 +701,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.45', ver.ver.indexOf('v2.45') >= 0, ver.ver);
+  check('v27-35 footer version v2.46', ver.ver.indexOf('v2.46') >= 0, ver.ver);
 }
 
 async function main() {
