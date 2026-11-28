@@ -24,6 +24,7 @@ var restoreSettingsCollections = []string{
 	"roles", "ticketCategories", "accessTypes", "userStatuses", "cannedReplies",
 	"departments", "employmentTypes", "ticketPools", "routingRules", "absences",
 	"mapPositions", "sysRefLists", "topoPrefs", "dashPrefs", "skinPrefs", "taskTemplates",
+	"orgNamePrefs", /* v2.49-ORGNAME */
 }
 
 // v2.40-RESTOREPTS: مجموعه‌های مرجع که فقط در حافظه‌اند (در records نیستند).

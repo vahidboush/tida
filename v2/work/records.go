@@ -242,6 +242,8 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.DashPrefs = set("dashPrefs", s.state.DashPrefs, rec.Data, rec.Deleted, rec.ID) /*v2.38-DASHWIDGETS*/
 	case "skinPrefs": /* v2.39-SKINS: پوسته چیدمان هر کاربر */
 		s.state.SkinPrefs = set("skinPrefs", s.state.SkinPrefs, rec.Data, rec.Deleted, rec.ID)
+	case "orgNamePrefs": /* v2.49-ORGNAME: نام سازمان (رکورد سراسری orgname) */
+		s.state.OrgNamePrefs = set("orgNamePrefs", s.state.OrgNamePrefs, rec.Data, rec.Deleted, rec.ID)
 	case "accessTypes":
 		s.state.AccessTypes = set("accessTypes", s.state.AccessTypes, rec.Data, rec.Deleted, rec.ID)
 	case "userStatuses":

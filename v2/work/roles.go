@@ -294,7 +294,8 @@ func supOnlyCollection(coll string) bool {
 		// v2.34-REFGATE2: گروه‌های پوشش/قوانین ارجاع/غیبت + گروه‌های تحویل/انواع تجهیز/تگ‌ها هم فقط-سرپرست‌اند (ممیزی دست سرپرست، شکاف ۱) — ویرایشگرهای supOnly در UI فقط پنهان می‌کردند و /api/records برای اپراتور باز بود.
 		coll == "ticketPools" || coll == "routingRules" || coll == "absences" ||
 		coll == "deliveryGroups" || coll == "netEqTypes" || coll == "assetTags" ||
-		coll == "mapPositions" || coll == "sysRefLists" /* v2.36-TOPOMAP/SYSID */
+		coll == "mapPositions" || coll == "sysRefLists" /* v2.36-TOPOMAP/SYSID */ ||
+		coll == "orgNamePrefs" /* v2.49-ORGNAME: نام سازمان فقط سرپرست می‌نویسد */
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -1849,6 +1850,9 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.SysRefLists) > 0 && !jsonValueEqual(rawListJSON(req.SysRefLists), rawListJSON(st.SysRefLists)) { /* v2.36-SYSID */
 		return "sysRefLists"
 	}
+	if len(req.OrgNamePrefs) > 0 && !jsonValueEqual(rawListJSON(req.OrgNamePrefs), rawListJSON(st.OrgNamePrefs)) { /* v2.49-ORGNAME */
+		return "orgNamePrefs"
+	}
 	if len(req.BookOverrides) > 0 && !jsonValueEqual(req.BookOverrides, st.BookOverrides) {
 		return "bookOverrides"
 	}
@@ -1916,6 +1920,9 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	if v.full {
 		return
 	}
+	// v2.49-ORGNAME: نام سازمان فقط سرپرست است — اکوی راهبر در whole-state
+	// هرگز نام سرور را عوض نمی‌کند (سرور برنده است).
+	req.OrgNamePrefs = s.state.OrgNamePrefs
 	// v2.36-TOPOVIEW: هر کاربر فقط رکورد نمای بوم/ذهن خودش را دارد —
 	// رکوردهای دیگران از سرور برمی‌گردند و اکوی راهبر نمی‌تواند آن‌ها را عوض کند.
 	if v.operatorID != "" {

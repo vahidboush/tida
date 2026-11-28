@@ -641,13 +641,47 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.48') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.48', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.49') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.49', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.48') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.49') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
+  // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
+  const org49a = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); showSettingsSection('orgname'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="orgname"]'); var f=document.getElementById('orgFullInput'), s=document.getElementById('orgShortInput'); return JSON.stringify({ card: !!card, cardShown: !!card && card.style.display !== 'none', secShown: !!sec && sec.classList.contains('on'), full: f ? f.value : '', short: s ? s.value : '' }); })()`);
+  check('v27-49a org-identity card visible to sup + section opens with default names', org49a.card && org49a.cardShown && org49a.secShown && org49a.full === 'سازمان فناوری اطلاعات و ارتباطات شهرداری اراک' && org49a.short === 'شهرداری اراک', JSON.stringify(org49a));
+  await ev(`(function(){ document.getElementById('orgFullInput').value='سازمان آزمون تیدا'; document.getElementById('orgShortInput').value='آزمون‌تیدا'; document.getElementById('orgNameSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1000);
+  const org49b = await evj(`(function(){ var o=orgNameGet(); var f=document.querySelector('.main-footer'); return JSON.stringify({ get: o, title: document.title, head: (document.getElementById('headOrgShort')||{}).textContent||'', foot: f?f.textContent:'', login: (document.getElementById('loginOrgName')||{}).textContent||'', pb: (document.getElementById('pbSubOrg')||{}).textContent||'', about: (document.getElementById('aboutOrgName')||{}).textContent||'', alt: (document.getElementById('loginOrgLogo')||{}).alt||'' }); })()`);
+  const tok49 = await ev(`(function(){ return admin.token || ''; })()`);
+  const srv49 = await waitFor(async () => { const st = await srvCall('/api/state', null, tok49); const recs = (st.body && st.body.orgNamePrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.full === 'سازمان آزمون تیدا' && o.short === 'آزمون‌تیدا'; } catch (e) { return false; } }); }, 15000, 'org name record reaches server');
+  const s49 = await shot('57-v27-orgname.png');
+  check('v27-49b save custom org name updates title/header/footer/login/phonebook/about + reaches server', org49b.get.full === 'سازمان آزمون تیدا' && org49b.get.short === 'آزمون‌تیدا' && org49b.title.indexOf('سازمان آزمون تیدا') >= 0 && org49b.head === 'آزمون‌تیدا' && org49b.foot.indexOf('سازمان آزمون تیدا') >= 0 && org49b.login === 'سازمان آزمون تیدا' && org49b.pb === 'آزمون‌تیدا' && org49b.about === 'سازمان آزمون تیدا' && org49b.alt.indexOf('سازمان آزمون تیدا') >= 0 && srv49, JSON.stringify(org49b) + ' server=' + srv49 + ' shot=' + s49);
+  await win.webContents.reload();
+  const boot49 = await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level, title: document.title }); })()`); return st.level === 'sup' && st.title.indexOf('سازمان آزمون تیدا') >= 0; } catch (e) { return false; } }, 30000, 'reload restores sup session + custom org name');
+  if (!boot49) { await loginAs('supervisor', '1234', 'sup'); }
+  await sleep(800);
+  const org49c = await evj(`(function(){ var o=orgNameGet(); var f=document.querySelector('.main-footer'); return JSON.stringify({ title: document.title, head: (document.getElementById('headOrgShort')||{}).textContent||'', foot: f?f.textContent:'', full: o.full, short: o.short }); })()`);
+  check('v27-49c custom org name persists across reload', org49c.title.indexOf('سازمان آزمون تیدا') >= 0 && org49c.head === 'آزمون‌تیدا' && org49c.foot.indexOf('سازمان آزمون تیدا') >= 0 && org49c.full === 'سازمان آزمون تیدا' && org49c.short === 'آزمون‌تیدا', JSON.stringify(org49c));
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ showSettingsSection('orgname'); return 'ok'; })()`);
+  await sleep(600);
+  await ev(`(function(){ document.getElementById('orgNameResetBtn').click(); return 'ok'; })()`);
+  await sleep(1000);
+  const org49d = await evj(`(function(){ var o=orgNameGet(); var f=document.querySelector('.main-footer'); return JSON.stringify({ full: o.full, short: o.short, title: document.title, head: (document.getElementById('headOrgShort')||{}).textContent||'', foot: f?f.textContent:'', inFull: (document.getElementById('orgFullInput')||{}).value||'', inShort: (document.getElementById('orgShortInput')||{}).value||'' }); })()`);
+  check('v27-49d reset restores default org names in all spots + inputs', org49d.full === 'سازمان فناوری اطلاعات و ارتباطات شهرداری اراک' && org49d.short === 'شهرداری اراک' && org49d.title.indexOf('سازمان فناوری اطلاعات و ارتباطات شهرداری اراک') >= 0 && org49d.head === 'شهرداری اراک' && org49d.foot.indexOf('سازمان فناوری اطلاعات و ارتباطات شهرداری اراک') >= 0 && org49d.inFull === 'سازمان فناوری اطلاعات و ارتباطات شهرداری اراک' && org49d.inShort === 'شهرداری اراک', JSON.stringify(org49d));
+  const op49 = await loginAs('عبدالله صادقی', '1234', 'op');
+  await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
+  await sleep(600);
+  const org49e = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); return JSON.stringify({ card: !!card, shown: !!card && card.style.display !== 'none' }); })()`);
+  check('v27-49e org-identity card hidden for operator', org49e.card && !org49e.shown, JSON.stringify(org49e) + ' op=' + JSON.stringify(op49));
+  const sup49 = await loginAs('supervisor', '1234', 'sup');
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const org49e2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="orgname"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none' }); })()`);
+  check('v27-49e2 org-identity card visible again for sup', org49e2.shown, JSON.stringify(org49e2) + ' sup=' + JSON.stringify(sup49));
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   // ---- Header panels (sup) ----
@@ -723,7 +757,7 @@ async function run() {
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.48', ver.ver.indexOf('v2.48') >= 0, ver.ver);
+  check('v27-35 footer version v2.49', ver.ver.indexOf('v2.49') >= 0, ver.ver);
 }
 
 async function main() {

@@ -1529,8 +1529,8 @@ body{line-height:1.65}
   <button class="btn ghost login-theme-btn" id="loginThemeBtn" type="button" title="حالت تاریک / روشن"></button><!--v2.40-FIX-LOGINBG: تغییر تم از صفحهٔ ورود -->
   <div class="login-card">
     <div class="login-brand">
-      <div class="login-logo"><img src="__ORG_LOGO_DATA__" alt="لوگوی سازمان فناوری اطلاعات و ارتباطات شهرداری اراک"></div> <!-- v2.32-BRAND (item 16): org logo on the login page -->
-      <div class="login-org">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</div>
+      <div class="login-logo"><img src="__ORG_LOGO_DATA__" id="loginOrgLogo" alt="لوگوی سازمان فناوری اطلاعات و ارتباطات شهرداری اراک"></div> <!-- v2.32-BRAND (item 16): org logo on the login page -->
+      <div class="login-org" id="loginOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</div>
       <div class="login-sys">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای</div>
     </div>
     <button class="btn accent login-sso" id="loginSsoBtn" type="button">ورود اتوماتیک (SSO)</button>
@@ -1557,7 +1557,7 @@ body{line-height:1.65}
   <div class="login-bg" id="pbBg"></div>
   <div class="pb-card">
     <h3 class="pb-title">دفترچه تلفن سازمانی</h3>
-    <p class="pb-sub">شهرداری اراک — جست‌وجو بر اساس نام، واحد، محل کار یا سمت</p>
+    <p class="pb-sub"><span id="pbSubOrg">شهرداری اراک</span> — جست‌وجو بر اساس نام، واحد، محل کار یا سمت</p>
     <input type="search" id="pbSearch" placeholder="جست‌وجو: نام، واحد یا سمت… (دست‌کم ۳ حرف)" aria-label="جست‌وجو در دفترچه تلفن">
     <p class="pb-count" id="pbCount"></p>
     <div id="pbList"></div>
@@ -1567,7 +1567,7 @@ body{line-height:1.65}
 <!-- v2.25-LOGIN-PAGE (item 16): full-screen login page (replaces the login dialog at boot). Background: pure CSS per data-theme (light sky / dark starfield); a supervisor-chosen photo (stats.loginBg) overrides it via v2ShowLoginPage. The old login dialog stays as the second path (requireAdmin / «ورود با کاربر دیگر»). -->
 <header class="main-header">
   <button class="hbtn" id="sidebarToggle" title="منو"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-  <div class="logo"><img src="__ORG_ICON_DATA__" class="head-logo-img" alt=""> <!-- v2.32-BRAND (item 16): org icon in the header --> تیدا <small>شهرداری اراک</small></div>
+  <div class="logo"><img src="__ORG_ICON_DATA__" class="head-logo-img" alt=""> <!-- v2.32-BRAND (item 16): org icon in the header --> تیدا <small id="headOrgShort">شهرداری اراک</small></div>
   <div class="head-lookup"><input id="headLookup" type="text" placeholder="جست‌وجوی سراسری با شماره اموال…" title="شماره اموال یا سریال را بنویسید و Enter بزنید"><div id="globalSearchResults" style="display:none"></div></div>
   <!--v2.7-HEAD-ICONS: header bell + urgent-alert icons (item 24) — bell shows the dashboard notifs, triangle shows urgent items; both role-filtered via notifVisible; badges hidden at zero.-->
   <div class="head-icon-wrap">
@@ -1617,7 +1617,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.48 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.49 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2271,6 +2271,7 @@ body{line-height:1.65}
   <button type="button" class="set-card" data-setsec="delivery" onclick="showSettingsSection('delivery');renderDeliverySettings()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="set-tx"><b>دارایی‌ها و تحویل</b><span class="set-d">هشدارهای تحویل‌گیرنده و بهره‌بردار</span></span></button> <!--v2.11-DELIVERY-->
   <button type="button" class="set-card" data-setsec="debug" onclick="showSettingsSection('debug');renderDebugSection()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="set-tx"><b>لاگ و دیباگ</b><span class="set-d">لاگ سراسری و حالت دیباگ</span></span></button> <!--v2.22-DEBUG-->
   <button type="button" class="set-card" data-setsec="about" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
+  <button type="button" class="set-card" data-setsec="orgname" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام کامل و کوتاه سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
   </div>
   <div id="adminSettings">
   <div class="set-sec admin-sec" data-setsec="security">
@@ -2455,9 +2456,20 @@ body{line-height:1.65}
     <h3>درباره سامانه</h3>
     <p><b>تیدا</b> — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای</p>
     <p>نام <b>تیدا</b> سرنامِ <b>تیکت + دانش + دارایی</b> است؛ و در ریشه اوستایی به‌معنای <b>«زاده خورشید»</b> است (تی = خورشید و نور + دا = زاده).</p>
-    <p class="hint">تیدا پایگاه دانش راهبر سیستم، تیکت و پشتیبانی، مدیریت دارایی و تحویل تجهیزات، آزمون و کتاب راهبر، پورتال کارمندان و نقشه زنده سامانه‌ها را در یک سامانه برای سازمان فناوری اطلاعات و ارتباطات شهرداری اراک گرد هم آورده است.</p>
+    <p class="hint">تیدا پایگاه دانش راهبر سیستم، تیکت و پشتیبانی، مدیریت دارایی و تحویل تجهیزات، آزمون و کتاب راهبر، پورتال کارمندان و نقشه زنده سامانه‌ها را در یک سامانه برای <span id="aboutOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> گرد هم آورده است.</p>
     <p>سازنده و توسعه‌دهنده: <b>وحید بوش</b></p>
     <p class="meta" id="aboutVersion">نسخه …</p>
+  </div>
+  <div class="set-sec admin-sec" data-setsec="orgname"> <!-- v2.49-ORGNAME: «هویت سازمان» — نام کامل + نام کوتاه سازمان، فقط سرپرست -->
+    <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
+    <h3>هویت سازمان</h3>
+    <p class="hint">نام سازمان در همه‌جای سامانه — سربرگ، صفحه ورود، دفترچه تلفن، فوتر، رسید تحویل، چک‌لیست چاپی و جلد کتاب راهبر — با همین نام نمایش داده می‌شود. تغییر آن فقط با سرپرست است و روی همه دستگاه‌ها اعمال می‌شود.</p>
+    <label>نام کامل سازمان</label>
+    <input id="orgFullInput" dir="rtl" placeholder="سازمان فناوری اطلاعات و ارتباطات شهرداری اراک">
+    <label>نام کوتاه سازمان</label>
+    <input id="orgShortInput" dir="rtl" placeholder="شهرداری اراک">
+    <div class="row"><button class="btn" id="orgNameSaveBtn" type="button" onclick="orgNameSaveFromSettings()">ذخیره</button> <button class="btn ghost" id="orgNameResetBtn" type="button" onclick="orgNameResetFromSettings()">بازنشانی به پیش‌فرض</button></div>
+    <p class="hint" id="orgNameStatus"></p>
   </div>
   </div>
   <div class="set-sec ss-sec" data-setsec="server">
@@ -2508,7 +2520,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.48 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.49 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -3147,6 +3159,7 @@ var V2_COLLS = {
   topoPrefs:       { get: function () { return topoPrefs; },     set: function (v) { topoPrefs = (v || []).map(normalizeTopoPref); } },
   dashPrefs:       { get: function () { return dashPrefs; },     set: function (v) { dashPrefs = (v || []).map(normalizeDashPref); } }, /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/ /*v2.36-TOPOVIEW: نمای ستونی/زنده/سازمانی هر کاربر*/
   skinPrefs:       { get: function () { return skinPrefs; },     set: function (v) { skinPrefs = (v || []).map(normalizeSkinPref); } }, /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
+  orgNamePrefs:    { get: function () { return orgNamePrefs; },  set: function (v) { orgNamePrefs = (v || []).map(normalizeOrgNamePref); } }, /*v2.49-ORGNAME: نام سازمان*/
   cannedReplies:  { get: function () { return cannedReplies; }, set: function (v) { cannedReplies = v; } },
   loginLog:       { get: function () { return loginLog; },       set: function (v) { loginLog = v; } },
   accessReviews:  { get: function () { return accessReviews; }, set: function (v) { accessReviews = v; } },
@@ -3154,7 +3167,7 @@ var V2_COLLS = {
   history:        { get: function () { return changeLog; },      set: function (v) { changeLog = v; } },
   quizResults:    { get: function () { return quizResults; },    set: function (v) { quizResults = v; } }
 };
-var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs']; /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
+var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs','orgNamePrefs']; /*v2.49-ORGNAME*/ /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
 /* NOTE: 'history' (changeLog) and 'quizResults' are NOT record collections on
    the server (quizResults is a singleton object, history syncs only via
    whole-state posts) — iterating them here threw in v2RecDiff. */
@@ -3503,7 +3516,7 @@ window.v2EstablishSnapshot = async function (force) {
    Derived from admin.level / admin.roleId only (the server view is
    viewForRole(level, roleId)); unknown roles take the most restrictive
    view, like the server. */
-var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists']; /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
+var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists', 'orgNamePrefs']; /*v2.49-ORGNAME*/ /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
 function v2RecWritable(coll, id) {
   if (admin.level === 'sup' || admin.roleId === 'role-admin' || admin.roleId === 'role-sup') return true;
   if (admin.roleId === 'role-emp') return coll === 'tickets'; /*v2.40-PORTALMERGE: کارمند فقط تیکت می‌نویسد*/
@@ -5105,6 +5118,11 @@ const store = {
       if (st.skinPrefs.length) skinPrefs = st.skinPrefs.map(normalizeSkinPref);
       else if (st.cleared && st.cleared.skinPrefs && (!_seenClr.skinPrefs || st.cleared.skinPrefs > _seenClr.skinPrefs)) skinPrefs = [];
     }
+    if (Array.isArray(st.orgNamePrefs)) { /*v2.49-ORGNAME*/
+      if (st.orgNamePrefs.length) orgNamePrefs = st.orgNamePrefs.map(normalizeOrgNamePref);
+      else if (st.cleared && st.cleared.orgNamePrefs && (!_seenClr.orgNamePrefs || st.cleared.orgNamePrefs > _seenClr.orgNamePrefs)) orgNamePrefs = [];
+      try { if (typeof applyOrgName === 'function') applyOrgName(); } catch (e) {}
+    }
     if (Array.isArray(st.accessTypes)) {
       if (st.accessTypes.length) ACCESS_CATALOG = st.accessTypes;
       else if (st.cleared && st.cleared.accessTypes && (!_seenClr.accessTypes || st.cleared.accessTypes > _seenClr.accessTypes)) ACCESS_CATALOG = [];
@@ -5203,7 +5221,7 @@ const store = {
         /* SYNC-FIX-v1: fresh server (version 0, empty state) — seed it with
            local data instead of applying its empty state (which used to wipe
            lessons and entries on every connect). */
-        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
+        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
         const sd = await sr.json().catch(() => ({}));
         if (sr.status === 409) { _stashPending409(); const sst = sd.state || sd; this._applyState(sst); if (typeof sd.version === 'number') this.version = sd.version; }
         else {
@@ -5269,7 +5287,7 @@ const store = {
     if (this.mode === 'network' && this.online) {
       try {
                 _updateClearedMarkers();
-        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
+        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
         if (await v2RecordSave.call(this)) { this._savePending = false; this._postHistory(); return; }
         if (_flushRecordsOnly) { /* v2.25-INIT-RACE-FLUSH: the record path could not express this flush (no writable diff / meta change / establish failed) — never whole-state POST it with the guard-held stale version (spurious 409, V225-26). The change is already persisted locally and reaches the server on the next correct-version save. */
           this._savePending = false; this._persistLocal(); return; }
@@ -5378,6 +5396,7 @@ const KEY_SYSREF = 'kb-sys-ref-lists-v3'; /*v2.36-SYSID*/
 const KEY_TOPOPREF = 'kb-topo-prefs-v3'; /*v2.36-TOPOVIEW*/
 const KEY_DASHPREF = 'kb-dash-prefs-v1'; /*v2.38-DASHWIDGETS*/
 const KEY_SKINPREF = 'kb-skin-prefs-v1'; /*v2.39-SKINS*/
+const KEY_ORGNAME = 'kb-org-name-v1'; /*v2.49-ORGNAME*/
 // کاتالوگ ویجت‌های داشبورد (ترتیب پیش‌فرض).
 // Dashboard widget catalog (default order).
 const DASH_WIDGETS = [
@@ -5650,6 +5669,7 @@ let sysRefLists = loadColl(KEY_SYSREF, SYSREF_SEED).map(normalizeSysRefList); /*
 let topoPrefs = loadColl(KEY_TOPOPREF, []).map(normalizeTopoPref); /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر*/
 let dashPrefs = loadColl(KEY_DASHPREF, []).map(normalizeDashPref); /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر*/
 let skinPrefs = loadColl(KEY_SKINPREF, []).map(normalizeSkinPref); /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
+let orgNamePrefs = loadColl(KEY_ORGNAME, []).map(normalizeOrgNamePref); /*v2.49-ORGNAME: نام سازمان — یک رکورد سراسری orgname*/
 /*v2.33-CATS-MIG: نصب‌های قدیمی ۶ دسته بدون موضوع دارند — یک‌بار: دسته‌های سیدِ جاافتاده اضافه و موضوع‌های سید به دسته‌هایی که موضوع ندارند داده می‌شوند. نام دسته را دست نمی‌زنیم (سرپرست ممکن است عوض کرده باشد). */
 try {
   if (!localStorage.getItem('kb-seed-mig-v2.33-cats')) {
@@ -11487,7 +11507,7 @@ function printDeliveryReceipt(r) {
   const items = (r.items || []).filter(it => it.checked);
   area.innerHTML = `<div style="font-family:'Samim',Tahoma,sans-serif; direction:rtl; text-align:right;">
     <h2 style="text-align:center">رسید تحویل تجهیزات</h2>
-    <p style="text-align:center">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</p>
+    <p style="text-align:center">${esc(orgNameGet().full)}</p>
     <p><b>شماره رسید:</b> ${esc(r.id)} &nbsp; <b>تاریخ تحویل:</b> ${esc(fmtJalali(r.date))}</p>
     <p><b>تحویل‌گیرنده:</b> ${esc(delivFullName(r))} &nbsp; <b>کد ملی:</b> ${esc(faNum(r.nationalId || '—'))} &nbsp; <b>واحد:</b> ${esc(r.unit || '—')}</p>
     ${(r.location ? `<p><b>محل استقرار:</b> ${esc(faNum(r.location))}</p>` : '')}
@@ -13897,7 +13917,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.48'; /*v2.40*/
+const APP_VERSION = '2.49'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -15641,6 +15661,7 @@ function applyAppearance() {
   const tb = document.getElementById('themeBtn');
   if (tb) tb.title = a.theme === 'auto' ? 'تم خودکار (دنبال سیستم)' : (dark ? 'تم تیره' : 'تم روشن');
   applySkin(); /*v2.39-SKINS*/
+  applyOrgName(); /*v2.49-ORGNAME: نام ذخیره‌شده سازمان از همان بوت اعمال شود*/
   applyTheme();
 }
 function renderAppearanceSettings() {
@@ -17812,6 +17833,75 @@ function applySkin() { /* v2.39-SKINS */
   document.documentElement.setAttribute('data-skin', skin);
   if (skin === 'tickets' && !__v2SkinSummaryInit) { __v2SkinSummaryInit = true; collapseTicketSummaries(); }
 }
+/* v2.49-ORGNAME: نام سازمان (هویت سازمان، وایت‌لیبل) — یک رکورد سراسری
+   orgname در کالکشن orgNamePrefs که مثل mapPositions/skinPrefs با رکورد
+   به سرور می‌رسد (V2_REC_COLLS + whole-state) و در نقاط بازیابی تنظیمات
+   هم هست؛ نوشتن فقط سرپرست (V2_SUP_ONLY_COLLS + گیت سرور roles.go).
+   پیش‌فرض‌ها دقیقاً همان نام‌های امروز‌اند. */
+var ORGNAME_DEFAULT_FULL = 'سازمان فناوری اطلاعات و ارتباطات شهرداری اراک';
+var ORGNAME_DEFAULT_SHORT = 'شهرداری اراک';
+function normalizeOrgNamePref(p) { /* v2.49-ORGNAME */
+  p = p || {};
+  var full = String(p.full || '').trim(), short = String(p.short || '').trim();
+  return { id: 'orgname', full: full || ORGNAME_DEFAULT_FULL, short: short || ORGNAME_DEFAULT_SHORT };
+}
+// نام سازمان؛ وگرنه پیش‌فرض‌های امروز.
+// The org name; else today's defaults.
+function orgNameGet() { /* v2.49-ORGNAME */
+  var list = (typeof orgNamePrefs !== 'undefined' ? orgNamePrefs : []);
+  var rec = list.find(function (p) { return p.id === 'orgname'; });
+  return rec ? { full: rec.full || ORGNAME_DEFAULT_FULL, short: rec.short || ORGNAME_DEFAULT_SHORT } : { full: ORGNAME_DEFAULT_FULL, short: ORGNAME_DEFAULT_SHORT };
+}
+// ذخیره نام سازمان روی سرور و اعمالش (فقط سرپرست).
+// Saves the org name on the server and applies it (supervisor only).
+function orgNameSet(full, short) { /* v2.49-ORGNAME */
+  if (!supOnly()) { toast('تغییر نام سازمان فقط با سرپرست است.'); return false; }
+  full = String(full || '').trim() || ORGNAME_DEFAULT_FULL;
+  short = String(short || '').trim() || ORGNAME_DEFAULT_SHORT;
+  var list = (typeof orgNamePrefs !== 'undefined' ? orgNamePrefs : []);
+  var ex = list.find(function (p) { return p.id === 'orgname'; });
+  if (ex) { ex.full = full; ex.short = short; }
+  else if (typeof orgNamePrefs !== 'undefined') orgNamePrefs.push(normalizeOrgNamePref({ id: 'orgname', full: full, short: short }));
+  saveColl(KEY_ORGNAME, orgNamePrefs);
+  if (typeof store !== 'undefined' && store.save) store.save();
+  applyOrgName();
+  return true;
+}
+// بازنشانی نام سازمان به پیش‌فرض (فقط سرپرست).
+// Resets the org name to the defaults (supervisor only).
+function orgNameReset() { /* v2.49-ORGNAME */
+  if (!supOnly()) { toast('بازنشانی نام سازمان فقط با سرپرست است.'); return false; }
+  return orgNameSet(ORGNAME_DEFAULT_FULL, ORGNAME_DEFAULT_SHORT);
+}
+// اعمال نام ذخیره‌شده روی هر ۹ نقطه + کارت «درباره سامانه».
+// Applies the stored name on all 9 spots + the About card.
+function applyOrgName() { /* v2.49-ORGNAME */
+  var o = orgNameGet();
+  try { document.title = 'تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — ' + o.full; } catch (e) {}
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  set('loginOrgName', o.full);
+  set('headOrgShort', o.short);
+  set('pbSubOrg', o.short);
+  set('footOrgName', o.full);
+  set('aboutOrgName', o.full);
+  var lg = document.getElementById('loginOrgLogo'); if (lg) lg.alt = 'لوگوی ' + o.full;
+}
+// پرکردن فیلدهای بخش «هویت سازمان» از نام ذخیره‌شده.
+// Fills the org-identity section fields from the stored name.
+function renderOrgNameSettings() { /* v2.49-ORGNAME */
+  var o = orgNameGet();
+  var f = document.getElementById('orgFullInput'); if (f) f.value = o.full;
+  var s = document.getElementById('orgShortInput'); if (s) s.value = o.short;
+}
+function orgNameSaveFromSettings() { /* v2.49-ORGNAME */
+  var f = document.getElementById('orgFullInput'), s = document.getElementById('orgShortInput');
+  var st = document.getElementById('orgNameStatus');
+  if (orgNameSet(f ? f.value : '', s ? s.value : '')) { if (st) st.textContent = 'نام سازمان ذخیره شد و در همه‌جای سامانه اعمال شد.'; toast('نام سازمان ذخیره شد.'); }
+}
+function orgNameResetFromSettings() { /* v2.49-ORGNAME */
+  var st = document.getElementById('orgNameStatus');
+  if (orgNameReset()) { renderOrgNameSettings(); if (st) st.textContent = 'نام سازمان به پیش‌فرض برگشت.'; toast('نام سازمان به پیش‌فرض برگشت.'); }
+}
 // اعمال چیدمان روی داشبورد: ترتیب DOM + پنهان‌کردن ویجت‌های بیرون + پیام خالی + پنهان‌سازی role-sw.
 // Applies the layout to the dashboard: DOM order + hides off-layout widgets + empty message + role-sw hiding.
 function applyDashLayout() { /* v2.38-DASHWIDGETS */
@@ -18856,7 +18946,7 @@ function pclHtml(o) {
     : `<ul class="pcl-rows">${o.items.map((it, i) => pclRowHtml(it, i)).join('')}</ul>`;
   return `<div class="pcl" id="printClInner">
     <div class="pcl-head">
-      <div class="pcl-app">تیدا — شهرداری اراک</div>
+      <div class="pcl-app">تیدا — ${esc(orgNameGet().short)}</div>
       <div class="pcl-title">${esc(o.title)}</div>
       <div class="pcl-meta">${o.sub ? esc(o.sub) + ' • ' : ''}تاریخ: ${todayJalaliStr()} • ${faNum(o.doneCount)} از ${faNum(n)} مورد انجام شد</div>
     </div>
@@ -19916,7 +20006,7 @@ function bookTocHtml() {
   const bcTerms = (BOOK.glossary || []).reduce((a, g) => a + (Array.isArray(g.terms) ? g.terms.length : 0), 0);
   const bcFlows = (BOOK.flows || []).length;
   return (bookView === 'book' ? `<div class="book-cover">
-    <div class="bc-kicker">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</div>
+    <div class="bc-kicker">${esc(orgNameGet().full)}</div>
     <div class="bc-title">تیدا</div>
     <div class="bc-sub">کتاب راهبر سیستم — راهنمای جامع پشتیبانی سیستم‌های رایانه‌ای در سازمان</div>
     <div class="bc-rule"></div>
@@ -25687,6 +25777,7 @@ function showSettingsSection(key) {
   else if (key === 'ad') renderAdSettings(); /* v2.32-ADACCESS-FIX: re-render the AD box on open — otherwise a non-sup user sees the previous session's rendered HTML (access tables + enabled controls) */
   else if (key === 'routing') renderRoutingMgr(); /*v2.33-ROUTE*/
   else if (key === 'backup') { loadRestorePts(); loadRestorePtsSchedule(); } /*v2.40-RESTOREPTS*/
+  else if (key === 'orgname') renderOrgNameSettings(); /* v2.49-ORGNAME */
   else if (key === 'about') { var _av = document.getElementById('aboutVersion'); if (_av) _av.textContent = 'نسخه ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''); } /* v2.48-ABOUT: version from APP_VERSION, not hardcoded */
   document.querySelectorAll('#view-settings .set-sec').forEach(function (s) { s.classList.toggle('on', !!key && s.getAttribute('data-setsec') === key); }); /* v2.21-MGMT-PANEL */
   document.querySelectorAll('#settingsCards .set-card').forEach(function (c) { c.classList.toggle('on', !!key && c.getAttribute('data-setsec') === key); });

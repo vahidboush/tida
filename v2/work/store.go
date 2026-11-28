@@ -68,6 +68,7 @@ var recordCollections = []string{
 	"topoPrefs",                /*v2.36-TOPOVIEW: نمای بوم/ذهن هر کاربر */
 	"dashPrefs",                /*v2.38-DASHWIDGETS: چیدمان ویجت‌های داشبورد هر کاربر */
 	"skinPrefs",                /*v2.39-SKINS: پوسته چیدمان هر کاربر */
+	"orgNamePrefs",             /*v2.49-ORGNAME: نام سازمان */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -633,6 +634,7 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"topoPrefs": st.TopoPrefs,                                /*v2.36-TOPOVIEW */
 		"dashPrefs": st.DashPrefs,                                /*v2.38-DASHWIDGETS */
 		"skinPrefs": st.SkinPrefs,                                /*v2.39-SKINS */
+		"orgNamePrefs": st.OrgNamePrefs,                           /*v2.49-ORGNAME */
 		"msgSpaces": st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
@@ -673,6 +675,7 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.TopoPrefs = lists["topoPrefs"]       /*v2.36-TOPOVIEW*/
 	st.DashPrefs = lists["dashPrefs"]       /*v2.38-DASHWIDGETS*/
 	st.SkinPrefs = lists["skinPrefs"]       /*v2.39-SKINS */
+	st.OrgNamePrefs = lists["orgNamePrefs"]  /*v2.49-ORGNAME */
 	st.MsgSpaces = lists["msgSpaces"]       /*v2.7-MSG: پیام‌رسان — فضاها*/
 	st.MsgMessages = lists["msgMessages"]   /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }
