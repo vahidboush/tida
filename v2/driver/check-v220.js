@@ -95,7 +95,17 @@ async function loginAs(user, pw, level) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     await paceAuth();
     await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
-    await sleep(600);
+    // v2.40-FIX-LOGIN-DLG (V220-41): requireAdmin() awaits admin.syncWithServer()
+    // before opening the dialog; under load the sync takes seconds, so the
+    // dialog is not open after a fixed 600ms sleep and the fill misses it
+    // ('nodlg') — the login never submits and the 20s waitFor times out with
+    // an empty error while the dialog sits open (probe: dlgOpen:true,
+    // hasUser:true, err:""). Wait for the dialog to actually open (or the
+    // level already being the target) instead of sleeping a fixed 600ms.
+    await waitFor(async () => {
+      const d = await evj(`(function(){ var dd=document.getElementById('adminDlg'); return JSON.stringify({open: dd ? !!dd.open : false, level: admin.level}); })()`);
+      return d.open === true || d.level === (level || 'op');
+    }, 15000, 'login dialog opens for ' + user);
     await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
     const ok = await waitFor(async () => {
       const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
