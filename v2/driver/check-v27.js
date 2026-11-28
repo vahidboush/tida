@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.52') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.52', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.53') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.53', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.52') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.53') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -824,6 +824,43 @@ async function run() {
   await sleep(400);
   const st51g = await vis51();
   check('v27-51l sup again: clear restores all 19 cards', st51g.q === '' && st51g.shown.length === 19 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
+
+  // ---- v2.53-THEMES: ready-made theme picker in Settings (Appearance) ----
+  const acc53 = s => (s === '#22d3ee' || s.indexOf('34, 211, 238') >= 0 || s === '#67e8f9' || s.indexOf('103, 232, 249') >= 0) ? 'blue' : (s === '#34d399' || s.indexOf('52, 211, 153') >= 0 || s === '#6ee7b7' || s.indexOf('110, 231, 183') >= 0) ? 'green' : s; /* v2.53-THEMES: v27 runs in the dark theme, so the accent is the dark pair (blue #67e8f9 / green #6ee7b7), not the light one */
+  await ev(`(function(){ showSettingsSection('appearance'); renderAppearanceSettings(); return 'ok'; })()`);
+  await sleep(600);
+  const th53a = await evj(`(function(){ var s=document.getElementById('apThemePreset'); var cs=getComputedStyle(document.documentElement); return JSON.stringify({ has: !!s, val: s ? s.value : '', opts: s ? [].slice.call(s.options).map(function(o){ return o.value; }) : [], accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin'), cream: document.documentElement.classList.contains('bg-cream') }); })()`);
+  check('v27-53a theme preset picker exists in Appearance, default «تیدا ۲٫۵۲» selected (blue, classic, white)', th53a.has && th53a.val === 'tida-252' && th53a.opts.indexOf('cream') >= 0 && th53a.opts.indexOf('compact') >= 0 && th53a.opts.indexOf('green') >= 0 && acc53(th53a.accent) === 'blue' && th53a.skin === 'classic' && !th53a.cream, JSON.stringify(th53a));
+  await ev(`(function(){ var s=document.getElementById('apThemePreset'); s.value='cream'; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
+  await sleep(800);
+  const th53b = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} var cs=getComputedStyle(document.documentElement); return JSON.stringify({ preset: a.preset||'', bg: a.bg||'', cream: document.documentElement.classList.contains('bg-cream'), accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin'), apBg: (document.getElementById('apBg')||{}).value||'' }); })()`);
+  check('v27-53b «کرم کلاسیک» applies cream bg + blue accent + classic skin, preset persisted', th53b.preset === 'cream' && th53b.bg === 'cream' && th53b.cream && acc53(th53b.accent) === 'blue' && th53b.skin === 'classic' && th53b.apBg === 'cream', JSON.stringify(th53b));
+  await ev(`(function(){ var s=document.getElementById('apThemePreset'); s.value='compact'; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
+  await sleep(800);
+  const th53c = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} return JSON.stringify({ preset: a.preset||'', density: a.density||'', skin: document.documentElement.getAttribute('data-skin'), skinGet: (typeof skinGet === 'function' ? skinGet() : ''), dense: document.documentElement.classList.contains('dense') }); })()`);
+  check('v27-53c «داشبورد جمع‌وجور» applies compact skin + compact density', th53c.preset === 'compact' && th53c.density === 'compact' && th53c.skin === 'compact' && th53c.skinGet === 'compact' && th53c.dense, JSON.stringify(th53c));
+  await ev(`(function(){ var s=document.getElementById('apThemePreset'); s.value='green'; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
+  await sleep(800);
+  const th53d = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} var cs=getComputedStyle(document.documentElement); return JSON.stringify({ preset: a.preset||'', palette: a.palette||'', accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin'), cream: document.documentElement.classList.contains('bg-cream') }); })()`);
+  check('v27-53d «سبز» applies green accent + classic skin + white bg', th53d.preset === 'green' && th53d.palette === 'green' && acc53(th53d.accent) === 'green' && th53d.skin === 'classic' && !th53d.cream, JSON.stringify(th53d));
+  await ev(`(function(){ var s=document.getElementById('apThemePreset'); s.value='tida-252'; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
+  await sleep(800);
+  const th53e = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} var cs=getComputedStyle(document.documentElement); return JSON.stringify({ preset: a.preset||'', palette: a.palette||'', bg: a.bg||'', accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin'), cream: document.documentElement.classList.contains('bg-cream'), dense: document.documentElement.classList.contains('dense') }); })()`);
+  const s53 = await shot('60-v27-themes.png');
+  check('v27-53e «تیدا ۲٫۵۲» restores the current look (blue, white, classic, normal density)', th53e.preset === 'tida-252' && th53e.palette === 'blue' && th53e.bg === 'white' && acc53(th53e.accent) === 'blue' && th53e.skin === 'classic' && !th53e.cream && !th53e.dense, JSON.stringify(th53e) + ' shot=' + s53);
+  await win.webContents.reload();
+  const boot53 = await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === 'sup'; } catch (e) { return false; } }, 30000, 'reload restores sup session');
+  if (!boot53) { await loginAs('supervisor', '1234', 'sup'); }
+  await sleep(800);
+  const th53f = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} var cs=getComputedStyle(document.documentElement); return JSON.stringify({ preset: a.preset||'', accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin') }); })()`);
+  check('v27-53f preset persists across reload (تیدا ۲٫۵۲ + blue accent + classic skin)', th53f.preset === 'tida-252' && acc53(th53f.accent) === 'blue' && th53f.skin === 'classic', JSON.stringify(th53f));
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await type51('تم آماده');
+  const st53g = await vis51();
+  check('v27-53g search «تم آماده» filters to the appearance card only', st53g.shown.length === 1 && st53g.shown[0] === 'appearance', JSON.stringify(st53g));
+  await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
+  await sleep(400);
 
   // ---- Header panels (sup) ----
   await ev(`(function(){ document.getElementById('headNotifBtn').click(); return 'ok'; })()`);
@@ -1080,7 +1117,7 @@ async function run() {
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.52', ver.ver.indexOf('v2.52') >= 0, ver.ver);
+  check('v27-35 footer version v2.53', ver.ver.indexOf('v2.53') >= 0, ver.ver);
 }
 
 async function main() {
