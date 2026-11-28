@@ -1,0 +1,31 @@
+{
+  "_comment": "v3 graphic groundwork (v2.52, first piece): design tokens captured from the live v2.52 look (template-v2.html :root + body rules). Reference-only for now — NOT loaded by the app, so the current UI is untouched. v3.0 will apply these tokens across the app when the groundwork is ready.",
+  "version": "v3-tokens-1",
+  "source": "v2.52 template :root (light theme) + body typography",
+  "color": {
+    "brand": { "blue": "#0891b2", "blueDark": "#0e7490", "navy": "#0b2447", "aqua": "#06b6d4" },
+    "surface": { "bg": "#eef4fa", "card": "#ffffff", "ink": "#0b1e33", "muted": "#5b6b82", "line": "#d5e2ef", "chip": "#e8f1f8", "input": "#ffffff" },
+    "sidebar": { "bg": "#e6eef7", "bg2": "#dbe7f3", "ink": "#1e3a5c", "dim": "#7c8da6", "activeBg": "#d2f2fb", "activeInk": "#0e7490" },
+    "status": { "good": "#059669", "goodDark": "#047857", "warn": "#d97706", "danger": "#dc2626", "dangerDark": "#b91c1c", "purple": "#7c3aed" },
+    "accent": { "primary": "#0891b2", "secondary": "#0e7490" }
+  },
+  "typography": {
+    "family": "'Samim', Tahoma, sans-serif",
+    "baseSize": "15px",
+    "baseLineHeight": 1.55,
+    "scale": { "xs": "12px", "sm": "14px", "base": "15px", "lg": "17px" }
+  },
+  "spacing": { "scale": ["0px", "4px", "8px", "12px", "16px", "24px", "32px"], "headerH": "48px", "sidebarW": "200px" },
+  "radii": { "card": "16px", "control": "10px", "pill": "999px" },
+  "shadow": {
+    "default": "0 1px 2px rgba(11,30,51,.06), 0 8px 24px -12px rgba(11,30,51,.12)",
+    "lg": "0 16px 40px -16px rgba(11,30,51,.20), 0 4px 12px -4px rgba(11,30,51,.08)",
+    "soft": "0 8px 28px rgba(74,64,54,.10)"
+  },
+  "darkThemeNote": "Dark theme is driven by [data-theme=dark] overrides in the template; v3 tokens for dark values are a follow-up piece (capture them from the dark overrides, do not invent).",
+  "nextPieces": [
+    "dark-theme token values captured from the template dark overrides",
+    "icon set inventory (which glyphs the app uses, which need v3 redraws)",
+    "polished demo content that shows the v3 graphics well"
+  ]
+}

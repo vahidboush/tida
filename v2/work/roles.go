@@ -87,7 +87,8 @@ type roleView struct {
 	// history, netEquip, bookOverrides above).
 	restrictedSets bool
 	// ticketsMineOnly (role-net, role-sw): only tickets whose
-	// assigneeId is the caller's own roster id are visible/writable.
+	// assigneeId is the caller's own roster id — or whose requesterId
+	// is the caller (v2.52-TICKET-FILER, item 20) — are visible/writable.
 	ticketsMineOnly bool
 	// employee (role-emp, v2.40-PORTALMERGE): the employee view — only
 	// the employee's own tickets (by requesterId) and own tasks.
@@ -670,6 +671,14 @@ func recordVisibleInView(coll string, raw json.RawMessage, v roleView, mz mizito
 			return recordRequesterID(raw) == v.operatorID
 		}
 		if v.ticketsMineOnly {
+			/* v2.52-TICKET-FILER (item 20): the filing expert sees their own
+			   ticket too — a resreq they filed names another expert as
+			   assignee, so assignee-only hid it from the filer in both
+			   views. Guests keep the old rule (their ticket list is
+			   emptied in filterState anyway). */
+			if !v.guest && recordRequesterID(raw) == v.operatorID {
+				return true
+			}
 			return recordAssigneeID(raw) == v.operatorID
 		}
 	case "servers":
@@ -708,12 +717,14 @@ func scopeContains(scope []string, id string) bool {
 	return false
 }
 
-// فقط تیکت‌های ارجاع‌شده به این اپراتور.
-// Only the tickets assigned to this operator.
+// فقط تیکت‌های ارجاع‌شده به این اپراتور یا ثبت‌شده توسط او.
+// Only the tickets assigned to this operator or filed by them
+// (v2.52-TICKET-FILER, item 20: a resreq filed by an expert names
+// another expert as assignee — assignee-only hid it from the filer).
 func filterTicketsMine(rows []json.RawMessage, operatorID string) []json.RawMessage {
 	out := make([]json.RawMessage, 0, len(rows))
 	for _, raw := range rows {
-		if recordAssigneeID(raw) == operatorID {
+		if recordAssigneeID(raw) == operatorID || recordRequesterID(raw) == operatorID {
 			out = append(out, raw)
 		}
 	}
@@ -765,16 +776,22 @@ func mergeTicketsForView(serverRows, clientRows []json.RawMessage, v roleView) [
 	}
 	out := make([]json.RawMessage, 0, len(serverRows)+len(clientRows))
 	for _, raw := range serverRows {
-		if recordAssigneeID(raw) != v.operatorID {
+		/* v2.52-TICKET-FILER (item 20): a server row the caller filed is
+		   theirs too — it must not be kept verbatim, or the client's own
+		   (replied/edited) copy would land alongside it as a duplicate. */
+		if recordAssigneeID(raw) != v.operatorID && recordRequesterID(raw) != v.operatorID {
 			out = append(out, raw)
 		}
 	}
 	for _, raw := range clientRows {
 		a := recordAssigneeID(raw)
-		if a != "" && a != v.operatorID && !routedTicketOrigin(raw) { /* v2.21-RESREQ: a routed ticket may be filed for another expert */
+		/* v2.52-TICKET-FILER (item 20): the filer's own rows win too — a
+		   resreq they filed names another expert as assignee, so without
+		   this their reply/edit to their own ticket would be dropped. */
+		if a != "" && a != v.operatorID && recordRequesterID(raw) != v.operatorID && !routedTicketOrigin(raw) { /* v2.21-RESREQ: a routed ticket may be filed for another expert */
 			continue
 		}
-		if srv, ok := serverByID[recordIDOf(raw)]; ok && recordAssigneeID(srv) != v.operatorID {
+		if srv, ok := serverByID[recordIDOf(raw)]; ok && recordAssigneeID(srv) != v.operatorID && recordRequesterID(srv) != v.operatorID {
 			continue // contested id: server wins
 		}
 		out = append(out, raw)
@@ -912,12 +929,14 @@ func (s *server) recordWriteAllowed(rec recordSyncItem, v roleView, idx *recordP
 			}
 		}
 		if !rec.Deleted && len(rec.Data) > 0 {
-			if a := recordAssigneeID(rec.Data); a != "" && a != v.operatorID {
+			/* v2.52-TICKET-FILER (item 20): the filer may write their own
+			   ticket even when it names another expert as assignee. */
+			if a := recordAssigneeID(rec.Data); a != "" && a != v.operatorID && recordRequesterID(rec.Data) != v.operatorID {
 				return false
 			}
 		}
 		if srv, _ := s.findRecordInState("tickets", rec.ID, idx); srv != nil {
-			if recordAssigneeID(srv) != v.operatorID {
+			if recordAssigneeID(srv) != v.operatorID && recordRequesterID(srv) != v.operatorID {
 				return false
 			}
 		}

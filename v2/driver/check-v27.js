@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.51') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.51', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.52') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.52', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.51') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.52') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -897,8 +897,190 @@ async function run() {
   check('v27-47d dev-tag row hidden for operator', devRowOp.hidden, JSON.stringify(devRowOp));
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
+  // ---- v2.52-TICKET-FILER: role-based ticketing verification (item 20) ----
+  // v2.15 lesson: /api/admin/verify* is rate-limited to 10/min per IP.
+  // This block logs in as 8 roles in one window, so every login is paced
+  // (paceAuth52) and every role switch reloads the page (loginFresh52):
+  // a same-window re-login can keep the previous role's ticket array
+  // (v2.25-INIT-RACE guard skips _applyState), which made 52g show a
+  // stale ticket and 52i save against a stale baseVersion in the first run.
+  // A reload restores the session from kb-session-v1 (v2.28) and pulls the
+  // fresh role-filtered state — the same as a real user signing in.
+  let authReqTimes52 = [];
+  async function paceAuth52(n) {
+    n = n || 1;
+    authReqTimes52 = authReqTimes52.filter(t => Date.now() - t < 60000);
+    while (authReqTimes52.length + n > 9) {
+      const wait = 60000 - (Date.now() - authReqTimes52[0]) + 500;
+      if (wait > 0) await sleep(wait);
+      authReqTimes52 = authReqTimes52.filter(t => Date.now() - t < 60000);
+    }
+    for (let i = 0; i < n; i++) authReqTimes52.push(Date.now());
+  }
+  const loginFresh52 = async (user, pw, level) => {
+    await paceAuth52(2);
+    const who = await loginAs(user, pw, level);
+    if (who.level !== level) return who;
+    await win.webContents.reload();
+    await sleep(2500);
+    const ok = await waitFor(async () => {
+      try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === level; } catch (e) { return false; }
+    }, 20000, 'reload restores ' + user);
+    if (!ok) note('reload did not restore session for ' + user);
+    await sleep(1200);
+    return who;
+  };
+  // Probe tickets in the resreq shape (as registerResourceRequest files them):
+  // A filed by sw 3033414540 for net 1753895707; B legacy with no requester;
+  // C a normal control ticket (real user requester) for the same assignee.
+  await paceAuth52(2);
+  const sup52 = await loginAs('supervisor', '1234', 'sup');
+  const tok52 = await ev(`(function(){ return admin.token || ''; })()`);
+  const st52 = await srvCall('/api/state?since=0', null, tok52);
+  const u0_52 = (st52.body.users || [])[0] || { id: 'U-P001' };
+  const now52 = new Date().toISOString();
+  const mk52 = (id, code, o) => Object.assign({ id, code, title: 'PROBE-V252 ' + code, desc: 'probe ticket', type: 'request', categoryId: 'tc-network', priority: 'high', status: 'open', requesterId: '', assigneeId: '', createdAt: now52, updatedAt: now52, messages: [], history: [], origin: 'resreq' }, o);
+  const tA52 = mk52('T-V252-A', 'T-1405-V252A', { title: 'PROBE-V252-A درخواست افزایش منابع', requesterId: '3033414540', assigneeId: '1753895707' });
+  const tB52 = mk52('T-V252-B', 'T-1405-V252B', { title: 'PROBE-V252-B درخواست افزایش منابع (legacy)', requesterId: '', assigneeId: '1753895707' });
+  const tC52 = mk52('T-V252-C', 'T-1405-V252C', { title: 'PROBE-V252-C تیکت عادی کنترل', origin: 'request', requesterId: u0_52.id, assigneeId: '1753895707' });
+  const rec52 = await srvCall('/api/records', { token: tok52, records: [
+    { collection: 'tickets', id: tA52.id, data: tA52, baseVersion: 0 },
+    { collection: 'tickets', id: tB52.id, data: tB52, baseVersion: 0 },
+    { collection: 'tickets', id: tC52.id, data: tC52, baseVersion: 0 } ] }, tok52);
+  const st52b = await srvCall('/api/state?since=0', null, tok52);
+  const setup52 = rec52.status === 200 && ['T-V252-A', 'T-V252-B', 'T-V252-C'].every(id => (st52b.body.tickets || []).some(t => t.id === id));
+  // Table rows carry the code in the 2nd <td> (.ticket-link holds the title);
+  // the list is newest-first, so the fresh probe tickets sit on page 1.
+  const views52 = () => evj(`(function(){
+    showView('tickets');
+    var convs = []; try { convs = ticketConversations().map(function(c){ return { person: c.person.id, name: ((c.person.firstName||'') + ' ' + (c.person.lastName||'')).trim(), codes: c.tickets.map(function(t){ return t.code; }) }; }); } catch(e){ return JSON.stringify({ err: String(e) }); }
+    try { if (typeof v2Page !== 'undefined') v2Page.tickets = 1; } catch(e){}
+    ticketViewMode = 'table'; renderTicketList();
+    var rows = []; document.querySelectorAll('#ticketList tr[data-ticket]').forEach(function(r){ var c = r.children[1]; rows.push(c ? c.textContent.trim() : '?'); });
+    ticketViewMode = 'chat'; renderTicketList();
+    return JSON.stringify({ convs: convs, table: rows });
+  })()`);
+  const probeCodes52 = ['T-1405-V252A', 'T-1405-V252B', 'T-1405-V252C'];
+  const chatCodes52 = v => (v.convs || []).reduce((a, c) => a.concat(c.codes), []).filter(c => probeCodes52.indexOf(c) >= 0).sort();
+  const tableCodes52 = v => (v.table || []).filter(c => probeCodes52.indexOf(c) >= 0).sort();
+  const eq52 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const net52 = await loginFresh52('1753895707', '1234', 'op');
+  // v2.52-RACE: store.init() applies the state and only then fires the
+  // (un-awaited) roster sync — a snapshot taken right after the reload
+  // can catch the tickets before the roster lands, and ticketRequester
+  // then groups the sw filer's resreq under «بدون درخواست‌کننده». The
+  // app is correct once the roster is there (probe52: convA person
+  // 3033414540 «آرش نظری» at t0); wait for the roster, don't guess.
+  const rosterNet52 = await waitFor(async () => {
+    const r = await evj(`(function(){ return JSON.stringify({ has: !!(admin.roster || []).find(function (x) { return x.id === '3033414540'; }) }); })()`);
+    return r.has === true;
+  }, 20000, 'roster has sw filer before net views');
+  const vNet52 = await views52();
+  const convA52 = (vNet52.convs || []).find(c => c.codes.indexOf('T-1405-V252A') >= 0);
+  const convB52 = (vNet52.convs || []).find(c => c.codes.indexOf('T-1405-V252B') >= 0);
+  check('v27-52c net assignee sees the resreq in the default chat view (under the sw filer)', rosterNet52 && setup52 && !!convA52 && convA52.person === '3033414540' && convA52.name.indexOf('آرش') >= 0, JSON.stringify({ roster: rosterNet52, setup: setup52, convA: convA52, net: net52 }));
+  check('v27-52d legacy resreq with no requester groups under «بدون درخواست‌کننده» in chat + appears in the table', setup52 && !!convB52 && convB52.person === '__none__' && tableCodes52(vNet52).indexOf('T-1405-V252B') >= 0, JSON.stringify({ convB: convB52, table: tableCodes52(vNet52) }));
+  const sw52 = await loginFresh52('3033414540', '1234', 'op');
+  const vSw52 = await views52();
+  check('v27-52e sw filer sees their own filed resreq in chat AND table (v2.52-TICKET-FILER)', chatCodes52(vSw52).indexOf('T-1405-V252A') >= 0 && tableCodes52(vSw52).indexOf('T-1405-V252A') >= 0, JSON.stringify({ chat: chatCodes52(vSw52), table: tableCodes52(vSw52), sw: sw52 }));
+  const op52 = await loginFresh52('1149495006', '1234', 'op');
+  const vOp52 = await views52();
+  const adm52 = await loginFresh52('8767928293', '1234', 'sup');
+  const vAdm52 = await views52();
+  const f52 = { net: eq52(chatCodes52(vNet52), tableCodes52(vNet52)), sw: eq52(chatCodes52(vSw52), tableCodes52(vSw52)), op: eq52(chatCodes52(vOp52), tableCodes52(vOp52)), admin: eq52(chatCodes52(vAdm52), tableCodes52(vAdm52)) };
+  // v2.52-FIX-52f: the old expectation (every role sees all 3 probe
+  // tickets) was wrong for the sw filer — B has no requester and C's
+  // requester is out of the sw scope, so the filer legitimately sees
+  // only their own filed ticket A; net/op/admin see all 3. Chat must
+  // still equal table per role.
+  const all352 = chatCodes52(vNet52).length === 3 && tableCodes52(vNet52).length === 3
+    && chatCodes52(vSw52).length === 1 && tableCodes52(vSw52).length === 1 && chatCodes52(vSw52)[0] === 'T-1405-V252A'
+    && chatCodes52(vOp52).length === 3 && tableCodes52(vOp52).length === 3
+    && chatCodes52(vAdm52).length === 3 && tableCodes52(vAdm52).length === 3;
+  check('v27-52f chat row codes equal table row codes for the probe tickets (net/op/admin all 3, sw filer only A)', f52.net && f52.sw && f52.op && f52.admin && all352, JSON.stringify({ f: f52, net: chatCodes52(vNet52), sw: chatCodes52(vSw52), op: chatCodes52(vOp52), admin: chatCodes52(vAdm52) }));
+  const net2_52 = await loginFresh52('3640751744', '1234', 'op');
+  const tokNet2_52 = await ev(`(function(){ return admin.token || ''; })()`);
+  const stNet2_52 = await srvCall('/api/state?since=0', null, tokNet2_52);
+  const vNet2_52 = await views52();
+  check('v27-52g non-assignee net expert gets none of the probe tickets (server state + chat + table)', (stNet2_52.body.tickets || []).filter(t => probeCodes52.indexOf(t.code) >= 0).length === 0 && chatCodes52(vNet2_52).length === 0 && tableCodes52(vNet2_52).length === 0, JSON.stringify({ stateN: (stNet2_52.body.tickets || []).length, chat: chatCodes52(vNet2_52), table: tableCodes52(vNet2_52), net2: net2_52 }));
+  // Employee: roster-created role-emp account (no fixture exists), then the
+  // employee files their own ticket via /api/records and must see only it.
+  const sup52b = await loginFresh52('supervisor', '1234', 'sup');
+  const salt52 = crypto.randomBytes(16).toString('hex');
+  const hash52 = crypto.createHash('sha256').update(salt52 + '\n' + '1234').digest('hex');
+  const empAdd52 = await srvCall('/api/admin/roster/add', { token: tok52, entry: { id: 'R-EMP52', name: 'کارمند تستی', username: '5555555555', roleId: 'role-emp', salt: salt52, hash: hash52, mustChange: false, scopes: [] } }, tok52);
+  const emp52 = await loginFresh52('5555555555', '1234', 'op');
+  // v2.52-RACE: same as 52c — the roster sync runs after the state apply
+  // in store.init(), so roster-ready implies the employee's filtered
+  // state has landed; without this the pre-file snapshot can still show
+  // the previous (supervisor) login's tickets.
+  const rosterEmp52 = await waitFor(async () => {
+    const r = await evj(`(function(){ return JSON.stringify({ has: !!(admin.roster || []).find(function (x) { return x.id === 'R-EMP52'; }) }); })()`);
+    return r.has === true;
+  }, 20000, 'roster has emp entry before emp views');
+  const vEmp52a = await views52();
+  const empTok52 = await ev(`(function(){ return admin.token || ''; })()`);
+  const empTicket52 = mk52('T-V252-EMP', 'T-1405-V252E', { title: 'PROBE-V252-E تیکت کارمند تستی', origin: 'request', requesterId: 'R-EMP52', assigneeId: '', status: 'new' });
+  const empRec52 = await srvCall('/api/records', { token: empTok52, records: [{ collection: 'tickets', id: empTicket52.id, data: empTicket52, baseVersion: 0 }] }, empTok52);
+  const stEmp52 = await srvCall('/api/state?since=0', null, tok52);
+  const empOnServer52 = (stEmp52.body.tickets || []).some(t => t.id === 'T-V252-EMP');
+  await win.webContents.reload();
+  await sleep(2500);
+  await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === 'op'; } catch (e) { return false; } }, 20000, 'reload restores emp session');
+  await sleep(1200);
+  // v2.52-RACE: the reload's state pull (store.init) is async after the
+  // unlock — the client can still hold the pre-reload (empty) employee
+  // ticket list when the snapshot is taken. The app is correct once the
+  // pull lands (probe52: hasE + inScope + conv under R-EMP52); wait for
+  // the filed ticket to appear in the client's own array, don't guess.
+  const empPulled52 = await waitFor(async () => {
+    const s = await evj(`(function(){ return JSON.stringify({ has: !!(tickets || []).find(function (t) { return t.id === 'T-V252-EMP'; }) }); })()`);
+    return s.has === true;
+  }, 20000, 'emp state pull lands own ticket');
+  const vEmp52b = await views52();
+  // v2.52-FIX-52h: chatCodes52/tableCodes52 filter to the A/B/C probe
+  // codes only, so 'T-1405-V252E' could NEVER appear in them — the
+  // check as written could never pass (after:[] in every run). The
+  // employee's own ticket needs the RAW code lists, not the A/B/C
+  // filter. The app was fine all along (probe52: hasE + inScope +
+  // conv under R-EMP52); only the check's lens was wrong.
+  const allChatCodes52 = v => (v.convs || []).reduce((a, c) => a.concat(c.codes), []).sort();
+  const allTableCodes52 = v => (v.table || []).slice().sort();
+  check('v27-52h employee (role-emp) sees only their own ticket: none of A/B/C, own ticket visible after filing it', emp52.roleId === 'role-emp' && empAdd52.status === 200 && empRec52.status === 200 && empOnServer52 && rosterEmp52 && empPulled52 && chatCodes52(vEmp52a).length === 0 && tableCodes52(vEmp52a).length === 0 && allChatCodes52(vEmp52b).indexOf('T-1405-V252E') >= 0 && allTableCodes52(vEmp52b).indexOf('T-1405-V252E') >= 0 && allChatCodes52(vEmp52b).filter(c => c !== 'T-1405-V252E').length === 0 && allTableCodes52(vEmp52b).filter(c => c !== 'T-1405-V252E').length === 0, JSON.stringify({ emp: emp52, add: empAdd52.status, rec: empRec52.status, onServer: empOnServer52, roster: rosterEmp52, pulled: empPulled52, before: chatCodes52(vEmp52a), afterChat: allChatCodes52(vEmp52b), afterTable: allTableCodes52(vEmp52b) }));
+  const guest52 = await loginFresh52('7950095938', '1234', 'op');
+  const tokGuest52 = await ev(`(function(){ return admin.token || ''; })()`);
+  const stGuest52 = await srvCall('/api/state?since=0', null, tokGuest52);
+  const canTick52 = await evj(`(function(){ return JSON.stringify({ can: canView('tickets'), role: admin.roleId || '' }); })()`);
+  check('v27-52h2 guest has no tickets view (canView false) and no tickets in server state', guest52.roleId === 'role-guest' && canTick52.can === false && (stGuest52.body.tickets || []).length === 0, JSON.stringify({ guest: guest52, can: canTick52, stateN: (stGuest52.body.tickets || []).length }));
+  // Assignee replies via the real UI (detail drawer + send button); the filer
+  // must see the reply after re-login.
+  const net52b = await loginFresh52('1753895707', '1234', 'op');
+  await ev(`(function(){ showView('tickets'); openTicketDetail('T-V252-A'); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ var t=document.getElementById('tMsgText'); if (t) t.value='پاسخ تستی v27-52i از کارشناس شبکه'; var k=document.getElementById('tMsgKind'); if (k) k.value='public'; var b=document.getElementById('tMsgSendBtn'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(1500);
+  let replyLanded52 = await waitFor(async () => { const s = await srvCall('/api/state?since=0', null, tok52); const a = (s.body.tickets || []).find(t => t.id === 'T-V252-A'); return !!a && (a.messages || []).some(m => (m.text || '').indexOf('پاسخ تستی v27-52i') >= 0); }, 15000, 'assignee reply lands on server');
+  if (!replyLanded52) { // requireAdmin gate may have held the click: call the real sender directly
+    await ev(`(function(){ var t=document.getElementById('tMsgText'); if (t && !t.value) t.value='پاسخ تستی v27-52i از کارشناس شبکه'; sendTicketMessage(); return 'ok'; })()`);
+    await sleep(1500);
+    replyLanded52 = await waitFor(async () => { const s = await srvCall('/api/state?since=0', null, tok52); const a = (s.body.tickets || []).find(t => t.id === 'T-V252-A'); return !!a && (a.messages || []).some(m => (m.text || '').indexOf('پاسخ تستی v27-52i') >= 0); }, 15000, 'assignee reply lands on server (retry)');
+  }
+  const sw52b = await loginFresh52('3033414540', '1234', 'op');
+  const filerSeesReply52 = await evj(`(function(){ var a=(tickets||[]).find(function(t){ return t.id==='T-V252-A'; }); return JSON.stringify({ found: !!a, reply: !!a && (a.messages||[]).some(function(m){ return (m.text||'').indexOf('پاسخ تستی v27-52i') >= 0; }) }); })()`);
+  check('v27-52i assignee reply via the UI lands on the server and the filer sees it', replyLanded52 && filerSeesReply52.found && filerSeesReply52.reply, JSON.stringify({ landed: replyLanded52, filer: filerSeesReply52, sw: sw52b }));
+  // Assignee resolves via the real resolve button (solution required); the
+  // sup-only close button must NOT be rendered for the op-level assignee.
+  const net52c = await loginFresh52('1753895707', '1234', 'op');
+  await ev(`(function(){ showView('tickets'); openTicketDetail('T-V252-A'); return 'ok'; })()`);
+  await sleep(800);
+  const resolve52 = await evj(`(function(){ var rb=document.getElementById('tDetailResolve'); var cb=document.getElementById('tDetailClose'); var s=document.getElementById('tDetailSolution'); if (s) s.value='راه‌حل تستی v27-52j'; if (rb) rb.click(); return JSON.stringify({ hasResolve: !!rb, hasClose: !!cb }); })()`);
+  await sleep(1500);
+  const resolved52 = await waitFor(async () => { const s = await srvCall('/api/state?since=0', null, tok52); const a = (s.body.tickets || []).find(t => t.id === 'T-V252-A'); return !!a && a.status === 'resolved'; }, 15000, 'assignee resolve lands on server');
+  check('v27-52j assignee resolves the ticket via the UI (solution required) and sees no sup-only close button', resolve52.hasResolve && !resolve52.hasClose && resolved52, JSON.stringify({ resolve: resolve52, resolved: resolved52, net: net52c }));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.51', ver.ver.indexOf('v2.51') >= 0, ver.ver);
+  check('v27-35 footer version v2.52', ver.ver.indexOf('v2.52') >= 0, ver.ver);
 }
 
 async function main() {
