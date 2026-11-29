@@ -1469,6 +1469,11 @@ input[data-jalali]{cursor:pointer}
 .topo-ticket-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topo-ticket-status{font-size:11px;color:var(--muted);white-space:nowrap}
 .topo-hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);pointer-events:none}
+/*v2.70-MAP-MINIMAP: نقشه کوچک (overview) در گوشه نقشه — کپی کوچک SVG + نقطه هر گره، مستطیل نمای فعلی، کلیک = جابه‌جایی نما به آن نقطه؛ در نمای سازمانی پنهان است*/
+.topo-minimap{position:absolute;right:10px;bottom:10px;width:180px;height:120px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 2px 8px rgba(11,30,51,.18);z-index:5;cursor:pointer;overflow:hidden}
+.topo-minimap svg{width:100%;height:100%;display:block}
+.topo-minimap-view{position:absolute;border:2px solid #0ea5e9;background:rgba(14,165,233,.12);border-radius:3px;pointer-events:none}
+.topo-minimap-hint{position:absolute;right:6px;top:4px;font-size:10px;color:var(--muted);pointer-events:none}
 .topo-zoomctl{display:inline-flex;align-items:center;gap:4px}
 .topo-zoom-pct{min-width:46px;text-align:center;font-weight:700;font-size:12.5px}
 .topo-node .topo-dot{stroke:var(--card);stroke-width:1.5px}
@@ -1631,7 +1636,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.69 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.70 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2259,6 +2264,7 @@ body{line-height:1.65}
             <div id="topoOrgWrap" class="topo-org-wrap" style="display:none"></div>
             <div id="topoCard" class="topo-card" style="display:none"></div>
             <div id="topoHint" class="topo-hint"></div>
+            <div id="topoMiniMap" class="topo-minimap" title="نقشه کوچک — کلیک = جابه‌جایی نما"><svg id="topoMiniSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="topoMiniView" class="topo-minimap-view"></div><span class="topo-minimap-hint">نقشه کوچک</span></div><!--v2.70-MAP-MINIMAP-->
           </div>
         </div>
         <p class="hint">نمای سنتی کامل یک کلیک فاصله دارد: <a href="javascript:void(0)" id="topoGoServers">سرورها و سامانه‌ها</a> • <a href="javascript:void(0)" id="topoGoTickets">تیکت‌ها</a> • <a href="javascript:void(0)" id="topoGoUsers">لیست پرسنل</a> — نقشه همان دیتاست؛ ویرایش از روی نقشه از همان مسیر ذخیره فرم سنتی با همان اعتبارسنجی سرور انجام می‌شود.</p>
@@ -2593,7 +2599,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.69 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.70 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14119,7 +14125,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.69'; /*v2.40*/
+const APP_VERSION = '2.70'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -24886,6 +24892,88 @@ function topoMindZoomReset() {
   topoZoomTier();
   renderTopoMap();
 }
+/* v2.70-MAP-MINIMAP: mini-map (overview inset) + keyboard shortcuts for the live map.
+   The mini-map mirrors the SVG edges + one dot per visible node, draws the
+   current viewport as a rectangle, and click-to-pan centers the main view on
+   the clicked world point. Content sync runs on full renders only (v2.54 perf:
+   per-frame drag/pan only moves the viewport rectangle, via topoFitWorld).
+   Keyboard (map open, org view excluded, no field focused): arrows/WASD pan,
+   +/- zoom, 0 fit, Esc closes the node card. */
+function topoMiniViewSync() {
+  const mm = document.getElementById('topoMiniMap');
+  const vw = document.getElementById('topoMiniView');
+  const wrap = document.getElementById('topoWrap'), world = document.getElementById('topoWorld');
+  if (!mm || !vw || !wrap || !world || typeof view === 'undefined' || view !== 'topomap') return;
+  if (topoViewGet() === 'org' || mm.style.display === 'none') return;
+  const wr = wrap.getBoundingClientRect(), or = world.getBoundingClientRect();
+  if (!or.width || !or.height) return;
+  const mw = mm.clientWidth, mh = mm.clientHeight;
+  const x0 = Math.max(0, (wr.left - or.left) / or.width * mw);
+  const y0 = Math.max(0, (wr.top - or.top) / or.height * mh);
+  const x1 = Math.min(mw, (wr.right - or.left) / or.width * mw);
+  const y1 = Math.min(mh, (wr.bottom - or.top) / or.height * mh);
+  vw.style.left = x0 + 'px'; vw.style.top = y0 + 'px';
+  vw.style.width = Math.max(4, x1 - x0) + 'px'; vw.style.height = Math.max(4, y1 - y0) + 'px';
+}
+function topoMiniSync() {
+  const mm = document.getElementById('topoMiniMap');
+  if (!mm || typeof view === 'undefined' || view !== 'topomap') return;
+  if (topoViewGet() === 'org') { mm.style.display = 'none'; return; }
+  mm.style.display = '';
+  const svg = document.getElementById('topoSvg'), mini = document.getElementById('topoMiniSvg');
+  const H = topoWorldH || 560;
+  if (mini) {
+    mini.setAttribute('viewBox', '0 0 ' + TOPO_W + ' ' + H);
+    let h = svg ? svg.innerHTML.replace(/topo-col-head/g, 'topo-col-head-mini') : ''; /* the 4 column titles are unreadable at 180px and must not double-count for V236-28, which counts .topo-col-head document-wide */
+    if (topoGraph && topoGraph.nodes) {
+      topoGraph.nodes.forEach(function (n) {
+        const L = topoLayout[n.id];
+        if (!L || !topoVisible(n) || !topoState.layers[n.kind]) return;
+        h += '<circle cx="' + (L.x + L.w / 2) + '" cy="' + (L.y + L.h / 2) + '" r="7" fill="' + (TOPO_KIND_COLOR[n.kind] || '#64748b') + '"/>';
+      });
+    }
+    mini.innerHTML = h;
+  }
+  topoMiniViewSync();
+}
+function topoMiniPanTo(wx, wy) {
+  if (topoViewGet() === 'org') return false;
+  const wrap = document.getElementById('topoWrap'), world = document.getElementById('topoWorld');
+  if (!wrap || !world) return false;
+  const wr = wrap.getBoundingClientRect(), or = world.getBoundingClientRect();
+  if (!or.width || !or.height) return false;
+  const sx = or.left + (wx / TOPO_W) * or.width;
+  const sy = or.top + (wy / (topoWorldH || 560)) * or.height;
+  const zm = topoZoomCur();
+  zm.x += (wr.left + wr.width / 2) - sx;
+  zm.y += (wr.top + wr.height / 2) - sy;
+  topoFitWorld();
+  return true;
+}
+function topoMapKeys(ev) {
+  if (typeof view === 'undefined' || view !== 'topomap') return;
+  if (topoViewGet() === 'org') return;
+  const t = ev.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = ev.key;
+  if (k === 'Escape') { topoCloseCard(); return; }
+  const zm = topoZoomCur();
+  const step = ev.shiftKey ? 240 : 80;
+  let used = true, pan = false;
+  if (k === 'ArrowRight' || k === 'd' || k === 'D') { zm.x -= step; pan = true; }
+  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { zm.x += step; pan = true; }
+  else if (k === 'ArrowUp' || k === 'w' || k === 'W') { zm.y += step; pan = true; }
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') { zm.y -= step; pan = true; }
+  else if (k === '+' || k === '=') topoMindZoomTo(zm.z * 1.25);
+  else if (k === '-' || k === '_') topoMindZoomTo(zm.z / 1.25);
+  else if (k === '0') topoMindZoomReset();
+  else used = false;
+  if (!used) return;
+  ev.preventDefault();
+  if (pan) topoFitWorld();
+}
+document.addEventListener('keydown', topoMapKeys); /*v2.70-MAP-MINIMAP*/
 // جهان بوم را به عرض wrap می‌چسباند و ارتفاع wrap را ست می‌کند. /*v2.36-TOPOVIEW*/
 function topoFitWorld() {
   const wrap = document.getElementById('topoWrap'), world = document.getElementById('topoWorld');
@@ -24900,6 +24988,7 @@ function topoFitWorld() {
   }
   topoZoomTier(); /*GALACTIC-UI-v3: keep the tier + % label in sync on every fit */
   wrap.style.height = Math.round((topoWorldH || 560) * s) + 'px';
+  topoMiniViewSync(); /*v2.70-MAP-MINIMAP: viewport rectangle follows every pan/zoom/fit */
 }
 // جابه‌جایی عنصر گره هنگام درگ — کارت HTML یا گروه SVG. /*v2.36-TOPOVIEW*/
 function topoMoveNodeEl(id, L) {
@@ -25524,6 +25613,17 @@ function topoBindSvg() {
   const wrap = document.getElementById('topoWrap');
   if (!world || !svg || world.dataset.topoBound) return;
   world.dataset.topoBound = '1';
+  const mm = document.getElementById('topoMiniMap'); /*v2.70-MAP-MINIMAP: click-to-pan on the overview inset (bound once, here with the other map bindings) */
+  if (mm && !mm.dataset.topoMiniBound) {
+    mm.dataset.topoMiniBound = '1';
+    mm.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+    mm.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      const r = mm.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      topoMiniPanTo((ev.clientX - r.left) / r.width * TOPO_W, (ev.clientY - r.top) / r.height * (topoWorldH || 560));
+    });
+  }
   world.addEventListener('pointerdown', function (ev) {
     if (ev.target.closest('.grp-btn')) return;
     const g = ev.target.closest('.topo-node');
@@ -26289,7 +26389,8 @@ function renderTopoMap() {
   if (topoViewGet() === 'org') topoRenderOrg(g); else topoRenderSvg(g); /*v2.37-ORGVIEW*/
   updateTopoViewToggle();
   const hint = document.getElementById('topoHint');
-  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش.' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است.';
+  if (hint && topoViewGet() !== 'org' && !topoState.lineKind) hint.textContent = supOnly() ? 'درگ گره = جابه‌جایی (روی سرور می‌ماند) • کلیک = کارت • از راهنما خط انتخاب کن و بین دو گره بکش. • کلیدهای جهت‌دار/WASD = جابه‌جایی، +/− = زوم، 0 = نمایش همه، Esc = بستن کارت.' : 'کلیک روی هر گره = کارت آن. ویرایش فقط با سرپرست است. • کلیدهای جهت‌دار/WASD = جابه‌جایی، +/− = زوم، 0 = نمایش همه، Esc = بستن کارت.'; /*v2.70-MAP-MINIMAP: راهنمای میان‌برها */
+  topoMiniSync(); /*v2.70-MAP-MINIMAP: overview content + viewport rectangle on every full render */
 }
 
 function renderAll() {

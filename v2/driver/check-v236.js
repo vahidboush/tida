@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.69 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.69"') >= 0 && built.indexOf('v2.69 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.69"') >= 0));
+  check('V236-0 built HTML shows v2.70 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.70"') >= 0 && built.indexOf('v2.70 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.70"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.69', health.status === 200 && health.data && health.data.appVersion === '2.69', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.70', health.status === 200 && health.data && health.data.appVersion === '2.70', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -929,6 +929,63 @@ async function main() {
   const exOrg = await evj(`(function(){ return JSON.stringify({svg: topoExportSvgString(), btn: !!document.getElementById('topoExportBtn')}); })()`);
   await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
   check('V236-79 org: export is not available in the org view (null SVG) but the button stays', exOrg.svg === null && exOrg.btn === true, JSON.stringify(exOrg));
+
+  // ---- v2.70-MAP-MINIMAP: mini-map overview + keyboard shortcuts ----
+  check('V236-80 static: mini-map element + functions + marker present in build', built.indexOf('topoMiniMap') >= 0 && built.indexOf('topoMiniSvg') >= 0 && built.indexOf('topoMiniSync') >= 0 && built.indexOf('topoMiniPanTo') >= 0 && built.indexOf('topoMapKeys') >= 0 && built.indexOf('topoMiniView') >= 0 && tplSrc.indexOf('v2.70-MAP-MINIMAP') >= 0, 'mini=' + built.indexOf('topoMiniMap') + ' keys=' + built.indexOf('topoMapKeys'));
+  await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(800);
+  const mmCanvas = await evj(`(function(){
+    var mm = document.getElementById('topoMiniMap');
+    if (!mm) return JSON.stringify({ok: false, noMm: true});
+    var cs = getComputedStyle(mm);
+    var svg = document.getElementById('topoMiniSvg');
+    var vw = document.getElementById('topoMiniView');
+    var dots = svg ? (svg.innerHTML.match(/<circle /g) || []).length : 0;
+    return JSON.stringify({ok: true, shown: cs.display !== 'none', w: mm.clientWidth, h: mm.clientHeight, dots: dots, vwW: vw ? vw.clientWidth : 0, vwH: vw ? vw.clientHeight : 0, viewBox: svg ? svg.getAttribute('viewBox') : ''});
+  })()`);
+  check('V236-81 canvas: mini-map is visible with node dots + a viewport rectangle', mmCanvas.ok === true && mmCanvas.shown === true && mmCanvas.w >= 170 && mmCanvas.w <= 185 && mmCanvas.h >= 110 && mmCanvas.h <= 125 && mmCanvas.dots >= 10 && mmCanvas.vwW > 20 && mmCanvas.vwH > 20 && (mmCanvas.viewBox || '').indexOf('0 0 1240 ') === 0, JSON.stringify(mmCanvas));
+  const mmPan = await evj(`(function(){
+    var zm = topoZoomCur();
+    var before = {x: zm.x, y: zm.y, z: zm.z};
+    var mm = document.getElementById('topoMiniMap');
+    var r = mm.getBoundingClientRect();
+    var cx = r.left + r.width * 0.25, cy = r.top + r.height * 0.25;
+    mm.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: cx, clientY: cy}));
+    var after = {x: topoZoomCur().x, y: topoZoomCur().y, z: topoZoomCur().z};
+    return JSON.stringify({before: before, after: after});
+  })()`);
+  check('V236-82 canvas: clicking the top-left quarter of the mini-map pans the main view toward that point', mmPan.after.x > mmPan.before.x && mmPan.after.y > mmPan.before.y && mmPan.after.z === mmPan.before.z, JSON.stringify(mmPan));
+  await ev(`(function(){ topoMindZoomReset(); return 'ok'; })()`);
+  await sleep(400);
+  const mmKeys = await evj(`(function(){
+    var z0 = topoZoomCur();
+    var before = {x: z0.x, y: z0.y, z: z0.z};
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true}));
+    var panned = {x: topoZoomCur().x, y: topoZoomCur().y, z: topoZoomCur().z};
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: '+', bubbles: true, cancelable: true}));
+    var zoomed = {x: topoZoomCur().x, y: topoZoomCur().y, z: topoZoomCur().z};
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: '0', bubbles: true, cancelable: true}));
+    var fitted = {x: topoZoomCur().x, y: topoZoomCur().y, z: topoZoomCur().z};
+    var ids = Object.keys(topoLayout || {});
+    var cardOpen = false, cardClosed = false;
+    if (ids.length) { topoOpenCard(ids[0]); cardOpen = document.getElementById('topoCard').style.display !== 'none'; }
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+    cardClosed = document.getElementById('topoCard').style.display === 'none';
+    return JSON.stringify({before: before, panned: panned, zoomed: zoomed, fitted: fitted, cardOpen: cardOpen, cardClosed: cardClosed});
+  })()`);
+  check('V236-83 canvas: keyboard shortcuts — ArrowRight pans 80px, + zooms in, 0 fits, Esc closes the node card', mmKeys.panned.x === mmKeys.before.x - 80 && mmKeys.panned.y === mmKeys.before.y && mmKeys.zoomed.z > mmKeys.panned.z && mmKeys.fitted.z === 1 && mmKeys.fitted.x === 0 && mmKeys.fitted.y === 0 && mmKeys.cardOpen === true && mmKeys.cardClosed === true, JSON.stringify(mmKeys));
+  await ev(`(function(){ topoViewSet('mind'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(800);
+  const mmMind = await evj(`(function(){
+    var mm = document.getElementById('topoMiniMap');
+    var svg = document.getElementById('topoMiniSvg');
+    var vw = document.getElementById('topoMiniView');
+    if (!mm || !svg) return JSON.stringify({ok: false});
+    var cs = getComputedStyle(mm);
+    return JSON.stringify({ok: true, shown: cs.display !== 'none', dots: (svg.innerHTML.match(/<circle /g) || []).length, vwW: vw ? vw.clientWidth : 0, vwH: vw ? vw.clientHeight : 0});
+  })()`);
+  await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  check('V236-84 mind: mini-map stays visible in the live view with node dots + viewport rectangle', mmMind.ok === true && mmMind.shown === true && mmMind.dots >= 10 && mmMind.vwW > 20 && mmMind.vwH > 20, JSON.stringify(mmMind));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){
