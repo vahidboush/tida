@@ -99,8 +99,8 @@ async function run() {
     var ver = (document.querySelector('.side-ver') || {}).textContent || '';
     return JSON.stringify({title: document.title, logo: logo.trim(), foot: foot.trim(), ver: ver.trim()});
   })()`);
-  check('visual-v244: side version is v2.66', hd.ver.indexOf('v2.66') >= 0, hd.ver);
-  check('visual-v244: footer has new name + v2.66', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.66') >= 0, hd.foot.slice(0, 120));
+  check('visual-v244: side version is v2.67', hd.ver.indexOf('v2.67') >= 0, hd.ver);
+  check('visual-v244: footer has new name + v2.67', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v2.67') >= 0, hd.foot.slice(0, 120));
   check('visual-v244: document.title has the official name', hd.title.indexOf('سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای') >= 0, hd.title);
   check('visual-v244: brand is تیدا (title + header logo + footer)', hd.title.indexOf('تیدا') === 0 && hd.logo.indexOf('تیدا') >= 0 && hd.foot.indexOf('تیدا') >= 0, hd.title.slice(0, 40) + ' | ' + hd.logo.slice(0, 40));
   await shot('28-v244-dashboard.png');
@@ -112,7 +112,7 @@ async function run() {
     var h2 = (document.querySelector('#view-mizito h2') || {}).textContent || '';
     return JSON.stringify({h2: h2.trim(), projects: projects.length});
   })()`);
-  check('visual-v244: Mizito view still renders («میزکار (در حال توسعه)»)', mz.h2 === 'میزکار (در حال توسعه)' && mz.projects >= 3, JSON.stringify(mz));
+  check('visual-v244: Mizito view still renders («میزکار»)', mz.h2 === 'میزکار' && mz.projects >= 3, JSON.stringify(mz));
   await shot('29-v244-mizkar.png');
 
   results.passes = passes; results.failures = failures; results.consoleErrors = consoleErrors;

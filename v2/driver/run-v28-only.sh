@@ -38,7 +38,11 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
 print('server state written')
 PY
-  (cd "$SRV_DIR" && exec ./kb-server -port 3323 > server.log 2>&1 &)
+  # v2.67: mirror run-one.sh — KDC + keytab (Kerberos auto-login on boot
+  # fires verify-negotiate; without the keytab the test server answers
+  # kerberos_not_configured and boot behaviour differs from the battery).
+  bash "$U/staging/krb5-test/ensure-kdc.sh" || echo "WARNING: test KDC setup failed"
+  (cd "$SRV_DIR" && exec ./kb-server -port 3323 -kerberos-keytab "$U/staging/krb5-test/kb.keytab" -kerberos-realm KB.TEST > server.log 2>&1 &)
   for i in $(seq 1 20); do
     sleep 0.5
     curl -s --max-time 2 http://127.0.0.1:3323/api/health >/dev/null 2>&1 && break
@@ -56,6 +60,15 @@ print(json.load(urllib.request.urlopen(req))['token'])
 PY
 )
   echo "sup token: ${TOK:0:8}..."
+  # v2.67: mirror run-one.sh — AD settings + safety-lock unlock + test
+  # roster seed. Without the seed, admin.roster is empty and pushRoster
+  # syncs 0 entries (v27-3), cascading into every roster/ticket/messenger
+  # check downstream; run-v28-only.sh had drifted from run-one.sh since
+  # the v2.28 seeding steps were added there.
+  curl -s -X POST "http://127.0.0.1:3323/api/ad/settings" -H 'Content-Type: application/json' -d "{\"token\":\"$TOK\",\"enabled\":true,\"host\":\"127.0.0.1\",\"port\":1636,\"useTLS\":true,\"allowInsecure\":true,\"baseDN\":\"dc=shahrdari,dc=local\",\"bindDN\":\"cn=svc-kb,ou=ServiceAccounts,dc=shahrdari,dc=local\",\"password\":\"SvcPass123!\",\"ouMap\":{\"منطقه ۱\":\"OU=Region1,DC=shahrdari,DC=local\"}}" | head -c 200; echo
+  curl -s -X POST "http://127.0.0.1:3323/api/ad/safety-lock" -H 'Content-Type: application/json' -d '{"token":"'"$TOK"'","locked":false}' | head -c 200; echo
+  node "$DRIVER/seed-test-roster.js" 3323 "$TOK" || { echo "FATAL: test roster seed failed"; exit 1; }
+  bash "$DRIVER/seed-bulk-ad.sh" || { echo "FATAL: bulk AD seed failed"; exit 1; }
   curl -s http://127.0.0.1:3323/api/health; echo
 }
 kill_server() {

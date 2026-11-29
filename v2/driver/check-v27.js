@@ -125,14 +125,20 @@ async function waitFor(fn, timeoutMs, label) {
 // (main.go:548 — verify, verify-operator, verify-ad, verify-negotiate,
 // recover, portal/login, portal/negotiate and setup share ONE 'auth'
 // bucket). A login costs ONE auth call (verify/verify-operator) — but
-// every page reload costs ONE MORE: boot calls v2KerberosAutoLogin,
-// which fires /api/admin/verify-negotiate (audit-proven in the v2.66
-// run-1: negotiate blocked 13:19:25 right after sup52b's reload, then
-// the emp verify-operator blocked 13:19:28). So a fresh login
-// (login + reload) costs 2 auth slots — the v2.52-local paceAuth52(2)
-// counted exactly that, and dropping it to 1 broke the 52/60 blocks.
-// This shared window therefore counts 1 slot per loginAs AND 1 slot
-// per reload (reloadPaced); loginFresh52 = loginAs + reloadPaced = 2.
+// every page reload costs TWO MORE: boot calls v2KerberosAutoLogin,
+// which fires /api/admin/verify-negotiate — and SPNEGO is a TWO-request
+// handshake (401 challenge, then retry with the ticket), with the limiter
+// (in withCORS, main.go:547) counting EVERY request to the endpoint
+// (kerberos.go: SPNEGOKRB5Authenticate). v2.66-AUTH-PACE counted 1 per reload and
+// still 429'd in v2.67: the v27 run-1/run-2 server audit shows TWO
+// ratelimit.block rows (15:35:40 verify, 15:35:42 verify-operator) while
+// the pacer never exceeded cap 7 (66a window=5) — the uncounted calls
+// were the boot negotiates (one per reloadPaced) plus the initial boot.
+// So a fresh login (login + reload) costs 3 auth slots: 1 verify +
+// 2 negotiate. This shared window therefore counts 1 slot per loginAs
+// AND 2 slots per reload (reloadPaced); loginFresh52 = loginAs +
+// reloadPaced = 3. The run() start also seeds 2 slots for the initial
+// boot negotiate, which fires at page load before the pacer exists.
 // Cap is 7, not 9: the slot is recorded at reservation time but the
 // real call lands seconds later (dialog + hash for verify, boot for
 // negotiate), so a 9-cap window can still hold 10-11 real calls —
@@ -156,7 +162,7 @@ async function paceAuth(n) {
   authPacedTotal += n;
 }
 async function reloadPaced() {
-  await paceAuth(1);
+  await paceAuth(2); // v2.67: boot negotiate is a 2-request SPNEGO handshake
   await win.webContents.reload();
 }
 
@@ -186,6 +192,7 @@ async function pullNow() {
 }
 
 async function run() {
+  await paceAuth(2); // v2.67: the initial boot negotiate (page load, before run())
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   if (!SRV) { check('v27: SRV is set (test server required)', false); return; }
@@ -686,11 +693,11 @@ async function run() {
   check('v27-65c mizito view h2 is plain «میزکار» (no dev-tag)', !noTagH.tag && noTagH.h2 === 'میزکار', JSON.stringify(noTagH));
   check('v27-65d no console errors after toggling the (now no-op) dev-tag switch', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.66') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.66', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.67') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.67', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.66') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.67') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1109,10 +1116,10 @@ async function run() {
   // A reload restores the session from kb-session-v1 (v2.28) and pulls the
   // fresh role-filtered state — the same as a real user signing in.
   // v2.66-AUTH-PACE: pacing moved to file scope — loginAs paces itself
-  // (1 slot) and every reload is reloadPaced (1 slot for the boot
-  // verify-negotiate), so a fresh login costs 2 auth slots, exactly
-  // the old paceAuth52(2) accounting, but on ONE shared window that
-  // also covers every loginAs outside this block.
+  // (1 slot) and every reload is reloadPaced (v2.67: 2 slots for the
+  // boot verify-negotiate SPNEGO handshake), so a fresh login costs
+  // 3 auth slots, on ONE shared window that also covers every loginAs
+  // outside this block.
   const loginFresh52 = async (user, pw, level) => {
     const who = await loginAs(user, pw, level);
     if (who.level !== level) return who;
@@ -1550,7 +1557,7 @@ async function run() {
   check('v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run', rl66ok, JSON.stringify(rl66.map(n => n + '=' + (results.tests[n] ? results.tests[n].ok : 'missing'))));
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.66', ver.ver.indexOf('v2.66') >= 0, ver.ver);
+  check('v27-35 footer version v2.67', ver.ver.indexOf('v2.67') >= 0, ver.ver);
 }
 
 async function main() {

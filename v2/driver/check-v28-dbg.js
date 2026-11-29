@@ -7,6 +7,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -122,6 +123,32 @@ async function waitFor(fn, timeoutMs, label) {
   return false;
 }
 
+
+// v2.67-AUTH-PACE (ported from check-v27.js): /api/admin/verify* is
+// rate-limited to 10/min per IP (main.go:548). A login costs 1 auth
+// call; every page load/reload costs 2 more — boot calls
+// v2KerberosAutoLogin, and SPNEGO is a 2-request handshake (401
+// challenge + retry with the ticket), the limiter counting every
+// request. One 429 latches a 60s client lockout, so every login in
+// the next minute fails without reaching the server.
+let authReqTimes = [];
+let authPacedTotal = 0;
+async function paceAuth(n) {
+  n = n || 1;
+  authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  while (authReqTimes.length + n > 7) {
+    const wait = 60000 - (Date.now() - authReqTimes[0]) + 500;
+    if (wait > 0) await sleep(wait);
+    authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  }
+  for (let i = 0; i < n; i++) authReqTimes.push(Date.now());
+  authPacedTotal += n;
+}
+async function reloadPaced() {
+  await paceAuth(2); // v2.67: boot negotiate is a 2-request SPNEGO handshake
+  await win.webContents.reload();
+}
+
 async function loginAs(user, pw, level) {
   await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
   const dlgReady = await waitFor(async () => {
@@ -129,6 +156,7 @@ async function loginAs(user, pw, level) {
     return st.has === true;
   }, 15000, 'login dialog opens for ' + user);
   if (!dlgReady) { note('login dialog never opened for ' + user); return { level: '', roleId: '', accountId: '' }; }
+  await paceAuth(1); // v2.67: pace just before the submit click
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await waitFor(async () => {
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
@@ -143,6 +171,7 @@ async function pullNow() {
 }
 
 async function run() {
+  await paceAuth(2); // v2.67: the initial boot negotiate (page load, before run())
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   if (!SRV) { check('v28: SRV is set (test server required)', false); return; }
@@ -153,12 +182,55 @@ async function run() {
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('v27-2 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
 
-  // Sync the pilot roster (with responsibilities) to the test server.
-  await ev(`(function(){ pushRoster(); return 'ok'; })()`);
-  await sleep(1200);
+  // v2.67: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
+  // (un-awaited pushRoster + fixed 1200ms sleep, expecting 33 entries)
+  // went stale: the realistic seed has 14 operators, and R-P12/R-P22/R-P09
+  // are driver fixtures created here (17 total). Without them the roster
+  // syncs 14, R-P12 is missing, and every ticket/messenger check cascades.
+  // v2.25-PUSH-RACE: the sup-login roster push is async (and an explicit
+  // pushRoster() call is un-awaited), while a roster/sync POST takes ~2s of
+  // server bcrypt; the fixture adds below are fast and would land first,
+  // making the pushes stale — the server would keep only the fixtures
+  // (v27 re-run: server roster n=2). So: await a push here and confirm the
+  // server has the 14 seed entries BEFORE any fixture is added.
+  await ev(`(async function(){ await pushRoster(); return 'ok'; })()`);
+  const seedPushed = await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 14;
+  }, 30000, 'seed roster pushed (14)');
+  check('v27 seed roster pushed (14)', seedPushed);
+  // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
+  // The realistic seed has no scoped operators; this driver creates its own
+  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
+  // Hash-only creation (no password field) stores the '1234' hash exactly
+  // like the seed/push path does.
+  const FIXTURES = [
+    { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
+    { id: 'R-P22', name: "نسرین هاشمی", roleId: 'role-net', scopes: ["بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"], resp: ["a08", "a09", "a10"] },
+    { id: 'R-P09', name: "آریا حسنی", roleId: 'role-op', scopes: ["مالی و اقتصادی", "منطقه ۲", "خزانه‌داری", "بازرسی", "سیما، منظر و فضای سبز شهری"], resp: [] },
+  ];
+  let fixturesOk = true;
+  for (const fx of FIXTURES) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  }
+  check('v27-2b fixtures created (R-P12/R-P22/R-P09)', fixturesOk);
+  const fixturesLearned = await waitFor(async () => {
+    await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
+    const n = await evj(`(function(){ return JSON.stringify({ n: (admin.roster || []).filter(function(r){ return ["R-P12", "R-P22", "R-P09"].indexOf(r.id) >= 0; }).length }); })()`);
+    return n.n === FIXTURES.length;
+  }, 30000, 'fixtures synced to client');
+  check('v27 fixtures synced to the client roster', fixturesLearned);
+  await waitFor(async () => {
+    const r = await srvCall('/api/admin/roster', null, tok);
+    return r.status === 200 && Array.isArray(r.body.roster) && r.body.roster.length === 17;
+  }, 15000, 'roster sync to 17 entries'); // v2.24-ROSTER-SYNC-SPEED: poll, don't sleep a fixed 1200ms (stale roster mid-sync)
   const roster = await srvCall('/api/admin/roster', null, tok);
   const r12 = (roster.body && roster.body.roster || []).find(r => r.id === 'R-P12');
-  check('v27-3 roster synced to server (33 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 33, /* v2.13: server seeds test-op, so 32 pilot + 1 = 33 */ 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
+  check('v27-3 roster synced to server (17 entries)', roster.status === 200 && Array.isArray(roster.body.roster) && roster.body.roster.length === 17, 'status=' + roster.status + ' n=' + (roster.body.roster || []).length);
   check('v27-4 R-P12 responsibilities [a04,a05] on server', !!r12 && JSON.stringify((r12.responsibilities || []).sort()) === JSON.stringify(['a04', 'a05']), JSON.stringify(r12 && r12.responsibilities));
 
   // Seed one PC for the timeline login event + uppercase check.
@@ -557,12 +629,13 @@ async function run() {
   check('v27-47a dev-tag switch visible + checked (default on) for sup', devRow.row && devRow.shown && devRow.checked, JSON.stringify(devRow));
   await ev(`(function(){ var s=document.getElementById('devTagSwitch'); s.checked=false; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
   await sleep(800);
-  const tagsOff = await evj(`(function(){ var a=document.getElementById('mizitoDevTag'); var b=document.getElementById('kbDevTag'); return JSON.stringify({ a: !!a && a.style.display === 'none', b: !!b && b.style.display === 'none' }); })()`);
-  check('v27-47b sup turns the switch off → tags hidden', tagsOff.a && tagsOff.b, JSON.stringify(tagsOff));
+  const tagsOff = await evj(`(function(){ return JSON.stringify({ a: document.getElementById('mizitoDevTag'), b: document.getElementById('kbDevTag'), h: document.getElementById('mizitoDevTagH') }); })()`);
+  check('v27-47b sup turns the switch off → dev-tags are gone (v2.65: removed)', tagsOff.a === null && tagsOff.b === null && tagsOff.h === null, JSON.stringify(tagsOff));
   await ev(`(function(){ var s=document.getElementById('devTagSwitch'); s.checked=true; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
   await sleep(800);
-  const tagsOn = await evj(`(function(){ var a=document.getElementById('mizitoDevTag'); return JSON.stringify({ a: !!a && a.style.display !== 'none' }); })()`);
-  check('v27-47c sup turns it back on → tags shown', tagsOn.a, JSON.stringify(tagsOn));
+  const tagsOn = await evj(`(function(){ return JSON.stringify({ a: document.getElementById('mizitoDevTag'), b: document.getElementById('kbDevTag'), h: document.getElementById('mizitoDevTagH'), sw: !!document.getElementById('devTagSwitch') }); })()`);
+  check('v27-47c sup turns it back on → tags still gone, switch present (v2.65: switch now a no-op)', tagsOn.a === null && tagsOn.b === null && tagsOn.h === null && tagsOn.sw, JSON.stringify(tagsOn));
+  check('v27-67a no console errors after toggling the (now no-op) dev-tag switch', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ var d=document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
 
   // ---- Header panels (sup) ----
@@ -771,9 +844,9 @@ async function run() {
   check('v28-18 header AI button visible + outline while AI is off', aiBtn0.exists && aiBtn0.shown && aiBtn0.off && aiBtn0.label === 'هوش مصنوعی', JSON.stringify(aiBtn0));
   await ev(`(function(){ document.getElementById('headAiBtn').click(); return 'ok'; })()`);
   const aiOff = await waitFor(async () => {
-    const st = await evj(`(function(){ var d=document.getElementById('serverDlg'); var sec=document.querySelector('#serverDlg .set-sec[data-setsec="ai"]'); return JSON.stringify({ open: !!d && !!d.open, aiOn: !!sec && sec.classList.contains('on') }); })()`);
-    return st.open && st.aiOn;
-  }, 15000, 'AI settings section opens from header button');
+    const st = await evj(`(function(){ var v=document.getElementById('view-settings'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="ai"]'); return JSON.stringify({ viewOn: !!v && v.classList.contains('on'), aiOn: !!sec && sec.classList.contains('on') }); })()`);
+    return st.viewOn && st.aiOn;
+  }, 15000, 'AI settings section opens from header button'); /* v2.67: settings is a page (#view-settings, v2.21), not a serverDlg dialog — the old selector could never match */
   check('v28-19 AI off → header button opens the AI settings card', aiOff, 'see v28dbg-console.log');
   const s12 = await shot('51-v28-ai-settings.png');
   check('v28-19a shot 51 AI settings captured', s12 > 30000, s12 + ' bytes');
@@ -804,7 +877,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v2.66', ver.ver.indexOf('v2.66') >= 0, ver.ver);
+  check('v28-35 footer version v2.67', ver.ver.indexOf('v2.67') >= 0, ver.ver);
 }
 
 async function main() {
@@ -813,6 +886,7 @@ async function main() {
   win.webContents.on('console-message', (e, level, message) => {
     if (level === 'error') { consoleErrors++; log('CONSOLE-ERROR ' + message); }
   });
+  await paceAuth(2); // v2.67: full reload = boot negotiate (2 requests)
   await win.loadURL(HTML);
   await sleep(2500);
   try { await run(); } catch (e) { check('v28: driver crashed', false, String(e && e.stack || e)); }
