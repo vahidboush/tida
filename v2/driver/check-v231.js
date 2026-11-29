@@ -136,10 +136,10 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V231-1 built HTML shows v2.67', built.indexOf('v2.67 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.67"') >= 0);
+  check('V231-1 built HTML shows v2.68', built.indexOf('v2.68 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.68"') >= 0);
   check('V231-2 built HTML has the phonebook view, no static data (v2.32 live source), no clearServer leftovers', built.indexOf('v2.32-PHONEBOOK') >= 0 && built.indexOf('id="phonebookView"') >= 0 && built.indexOf('__PHONEBOOK_DATA__') === -1 && built.indexOf('clearServerBtn') === -1 && built.indexOf('clearServerSettings') === -1);
   const health = await api('/api/health', '');
-  check('V231-3 /api/health returns appVersion 2.67 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.67' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V231-3 /api/health returns appVersion 2.68 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.68' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   const loginState = async () => await evj(`(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; var b=document.getElementById('loginPhonebookBtn'); var bcs=b?getComputedStyle(b):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), disp: cs ? cs.display : '', theme: document.documentElement.getAttribute('data-theme'), ver: (document.getElementById('loginVer')||{}).textContent || '', pbBtn: !!b, pbVisible: !!(b && bcs && bcs.display !== 'none' && b.offsetParent !== null), pbText: b ? b.textContent : '' }); })()`);
 
@@ -153,14 +153,17 @@ async function run() {
     return st.locked === true && st.disp === 'flex' && st.theme === 'light';
   }, 15000, 'login page (light)');
   const lpLight = await loginState();
-  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.67') >= 0, JSON.stringify(lpLight));
+  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.68') >= 0, JSON.stringify(lpLight));
   check('V231-5 phonebook link is on the login page (light)', lpLight.pbBtn === true && lpLight.pbVisible === true && lpLight.pbText.indexOf('دفترچه تلفن') >= 0, JSON.stringify(lpLight));
   await shot('v231-login-light.png');
 
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(700);
   const pbOpen = await evj(`(function(){ var v=document.getElementById('phonebookView'); var rows=document.querySelectorAll('#pbList .pb-row'); return JSON.stringify({ disp: v ? getComputedStyle(v).display : '', rows: rows.length, count: (document.getElementById('pbCount')||{}).textContent || '', first: rows.length ? rows[0].textContent : '', empty: !!document.querySelector('#pbList .pb-empty') }); })()`);
-  check('V231-6 phonebook opens from the login page without login (v2.33: empty by default + guide)', pbOpen.disp === 'flex' && pbOpen.rows === 0 && pbOpen.empty === true, JSON.stringify(pbOpen));
+  // v2.68-AUDIT: since v2.64-PHONEBOOK the phonebook opens with the first 50
+  // contacts by default (pbDefaultRows via GET /api/directory?list=1) —
+  // the v2.33 "empty by default" behaviour is superseded.
+  check('V231-6 phonebook opens from the login page without login (v2.64: first 50 contacts by default)', pbOpen.disp === 'flex' && pbOpen.rows === 50 && pbOpen.empty === false, JSON.stringify(pbOpen));
   await shot('v231-phonebook-light.png');
 
   const search = async (q) => {
@@ -198,7 +201,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(700);
   const pbDark = await evj(`(function(){ var v=document.getElementById('phonebookView'); var rows=document.querySelectorAll('#pbList .pb-row'); return JSON.stringify({ disp: v ? getComputedStyle(v).display : '', rows: rows.length }); })()`);
-  check('V231-14 phonebook opens in dark theme (v2.33: empty by default)', pbDark.disp === 'flex' && pbDark.rows === 0, JSON.stringify(pbDark));
+  check('V231-14 phonebook opens in dark theme (v2.64: first 50 contacts by default)', pbDark.disp === 'flex' && pbDark.rows === 50, JSON.stringify(pbDark));
   await shot('v231-phonebook-dark.png');
   await ev(`(function(){ document.getElementById('pbBackBtn').click(); return 'ok'; })()`);
   await sleep(500);

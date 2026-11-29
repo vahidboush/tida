@@ -124,7 +124,7 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V233-0 built HTML shows v2.67 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="2.67"') >= 0 && built.indexOf('2.67') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.67"') >= 0));
+  check('V233-0 built HTML shows v2.68 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="2.68"') >= 0 && built.indexOf('2.68') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.68"') >= 0));
   check('V233-0b 9 categories with topics in the seed (tc-timecard/tc-training/tc-suggest/tc-sibna + tc-timecard-1)', built.indexOf('tc-timecard') >= 0 && built.indexOf('tc-training') >= 0 && built.indexOf('tc-suggest') >= 0 && built.indexOf('tc-sibna') >= 0 && built.indexOf('tc-timecard-1') >= 0 && built.indexOf('کارت ساعت') >= 0 && built.indexOf('سیبنا') >= 0, 'tc-timecard=' + built.indexOf('tc-timecard') + ' tc-sibna=' + built.indexOf('tc-sibna'));
   check('V233-0c clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
@@ -153,17 +153,21 @@ async function main() {
   }, 30000, 'login page');
   check('V233-2 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V233-3 /api/health returns appVersion 2.67', health.status === 200 && health.data && health.data.appVersion === '2.67', JSON.stringify(health.data || health));
+  check('V233-3 /api/health returns appVersion 2.68', health.status === 200 && health.data && health.data.appVersion === '2.68', JSON.stringify(health.data || health));
 
   // ---- phonebook NEW standards: empty by default, >=3 chars, server search ----
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(1200);
   const pb0 = await evj(`(function(){ return JSON.stringify({rows: document.querySelectorAll('#pbList .pb-row').length, empty: (document.querySelector('#pbList .pb-empty')||{}).textContent||'', ph: (document.getElementById('pbSearch')||{}).placeholder||''}); })()`);
-  check('V233-4 phonebook opens empty with the >=3-char guide (no rows)', pb0.rows === 0 && pb0.empty.indexOf('۳ حرف') >= 0, JSON.stringify(pb0));
+  // v2.68-AUDIT: since v2.64-PHONEBOOK the phonebook opens with the first 50
+  // contacts by default; the v2.33 "empty + guide" open state is gone.
+  // The >=3-char rule still holds: a 2-char query does not search, so the
+  // default 50-row list stays shown.
+  check('V233-4 phonebook opens with the first 50 contacts by default (v2.64)', pb0.rows === 50, JSON.stringify(pb0));
   await ev(`(function(){ var s=document.getElementById('pbSearch'); s.value='حس'; s.dispatchEvent(new Event('input', {bubbles:true})); return 'ok'; })()`);
   await sleep(900);
   const pb2 = await evj(`(function(){ return JSON.stringify({rows: document.querySelectorAll('#pbList .pb-row').length, empty: (document.querySelector('#pbList .pb-empty')||{}).textContent||''}); })()`);
-  check('V233-5 2-char query does not search (still empty + guide)', pb2.rows === 0 && pb2.empty.indexOf('۳ حرف') >= 0, JSON.stringify(pb2));
+  check('V233-5 2-char query does not search (default 50-row list stays)', pb2.rows === 50, JSON.stringify(pb2));
   await ev(`(function(){ var s=document.getElementById('pbSearch'); s.value='حسین همدانی'; s.dispatchEvent(new Event('input', {bubbles:true})); return 'ok'; })()`);
   const pb3ok = await waitFor(async () => {
     const n = await ev(`(function(){ return document.querySelectorAll('#pbList .pb-row').length; })()`);

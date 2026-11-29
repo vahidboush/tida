@@ -220,9 +220,12 @@ async function main() {
   // Static gate uses only strings that survive minification: the JS-comment
   // marker v2.34-EXPERT-SCOPE is stripped, and v2.34-REFGATE2 is Go-only
   // (covered by the API checks, not the built HTML).
+  // v2.68-AUDIT: the marker 'v2.34-PHONEBOOK-MENU' never existed in the
+  // template (no such string in any version) — the real phonebook menu
+  // marker is the navPhonebookBtn id (v2.64-PHONEBOOK sidebar item).
   check('V234-00 built v2.34: APP_VERSION + surviving item markers, no native date inputs left',
-    built.indexOf('APP_VERSION="2.67"') >= 0 && built.indexOf('inScopeUser(ue)') >= 0 && built.indexOf('adLockFormNote') >= 0 && built.indexOf('v2.34-PHONEBOOK-MENU') >= 0 && built.indexOf('jalaliPop') >= 0 && built.indexOf('JALALI_MONTHS_FA') >= 0 && built.indexOf('type="date"') < 0 && built.indexOf('datetime-local') < 0,
-    'APP_VERSION=' + (built.indexOf('APP_VERSION="2.67"') >= 0) + ' expert=' + (built.indexOf('inScopeUser(ue)') >= 0) + ' locknote=' + (built.indexOf('adLockFormNote') >= 0) + ' phonebook=' + (built.indexOf('v2.34-PHONEBOOK-MENU') >= 0) + ' jalaliPop=' + (built.indexOf('jalaliPop') >= 0) + ' months=' + (built.indexOf('JALALI_MONTHS_FA') >= 0) + ' typedate=' + built.indexOf('type="date"') + ' dtlocal=' + built.indexOf('datetime-local'));
+    built.indexOf('APP_VERSION="2.68"') >= 0 && built.indexOf('inScopeUser(ue)') >= 0 && built.indexOf('adLockFormNote') >= 0 && built.indexOf('navPhonebookBtn') >= 0 && built.indexOf('jalaliPop') >= 0 && built.indexOf('JALALI_MONTHS_FA') >= 0 && built.indexOf('type="date"') < 0 && built.indexOf('datetime-local') < 0,
+    'APP_VERSION=' + (built.indexOf('APP_VERSION="2.68"') >= 0) + ' expert=' + (built.indexOf('inScopeUser(ue)') >= 0) + ' locknote=' + (built.indexOf('adLockFormNote') >= 0) + ' phonebook=' + (built.indexOf('navPhonebookBtn') >= 0) + ' jalaliPop=' + (built.indexOf('jalaliPop') >= 0) + ' months=' + (built.indexOf('JALALI_MONTHS_FA') >= 0) + ' typedate=' + built.indexOf('type="date"') + ' dtlocal=' + built.indexOf('datetime-local'));
 
   win = new BrowserWindow({ width: 1914, height: 1020, show: true, webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: false, partition: 'persist:v234' } });
   win.webContents.on('console-message', (e) => {
@@ -239,7 +242,7 @@ async function main() {
   }, 30000, 'login page');
   check('V234-01 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V234-02 /api/health returns appVersion 2.67', health.status === 200 && health.data && health.data.appVersion === '2.67', JSON.stringify(health.data || health));
+  check('V234-02 /api/health returns appVersion 2.68', health.status === 200 && health.data && health.data.appVersion === '2.68', JSON.stringify(health.data || health));
 
   const sup = await loginAs('supervisor', '1234', 'sup');
   check('V234-03 supervisor login works', sup.ok && sup.level === 'sup', 'ok=' + sup.ok + ' err=' + (sup.err || ''));
@@ -716,7 +719,10 @@ async function main() {
 
   // ---- item 6: phonebook in the sidebar menu ----
   // sup is logged in (item 5). Menu item visible, opens the phonebook,
-  // server search works, closing returns to the tickets view.
+  // server search works, closing returns to the dashboard (home) —
+  // v2.68-AUDIT: hidePhonebook() in-shell calls showView('home') and the
+  // back button reads «برگشت به داشبورد»; the old "returns to tickets"
+  // expectation predates the v2.64 in-shell phonebook.
   const pbSup = await evj(`(function(){ var b=document.getElementById('navPhonebookBtn'); return JSON.stringify({ visible: !!b && b.offsetParent !== null, label: b ? ((b.querySelector('.lbl')||{}).textContent||'') : '' }); })()`);
   check('V234-50 sidebar «دفترچه تلفن» item visible for سرپرست', pbSup.visible === true && pbSup.label === 'دفترچه تلفن', JSON.stringify(pbSup));
   await ev(`showView('tickets')`);
@@ -758,10 +764,20 @@ async function main() {
     } catch (e) { return JSON.stringify({ err: String(e) }); }
   })()`);
   await shot('v234-phonebook.png');
+  // v2.68-AUDIT: the pbDiag diagnostic above called showPhonebook()
+  // directly, which moves the node out of the shell (pbInShell=false) —
+  // the close path below must test the real in-shell flow (menu open ->
+  // back), so re-open from the menu first. Without this the back button
+  // only hides the overlay and the view stays 'phonebook' with no menu
+  // highlight — an artifact of the diagnostic mixing the two open paths,
+  // not reachable through the UI (showPhonebook is only wired to the
+  // login-page button).
+  await ev(`showView('phonebook')`);
+  await sleep(700);
   await ev(`document.getElementById('pbBackBtn').click()`);
   await sleep(600);
-  const pbClosed = await evj(`(function(){ var v=document.getElementById('phonebookView'); var tb=document.querySelector('.sidebar-menu [data-view="tickets"]'); return JSON.stringify({ hidden: !!v && getComputedStyle(v).display === 'none', ticketsOn: !!tb && tb.classList.contains('on') }); })()`);
-  check('V234-51 سرپرست: menu opens phonebook, search finds results, close returns to tickets', pbOpenSup.open === true && pbFound === true && pbClosed.hidden === true && pbClosed.ticketsOn === true, JSON.stringify({ open: pbOpenSup, found: pbFound, closed: pbClosed, diag: pbDiag, diag2: pbDiag2, direct: pbDirect }));
+  const pbClosed = await evj(`(function(){ var v=document.getElementById('phonebookView'); var hb=document.querySelector('.sidebar-menu [data-view="home"]'); return JSON.stringify({ hidden: !!v && getComputedStyle(v).display === 'none', homeOn: !!hb && hb.classList.contains('on') }); })()`);
+  check('V234-51 سرپرست: menu opens phonebook, search finds results, close returns to dashboard (home)', pbOpenSup.open === true && pbFound === true && pbClosed.hidden === true && pbClosed.homeOn === true, JSON.stringify({ open: pbOpenSup, found: pbFound, closed: pbClosed, diag: pbDiag, diag2: pbDiag2, direct: pbDirect }));
   // Same for راهبر and کارشناس (the menu item is public for all logged-in roles).
   const op6 = await loginAs(OP_USER, '1234', 'op');
   const pbOp = await evj(`(function(){ var b=document.getElementById('navPhonebookBtn'); return JSON.stringify({ visible: !!b && b.offsetParent !== null }); })()`);

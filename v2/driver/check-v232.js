@@ -135,7 +135,7 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V232-0 built HTML shows v2.67 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="2.67"') >= 0 && built.indexOf('2.67') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.67"') >= 0));
+  check('V232-0 built HTML shows v2.68 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="2.68"') >= 0 && built.indexOf('2.68') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.68"') >= 0));
   check('V232-0b no static phonebook data in either build', built.indexOf('__PHONEBOOK_DATA__') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0 && built.indexOf('__ORG_FAVICON_DATA__') < 0 && builtClean.indexOf('__ORG_FAVICON_DATA__') < 0, 'std=' + built.indexOf('__PHONEBOOK_DATA__') + ' clean=' + builtClean.indexOf('__PHONEBOOK_DATA__'));
   check('V232-0c favicon + apple-touch links exist in the built HTML', built.indexOf('rel="icon"') >= 0 && built.indexOf('apple-touch-icon') >= 0, 'icon=' + built.indexOf('rel="icon"'));
   check('V232-0d clean build has no pilot names (all 6 supervisors + IDs)', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0, 'mhd=' + builtClean.indexOf('محمدیان') + ' hmd=' + builtClean.indexOf('همدانی'));
@@ -166,21 +166,23 @@ async function main() {
   }, 30000, 'login page');
   check('V232-2 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V232-3 /api/health returns appVersion 2.67', health.status === 200 && health.data && health.data.appVersion === '2.67', JSON.stringify(health.data || health));
+  check('V232-3 /api/health returns appVersion 2.68', health.status === 200 && health.data && health.data.appVersion === '2.68', JSON.stringify(health.data || health));
 
   // ---- brand on the login page (item 16) ----
   const brand = await evj(`(function(){ var img=document.querySelector('.login-logo img'); var fav=document.querySelector('link[rel="icon"]'); return JSON.stringify({logo: img ? (img.src||'').slice(0,30) : 'missing', fav: fav ? (fav.href||'').slice(0,30) : 'missing', foot: (document.getElementById('loginVer')||{}).textContent||''}); })()`);
-  check('V232-4 login page: org logo img (data jpeg) + favicon link + footer 2.67', brand.logo.indexOf('data:image/jpeg') === 0 && brand.fav.indexOf('data:image/png') === 0 && brand.foot.indexOf('2.67') >= 0, JSON.stringify(brand));
+  check('V232-4 login page: org logo img (data jpeg) + favicon link + footer 2.68', brand.logo.indexOf('data:image/jpeg') === 0 && brand.fav.indexOf('data:image/png') === 0 && brand.foot.indexOf('2.68') >= 0, JSON.stringify(brand));
   await setTheme(true);
   await shot('v232-login-dark.png');
   await setTheme(false);
 
-  // ---- phonebook LIVE from the server (item 43; v2.33 standards: empty by
-  // default, server search from 3 chars, no reverse search) ----
+  // ---- phonebook LIVE from the server (item 43; v2.33 standards: server
+  // search from 3 chars, no reverse search) — v2.68-AUDIT: since
+  // v2.64-PHONEBOOK the phonebook opens with the first 50 contacts by
+  // default (pbDefaultRows); the v2.33 "empty by default + guide" is gone.
   await ev(`(function(){ document.getElementById('loginPhonebookBtn').click(); return 'ok'; })()`);
   await sleep(1200);
   const pb = await evj(`(function(){ return JSON.stringify({rows: document.querySelectorAll('#pbList .pb-row').length, empty: (document.querySelector('#pbList .pb-empty')||{}).textContent||'', data: (typeof PHONEBOOK_DATA!=='undefined') ? PHONEBOOK_DATA.length : 'undef'}); })()`);
-  check('V232-5 live phonebook opens empty with the >=3-char guide (no static data)', pb.rows === 0 && pb.empty.indexOf('۳ حرف') >= 0 && pb.data !== 100, JSON.stringify(pb));
+  check('V232-5 live phonebook opens with the first 50 contacts by default (v2.64; no static data)', pb.rows === 50 && pb.data !== 100, JSON.stringify(pb));
   await shot('v232-phonebook-light.png');
   await ev(`(function(){ var s=document.getElementById('pbSearch'); s.value='حسین همدانی'; s.dispatchEvent(new Event('input', {bubbles:true})); return 'ok'; })()`);
   const s1ok = await waitFor(async () => {

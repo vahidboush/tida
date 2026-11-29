@@ -222,17 +222,19 @@ async function run() {
 
 
   // ================= v2.3: Mizito board (Part A: offline) =================
-  // MZ1: seed renders — menu item under users, 3 kanban columns, 8 tasks, KPIs
+  // MZ1: seed renders — menu item after phonebook (v2.64-PHONEBOOK inserted
+  // the public phonebook between users and mizito), 3 kanban columns,
+  // 8 tasks, KPIs
   const mz1 = await evj(`(function(){
     var menu = document.querySelector('.sidebar-menu [data-view="mizito"]');
     var underUsers = false;
-    if (menu) { var items = Array.prototype.slice.call(document.querySelectorAll('.sidebar-menu [data-view]')); var iu = items.findIndex(function(b){ return b.dataset.view === 'users'; }); var im = items.findIndex(function(b){ return b.dataset.view === 'mizito'; }); underUsers = im === iu + 1; }
+    if (menu) { var items = Array.prototype.slice.call(document.querySelectorAll('.sidebar-menu [data-view]')); var iu = items.findIndex(function(b){ return b.dataset.view === 'users'; }); var ip = items.findIndex(function(b){ return b.dataset.view === 'phonebook'; }); var im = items.findIndex(function(b){ return b.dataset.view === 'mizito'; }); underUsers = ip === iu + 1 && im === ip + 1; }
     showView('mizito');
     var cols = document.querySelectorAll('#mzBoard .mz-col');
     var kpis = (document.getElementById('mzKpis') || {}).textContent || '';
     return JSON.stringify({menu: !!menu, underUsers: underUsers, cols: cols.length, cards: document.querySelectorAll('#mzBoard .mz-card').length, projects: projects.length, tasks: tasks.length, faDigits: /[۰-۹]/.test(kpis)});
   })()`);
-  check('MZ1 mizito menu under users; board renders 3 columns / 8 seed tasks; KPIs in Persian digits', mz1.menu && mz1.underUsers && mz1.cols === 3 && mz1.cards === 8 && mz1.projects === 3 && mz1.tasks === 8 && mz1.faDigits, JSON.stringify(mz1));
+  check('MZ1 mizito menu after phonebook (users>phonebook>mizito); board renders 3 columns / 8 seed tasks; KPIs in Persian digits', mz1.menu && mz1.underUsers && mz1.cols === 3 && mz1.cards === 8 && mz1.projects === 3 && mz1.tasks === 8 && mz1.faDigits, JSON.stringify(mz1));
 
   // MZ7: client scoping on the pristine seed — op sees only P1 (member),
   // sw sees P1+P2 (task in P1 + member of P2); sw cannot create projects
@@ -700,6 +702,9 @@ async function run() {
   // pending fn, so runPending() returns 'ran' and the landing branch never
   // runs there — the real boot gate calls openLoginDialog with fn=null, so
   // the landing is exercised here with a null-fn login instead.
+  // v2.68-AUDIT: since v2.64-PHONEBOOK the public phonebook is a real
+  // sidebar view (v2.31: public directory, no login needed), so a guest
+  // legitimately sees phonebook + mizito — MZ16a now expects both.
   // MZ16 mutates P1 membership + TSK-1405-001 assignee; MZ9/MZ10 are not
   // affected (they find their records by code/name of records they create).
   const guestLogin = async (user, pw) => {
@@ -723,7 +728,7 @@ async function run() {
     return JSON.stringify({view: view, visible: vis});
   })()`);
   const mz16rej = await evj(`(function(){ showView('tickets'); return JSON.stringify({view: view}); })()`);
-  check('MZ16a guest sign-in lands on Mizito and only the Mizito menu is visible; tickets view is rejected', mz16in.level === 'op' && mz16in.roleId === 'role-guest' && mz16in.view === 'mizito' && mz16menu.view === 'mizito' && mz16menu.visible.length === 1 && mz16menu.visible[0] === 'mizito' && mz16rej.view === 'mizito', JSON.stringify({login: mz16in, menu: mz16menu, rej: mz16rej}));
+  check('MZ16a guest sign-in lands on Mizito and only the public phonebook + Mizito menus are visible; tickets view is rejected', mz16in.level === 'op' && mz16in.roleId === 'role-guest' && mz16in.view === 'mizito' && mz16menu.view === 'mizito' && mz16menu.visible.length === 2 && mz16menu.visible[0] === 'phonebook' && mz16menu.visible[1] === 'mizito' && mz16rej.view === 'mizito', JSON.stringify({login: mz16in, menu: mz16menu, rej: mz16rej}));
   const sup16 = await loginAs('supervisor', '1234', 'sup');
   check('MZ16b supervisor re-login to add the guest to P1', sup16.level === 'sup' && sup16.ran, JSON.stringify(sup16));
   const mz16add = await evj(`(function(){

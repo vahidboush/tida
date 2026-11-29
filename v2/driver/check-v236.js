@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.67 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.67"') >= 0 && built.indexOf('v2.67 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.67"') >= 0));
+  check('V236-0 built HTML shows v2.68 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.68"') >= 0 && built.indexOf('v2.68 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.68"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.67', health.status === 200 && health.data && health.data.appVersion === '2.67', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.68', health.status === 200 && health.data && health.data.appVersion === '2.68', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -914,8 +914,15 @@ async function main() {
   await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); window.topoLastExport = null; return 'ok'; })()`);
   await sleep(800);
   await ev(`(function(){ document.getElementById('topoExportBtn').click(); return 'ok'; })()`);
-  await sleep(1500);
-  const exBtn = await evj(`(function(){ return JSON.stringify(window.topoLastExport || {}); })()`);
+  // v2.68-AUDIT: the button fires topoExportImage('png') un-awaited and the
+  // 2x rasterization is async — a fixed 1500ms sleep raced it under load
+  // (battery3 read {}); poll for topoLastExport instead.
+  let exBtn = {};
+  await waitFor(async () => {
+    const r = await evj(`(function(){ return JSON.stringify(window.topoLastExport || {}); })()`);
+    if (r.format === 'png' && r.ok === true && r.bytes > 1000) { exBtn = r; return true; }
+    return false;
+  }, 15000, 'toolbar export PNG');
   check('V236-78 toolbar: the export button downloads a PNG of the current map', exBtn.format === 'png' && exBtn.ok === true && exBtn.bytes > 1000, JSON.stringify(exBtn));
   await ev(`(function(){ topoViewSet('org'); renderTopoMap(); return 'ok'; })()`);
   await sleep(600);

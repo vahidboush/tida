@@ -128,7 +128,7 @@ async function paceAuth(n) {
   authPacedTotal += n;
 }
 async function reloadPaced() {
-  await paceAuth(2); // v2.67: boot negotiate is a 2-request SPNEGO handshake
+  await paceAuth(2); // v2.68: boot negotiate is a 2-request SPNEGO handshake
   await win.webContents.reload();
 }
 
@@ -139,7 +139,7 @@ async function loginAs(user, pw, level) {
     return st.has === true;
   }, 15000, 'login dialog opens for ' + user);
   if (!dlgReady) { note('login dialog never opened for ' + user); return { level: '', roleId: '', accountId: '' }; }
-  await paceAuth(1); // v2.67: pace just before the submit click
+  await paceAuth(1); // v2.68: pace just before the submit click
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await waitFor(async () => {
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
@@ -154,7 +154,7 @@ async function pullNow() {
 }
 
 async function run() {
-  await paceAuth(2); // v2.67: the initial boot negotiate (page load, before run())
+  await paceAuth(2); // v2.68: the initial boot negotiate (page load, before run())
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   if (!SRV) { check('v28: SRV is set (test server required)', false); return; }
@@ -165,7 +165,7 @@ async function run() {
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('v27-2 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
 
-  // v2.67: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
+  // v2.68: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
   // (un-awaited pushRoster + fixed 1200ms sleep, expecting 33 entries)
   // went stale: the realistic seed has 14 operators, and R-P12/R-P22/R-P09
   // are driver fixtures created here (17 total). Without them the roster
@@ -846,7 +846,7 @@ async function run() {
   const aiOff = await waitFor(async () => {
     const st = await evj(`(function(){ var v=document.getElementById('view-settings'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="ai"]'); return JSON.stringify({ viewOn: !!v && v.classList.contains('on'), aiOn: !!sec && sec.classList.contains('on') }); })()`);
     return st.viewOn && st.aiOn;
-  }, 15000, 'AI settings section opens from header button'); /* v2.67: settings is a page (#view-settings, v2.21), not a serverDlg dialog — the old selector could never match */
+  }, 15000, 'AI settings section opens from header button'); /* v2.68: settings is a page (#view-settings, v2.21), not a serverDlg dialog — the old selector could never match */
   check('v28-19 AI off → header button opens the AI settings card', aiOff, 'see v28-console.log');
   const s12 = await shot('51-v28-ai-settings.png');
   check('v28-19a shot 51 AI settings captured', s12 > 30000, s12 + ' bytes');
@@ -877,7 +877,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v2.67', ver.ver.indexOf('v2.67') >= 0, ver.ver);
+  check('v28-35 footer version v2.68', ver.ver.indexOf('v2.68') >= 0, ver.ver);
 }
 
 async function main() {
@@ -886,7 +886,7 @@ async function main() {
   win.webContents.on('console-message', (e, level, message) => {
     if (level === 'error') { consoleErrors++; log('CONSOLE-ERROR ' + message); }
   });
-  await paceAuth(2); // v2.67: full reload = boot negotiate (2 requests)
+  await paceAuth(2); // v2.68: full reload = boot negotiate (2 requests)
   await win.loadURL(HTML);
   await sleep(2500);
   try { await run(); } catch (e) { check('v28: driver crashed', false, String(e && e.stack || e)); }
