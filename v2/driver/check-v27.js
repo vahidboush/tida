@@ -121,6 +121,45 @@ async function waitFor(fn, timeoutMs, label) {
   return false;
 }
 
+// v2.66-AUTH-PACE: /api/admin/verify* is rate-limited to 10/min per IP
+// (main.go:548 — verify, verify-operator, verify-ad, verify-negotiate,
+// recover, portal/login, portal/negotiate and setup share ONE 'auth'
+// bucket). A login costs ONE auth call (verify/verify-operator) — but
+// every page reload costs ONE MORE: boot calls v2KerberosAutoLogin,
+// which fires /api/admin/verify-negotiate (audit-proven in the v2.66
+// run-1: negotiate blocked 13:19:25 right after sup52b's reload, then
+// the emp verify-operator blocked 13:19:28). So a fresh login
+// (login + reload) costs 2 auth slots — the v2.52-local paceAuth52(2)
+// counted exactly that, and dropping it to 1 broke the 52/60 blocks.
+// This shared window therefore counts 1 slot per loginAs AND 1 slot
+// per reload (reloadPaced); loginFresh52 = loginAs + reloadPaced = 2.
+// Cap is 7, not 9: the slot is recorded at reservation time but the
+// real call lands seconds later (dialog + hash for verify, boot for
+// negotiate), so a 9-cap window can still hold 10-11 real calls —
+// run-2 proved it (sup52b's verify 429'd at 13:36:57). One 429 is
+// expensive: the app sets a 60s client lockout (ADMIN_LOCKOUT_SEC),
+// so the NEXT logins fail without even reaching the server.
+// Pacing sits as close to the real call as possible (loginAs paces
+// just before the submit click) and the cap leaves 2-3 slots of
+// headroom for the lag.
+let authReqTimes = [];
+let authPacedTotal = 0;
+async function paceAuth(n) {
+  n = n || 1;
+  authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  while (authReqTimes.length + n > 7) {
+    const wait = 60000 - (Date.now() - authReqTimes[0]) + 500;
+    if (wait > 0) await sleep(wait);
+    authReqTimes = authReqTimes.filter(t => Date.now() - t < 60000);
+  }
+  for (let i = 0; i < n; i++) authReqTimes.push(Date.now());
+  authPacedTotal += n;
+}
+async function reloadPaced() {
+  await paceAuth(1);
+  await win.webContents.reload();
+}
+
 async function loginAs(user, pw, level) {
   await ev(`(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, '${level || 'op'}'); return 'ok'; })()`);
   const dlgReady = await waitFor(async () => {
@@ -128,6 +167,11 @@ async function loginAs(user, pw, level) {
     return st.has === true;
   }, 15000, 'login dialog opens for ' + user);
   if (!dlgReady) { note('login dialog never opened for ' + user); return { level: '', roleId: '', accountId: '' }; }
+  // v2.66-AUTH-PACE: pace HERE, just before the submit click — the verify
+  // POST fires ~1s after it, so the recorded slot sits in the same 60s
+  // window as the real call. Pacing at the top of loginAs counted the
+  // dialog-open latency too, and the real call could land a window later.
+  await paceAuth(1);
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await waitFor(async () => {
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
@@ -642,11 +686,11 @@ async function run() {
   check('v27-65c mizito view h2 is plain «میزکار» (no dev-tag)', !noTagH.tag && noTagH.h2 === 'میزکار', JSON.stringify(noTagH));
   check('v27-65d no console errors after toggling the (now no-op) dev-tag switch', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.65') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.65', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.66') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.66', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.65') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.66') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -659,7 +703,7 @@ async function run() {
   const srv49 = await waitFor(async () => { const st = await srvCall('/api/state', null, tok49); const recs = (st.body && st.body.orgNamePrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.full === 'سازمان آزمون تیدا' && o.short === 'آزمون‌تیدا'; } catch (e) { return false; } }); }, 15000, 'org name record reaches server');
   const s49 = await shot('57-v27-orgname.png');
   check('v27-49b save custom org name updates title/header/footer/login/phonebook/about + reaches server', org49b.get.full === 'سازمان آزمون تیدا' && org49b.get.short === 'آزمون‌تیدا' && org49b.title.indexOf('سازمان آزمون تیدا') >= 0 && org49b.head === 'آزمون‌تیدا' && org49b.foot.indexOf('سازمان آزمون تیدا') >= 0 && org49b.login === 'سازمان آزمون تیدا' && org49b.pb === 'آزمون‌تیدا' && org49b.about === 'سازمان آزمون تیدا' && org49b.alt.indexOf('سازمان آزمون تیدا') >= 0 && srv49, JSON.stringify(org49b) + ' server=' + srv49 + ' shot=' + s49);
-  await win.webContents.reload();
+  await reloadPaced();
   const boot49 = await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level, title: document.title }); })()`); return st.level === 'sup' && st.title.indexOf('سازمان آزمون تیدا') >= 0; } catch (e) { return false; } }, 30000, 'reload restores sup session + custom org name');
   if (!boot49) { await loginAs('supervisor', '1234', 'sup'); }
   await sleep(800);
@@ -751,7 +795,7 @@ async function run() {
   await sleep(1200);
   const txt50b = await evj(`(function(){ return JSON.stringify({ st: (document.getElementById('orgLogoStatus')||{}).textContent||'', getEq: orgLogoGet() === ${J(logoDataUrl)} }); })()`);
   check('v27-50g non-image file rejected with message, logo unchanged', txt50.dispatched && txt50b.st.indexOf('تصویر نیست') >= 0 && txt50b.getEq, JSON.stringify(txt50b));
-  await win.webContents.reload();
+  await reloadPaced();
   const boot50 = await waitFor(async () => { try { const st = await evj(`(function(){ ${hashStr} var ic=document.getElementById('headOrgIcon'); return JSON.stringify({ level: admin.level, iconHash: ic ? h(ic.src) : 0, wantHash: h(${J(logoDataUrl)}) }); })()`); return st.level === 'sup' && st.iconHash === st.wantHash; } catch (e) { return false; } }, 30000, 'reload restores sup session + custom logo');
   if (!boot50) { await loginAs('supervisor', '1234', 'sup'); }
   await sleep(800);
@@ -849,7 +893,7 @@ async function run() {
   const th53e = await evj(`(function(){ var a={}; try { a=JSON.parse(localStorage.getItem('kb-appearance-v1')||'{}'); } catch(e){} var cs=getComputedStyle(document.documentElement); return JSON.stringify({ preset: a.preset||'', palette: a.palette||'', bg: a.bg||'', accent: cs.getPropertyValue('--accent').trim(), skin: document.documentElement.getAttribute('data-skin'), cream: document.documentElement.classList.contains('bg-cream'), dense: document.documentElement.classList.contains('dense') }); })()`);
   const s53 = await shot('60-v27-themes.png');
   check('v27-53e «تیدا ۲٫۵۲» restores the current look (blue, white, classic, normal density)', th53e.preset === 'tida-252' && th53e.palette === 'blue' && th53e.bg === 'white' && acc53(th53e.accent) === 'blue' && th53e.skin === 'classic' && !th53e.cream && !th53e.dense, JSON.stringify(th53e) + ' shot=' + s53);
-  await win.webContents.reload();
+  await reloadPaced();
   const boot53 = await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === 'sup'; } catch (e) { return false; } }, 30000, 'reload restores sup session');
   if (!boot53) { await loginAs('supervisor', '1234', 'sup'); }
   await sleep(800);
@@ -896,7 +940,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('smtpHostInput').value='127.0.0.1'; document.getElementById('smtpPortInput').value='2525'; document.getElementById('smtpSecurityInput').value='none'; document.getElementById('smtpChannelEmailInput').checked=true; document.getElementById('smtpSaveBtn').click(); return 'ok'; })()`);
   await sleep(1500);
   const srv57e = await waitFor(async () => { const st = await srvCall('/api/state', null, tok57); const recs = (st.body && st.body.smtpPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.host === '127.0.0.1' && o.channelEmail === true; } catch (e) { return false; } }); }, 15000, 'channel flag reaches server');
-  await win.webContents.reload();
+  await reloadPaced();
   const boot57 = await waitFor(async () => { try { const st = await evj(`(function(){ var c=smtpGet(); return JSON.stringify({ level: admin.level, host: c.host, ch: c.channelEmail }); })()`); return st.level === 'sup' && st.host === '127.0.0.1' && st.ch === true; } catch (e) { return false; } }, 30000, 'reload restores sup session + synced SMTP channel');
   if (!boot57) { await loginAs('supervisor', '1234', 'sup'); }
   await sleep(800);
@@ -956,7 +1000,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('smsProviderInput').value='kavenegar'; document.getElementById('smsEndpointInput').value='http://127.0.0.1:9'; document.getElementById('smsChannelSmsInput').checked=true; document.getElementById('smsSaveBtn').click(); return 'ok'; })()`);
   await sleep(1500);
   const srv59e = await waitFor(async () => { const st = await srvCall('/api/state', null, tok59); const recs = (st.body && st.body.smsPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.provider === 'kavenegar' && o.channelSms === true; } catch (e) { return false; } }); }, 15000, 'channel flag reaches server');
-  await win.webContents.reload();
+  await reloadPaced();
   const boot59 = await waitFor(async () => { try { const st = await evj(`(function(){ var c=smsGet(); return JSON.stringify({ level: admin.level, provider: c.provider, ch: c.channelSms }); })()`); return st.level === 'sup' && st.provider === 'kavenegar' && st.ch === true; } catch (e) { return false; } }, 30000, 'reload restores sup session + synced SMS channel');
   if (!boot59) { await loginAs('supervisor', '1234', 'sup'); }
   await sleep(800);
@@ -1058,28 +1102,21 @@ async function run() {
   // ---- v2.52-TICKET-FILER: role-based ticketing verification (item 20) ----
   // v2.15 lesson: /api/admin/verify* is rate-limited to 10/min per IP.
   // This block logs in as 8 roles in one window, so every login is paced
-  // (paceAuth52) and every role switch reloads the page (loginFresh52):
+  // (loginAs + reloadPaced share one file-scope window, v2.66-AUTH-PACE)
   // a same-window re-login can keep the previous role's ticket array
   // (v2.25-INIT-RACE guard skips _applyState), which made 52g show a
   // stale ticket and 52i save against a stale baseVersion in the first run.
   // A reload restores the session from kb-session-v1 (v2.28) and pulls the
   // fresh role-filtered state — the same as a real user signing in.
-  let authReqTimes52 = [];
-  async function paceAuth52(n) {
-    n = n || 1;
-    authReqTimes52 = authReqTimes52.filter(t => Date.now() - t < 60000);
-    while (authReqTimes52.length + n > 9) {
-      const wait = 60000 - (Date.now() - authReqTimes52[0]) + 500;
-      if (wait > 0) await sleep(wait);
-      authReqTimes52 = authReqTimes52.filter(t => Date.now() - t < 60000);
-    }
-    for (let i = 0; i < n; i++) authReqTimes52.push(Date.now());
-  }
+  // v2.66-AUTH-PACE: pacing moved to file scope — loginAs paces itself
+  // (1 slot) and every reload is reloadPaced (1 slot for the boot
+  // verify-negotiate), so a fresh login costs 2 auth slots, exactly
+  // the old paceAuth52(2) accounting, but on ONE shared window that
+  // also covers every loginAs outside this block.
   const loginFresh52 = async (user, pw, level) => {
-    await paceAuth52(2);
     const who = await loginAs(user, pw, level);
     if (who.level !== level) return who;
-    await win.webContents.reload();
+    await reloadPaced();
     await sleep(2500);
     const ok = await waitFor(async () => {
       try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === level; } catch (e) { return false; }
@@ -1091,7 +1128,6 @@ async function run() {
   // Probe tickets in the resreq shape (as registerResourceRequest files them):
   // A filed by sw 3033414540 for net 1753895707; B legacy with no requester;
   // C a normal control ticket (real user requester) for the same assignee.
-  await paceAuth52(2);
   const sup52 = await loginAs('supervisor', '1234', 'sup');
   const tok52 = await ev(`(function(){ return admin.token || ''; })()`);
   const st52 = await srvCall('/api/state?since=0', null, tok52);
@@ -1182,7 +1218,7 @@ async function run() {
   const empRec52 = await srvCall('/api/records', { token: empTok52, records: [{ collection: 'tickets', id: empTicket52.id, data: empTicket52, baseVersion: 0 }] }, empTok52);
   const stEmp52 = await srvCall('/api/state?since=0', null, tok52);
   const empOnServer52 = (stEmp52.body.tickets || []).some(t => t.id === 'T-V252-EMP');
-  await win.webContents.reload();
+  await reloadPaced();
   await sleep(2500);
   await waitFor(async () => { try { const st = await evj(`(function(){ return JSON.stringify({ level: admin.level }); })()`); return st.level === 'op'; } catch (e) { return false; } }, 20000, 'reload restores emp session');
   await sleep(1200);
@@ -1502,8 +1538,19 @@ async function run() {
   const pbOverAfter64 = await evj(`(function(){ var v=document.getElementById('phonebookView'); return JSON.stringify({ after: v ? v.style.display : '' }); })()`);
   check('v27-64i login-page phonebook still opens as a full-screen overlay (fixed, back «برگشت به ورود», default list) and hides again', pbOver64.pos === 'fixed' && pbOver64.disp === 'flex' && pbOver64.inBody && pbOver64.back.indexOf('برگشت به ورود') >= 0 && pbOver64.rows >= 1 && pbOverAfter64.after === 'none', JSON.stringify({ over: pbOver64, after: pbOverAfter64 }));
 
+  // ---- v2.66-AUTH-PACE: every loginAs paces itself against the shared
+  // 60s window, so the six rate-limit FAILs of v2.64/v2.65 must be gone. ----
+  // 66a: the pacer actually ran — at least 20 logins went through it.
+  const win66 = authReqTimes.filter(t => Date.now() - t < 60000);
+  check('v27-66a auth pacing active: shared 60s window never over cap 7, paced logins counted', win66.length <= 7 && authPacedTotal >= 20, JSON.stringify({ window: win66.length, pacedTotal: authPacedTotal }));
+  // 66b: the six checks that failed on the verify rate limit in v2.64/v2.65
+  // are all green in this run (59f2/59g SMS, 40b/40c/40d/41 messenger).
+  const rl66 = ['v27-59f2 SMS card visible again for sup', 'v27-59g search «پیامک» filters to the SMS card only', 'v27-40b operator login (عبدالله صادقی)', 'v27-40c channel: non-writer member POST → 403', 'v27-40d group: member POST → 200', 'v27-41 messenger badge shows unread for operator'];
+  const rl66ok = rl66.every(n => results.tests[n] && results.tests[n].ok);
+  check('v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run', rl66ok, JSON.stringify(rl66.map(n => n + '=' + (results.tests[n] ? results.tests[n].ok : 'missing'))));
+
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.65', ver.ver.indexOf('v2.65') >= 0, ver.ver);
+  check('v27-35 footer version v2.66', ver.ver.indexOf('v2.66') >= 0, ver.ver);
 }
 
 async function main() {

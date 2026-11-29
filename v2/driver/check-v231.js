@@ -136,10 +136,10 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V231-1 built HTML shows v2.65', built.indexOf('v2.65 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.65"') >= 0);
+  check('V231-1 built HTML shows v2.66', built.indexOf('v2.66 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.66"') >= 0);
   check('V231-2 built HTML has the phonebook view, no static data (v2.32 live source), no clearServer leftovers', built.indexOf('v2.32-PHONEBOOK') >= 0 && built.indexOf('id="phonebookView"') >= 0 && built.indexOf('__PHONEBOOK_DATA__') === -1 && built.indexOf('clearServerBtn') === -1 && built.indexOf('clearServerSettings') === -1);
   const health = await api('/api/health', '');
-  check('V231-3 /api/health returns appVersion 2.65 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.65' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V231-3 /api/health returns appVersion 2.66 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.66' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   const loginState = async () => await evj(`(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; var b=document.getElementById('loginPhonebookBtn'); var bcs=b?getComputedStyle(b):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), disp: cs ? cs.display : '', theme: document.documentElement.getAttribute('data-theme'), ver: (document.getElementById('loginVer')||{}).textContent || '', pbBtn: !!b, pbVisible: !!(b && bcs && bcs.display !== 'none' && b.offsetParent !== null), pbText: b ? b.textContent : '' }); })()`);
 
@@ -153,7 +153,7 @@ async function run() {
     return st.locked === true && st.disp === 'flex' && st.theme === 'light';
   }, 15000, 'login page (light)');
   const lpLight = await loginState();
-  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.65') >= 0, JSON.stringify(lpLight));
+  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('2.66') >= 0, JSON.stringify(lpLight));
   check('V231-5 phonebook link is on the login page (light)', lpLight.pbBtn === true && lpLight.pbVisible === true && lpLight.pbText.indexOf('دفترچه تلفن') >= 0, JSON.stringify(lpLight));
   await shot('v231-login-light.png');
 
