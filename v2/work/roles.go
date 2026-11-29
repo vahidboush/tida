@@ -297,7 +297,8 @@ func supOnlyCollection(coll string) bool {
 		coll == "deliveryGroups" || coll == "netEqTypes" || coll == "assetTags" ||
 		coll == "mapPositions" || coll == "sysRefLists" /* v2.36-TOPOMAP/SYSID */ ||
 		coll == "orgNamePrefs" /* v2.49-ORGNAME: نام سازمان فقط سرپرست می‌نویسد */ ||
-		coll == "orgLogoPrefs" /* v2.50-ORGLOGO: لوگوی سازمان فقط سرپرست می‌نویسد */
+		coll == "orgLogoPrefs" /* v2.50-ORGLOGO: لوگوی سازمان فقط سرپرست می‌نویسد */ ||
+		coll == "smtpPrefs" /* v2.57-SMTP: ایمیل سازمانی فقط سرپرست می‌نویسد */
 }
 
 // recordWriteCollectionAllowed reports whether a caller may WRITE
@@ -1876,6 +1877,9 @@ func referenceChangedByNonSup(req *stateRequest, st *State) string {
 	if len(req.OrgLogoPrefs) > 0 && !jsonValueEqual(rawListJSON(req.OrgLogoPrefs), rawListJSON(st.OrgLogoPrefs)) { /* v2.50-ORGLOGO */
 		return "orgLogoPrefs"
 	}
+	if len(req.SmtpPrefs) > 0 && !jsonValueEqual(rawListJSON(req.SmtpPrefs), rawListJSON(st.SmtpPrefs)) { /* v2.57-SMTP */
+		return "smtpPrefs"
+	}
 	if len(req.BookOverrides) > 0 && !jsonValueEqual(req.BookOverrides, st.BookOverrides) {
 		return "bookOverrides"
 	}
@@ -1949,6 +1953,9 @@ func (s *server) mergeStatePostForView(req *stateRequest, v roleView) {
 	// v2.50-ORGLOGO: لوگوی سازمان فقط سرپرست است — اکوی راهبر در whole-state
 	// هرگز لوگوی سرور را عوض نمی‌کند (سرور برنده است).
 	req.OrgLogoPrefs = s.state.OrgLogoPrefs
+	// v2.57-SMTP: ایمیل سازمانی فقط سرپرست است — اکوی راهبر در whole-state
+	// هرگز تنظیمات سرور را عوض نمی‌کند (سرور برنده است).
+	req.SmtpPrefs = s.state.SmtpPrefs
 	// v2.36-TOPOVIEW: هر کاربر فقط رکورد نمای بوم/ذهن خودش را دارد —
 	// رکوردهای دیگران از سرور برمی‌گردند و اکوی راهبر نمی‌تواند آن‌ها را عوض کند.
 	if v.operatorID != "" {

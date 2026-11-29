@@ -103,6 +103,7 @@ type State struct {
 	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	OrgNamePrefs     []json.RawMessage `json:"orgNamePrefs"` /*v2.49-ORGNAME: نام سازمان (رکورد سراسری orgname)*/
 	OrgLogoPrefs     []json.RawMessage `json:"orgLogoPrefs"` /*v2.50-ORGLOGO: لوگوی سازمان (رکورد سراسری orglogo)*/
+	SmtpPrefs        []json.RawMessage `json:"smtpPrefs"`    /*v2.57-SMTP: ایمیل سازمانی (رکورد سراسری smtp، بدون رمز عبور)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -150,6 +151,7 @@ type stateRequest struct {
 	SkinPrefs        []json.RawMessage `json:"skinPrefs"`    /*v2.39-SKINS: پوسته چیدمان هر کاربر جدا (رکورد skinpref:<accountId>)*/
 	OrgNamePrefs     []json.RawMessage `json:"orgNamePrefs"` /*v2.49-ORGNAME: نام سازمان (رکورد سراسری orgname)*/
 	OrgLogoPrefs     []json.RawMessage `json:"orgLogoPrefs"` /*v2.50-ORGLOGO: لوگوی سازمان (رکورد سراسری orglogo)*/
+	SmtpPrefs        []json.RawMessage `json:"smtpPrefs"`    /*v2.57-SMTP: ایمیل سازمانی (رکورد سراسری smtp، بدون رمز عبور)*/
 	AccessTypes      []json.RawMessage `json:"accessTypes"`
 	UserStatuses     []json.RawMessage `json:"userStatuses"`
 	NetEqTypes       []json.RawMessage `json:"netEqTypes"`
@@ -745,6 +747,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	req.SkinPrefs = orEmpty(req.SkinPrefs)       /* v2.39-SKINS */
 	req.OrgNamePrefs = orEmpty(req.OrgNamePrefs) /* v2.49-ORGNAME */
 	req.OrgLogoPrefs = orEmpty(req.OrgLogoPrefs) /* v2.50-ORGLOGO */
+	req.SmtpPrefs = orEmpty(req.SmtpPrefs)       /* v2.57-SMTP */
 	req.AccessTypes = orEmpty(req.AccessTypes)
 	req.UserStatuses = orEmpty(req.UserStatuses)
 	req.NetEqTypes = orEmpty(req.NetEqTypes)
@@ -783,6 +786,7 @@ func (s *server) handleStatePost(w http.ResponseWriter, r *http.Request) {
 	s.state.SkinPrefs = req.SkinPrefs       /* v2.39-SKINS */
 	s.state.OrgNamePrefs = req.OrgNamePrefs /* v2.49-ORGNAME */
 	s.state.OrgLogoPrefs = req.OrgLogoPrefs /* v2.50-ORGLOGO */
+	s.state.SmtpPrefs = req.SmtpPrefs       /* v2.57-SMTP */
 	s.state.AccessTypes = req.AccessTypes
 	s.state.UserStatuses = req.UserStatuses
 	s.state.NetEqTypes = req.NetEqTypes
@@ -1516,7 +1520,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.56" /*v2.40*/
+const appVersion = "2.57" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -2903,6 +2907,9 @@ func main() {
 	mux.HandleFunc("/api/agents/inventory", s.withCORS(s.handleAgentsInventory))              /*v2.6: inventory agent report*/
 	mux.HandleFunc("/api/agents/token", s.withCORS(s.handleAgentsToken))                      /*v2.6: agent token (supervisor)*/
 	mux.HandleFunc("/api/agents/token/regenerate", s.withCORS(s.handleAgentsTokenRegenerate)) /*v2.6: rotate agent token*/
+	mux.HandleFunc("/api/admin/smtp/status", s.withCORS(s.handleSmtpStatus))                  /*v2.57-SMTP: وضعیت رمز ایمیل (سرپرست)*/
+	mux.HandleFunc("/api/admin/smtp/password", s.withCORS(s.handleSmtpPassword))              /*v2.57-SMTP: ذخیره رمز ایمیل سمت سرور (سرپرست)*/
+	mux.HandleFunc("/api/admin/smtp/test", s.withCORS(s.handleSmtpTest))                      /*v2.57-SMTP: ارسال آزمایشی (سرپرست)*/
 	mux.HandleFunc("/api/ablagh", s.withCORS(func(w http.ResponseWriter, r *http.Request) {   /*v2.7-ABLIGH: ابلاغ register (POST, sup) + list (GET)*/
 		if r.Method == http.MethodGet {
 			s.handleAblaghList(w, r)

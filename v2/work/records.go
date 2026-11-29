@@ -246,6 +246,8 @@ func (s *server) applyRecordToState(rec recordSyncItem, idx *recordPosIndex) boo
 		s.state.OrgNamePrefs = set("orgNamePrefs", s.state.OrgNamePrefs, rec.Data, rec.Deleted, rec.ID)
 	case "orgLogoPrefs": /* v2.50-ORGLOGO: لوگوی سازمان (رکورد سراسری orglogo) */
 		s.state.OrgLogoPrefs = set("orgLogoPrefs", s.state.OrgLogoPrefs, rec.Data, rec.Deleted, rec.ID)
+	case "smtpPrefs": /* v2.57-SMTP: ایمیل سازمانی (رکورد سراسری smtp، بدون رمز عبور) */
+		s.state.SmtpPrefs = set("smtpPrefs", s.state.SmtpPrefs, rec.Data, rec.Deleted, rec.ID)
 	case "accessTypes":
 		s.state.AccessTypes = set("accessTypes", s.state.AccessTypes, rec.Data, rec.Deleted, rec.ID)
 	case "userStatuses":

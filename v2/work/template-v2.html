@@ -1622,7 +1622,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.56 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.57 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2282,6 +2282,7 @@ body{line-height:1.65}
   <button type="button" class="set-card" data-setsec="debug" onclick="showSettingsSection('debug');renderDebugSection()"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="set-tx"><b>لاگ و دیباگ</b><span class="set-d">لاگ سراسری و حالت دیباگ</span></span></button> <!--v2.22-DEBUG-->
   <button type="button" class="set-card" data-setsec="about" data-setkeys="خورشید وحید بوش" onclick="showSettingsSection('about')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="set-tx"><b>درباره سامانه</b><span class="set-d">معنای نام تیدا، سازنده و نسخه سامانه</span></span></button> <!--v2.48-ABOUT-->
   <button type="button" class="set-card" data-setsec="orgname" data-setkeys="آرم نشان" onclick="showSettingsSection('orgname')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 12h.01M9 15h.01M15 9h.01M15 12h.01M15 15h.01"/></svg><span class="set-tx"><b>هویت سازمان</b><span class="set-d">نام و لوگوی سازمان در همه‌جای سامانه</span></span></button> <!--v2.49-ORGNAME-->
+  <button type="button" class="set-card" data-setsec="smtp" data-setkeys="ایمیل SMTP اعلان" onclick="showSettingsSection('smtp')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span class="set-tx"><b>ایمیل سازمانی (SMTP)</b><span class="set-d">اتصال ایمیل سازمانی برای اعلان‌ها — فقط سرپرست</span></span></button> <!--v2.57-SMTP-->
   </div>
   <div id="adminSettings">
   <div class="set-sec admin-sec" data-setsec="security">
@@ -2489,6 +2490,29 @@ body{line-height:1.65}
     <p class="hint" id="orgLogoStatus"></p>
   </div>
   </div>
+  <div class="set-sec admin-sec" data-setsec="smtp"> <!-- v2.57-SMTP: ایمیل سازمانی (SMTP) برای اعلان‌ها — فقط سرپرست -->
+    <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
+    <h3>ایمیل سازمانی (SMTP)</h3>
+    <p class="hint">ایمیل سازمانی برای فرستادن اعلان‌ها بیرون از سامانه. تغییر آن فقط با سرپرست است و روی همه دستگاه‌ها اعمال می‌شود. رمز عبور جدا از بقیه تنظیمات — فقط روی سرور — ذخیره می‌شود و هرگز در همگام‌سازی نمی‌آید.</p>
+    <label>سرور SMTP</label>
+    <input id="smtpHostInput" dir="ltr" style="text-align:left" placeholder="mail.example.ir">
+    <label>پورت</label>
+    <input id="smtpPortInput" dir="ltr" style="text-align:left" inputmode="numeric" placeholder="587">
+    <label>امنیت</label>
+    <select id="smtpSecurityInput" onchange="smtpSecurityChanged()"><option value="starttls">STARTTLS (پورت ۵۸۷)</option><option value="tls">SSL/TLS (پورت ۴۶۵)</option><option value="none">بدون رمزنگاری (پورت ۲۵)</option></select>
+    <label>نام کاربری</label>
+    <input id="smtpUserInput" dir="ltr" style="text-align:left" placeholder="tida@example.ir">
+    <label>رمز عبور</label>
+    <input id="smtpPassInput" type="password" dir="ltr" style="text-align:left" placeholder="••••••••" autocomplete="new-password">
+    <p class="hint" id="smtpPassStatus"></p>
+    <label>فرستنده</label>
+    <input id="smtpFromInput" dir="ltr" style="text-align:left" placeholder="tida@example.ir">
+    <div class="row"><button class="btn" id="smtpSaveBtn" type="button" onclick="smtpSaveFromSettings()">ذخیره</button> <button class="btn ghost" id="smtpTestBtn" type="button" onclick="smtpTestSend()">ارسال ایمیل آزمایشی</button></div>
+    <p class="hint" id="smtpStatus"></p>
+    <hr>
+    <label><input type="checkbox" id="smtpChannelEmailInput"> ایمیل به‌عنوان کانال اعلان فعال باشد</label>
+    <p class="hint" id="smtpChannelStatus">وقتی فعال باشد، اعلان‌ها از راه همین ایمیل سازمانی فرستاده می‌شوند. بدون سرور SMTP نمی‌توان آن را فعال کرد.</p>
+  </div>
   <div class="set-sec ss-sec" data-setsec="server">
     <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>
 <h3 style="margin:0 0 2px"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> اتصال به سرور <button class="help-btn" data-help="serverSettings" title="راهنما">؟</button></h3>
@@ -2537,7 +2561,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.57 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -3178,6 +3202,7 @@ var V2_COLLS = {
   skinPrefs:       { get: function () { return skinPrefs; },     set: function (v) { skinPrefs = (v || []).map(normalizeSkinPref); } }, /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
   orgNamePrefs:    { get: function () { return orgNamePrefs; },  set: function (v) { orgNamePrefs = (v || []).map(normalizeOrgNamePref); } }, /*v2.49-ORGNAME: نام سازمان*/
   orgLogoPrefs:    { get: function () { return orgLogoPrefs; },  set: function (v) { orgLogoPrefs = (v || []).map(normalizeOrgLogoPref); } }, /*v2.50-ORGLOGO: لوگوی سازمان*/
+  smtpPrefs:       { get: function () { return smtpPrefs; },       set: function (v) { smtpPrefs = (v || []).map(normalizeSmtpPref); } }, /*v2.57-SMTP: ایمیل سازمانی*/
   cannedReplies:  { get: function () { return cannedReplies; }, set: function (v) { cannedReplies = v; } },
   loginLog:       { get: function () { return loginLog; },       set: function (v) { loginLog = v; } },
   accessReviews:  { get: function () { return accessReviews; }, set: function (v) { accessReviews = v; } },
@@ -3185,7 +3210,7 @@ var V2_COLLS = {
   history:        { get: function () { return changeLog; },      set: function (v) { changeLog = v; } },
   quizResults:    { get: function () { return quizResults; },    set: function (v) { quizResults = v; } }
 };
-var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs','orgNamePrefs','orgLogoPrefs']; /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
+var V2_REC_COLLS = ['entries','lessons','deliveries','users','tickets','ablaghs','projects','tasks','taskTemplates','servers','netEquip','posts','roles','departments','employmentTypes','ticketCategories' /* v2.30-EMPTYPE */,'cannedReplies','loginLog','accessReviews','trash','ticketPools','routingRules','absences','mapPositions','sysRefLists','topoPrefs','dashPrefs','skinPrefs','orgNamePrefs','orgLogoPrefs','smtpPrefs']; /*v2.57-SMTP*/ /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /*v2.38-DASHWIDGETS*/ /*v2.33-ROUTE*/ /*v2.36-TOPOMAP/SYSID/TOPOVIEW*/ /*v2.20-DEPT: departments sync per-record like roles (sup-only write) — the whole-state POST is skipped whenever the record diff has items, so a collection outside this list never reaches the server (Bug B, driver V220-16/39/42) */ /*v2.7: ablaghs*/ /*v2.3: Mizito — projects before tasks: a new project applies first, then its tasks; v2.4: task templates*/
 /* NOTE: 'history' (changeLog) and 'quizResults' are NOT record collections on
    the server (quizResults is a singleton object, history syncs only via
    whole-state posts) — iterating them here threw in v2RecDiff. */
@@ -3534,7 +3559,7 @@ window.v2EstablishSnapshot = async function (force) {
    Derived from admin.level / admin.roleId only (the server view is
    viewForRole(level, roleId)); unknown roles take the most restrictive
    view, like the server. */
-var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists', 'orgNamePrefs', 'orgLogoPrefs']; /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
+var V2_SUP_ONLY_COLLS = ['roles', 'departments', 'employmentTypes', 'ticketCategories', 'accessTypes', 'userStatuses', 'cannedReplies', 'mapPositions', 'sysRefLists', 'orgNamePrefs', 'orgLogoPrefs', 'smtpPrefs']; /*v2.57-SMTP*/ /*v2.50-ORGLOGO*/ /*v2.49-ORGNAME*/ /* v2.30-EMPTYPE */ /*v2.36-TOPOMAP/SYSID*/
 function v2RecWritable(coll, id) {
   if (admin.level === 'sup' || admin.roleId === 'role-admin' || admin.roleId === 'role-sup') return true;
   if (admin.roleId === 'role-emp') return coll === 'tickets'; /*v2.40-PORTALMERGE: کارمند فقط تیکت می‌نویسد*/
@@ -5159,6 +5184,10 @@ const store = {
       else if (st.cleared && st.cleared.orgLogoPrefs && (!_seenClr.orgLogoPrefs || st.cleared.orgLogoPrefs > _seenClr.orgLogoPrefs)) orgLogoPrefs = [];
       try { if (typeof applyOrgLogo === 'function') applyOrgLogo(); } catch (e) {}
     }
+    if (Array.isArray(st.smtpPrefs)) { /*v2.57-SMTP*/
+      if (st.smtpPrefs.length) smtpPrefs = st.smtpPrefs.map(normalizeSmtpPref);
+      else if (st.cleared && st.cleared.smtpPrefs && (!_seenClr.smtpPrefs || st.cleared.smtpPrefs > _seenClr.smtpPrefs)) smtpPrefs = [];
+    }
     if (Array.isArray(st.accessTypes)) {
       if (st.accessTypes.length) ACCESS_CATALOG = st.accessTypes;
       else if (st.cleared && st.cleared.accessTypes && (!_seenClr.accessTypes || st.cleared.accessTypes > _seenClr.accessTypes)) ACCESS_CATALOG = [];
@@ -5257,7 +5286,7 @@ const store = {
         /* SYNC-FIX-v1: fresh server (version 0, empty state) — seed it with
            local data instead of applying its empty state (which used to wipe
            lessons and entries on every connect). */
-        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
+        const sr = await this._fetch('/api/state', { method: 'POST', body: JSON.stringify({ token: (typeof admin !== 'undefined' && admin.token) || undefined, baseVersion: 0, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, smtpPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments } /*v2.3: Mizito; v2.4: task templates*/) }, 8000); /*UNIFIED-v1*/
         const sd = await sr.json().catch(() => ({}));
         if (sr.status === 409) { _stashPending409(); const sst = sd.state || sd; this._applyState(sst); if (typeof sd.version === 'number') this.version = sd.version; }
         else {
@@ -5323,7 +5352,7 @@ const store = {
     if (this.mode === 'network' && this.online) {
       try {
                 _updateClearedMarkers();
-        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
+        const body = { baseVersion: this.version, token: admin.token || undefined, entries, lessons, deliveries, users, stats, history: changeLog, quizResults, bookOverrides, cleared: clearedAt, tickets, servers, netEquip, posts, roles, ticketCategories: ticketCats, ticketPools, routingRules, absences, mapPositions, sysRefLists, topoPrefs, orgNamePrefs, orgLogoPrefs, smtpPrefs, accessTypes: ACCESS_CATALOG, userStatuses: USER_STATUSES, netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, assetTags: ASSET_TAGS, cannedReplies, loginLog, accessReviews, trash, projects, tasks, taskTemplates, departments, employmentTypes } /*v2.3: Mizito; v2.4: task templates*/; /*UNIFIED-v1*/ /* v2.30-EMPTYPE: the whole-state fallback must carry the reference list too — without it a fresh server never learns the seed */
         if (await v2RecordSave.call(this)) { this._savePending = false; this._postHistory(); return; }
         if (_flushRecordsOnly) { /* v2.25-INIT-RACE-FLUSH: the record path could not express this flush (no writable diff / meta change / establish failed) — never whole-state POST it with the guard-held stale version (spurious 409, V225-26). The change is already persisted locally and reaches the server on the next correct-version save. */
           this._savePending = false; this._persistLocal(); return; }
@@ -5434,6 +5463,7 @@ const KEY_DASHPREF = 'kb-dash-prefs-v1'; /*v2.38-DASHWIDGETS*/
 const KEY_SKINPREF = 'kb-skin-prefs-v1'; /*v2.39-SKINS*/
 const KEY_ORGNAME = 'kb-org-name-v1'; /*v2.49-ORGNAME*/
 const KEY_ORGLOGO = 'kb-org-logo-v1'; /*v2.50-ORGLOGO*/
+const KEY_SMTP = 'kb-smtp-v1'; /*v2.57-SMTP*/
 // کاتالوگ ویجت‌های داشبورد (ترتیب پیش‌فرض).
 // Dashboard widget catalog (default order).
 const DASH_WIDGETS = [
@@ -5708,6 +5738,7 @@ let dashPrefs = loadColl(KEY_DASHPREF, []).map(normalizeDashPref); /*v2.38-DASHW
 let skinPrefs = loadColl(KEY_SKINPREF, []).map(normalizeSkinPref); /*v2.39-SKINS: پوسته چیدمان هر کاربر*/
 let orgNamePrefs = loadColl(KEY_ORGNAME, []).map(normalizeOrgNamePref); /*v2.49-ORGNAME: نام سازمان — یک رکورد سراسری orgname*/
 let orgLogoPrefs = loadColl(KEY_ORGLOGO, []).map(normalizeOrgLogoPref); /*v2.50-ORGLOGO: لوگوی سازمان — یک رکورد سراسری orglogo (data URL تصویر)*/
+let smtpPrefs = loadColl(KEY_SMTP, []).map(normalizeSmtpPref); /*v2.57-SMTP: ایمیل سازمانی — یک رکورد سراسری smtp (بدون رمز عبور)*/
 /*v2.33-CATS-MIG: نصب‌های قدیمی ۶ دسته بدون موضوع دارند — یک‌بار: دسته‌های سیدِ جاافتاده اضافه و موضوع‌های سید به دسته‌هایی که موضوع ندارند داده می‌شوند. نام دسته را دست نمی‌زنیم (سرپرست ممکن است عوض کرده باشد). */
 try {
   if (!localStorage.getItem('kb-seed-mig-v2.33-cats')) {
@@ -7451,7 +7482,9 @@ function updateHeadBadges() {
 function renderHeadNotifPanel() {
   const list = document.getElementById('headNotifList'); if (!list) return;
   const vis = notifs.filter(notifVisible);
-  list.innerHTML = vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row" style="cursor:default"><button class="hp-x" type="button" data-nid="' + esc(n.id) + '" title="حذف" aria-label="حذف اعلان">×</button>' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>';
+  var _smtpCh = null; try { _smtpCh = (typeof smtpGet === 'function') ? smtpGet() : null; } catch (e) {}
+  var _chLine = (_smtpCh && _smtpCh.channelEmail && _smtpCh.host) ? '<p class="meta">کانال فعال اعلان: ایمیل (' + esc(_smtpCh.host) + ')</p>' : ''; /*v2.57-SMTP*/
+  list.innerHTML = _chLine + (vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row" style="cursor:default"><button class="hp-x" type="button" data-nid="' + esc(n.id) + '" title="حذف" aria-label="حذف اعلان">×</button>' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>');
   list.querySelectorAll('[data-nid]').forEach(b => b.onclick = ev => { ev.stopPropagation(); dismissNotif(b.dataset.nid); }); /*v2.42-NOTIF-DISMISS*/
 }
 // رندر پنل هشدارهای فوری هدر.
@@ -13957,7 +13990,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.56'; /*v2.40*/
+const APP_VERSION = '2.57'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -18064,6 +18097,146 @@ function orgLogoFileChanged(ev) { /* v2.50-ORGLOGO */
 function orgLogoResetFromSettings() { /* v2.50-ORGLOGO */
   var st = document.getElementById('orgLogoStatus');
   if (orgLogoReset()) { renderOrgLogoSettings(); if (st) st.textContent = 'لوگوی سازمان به پیش‌فرض برگشت.'; toast('لوگوی سازمان به پیش‌فرض برگشت.'); }
+}
+/* v2.57-SMTP: ایمیل سازمانی (SMTP) برای اعلان‌ها — یک رکورد سراسری smtp
+   در کالکشن smtpPrefs که مثل orgNamePrefs با رکورد به سرور می‌رسد
+   (V2_REC_COLLS + whole-state) و در نقاط بازیابی تنظیمات هم هست؛ نوشتن
+   فقط سرپرست (V2_SUP_ONLY_COLLS + گیت سرور roles.go + supOnly در
+   smtpSet). رمز عبور هرگز در این کالکشن نیست: فقط با
+   POST /api/admin/smtp/password روی سرور ذخیره می‌شود (فایل جدا، هرگز
+   در /api/state برنمی‌گردد) و ارسال آزمایشی هم سمت سرور انجام می‌شود
+   (مرورگر SMTP نمی‌فهمد)؛ پس در همگام‌سازی و در localStorage هیچ رمزی
+   نیست. کانال ایمیل بدون سرور SMTP فعال نمی‌شود. */
+var SMTP_DEFAULT_PORT = { none: 25, starttls: 587, tls: 465 }; /* v2.57-SMTP */
+function normalizeSmtpPref(p) { /* v2.57-SMTP */
+  p = p || {};
+  var sec = String(p.security || 'starttls');
+  if (sec !== 'none' && sec !== 'starttls' && sec !== 'tls') sec = 'starttls';
+  var port = parseInt(p.port, 10);
+  if (!port || port < 1 || port > 65535) port = SMTP_DEFAULT_PORT[sec];
+  return { id: 'smtp', host: String(p.host || '').trim(), port: port, security: sec,
+    username: String(p.username || '').trim(), from: String(p.from || '').trim(),
+    channelEmail: p.channelEmail === true };
+}
+// تنظیمات ایمیل سازمانی؛ خالی یعنی هنوز تنظیم نشده است.
+// The org SMTP settings; empty means not configured yet.
+function smtpGet() { /* v2.57-SMTP */
+  var list = (typeof smtpPrefs !== 'undefined' ? smtpPrefs : []);
+  var rec = list.find(function (p) { return p.id === 'smtp'; });
+  return rec ? normalizeSmtpPref(rec) : normalizeSmtpPref({});
+}
+// ذخیره تنظیمات ایمیل روی سرور (فقط سرپرست). کانال بدون سرور فعال نمی‌شود.
+// Saves the SMTP settings on the server (supervisor only).
+function smtpSet(cfg) { /* v2.57-SMTP */
+  if (!supOnly()) { toast('تغییر تنظیمات ایمیل فقط با سرپرست است.'); return false; }
+  cfg = normalizeSmtpPref(cfg);
+  if (cfg.channelEmail && !cfg.host) { toast('برای فعال‌کردن کانال ایمیل، نخست سرور SMTP را وارد کنید.'); cfg.channelEmail = false; }
+  var list = (typeof smtpPrefs !== 'undefined' ? smtpPrefs : []);
+  var ex = list.find(function (p) { return p.id === 'smtp'; });
+  if (ex) { ex.host = cfg.host; ex.port = cfg.port; ex.security = cfg.security; ex.username = cfg.username; ex.from = cfg.from; ex.channelEmail = cfg.channelEmail; }
+  else if (typeof smtpPrefs !== 'undefined') smtpPrefs.push(cfg);
+  saveColl(KEY_SMTP, smtpPrefs);
+  if (typeof store !== 'undefined' && store.save) store.save();
+  return true;
+}
+// پرکردن فیلدهای بخش «ایمیل سازمانی» از تنظیمات ذخیره‌شده.
+// Fills the SMTP section fields from the stored settings.
+function renderSmtpSettings() { /* v2.57-SMTP */
+  var c = smtpGet();
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = v; };
+  set('smtpHostInput', c.host); set('smtpPortInput', String(c.port));
+  set('smtpSecurityInput', c.security); set('smtpUserInput', c.username);
+  set('smtpFromInput', c.from);
+  var pw = document.getElementById('smtpPassInput'); if (pw) pw.value = ''; /* رمز هرگز از سرور برنمی‌گردد */
+  var ch = document.getElementById('smtpChannelEmailInput'); if (ch) ch.checked = !!c.channelEmail;
+  smtpRefreshPassStatus();
+  smtpRenderChannelStatus();
+}
+// وضعیت ذخیره‌بودن رمز را از سرور می‌پرسد (فقط همین؛ خود رمز هرگز نمی‌آید).
+// Asks the server whether a password is stored (only that — never the password).
+async function smtpRefreshPassStatus() { /* v2.57-SMTP */
+  var st = document.getElementById('smtpPassStatus'); if (!st) return;
+  try {
+    if (typeof admin === 'undefined' || !admin.token) { st.textContent = 'برای دیدن وضعیت رمز، وارد شوید.'; return; }
+    var r = await store._fetch('/api/admin/smtp/status?token=' + encodeURIComponent(admin.token), {}, 5000);
+    var d = null; try { d = await r.json(); } catch (e) {} /* _fetch returns a Response, not text */
+    if (d && d.ok) st.textContent = d.hasPassword ? 'رمز عبور ذخیره شده است. برای عوض‌کردنش، رمز تازه را بنویسید و ذخیره کنید.' : 'رمز عبور ذخیره نشده است — برای ارسال آزمایشی، رمز را وارد و ذخیره کنید.';
+    else st.textContent = 'وضعیت رمز در دسترس نیست.';
+  } catch (e) { st.textContent = 'وضعیت رمز در دسترس نیست.'; }
+}
+// پیام وضعیت کانال ایمیل در همان کارت.
+// The email-channel status line in the same card.
+function smtpRenderChannelStatus() { /* v2.57-SMTP */
+  var st = document.getElementById('smtpChannelStatus'); if (!st) return;
+  var c = smtpGet();
+  st.textContent = c.channelEmail && c.host
+    ? 'کانال ایمیل فعال است — اعلان‌ها از راه ' + c.host + ' فرستاده می‌شوند.'
+    : 'وقتی فعال باشد، اعلان‌ها از راه همین ایمیل سازمانی فرستاده می‌شوند. بدون سرور SMTP نمی‌توان آن را فعال کرد.';
+}
+// با عوض‌شدن امنیت، پورت پیش‌فرض همان امنیت پیشنهاد می‌شود.
+// Changing the security suggests that security's default port.
+function smtpSecurityChanged() { /* v2.57-SMTP */
+  var s = document.getElementById('smtpSecurityInput'), p = document.getElementById('smtpPortInput');
+  if (s && p) p.value = String(SMTP_DEFAULT_PORT[s.value] || 587);
+}
+// ذخیره از روی فرم تنظیمات (فقط سرپرست).
+// Saves from the settings form (supervisor only).
+async function smtpSaveFromSettings() { /* v2.57-SMTP */
+  var st = document.getElementById('smtpStatus');
+  var host = (document.getElementById('smtpHostInput') || {}).value || '';
+  var chEl = document.getElementById('smtpChannelEmailInput');
+  var wantChannel = !!(chEl && chEl.checked);
+  if (wantChannel && !String(host).trim()) {
+    if (chEl) chEl.checked = false;
+    if (st) st.textContent = 'برای فعال‌کردن کانال ایمیل، نخست سرور SMTP را وارد کنید.';
+    toast('برای فعال‌کردن کانال ایمیل، نخست سرور SMTP را وارد کنید.');
+    return;
+  }
+  var cfg = { id: 'smtp',
+    host: host,
+    port: (document.getElementById('smtpPortInput') || {}).value || '',
+    security: (document.getElementById('smtpSecurityInput') || {}).value || 'starttls',
+    username: (document.getElementById('smtpUserInput') || {}).value || '',
+    from: (document.getElementById('smtpFromInput') || {}).value || '',
+    channelEmail: wantChannel };
+  if (!smtpSet(cfg)) return;
+  var pw = (document.getElementById('smtpPassInput') || {}).value || '';
+  var pwNote = '';
+  if (pw) {
+    try {
+      var r = await store._fetch('/api/admin/smtp/password', { method: 'POST', body: JSON.stringify({ token: admin.token, password: pw }) }, 8000);
+      var d = null; try { d = await r.json(); } catch (e) {} /* _fetch returns a Response, not text */
+      pwNote = (d && d.ok) ? ' رمز عبور هم روی سرور ذخیره شد.' : ' رمز عبور ذخیره نشد.';
+    } catch (e) { pwNote = ' رمز عبور ذخیره نشد.'; }
+    var pwEl = document.getElementById('smtpPassInput'); if (pwEl) pwEl.value = '';
+  }
+  renderSmtpSettings();
+  if (st) st.textContent = 'تنظیمات ایمیل ذخیره شد.' + pwNote;
+  toast('تنظیمات ایمیل ذخیره شد.');
+}
+// ارسال ایمیل آزمایشی از راه سرور — با مهلت کوتاه، هرگز رابط را قفل نمی‌کند.
+// Sends the test email via the server — short timeout, never blocks the UI.
+async function smtpTestSend() { /* v2.57-SMTP */
+  var st = document.getElementById('smtpStatus');
+  var btn = document.getElementById('smtpTestBtn');
+  var cfg = smtpGet();
+  var host = (document.getElementById('smtpHostInput') || {}).value || cfg.host;
+  if (!String(host || '').trim()) { if (st) st.textContent = 'اول سرور SMTP را وارد و ذخیره کنید.'; toast('اول سرور SMTP را وارد کنید.'); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'در حال ارسال…'; }
+  if (st) st.textContent = 'در حال ارسال ایمیل آزمایشی…';
+  try {
+    var body = { token: admin.token,
+      host: host,
+      port: parseInt((document.getElementById('smtpPortInput') || {}).value, 10) || cfg.port,
+      security: (document.getElementById('smtpSecurityInput') || {}).value || cfg.security,
+      username: (document.getElementById('smtpUserInput') || {}).value || cfg.username,
+      from: (document.getElementById('smtpFromInput') || {}).value || cfg.from };
+    var r = await store._fetch('/api/admin/smtp/test', { method: 'POST', body: JSON.stringify(body) }, 10000);
+    var d = null; try { d = await r.json(); } catch (e) {} /* _fetch returns a Response, not text */
+    if (d && d.ok) { if (st) st.textContent = 'ایمیل آزمایشی فرستاده شد.'; toast('ایمیل آزمایشی فرستاده شد.'); }
+    else { var m = (d && d.message) ? d.message : 'ارسال ایمیل آزمایشی ناموفق بود.'; if (st) st.textContent = m; toast(m); }
+  } catch (e) { if (st) st.textContent = 'ارسال ایمیل آزمایشی ناموفق بود: سرور در دسترس نیست.'; toast('ارسال ایمیل آزمایشی ناموفق بود.'); }
+  if (btn) { btn.disabled = false; btn.textContent = 'ارسال ایمیل آزمایشی'; }
 }
 // اعمال چیدمان روی داشبورد: ترتیب DOM + پنهان‌کردن ویجت‌های بیرون + پیام خالی + پنهان‌سازی role-sw.
 // Applies the layout to the dashboard: DOM order + hides off-layout widgets + empty message + role-sw hiding.
@@ -26059,6 +26232,7 @@ function showSettingsSection(key) {
   else if (key === 'routing') renderRoutingMgr(); /*v2.33-ROUTE*/
   else if (key === 'backup') { loadRestorePts(); loadRestorePtsSchedule(); } /*v2.40-RESTOREPTS*/
   else if (key === 'orgname') { renderOrgNameSettings(); renderOrgLogoSettings(); } /* v2.49-ORGNAME */ /* v2.50-ORGLOGO */
+  else if (key === 'smtp') { renderSmtpSettings(); } /* v2.57-SMTP */
   else if (key === 'about') { var _av = document.getElementById('aboutVersion'); if (_av) _av.textContent = 'نسخه ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''); } /* v2.48-ABOUT: version from APP_VERSION, not hardcoded */
   document.querySelectorAll('#view-settings .set-sec').forEach(function (s) { s.classList.toggle('on', !!key && s.getAttribute('data-setsec') === key); }); /* v2.21-MGMT-PANEL */
   document.querySelectorAll('#settingsCards .set-card').forEach(function (c) { c.classList.toggle('on', !!key && c.getAttribute('data-setsec') === key); });

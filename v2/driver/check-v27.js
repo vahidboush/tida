@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.56') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.56', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.57') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.57', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.56') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.57') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -788,7 +788,7 @@ async function run() {
   const vis51 = () => evj(`(function(){ var cards=[].slice.call(document.querySelectorAll('#settingsCards .set-card')); var vis=cards.filter(function(c){ return c.style.display !== 'none' && !c.classList.contains('set-search-hidden'); }); return JSON.stringify({ total: cards.length, shown: vis.map(function(c){ return c.getAttribute('data-setsec'); }), box: !!document.getElementById('settingsSearch'), ph: (document.getElementById('settingsSearch')||{}).placeholder||'', empty: (document.getElementById('settingsSearchEmpty')||{}).style.display||'', clr: (document.getElementById('settingsSearchClear')||{}).style.display||'', q: (document.getElementById('settingsSearch')||{}).value||'' }); })()`);
   const type51 = async q => { await ev(`(function(){ var b=document.getElementById('settingsSearch'); b.value=${J(q)}; b.dispatchEvent(new Event('input', { bubbles: true })); return 'ok'; })()`); await sleep(400); };
   const st51a = await vis51();
-  check('v27-51c settings search box exists (all 19 cards shown, empty + clear hidden)', st51a.box && st51a.ph.indexOf('جست‌وجو در تنظیمات') >= 0 && st51a.total === 19 && st51a.shown.length === 19 && st51a.empty === 'none' && st51a.clr === 'none', JSON.stringify(st51a));
+  check('v27-51c settings search box exists (all 20 cards shown, empty + clear hidden)', st51a.box && st51a.ph.indexOf('جست‌وجو در تنظیمات') >= 0 && st51a.total === 20 && st51a.shown.length === 20 && st51a.empty === 'none' && st51a.clr === 'none', JSON.stringify(st51a));
   await type51('لوگو');
   const st51a2 = await vis51();
   check('v27-51d search «لوگو» filters to the org-identity card only', st51a2.shown.length === 1 && st51a2.shown[0] === 'orgname' && st51a2.empty === 'none' && st51a2.clr !== 'none', JSON.stringify(st51a2));
@@ -805,7 +805,7 @@ async function run() {
   await sleep(400);
   const st51e = await vis51();
   const s51 = await shot('59-v27-setsearch.png');
-  check('v27-51h clear button restores all 19 cards + hides empty message', st51e.q === '' && st51e.shown.length === 19 && st51e.empty === 'none' && st51e.clr === 'none', JSON.stringify(st51e) + ' shot=' + s51);
+  check('v27-51h clear button restores all 20 cards + hides empty message', st51e.q === '' && st51e.shown.length === 20 && st51e.empty === 'none' && st51e.clr === 'none', JSON.stringify(st51e) + ' shot=' + s51);
   const op51 = await loginAs('عبدالله صادقی', '1234', 'op');
   await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
   await sleep(600);
@@ -823,7 +823,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
   await sleep(400);
   const st51g = await vis51();
-  check('v27-51l sup again: clear restores all 19 cards', st51g.q === '' && st51g.shown.length === 19 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
+  check('v27-51l sup again: clear restores all 20 cards', st51g.q === '' && st51g.shown.length === 20 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
 
   // ---- v2.53-THEMES: ready-made theme picker in Settings (Appearance) ----
   const acc53 = s => (s === '#22d3ee' || s.indexOf('34, 211, 238') >= 0 || s === '#67e8f9' || s.indexOf('103, 232, 249') >= 0) ? 'blue' : (s === '#34d399' || s.indexOf('52, 211, 153') >= 0 || s === '#6ee7b7' || s.indexOf('110, 231, 183') >= 0) ? 'green' : s; /* v2.53-THEMES: v27 runs in the dark theme, so the accent is the dark pair (blue #67e8f9 / green #6ee7b7), not the light one */
@@ -859,6 +859,66 @@ async function run() {
   await type51('تم آماده');
   const st53g = await vis51();
   check('v27-53g search «تم آماده» filters to the appearance card only', st53g.shown.length === 1 && st53g.shown[0] === 'appearance', JSON.stringify(st53g));
+  await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
+  await sleep(400);
+
+  // ---- v2.57-SMTP: org email (SMTP) for notifications (supervisor-only) ----
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const smtp57a = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="smtp"]'); showSettingsSection('smtp'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="smtp"]'); var c=smtpGet(); return JSON.stringify({ card: !!card, cardShown: !!card && card.style.display !== 'none', secShown: !!sec && sec.classList.contains('on'), host: c.host, port: c.port, sec: c.security, ch: c.channelEmail, pw: (document.getElementById('smtpPassInput')||{}).value||'' }); })()`);
+  check('v27-57a SMTP card visible to sup + section opens with defaults (no host, port 587, STARTTLS, channel off, password blank)', smtp57a.card && smtp57a.cardShown && smtp57a.secShown && smtp57a.host === '' && smtp57a.port === 587 && smtp57a.sec === 'starttls' && !smtp57a.ch && smtp57a.pw === '', JSON.stringify(smtp57a));
+  await ev(`(function(){ document.getElementById('smtpHostInput').value='127.0.0.1'; document.getElementById('smtpPortInput').value='2525'; document.getElementById('smtpSecurityInput').value='none'; document.getElementById('smtpUserInput').value='tida@example.ir'; document.getElementById('smtpFromInput').value='tida@example.ir'; document.getElementById('smtpSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1500);
+  const smtp57b = await evj(`(function(){ var c=smtpGet(); return JSON.stringify({ host: c.host, port: c.port, sec: c.security, user: c.username, from: c.from, st: (document.getElementById('smtpStatus')||{}).textContent||'' }); })()`);
+  const tok57 = await ev(`(function(){ return admin.token || ''; })()`);
+  const srv57 = await waitFor(async () => { const st = await srvCall('/api/state', null, tok57); const recs = (st.body && st.body.smtpPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.host === '127.0.0.1' && o.port === 2525 && o.security === 'none'; } catch (e) { return false; } }); }, 15000, 'smtp record reaches server');
+  check('v27-57b save SMTP settings persists in the form + reaches the server', smtp57b.host === '127.0.0.1' && smtp57b.port === 2525 && smtp57b.sec === 'none' && smtp57b.user === 'tida@example.ir' && smtp57b.from === 'tida@example.ir' && smtp57b.st.indexOf('ذخیره شد') >= 0 && srv57, JSON.stringify(smtp57b) + ' server=' + srv57);
+  // Password: set it via the server endpoint, prove it never lands in /api/state, then clear it.
+  const pwSet57 = await srvCall('/api/admin/smtp/password', { token: tok57, password: 'SmtpTestPass-257-NOT-IN-STATE' }, null);
+  const stRaw57 = await srvCall('/api/state', null, tok57, true);
+  const pwGone57 = pwSet57.status === 200 && pwSet57.body && pwSet57.body.ok === true && stRaw57.status === 200 && stRaw57.body.indexOf('SmtpTestPass-257-NOT-IN-STATE') < 0;
+  await srvCall('/api/admin/smtp/password', { token: tok57, password: '' }, null);
+  check('v27-57b2 SMTP password is server-side only (set ok, never in /api/state)', pwGone57, 'set=' + JSON.stringify(pwSet57.body) + ' stateHasPw=' + (stRaw57.body || '').indexOf('SmtpTestPass-257-NOT-IN-STATE'));
+  // Test-send against the non-listening host must fail gracefully, fast, with the button live again.
+  const t0_57 = Date.now();
+  await ev(`(function(){ document.getElementById('smtpTestBtn').click(); return 'ok'; })()`);
+  let smtp57c = null;
+  const ok57c = await waitFor(async () => { const r = await evj(`(function(){ var b=document.getElementById('smtpTestBtn'); var st=(document.getElementById('smtpStatus')||{}).textContent||''; return JSON.stringify({ dis: !!b && !!b.disabled, txt: b ? b.textContent : '', st: st }); })()`); if (!r.dis && r.st.indexOf('در حال ارسال') < 0 && r.st.length > 0) { smtp57c = r; return true; } return false; }, 15000, 'test-send reports back');
+  const dt57 = Date.now() - t0_57;
+  check('v27-57c test-send to a non-listening host fails gracefully (clear Persian message, button live again, under 15s)', ok57c && !!smtp57c && smtp57c.st.indexOf('برقرار نشد') >= 0 && smtp57c.txt.indexOf('ارسال ایمیل آزمایشی') >= 0 && dt57 < 15000, JSON.stringify(smtp57c) + ' ms=' + dt57);
+  // Channel choice with no host: refused with an explanation, stays off.
+  await ev(`(function(){ document.getElementById('smtpHostInput').value=''; document.getElementById('smtpChannelEmailInput').checked=true; document.getElementById('smtpSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1200);
+  const smtp57d = await evj(`(function(){ var c=smtpGet(); return JSON.stringify({ host: c.host, ch: c.channelEmail, st: (document.getElementById('smtpStatus')||{}).textContent||'', checked: !!(document.getElementById('smtpChannelEmailInput')||{}).checked }); })()`);
+  check('v27-57d channel cannot be enabled without an SMTP host (explained, stored record unchanged)', smtp57d.host === '127.0.0.1' && !smtp57d.ch && !smtp57d.checked && smtp57d.st.indexOf('نخست سرور SMTP') >= 0, JSON.stringify(smtp57d));
+  // Channel with a host: enables, persists across reload, shows in the header panel.
+  await ev(`(function(){ document.getElementById('smtpHostInput').value='127.0.0.1'; document.getElementById('smtpPortInput').value='2525'; document.getElementById('smtpSecurityInput').value='none'; document.getElementById('smtpChannelEmailInput').checked=true; document.getElementById('smtpSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1500);
+  const srv57e = await waitFor(async () => { const st = await srvCall('/api/state', null, tok57); const recs = (st.body && st.body.smtpPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.host === '127.0.0.1' && o.channelEmail === true; } catch (e) { return false; } }); }, 15000, 'channel flag reaches server');
+  await win.webContents.reload();
+  const boot57 = await waitFor(async () => { try { const st = await evj(`(function(){ var c=smtpGet(); return JSON.stringify({ level: admin.level, host: c.host, ch: c.channelEmail }); })()`); return st.level === 'sup' && st.host === '127.0.0.1' && st.ch === true; } catch (e) { return false; } }, 30000, 'reload restores sup session + synced SMTP channel');
+  if (!boot57) { await loginAs('supervisor', '1234', 'sup'); }
+  await sleep(800);
+  const smtp57e = await evj(`(function(){ var c=smtpGet(); document.getElementById('headNotifBtn').click(); renderHeadNotifPanel(); var p=(document.getElementById('headNotifList')||{}).textContent||''; return JSON.stringify({ host: c.host, ch: c.channelEmail, panel: p.indexOf('کانال فعال اعلان: ایمیل') >= 0 }); })()`);
+  check('v27-57e email channel persists across reload + shows in the header notif panel', smtp57e.host === '127.0.0.1' && smtp57e.ch && smtp57e.panel && srv57e, JSON.stringify(smtp57e) + ' server=' + srv57e);
+  // Leave the rig clean: channel off, no host (the "not configured" state).
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ showSettingsSection('smtp'); document.getElementById('smtpHostInput').value=''; document.getElementById('smtpPortInput').value='587'; document.getElementById('smtpSecurityInput').value='starttls'; document.getElementById('smtpUserInput').value=''; document.getElementById('smtpFromInput').value=''; document.getElementById('smtpChannelEmailInput').checked=false; document.getElementById('smtpSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1200);
+  const op57 = await loginAs('عبدالله صادقی', '1234', 'op');
+  await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
+  await sleep(600);
+  const smtp57f = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="smtp"]'); var ok=false; try { ok = smtpSet({ host: 'x.example.ir', port: 25, security: 'none', username: '', from: '', channelEmail: false }); } catch (e) { ok = false; } return JSON.stringify({ card: !!card, shown: !!card && card.style.display !== 'none', setOk: ok }); })()`);
+  check('v27-57f SMTP card hidden for operator + smtpSet refused', smtp57f.card && !smtp57f.shown && smtp57f.setOk === false, JSON.stringify(smtp57f) + ' op=' + JSON.stringify(op57));
+  const sup57 = await loginAs('supervisor', '1234', 'sup');
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const smtp57f2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="smtp"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none' }); })()`);
+  check('v27-57f2 SMTP card visible again for sup', smtp57f2.shown, JSON.stringify(smtp57f2) + ' sup=' + JSON.stringify(sup57));
+  await type51('ایمیل');
+  const st57g = await vis51();
+  check('v27-57g search «ایمیل» filters to the SMTP card only', st57g.shown.length === 1 && st57g.shown[0] === 'smtp', JSON.stringify(st57g));
   await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
   await sleep(400);
 
@@ -1117,7 +1177,7 @@ async function run() {
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.56', ver.ver.indexOf('v2.56') >= 0, ver.ver);
+  check('v27-35 footer version v2.57', ver.ver.indexOf('v2.57') >= 0, ver.ver);
 }
 
 async function main() {
