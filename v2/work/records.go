@@ -928,9 +928,17 @@ func (s *server) handleDirectory(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	// v2.33-DIRECTORY: بدون q (یا کمتر از ۳ حرف) هیچ ردیفی برنمی‌گردد؛ جست‌وجو فقط روی نام/واحد/محل/سمت است — شماره‌ها قابل جست‌وجو نیستند (بدون جست‌وجوی معکوس).
+	// v2.64-PHONEBOOK: list=1 بدون q لیست پیش‌فرض می‌دهد — همه مخاطب‌ها، الفبایی، سقف ۵۰.
+	listAll := r.URL.Query().Get("list") == "1"
 	truncated := false
-	if len([]rune(q)) < 3 {
+	if len([]rune(q)) < 3 && !listAll {
 		out = []directoryEntry{}
+	} else if listAll && len([]rune(q)) < 3 {
+		sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+		if len(out) > 50 {
+			out = out[:50]
+			truncated = true
+		}
 	} else {
 		filtered := make([]directoryEntry, 0, len(out))
 		for _, e := range out {

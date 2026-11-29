@@ -149,3 +149,28 @@ func TestDirectoryMobilePersonalNeedsToken(t *testing.T) {
 		t.Fatalf("personal mobile must show with token: %s", string(body2))
 	}
 }
+
+// تست: list=1 بدون q لیست پیش‌فرض می‌دهد — همه مخاطب‌ها، الفبایی، بدون برش.
+// Test: list=1 with no q returns the default list — all contacts, alphabetical, untruncated.
+func TestDirectoryListDefault(t *testing.T) {
+	s := dirTestServer(t)
+	_, d := dirCall(t, s, "/api/directory?list=1")
+	ents := dirEntries(d)
+	if len(ents) != 4 {
+		t.Fatalf("list=1: got %d entries, want 4", len(ents))
+	}
+	if ents[0].(map[string]any)["name"].(string) != "حسین همدانی" {
+		t.Fatalf("list=1 first: %q, want حسین همدانی", ents[0].(map[string]any)["name"])
+	}
+	if ents[3].(map[string]any)["name"].(string) != "مسعود محمدیان" {
+		t.Fatalf("list=1 last: %q, want مسعود محمدیان", ents[3].(map[string]any)["name"])
+	}
+	if d["truncated"] != false {
+		t.Fatalf("list=1 truncated: %v, want false", d["truncated"])
+	}
+	// بدون list هنوز خالی است (رگرسیون v2.33).
+	_, d2 := dirCall(t, s, "/api/directory")
+	if len(dirEntries(d2)) != 0 {
+		t.Fatalf("no q, no list: got %d entries, want 0", len(dirEntries(d2)))
+	}
+}

@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.63') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.63', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.64') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.64', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.63') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.64') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1317,7 +1317,7 @@ async function run() {
   const topicView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
   check('v27-60g role-topic (default swView) gets no deliveries in server state + cannot view delivery', topic60.roleId === 'role-topic' && topicAdd60.status === 200 && (stTopic60.body.deliveries || []).length === 0 && topicView60.can === false && topicView60.navHidden, JSON.stringify({ topic: topic60, add: topicAdd60.status, stateN: (stTopic60.body.deliveries || []).length, view: topicView60 }));
   // Write gate: op may write a delivery (lands on the server), sw may not (403).
-  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.63', beneficiary: '' };
+  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.64', beneficiary: '' };
   const opWrite60 = await srvCall('/api/records', { token: tokOp60, records: [{ collection: 'deliveries', id: probeDeliv60.id, data: probeDeliv60, baseVersion: 0 }] }, tokOp60);
   const stSup60b = await srvCall('/api/state?since=0', null, tok60);
   const landed60 = (stSup60b.body.deliveries || []).some(d => d.id === 'D-V260-OP');
@@ -1430,8 +1430,79 @@ async function run() {
   check('v27-62i recent-delivery widget row opens the delivery detail view', rec62.view === 'delivdetail', JSON.stringify(rec62));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
 
+  // ---- v2.64-PHONEBOOK: sidebar phonebook opens inside the app shell with a
+  // default list, back button says «برگشت به داشبورد», conflict banner shows
+  // readable names (user report with photo, 03:37 EST 2026-11-29). ----
+  // 64a: sidebar click opens the phonebook as a real view inside the shell.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ var b=document.getElementById('navPhonebookBtn'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(1800);
+  const pb64 = await evj(`(function(){
+    var v = document.getElementById('phonebookView');
+    var sec = document.getElementById('view-phonebook');
+    var cs = v ? getComputedStyle(v) : null;
+    return JSON.stringify({ view: view, secOn: !!(sec && sec.classList.contains('on')),
+      inShell: !!(v && sec && sec.contains(v)), pos: cs ? cs.position : '',
+      headVis: getComputedStyle(document.querySelector('.main-header')).display !== 'none',
+      sideVis: getComputedStyle(document.querySelector('.main-sidebar')).display !== 'none',
+      back: (document.getElementById('pbBackBtn') || {textContent:''}).textContent,
+      rows: document.querySelectorAll('#pbList .pb-row').length,
+      count: (document.getElementById('pbCount') || {textContent:''}).textContent,
+      q: (document.getElementById('pbSearch') || {value:''}).value,
+      title: (document.getElementById('pageTitle') || {textContent:''}).textContent });
+  })()`);
+  check('v27-64a sidebar phonebook opens inside the app shell (view phonebook, node inside view-phonebook, position static, header + sidebar still visible)', pb64.view === 'phonebook' && pb64.secOn && pb64.inShell && pb64.pos === 'static' && pb64.headVis && pb64.sideVis, JSON.stringify(pb64));
+  check('v27-64b phonebook opens with a default list (rows rendered, count in نفر, search empty)', pb64.rows >= 1 && pb64.count.indexOf('نفر') >= 0 && pb64.q === '', JSON.stringify(pb64));
+  check('v27-64c back button says «برگشت به داشبورد» in the shell', pb64.back.indexOf('برگشت به داشبورد') >= 0, pb64.back);
+  // 64d: back returns to the dashboard and hides the phonebook.
+  await ev(`(function(){ var b=document.getElementById('pbBackBtn'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(600);
+  const pbBack64 = await evj(`(function(){ var v=document.getElementById('phonebookView'); return JSON.stringify({ view: view, disp: v ? v.style.display : '', back: (document.getElementById('pbBackBtn')||{textContent:''}).textContent }); })()`);
+  check('v27-64d back button returns to the dashboard and hides the phonebook', pbBack64.view === 'home' && pbBack64.disp === 'none', JSON.stringify(pbBack64));
+  // 64e: conflict banner shows readable names, never the raw key.
+  const cf64 = await evj(`(function(){
+    v2ShowConflictBar([{collection:'skinpref', id:'supervisors'}]);
+    var bar = document.getElementById('v2ConflictBar');
+    var t1 = bar ? bar.textContent : '';
+    var hasRaw1 = t1.indexOf('skinpref') >= 0 || t1.indexOf('supervisors') >= 0;
+    var ok1 = t1.indexOf('تنظیمات پوسته') >= 0 && t1.indexOf('سرپرست‌ها') >= 0 && !hasRaw1;
+    v2ShowConflictBar([{collection:'weirdcoll', id:'weird_id'}]);
+    bar = document.getElementById('v2ConflictBar');
+    var t2 = bar ? bar.textContent : '';
+    var ok2 = t2.indexOf('رکورد همگام‌سازی') >= 0 && t2.indexOf('weirdcoll') < 0 && t2.indexOf('weird_id') < 0;
+    var h = document.getElementById('v2ConflictHide'); if (h) h.click();
+    return JSON.stringify({ ok1: ok1, ok2: ok2, t1: t1, t2: t2 });
+  })()`);
+  check('v27-64e conflict banner shows a readable name for skinpref:supervisors (تنظیمات پوسته — سرپرست‌ها), not the raw key', cf64.ok1, JSON.stringify(cf64));
+  check('v27-64f conflict banner falls back to a generic label for an unknown key, never the raw key', cf64.ok2, JSON.stringify(cf64));
+  // 64g: search still works from the default list, and clearing restores it.
+  await ev(`(function(){ document.getElementById('navPhonebookBtn').click(); return 'ok'; })()`);
+  await sleep(1800);
+  await ev(`(function(){ var s=document.getElementById('pbSearch'); s.value='حسین'; s.dispatchEvent(new Event('input', {bubbles:true})); return 'ok'; })()`);
+  await sleep(1500);
+  const pbSearch64 = await evj(`(function(){ return JSON.stringify({ rows: document.querySelectorAll('#pbList .pb-row').length, names: (document.getElementById('pbList')||{textContent:''}).textContent }); })()`);
+  check('v27-64g phonebook search from the default list filters rows', pbSearch64.rows >= 1 && pbSearch64.names.indexOf('حسین') >= 0, JSON.stringify(pbSearch64));
+  await ev(`(function(){ var s=document.getElementById('pbSearch'); s.value=''; s.dispatchEvent(new Event('input', {bubbles:true})); return 'ok'; })()`);
+  await sleep(1200);
+  const pbClear64 = await evj(`(function(){ return JSON.stringify({ rows: document.querySelectorAll('#pbList .pb-row').length }); })()`);
+  check('v27-64h clearing the phonebook search restores the default list', pbClear64.rows >= 1, JSON.stringify(pbClear64));
+  // 64i: the login-page path still opens as a full-screen overlay (regression guard).
+  await ev(`(function(){ showPhonebook(); return 'ok'; })()`);
+  await sleep(1800);
+  const pbOver64 = await evj(`(function(){
+    var v = document.getElementById('phonebookView');
+    var cs = v ? getComputedStyle(v) : null;
+    return JSON.stringify({ pos: cs ? cs.position : '', disp: v ? v.style.display : '', inBody: v ? v.parentElement === document.body : false,
+      back: (document.getElementById('pbBackBtn')||{textContent:''}).textContent, rows: document.querySelectorAll('#pbList .pb-row').length });
+  })()`);
+  await ev(`(function(){ hidePhonebook(); return 'ok'; })()`);
+  await sleep(600);
+  const pbOverAfter64 = await evj(`(function(){ var v=document.getElementById('phonebookView'); return JSON.stringify({ after: v ? v.style.display : '' }); })()`);
+  check('v27-64i login-page phonebook still opens as a full-screen overlay (fixed, back «برگشت به ورود», default list) and hides again', pbOver64.pos === 'fixed' && pbOver64.disp === 'flex' && pbOver64.inBody && pbOver64.back.indexOf('برگشت به ورود') >= 0 && pbOver64.rows >= 1 && pbOverAfter64.after === 'none', JSON.stringify({ over: pbOver64, after: pbOverAfter64 }));
+
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.63', ver.ver.indexOf('v2.63') >= 0, ver.ver);
+  check('v27-35 footer version v2.64', ver.ver.indexOf('v2.64') >= 0, ver.ver);
 }
 
 async function main() {

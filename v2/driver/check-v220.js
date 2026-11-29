@@ -161,7 +161,7 @@ async function run() {
   if (!SRV) { check('V220-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V220-1 built HTML shows v2.63', built.indexOf('v2.63 • شبکه‌ای') >= 0);
+  check('V220-1 built HTML shows v2.64', built.indexOf('v2.64 • شبکه‌ای') >= 0);
   check('V220-2 built HTML has the departments + perms code', built.indexOf('renderDepartmentsMgr') >= 0 && built.indexOf('DEPARTMENT_SEED') >= 0 && built.indexOf('PERM_CATALOG') >= 0 && built.indexOf('canManageServers') >= 0 && built.indexOf('serverCoordinationText') >= 0 && built.indexOf('v2.20-DEPT') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -176,7 +176,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V220-5 footer + sidebar show v2.40', ver.side.indexOf('v2.63') >= 0 && ver.foot.indexOf('v2.63') >= 0, JSON.stringify(ver));
+  check('V220-5 footer + sidebar show v2.40', ver.side.indexOf('v2.64') >= 0 && ver.foot.indexOf('v2.64') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
