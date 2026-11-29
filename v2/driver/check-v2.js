@@ -957,6 +957,20 @@ async function run() {
       return gs.shown && /نتایج سرور/.test(gs.text);
     }, 10000, 'server search results for علی');
     check('V14 server search returns results for "علی"', gsOk, JSON.stringify(gs).slice(0, 200));
+    // V14b/V14c (v2.69-SEARCH-ENTER): global-search Enter must drill down to
+    // the delivery detail — the old row.click() only expanded the inline row
+    // (same trap as v2.62-DASH-LINKS). Live: type a real asset number from
+    // the pilot deliveries into #headLookup and press Enter.
+    const d0 = await evj(`(function(){ var d = (deliveries||[]).find(function(x){ return (x.items||[]).some(function(it){ return it.asset || it.serial; }); }); if (!d) return JSON.stringify(null); var it = d.items.find(function(x){ return x.asset || x.serial; }); return JSON.stringify({ id: d.id, key: it.asset || it.serial }); })()`);
+    let enterOk = false, enterSt = {};
+    if (d0 && d0.id) {
+      await ev(`(function(){ var inp = document.getElementById('headLookup'); inp.value = ${J(d0.key)}; inp.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})); return 'ok'; })()`);
+      enterOk = await waitFor(async () => {
+        enterSt = await evj(`(function(){ return JSON.stringify({ view: view, deliv: currentDelivId, on: !!document.querySelector('#view-delivdetail.on') }); })()`);
+        return enterSt.view === 'delivdetail' && enterSt.deliv === d0.id && enterSt.on === true;
+      }, 10000, 'global-search Enter drills to delivdetail');
+    }
+    check('V14c global-search Enter drills to the delivery detail', enterOk, JSON.stringify({ want: d0, got: enterSt }));
     // V15: SSO bind against slapd. SEC-AUDIT-C4: SSO issues a token only
     // for roster members — seed the AD test user into the roster first
     // (as a supervisor would), then prove a non-roster AD user is refused.
