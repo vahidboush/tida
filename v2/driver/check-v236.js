@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.55 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.55"') >= 0 && built.indexOf('v2.55 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.55"') >= 0));
+  check('V236-0 built HTML shows v2.56 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.56"') >= 0 && built.indexOf('v2.56 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.56"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.55', health.status === 200 && health.data && health.data.appVersion === '2.55', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.56', health.status === 200 && health.data && health.data.appVersion === '2.56', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -806,6 +806,96 @@ async function main() {
   check('V236-69 v2.54-MAP-PERF live update: topoApplyLive changes only the health strip + the server live tag — no full rebuild', s69.ok === true && s69.after === s69.before && s69.hasTag === true && s69.tagText.indexOf('قطع') >= 0 && s69.stripDown === true, JSON.stringify(s69));
   await ev(`(function(){ if (typeof startMonitor === 'function') startMonitor(); return 'ok'; })()`); /* restart the live monitor stopped for the counter checks */
   check('V236-70 v2.54-MAP-PERF static: incremental functions + counter + marker present (marker comment asserted on the template source — JS comments are minified out of the build, v2.34 lesson)', built.indexOf('topoApplySearch') >= 0 && built.indexOf('topoApplyLive') >= 0 && built.indexOf('topoMoveNodeEdges') >= 0 && built.indexOf('topoFullRenderCount') >= 0 && tplSrc.indexOf('v2.54-MAP-PERF') >= 0 && built.indexOf('topoApplySearch,200') >= 0, 'applySearch=' + built.indexOf('topoApplySearch') + ' marker=' + tplSrc.indexOf('v2.54-MAP-PERF'));
+
+  // ---- v2.56-MAP-PERF5: probe completion must not rebuild the map ----
+  // The fifth rebuild path (§44): every probe completion ran
+  // applyCheckResult -> store.save() -> v2RecordSave -> unconditional
+  // renderAll -> renderTopoMap. After the fix the trailing render runs
+  // only when a change actually arrived from the server, so a probe
+  // completion leaves the counter alone. The monitor stays stopped
+  // for this check (same isolation as V236-67..69) and the probe is
+  // driven exactly the way startMonitor drives it.
+  await ev(`(function(){ if (typeof stopMonitor === 'function') stopMonitor(); return 'ok'; })()`);
+  await sleep(1000); /* let in-flight monitor probes finish so the counter is quiet */
+  const s71 = await evj(`(function(){
+    renderTopoMap();
+    var srv = null;
+    topoGraph.nodes.forEach(function(n){ if (!srv && n.kind === 'server') srv = n; });
+    if (!srv) return JSON.stringify({ok: false});
+    var s = servers.find(function(x){ return x.id === srv.dataId; });
+    /* NOTE: no regex literal here — inside this template literal a
+       \/ escape collapses to / and breaks the evaluated code
+       (SyntaxError); slice(0,4) is the same probeable-address test. */
+    if (!s || (!s.host && (s.address || '').slice(0, 4) !== 'http')) return JSON.stringify({ok: false, noProbe: true});
+    window.__v71srv = s.id;
+    var before = topoFullRenderCount;
+    var prevCheck = s.lastCheck || '';
+    probeServer(s).then(function(r){ applyCheckResult(s, r); });
+    return JSON.stringify({ok: true, before: before, prevCheck: prevCheck, srvId: s.id});
+  })()`);
+  let s71done = false;
+  if (s71.ok) {
+    s71done = await waitFor(async () => {
+      const cur = await evj(`(function(){ var s = servers.find(function(x){ return x.id === window.__v71srv; }); return JSON.stringify({lc: (s && s.lastCheck) || ''}); })()`);
+      return cur.lc && cur.lc !== s71.prevCheck;
+    }, 12000, 'V236-71 probe completion');
+    await sleep(3000); /* record-save POST + post-POST pull + one 5s poll tick must all land inside the window */
+  }
+  const s71b = await evj(`(function(){
+    var s = servers.find(function(x){ return x.id === window.__v71srv; });
+    return JSON.stringify({after: topoFullRenderCount, status: s ? s.status : '', lastCheck: (s && s.lastCheck) || ''});
+  })()`);
+  check('V236-71 v2.56-MAP-PERF5 probe: a monitoring-probe completion while the live map is open does NOT rebuild the map (counter stable, probe result landed)', s71.ok === true && s71done === true && s71b.after === s71.before && s71b.lastCheck !== '' && s71b.lastCheck !== s71.prevCheck, JSON.stringify({before: s71, done: s71done, after: s71b}));
+
+  // ---- v2.56-MAP-PERF5: a local edit + save still refreshes its own view ----
+  // The audit behind the fix: every edit flow renders its own view
+  // synchronously (saveServer -> renderServerList), so gating the
+  // save's trailing renderAll cannot hide a local edit. Proved here
+  // through the real server-form flow: rename a server, save, the
+  // servers list shows the new name at once, and the record reaches
+  // the server (the record save still works after the gating).
+  const s72a = await evj(`(function(){
+    showView('servers'); renderServerList();
+    var s = servers[0];
+    if (!s) return JSON.stringify({ok: false});
+    window.__v72srv = s.id; window.__v72old = s.name || '';
+    var btn = document.querySelector('[data-sact="edit"][data-id="' + CSS.escape(s.id) + '"]');
+    if (!btn) return JSON.stringify({ok: false, noBtn: true});
+    btn.click();
+    return JSON.stringify({ok: true, id: s.id, old: s.name || ''});
+  })()`);
+  await sleep(800);
+  const s72b = await evj(`(function(){
+    var inp = document.getElementById('sName');
+    if (!inp) return JSON.stringify({ok: false, noForm: true, dlg: !!document.getElementById('adminDlg')});
+    var nv = (window.__v72old || 'server') + ' (72)';
+    inp.value = nv; window.__v72new = nv;
+    var saveBtn = document.getElementById('serverSaveBtn');
+    if (!saveBtn) return JSON.stringify({ok: false, noSave: true});
+    saveBtn.click();
+    return JSON.stringify({ok: true, nv: nv});
+  })()`);
+  await sleep(500);
+  const s72c = await evj(`(function(){
+    var list = document.getElementById('serverList');
+    var txt = list ? list.textContent : '';
+    return JSON.stringify({shown: txt.indexOf(window.__v72new || '') >= 0, view: (typeof view !== 'undefined' ? view : '')});
+  })()`);
+  let s72persist = false;
+  if (s72b.ok && s72c.shown) {
+    await sleep(3000); /* the async record save must reach the server */
+    const tok = await ev(`(function(){ return (typeof admin !== 'undefined' && admin.token) || ''; })()`);
+    const recs = await api('/api/records?since=0&token=' + encodeURIComponent(tok));
+    try {
+      const arr = (recs.data && recs.data.records) || [];
+      s72persist = arr.some(function (r) { return r.collection === 'servers' && r.id === s72a.id && r.data && r.data.name === s72b.nv; });
+    } catch (e) { s72persist = false; }
+  }
+  check('V236-72 v2.56-MAP-PERF5 local edit: renaming a server through the real form refreshes the servers list at once and the record still reaches the server', s72a.ok === true && s72b.ok === true && s72c.shown === true && s72persist === true, JSON.stringify({open: s72a, save: s72b, list: s72c, persisted: s72persist}));
+  /* restore the old name (direct mutation + save + list render, the same calls saveServer makes) so later checks see the pilot state */
+  await ev(`(function(){ var s = servers.find(function(x){ return x.id === window.__v72srv; }); if (s) { s.name = window.__v72old; } store.save(); renderServerList(); return 'ok'; })()`);
+  await sleep(2500);
+  await ev(`(function(){ if (typeof startMonitor === 'function') startMonitor(); return 'ok'; })()`); /* restart the live monitor stopped for V236-71 */
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){

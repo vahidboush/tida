@@ -1622,7 +1622,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.55 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.56 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2537,7 +2537,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -3864,8 +3864,18 @@ window.v2RecordSave = async function () {
        since is still the pre-POST version) and advances the version
        with them, so a following whole-state save never 409s on a
        stale baseVersion. */
-    try { await aiPullNow(); } catch (e) {}
-    renderAll();
+    /* v2.56-MAP-PERF5: render only when a change actually arrived from
+       the server — a conflict applied above, or a record the post-POST
+       pull applied (aiPullNow already renderAll()s in that case, so the
+       trailing render only has to cover conflicts it did not cover).
+       A plain local save (e.g. a monitoring probe completing:
+       applyCheckResult -> store.save()) changes nothing the view does
+       not already show — every edit flow renders its own view
+       synchronously — so no render here, and the live map is not
+       rebuilt (V236-71). */
+    var pulled = false;
+    try { pulled = await aiPullNow(); } catch (e) {}
+    if ((d.conflicts || []).length && !pulled) renderAll();
     return true;
   } catch (e) { return false; }
 };
@@ -3908,6 +3918,7 @@ window.v2StartRecPull = function () {
       if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
       if (!recs.length) return;
       store._recSnap = store._recSnap || {};
+      var applied = 0; /* v2.56-MAP-PERF5: render only when a record was actually applied — see aiPullNow */
       recs.forEach(function (it) {
         var key = it.collection + ':' + it.id;
         /* v2.25-U19-PULL: skip a pulled record that is not newer than the
@@ -3937,11 +3948,13 @@ window.v2StartRecPull = function () {
         var data = it.data;
         if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
         v2ApplyRecordToGlobals(it.collection, data, !!it.deleted, it.id);
+        applied++;
         if (it.deleted) delete store._recSnap[key];
         else if (data) store._recSnap[key] = { v: it.version, h: v2Hash(JSON.stringify(data)) };
       });
       if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
-      store._persistLocal(); renderAll();
+      store._persistLocal();
+      if (applied > 0) renderAll(); /* v2.56-MAP-PERF5: the just-saved record re-fetched here is skipped by the guards above, so a probe save no longer costs a rebuild */
     } catch (e) {}
   }, v2PollSec() * 1000); /* v2.30-SELFSUP: pull interval from stats.pollSec (5-120s, default 5) */
 };
@@ -13944,7 +13957,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.55'; /*v2.40*/
+const APP_VERSION = '2.56'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14327,10 +14340,18 @@ async function aiConfirmCommand(confirmId) {
 // کشیدن مدل AI (Ollama) همین حالا.
 // Pulls the AI model (Ollama) now.
 async function aiPullNow() {
+  /* v2.56-MAP-PERF5: reports whether it applied a record — v2RecordSave
+     renders only when a change actually arrived from the server, so a
+     monitoring-probe completion (applyCheckResult -> store.save()) no
+     longer rebuilds the live map. Returns true only when >= 1 record
+     was applied to the globals; the guards below may skip every
+     returned record (stale copy / locally-dirty record), and then no
+     render is needed either. */
+  var applied = 0;
   try {
-    if (store.mode !== 'network' || !store.online || !store.serverUrl || !admin.token) return;
+    if (store.mode !== 'network' || !store.online || !store.serverUrl || !admin.token) return false;
     const r = await store._fetch('/api/records?since=' + store.version + '&token=' + encodeURIComponent(admin.token), {}, 6000);
-    if (!r.ok) return;
+    if (!r.ok) return false;
     const d = await r.json();
     const recs = d.records || [];
     /* v2.25-BUG6: same as the 5s pull — advance the version even with no records. */
@@ -14340,7 +14361,7 @@ async function aiPullNow() {
        the post-POST pull in v2RecordSave could revert a mid-flight
        local edit. */
     if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
-    if (!recs.length) return;
+    if (!recs.length) return false;
     store._recSnap = store._recSnap || {};
     recs.forEach(function (it) {
       const key = it.collection + ':' + it.id;
@@ -14354,12 +14375,15 @@ async function aiPullNow() {
       let data = it.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
       v2ApplyRecordToGlobals(it.collection, data, !!it.deleted, it.id);
+      applied++;
       if (it.deleted) delete store._recSnap[key];
       else if (data) store._recSnap[key] = { v: it.version, h: v2Hash(JSON.stringify(data)) };
     });
     if (typeof d.version === 'number' && d.version > store.version) store.version = d.version;
-    store._persistLocal(); renderAll();
-  } catch (e) { console.warn('aiPullNow failed', e); } /* v2.5-AI: never swallow silently — a swallowed ReferenceError hid a real bug for a full test cycle (V25-25) */
+    store._persistLocal();
+    if (applied > 0) renderAll(); /* v2.56-MAP-PERF5: render only when a record was actually applied */
+    return applied > 0;
+  } catch (e) { console.warn('aiPullNow failed', e); return false; } /* v2.5-AI: never swallow silently — a swallowed ReferenceError hid a real bug for a full test cycle (V25-25) */
 }
 
 /* ---- settings card (supervisor edits; everyone sees the status) ---- */

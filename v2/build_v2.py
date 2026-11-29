@@ -120,8 +120,8 @@ def main():
         assert n_sup == 6 and n_supid == 6, f'clean scrub expected 6 sup + 6 supId, got {n_sup} + {n_supid}'
         print(f'clean scrub: blanked {n_sup} sup + {n_supid} supId values (no personal names)')
     assert '__TICKETS_DATA__' in tpl and '__SERVERS_DATA__' in tpl, 'template is not the v2 one'
-    assert 'v2.55 • شبکه‌ای' in tpl  # v2.40
-    assert "const APP_VERSION = '2.55';" in tpl  # v2.40 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
+    assert 'v2.56 • شبکه‌ای' in tpl  # v2.40
+    assert "const APP_VERSION = '2.56';" in tpl  # v2.40 — the live-page banner compares /api/health appVersion against this; a missed bump here shows the update banner forever (caught by V221-42 in the v2.22 battery).
     assert 'DEFAULT_OP_PASSWORD' not in tpl, 'shared default password still in template'
 
     repl = {

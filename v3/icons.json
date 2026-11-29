@@ -1,0 +1,498 @@
+{
+  "_comment": "v3 graphic groundwork (v2.56): icon-set inventory captured from the live v2.56 look (template-v2.html). Reference-only — NOT loaded by the app, so the current UI is untouched. v3.0 will swap/redraw this set when the groundwork is ready.",
+  "version": "v3-icons-1",
+  "source": "v2.56 template-v2.html inline <svg> + text glyphs",
+  "counts": {
+    "inlineSvgTotal": 195,
+    "distinctSvg": 73,
+    "textGlyphUses": 22
+  },
+  "style": {
+    "family": "Feather-style stroke icons (inline SVG, no icon font, no external sprite)",
+    "viewBox": "0 0 24 24 (all 193 sized SVGs; 2 without an explicit viewBox use the same 24 grid)",
+    "stroke": "currentColor, stroke-width 2, stroke-linecap round, stroke-linejoin round, fill none",
+    "sizes": {
+      "default": "svg.icn 16px (template line 243)",
+      "settingsCard": ".set-card .icn 26px (v2.26-SETTINGS-ICN)"
+    },
+    "exception": "the urgent-alert triangle in the header uses stroke #e74c3c instead of currentColor"
+  },
+  "textGlyphs": [
+    {
+      "glyph": "✕",
+      "uses": 9,
+      "meaning": "close / dismiss"
+    },
+    {
+      "glyph": "✓",
+      "uses": 7,
+      "meaning": "done / checked"
+    },
+    {
+      "glyph": "⚙",
+      "uses": 4,
+      "meaning": "settings"
+    },
+    {
+      "glyph": "✎",
+      "uses": 1,
+      "meaning": "edit"
+    },
+    {
+      "glyph": "✗",
+      "uses": 1,
+      "meaning": "remove"
+    }
+  ],
+  "distinctIcons": [
+    {
+      "fingerprint": "e2fc2f56",
+      "name": "search",
+      "uses": 15,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "f121046e",
+      "name": "edit-2 (pencil)",
+      "uses": 15,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "40f2807a",
+      "name": "x (close)",
+      "uses": 15,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "0f83919f",
+      "name": "users",
+      "uses": 10,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "1c1ca694",
+      "name": "package",
+      "uses": 7,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "2238d62b",
+      "name": "unidentified",
+      "uses": 7,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "74499dbe",
+      "name": "shield",
+      "uses": 7,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "dfda8146",
+      "name": "unidentified",
+      "uses": 6,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "b4aa7629",
+      "name": "unidentified",
+      "uses": 5,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "e0f8351f",
+      "name": "package/home-like",
+      "uses": 4,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "8028c02f",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "9b959a57",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "b3bd88f7",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "9561201f",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "0ea3eb5e",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "f3c56d22",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "be24d596",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "2999f110",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "f9f3f29c",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "e61632b3",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "a1abc68d",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "614f9006",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "3a349f9a",
+      "name": "unidentified",
+      "uses": 3,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "806daab9",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "82570553",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "47f9ba4a",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "554118b1",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "3469f12e",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "21b95a26",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "13d5ad3c",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "62c25419",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "a0657494",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "706a5274",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "c05d79c6",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "6c5d26e5",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "53c8deeb",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "7dd7c77c",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "7f6e0fd1",
+      "name": "unidentified",
+      "uses": 2,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "98663b8d",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "32396b43",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e74c3c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoi"
+    },
+    {
+      "fingerprint": "bb55a90e",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "3ca8306e",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "97a227e3",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "a9c9d3b8",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "79a7e16f",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "17959aed",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg id=\"topoSvg\" class=\"topo-svg\" xmlns=\"http://www.w3.org/2000/svg\"></svg>"
+    },
+    {
+      "fingerprint": "ca3a21be",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "73792a3e",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "6bef6da4",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "67aceaf9",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "0aacae85",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "8391321d",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "a9b173f1",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "a6858654",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "bed51f9e",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"mz-gantt-deps\" width=\"' + totalPx + '\" height=\"' + (rows.length * MZ_GANTT_ROW_H) + '\" style=\"left:' + MZ_GA"
+    },
+    {
+      "fingerprint": "304ce36a",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "d8cbd92a",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "dd018106",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "78beced1",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "ba432d9e",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "95347b0f",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "927d54de",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "86e00642",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "78bd9242",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg class=\"icn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-li"
+    },
+    {
+      "fingerprint": "e19c815c",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "c4f74dde",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "773ce601",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "08e3ed4b",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "f89e0dec",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "659a6a74",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "aab3aa96",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "8e8f0fc9",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    },
+    {
+      "fingerprint": "bc33943a",
+      "name": "unidentified",
+      "uses": 1,
+      "preview": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"roun"
+    }
+  ],
+  "v3Notes": [
+    "The set is already one consistent style (single 24-grid stroke family), so v3 needs NO per-glyph redraw — the v3 work is a wholesale swap (e.g. one SVG sprite + a filled/duotone variant for the header and sidebar) rather than 73 individual fixes.",
+    "Highest-visibility icons for v3: header buttons (menu, bell, alert-triangle), sidebar nav icons, settings-card icons at 26px, live-map node glyphs.",
+    "Text glyphs (✕/✓/⚙/✎/✗) are font-dependent and render unevenly across systems — v3 should replace them with the same SVG set.",
+    "Two SVGs have no explicit viewBox — confirm they render at the 24 grid before the v3 swap."
+  ],
+  "declutterNote": "Cluttered pages noted for v3 (from the v2.55 audit + this cycle): Settings — 19 cards in one scroll (group into sections with progressive disclosure); live map — toolbar + side panel crowd the canvas (collapse the panel, fewer controls at once); server form — long single-column form (tabbed form); sidebar — long list (group + collapse). Fix direction: grouping, collapsing, progressive disclosure, fewer visible controls at once.",
+  "nextPieces": [
+    "polished demo content that shows the v3 graphics well",
+    "v3 declutter mock: grouped Settings sections"
+  ]
+}
