@@ -19,7 +19,7 @@ MOCK_PID="$U/staging/mock-ollama.pid"
 
 usage() {
   echo "Usage: bash run-section.sh [--list] <section> [<section> ...]"
-  echo "Sections: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229 v230 v231"
+  echo "Sections: unified regression v2 v244 v25 visual-v25 v26 v27 v29 v210 v211 v212 v213 v214 v215 v216 v217 v218 v219 v220 v221 v222 v223 v224 v225 v227 v228 v229 v230 v231 v232 v233 v234 v235 v236 v237 v238 v239 v240 v242 v243"
   echo "Groups (go/org/scale/matrix/visual): bash run-v2.sh <group>"
 }
 
@@ -57,10 +57,16 @@ section_spec() {
     v230)       echo "check-v230.js profile-v230 1500 0" ;;
     v231)       echo "check-v231.js profile-v231 1500 0" ;;
     v232)       echo "check-v232.js profile-v232 1500 0" ;;
+    v233)       echo "check-v233.js profile-v233 1500 0" ;; # v2.58-AUDIT: spec was missing (run-section.sh stopped at v232/v234) — v233 never ran via run-section.sh
     v234)       echo "check-v234.js profile-v234 1500 0" ;;
     v235)       echo "check-v235.js profile-v235 1500 0" ;;
     v236)       echo "check-v236.js profile-v236 1500 0" ;;
     v237)       echo "check-v237.js profile-v237 1500 0" ;;
+    v238)       echo "check-v238.js profile-v238 1500 0" ;; # v2.58-AUDIT: specs v238/v239/v240/v242/v243 added (were missing)
+    v239)       echo "check-v239.js profile-v239 1500 0" ;;
+    v240)       echo "check-v240.js profile-v240 1500 0" ;;
+    v242)       echo "check-v242.js profile-v242 1500 0" ;;
+    v243)       echo "check-v243.js profile-v243 1500 0" ;;
     *)          return 1 ;;
   esac
 }
