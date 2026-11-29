@@ -1,1 +1,205 @@
-{"_comment":"v3 graphic groundwork (v2.56): illustration / image-slot inventory for the v3 design. Reference-only — NOT loaded by the app, so the current UI is untouched. Each slot describes what the v3 illustration should show, in which page, at which size, and with which priority; no artwork is bundled here and no external URLs are referenced. v3.0 will commission or draw the artwork when the groundwork is ready. Follows v3/design-tokens.json (palette), v3/spacing-radii.json (radii) and v3/icons.json (Feather-style stroke language).","counts":{"high":4,"low":4,"medium":5,"total":13},"declutterNote":"V3 declutter (user 2026-11-28 ~14:02 EST): many pages are cluttered — v3.0 lands with clean, uncluttered pages (grouping, collapsing, progressive disclosure, fewer visible controls at once). Cluttered pages noted: Settings — 19 cards in one scroll (group into sections with progressive disclosure; the v2.51 search helps but grouping is still pending); live map — toolbar + side panel crowd the canvas (collapse the panel, group toolbar controls, fewer controls visible at once); server form — long single-column identity + monitoring form (tabbed form, progressive disclosure). Fix direction for v3.0: section grouping + progressive disclosure in Settings, collapsible map toolbar groups, tabbed server form. Illustrations in this file must not add clutter: each slot is one small image inside an existing card or empty state, never a new full-width banner except the two hero slots (login-hero, dashboard-hero).","nextPieces":["polished demo content that shows the v3 graphics well","v3 declutter mock: grouped Settings sections","commission or draw the high-priority slots first (login-hero, dashboard-hero, empty-tickets, empty-assets, empty-servers)"],"slots":[{"aspect":"4:3","descriptionFa":"تصویر اصلی ورود: خورشید طلوع‌کننده (اشاره به معنای تیدا: زاده خورشید) بالای افق شهر اراک با برج‌ها و ساختمان‌های ساده، و در پیش‌زمینه یک میزکار فناوری اطلاعات با تیکت، سرور و کتاب دانش؛ حس آرام، مطمئن و سازمانی.","id":"login-hero","page":"login","priority":"high","section":"صفحه ورود — کنار فرم ورود","styleNotes":"پالت برند آبی/فیروزه‌ای روی پس‌زمینه روشن؛ خورشید با گرادیان ملایم نارنجی-طلایی فقط برای همین تصویر مجاز است؛ خطوط نرم و گرد","suggestedSize":"640×480px"},{"aspect":"16:6","descriptionFa":"بنر خوش‌آمد میزکار: نمای ساده از مرکز عملیات فناوری اطلاعات — تیکت‌های باز، سرورهای سالم و کتاب دانش که با خطوط نازک به هم وصل‌اند؛ فضای خالی کافی برای متن خوش‌آمد و تاریخ روز.","id":"dashboard-hero","page":"dashboard","priority":"high","section":"میزکار (داشبورد) — بالای صفحه، کنار کارت‌های خلاصه","styleNotes":"پس‌زمینه شفاف یا سفید کارت؛ رنگ‌های برند؛ بدون متن داخل تصویر؛ سمت چپ تصویر خالی بماند تا در چیدمان راست‌به‌چپ با متن تداخل نکند","suggestedSize":"960×360px"},{"aspect":"4:3","descriptionFa":"صندوق ورودی خالی و مرتب: یک سینی ورودی خالی با یک تیک سبز و چند کاغذ مرتب‌شده؛ پیام ضمنی «همه تیکت‌ها رسیدگی شده‌اند».","id":"empty-tickets","page":"tickets","priority":"high","section":"تیکت‌ها — حالت خالی (هیچ تیکت بازی نیست)","styleNotes":"رنگ غالب سبز #059669 با آبی برند؛ کوچک و سبک؛ روی کارت سفید با گوشه 16px","suggestedSize":"320×240px"},{"aspect":"4:3","descriptionFa":"قفسه خالی انبار دارایی: قفسه‌ای با چند جعبه و یک لپ‌تاپ و برچسب QR؛ دعوت به ثبت اولین دارایی.","id":"empty-assets","page":"assets","priority":"high","section":"دارایی‌ها — حالت خالی (هنوز دارایی ثبت نشده)","styleNotes":"آبی برند و خاکستری ملایم #5b6b82؛ برچسب QR به‌صورت نمادین (مربع‌های ساده)، نه کد واقعی","suggestedSize":"320×240px"},{"aspect":"4:3","descriptionFa":"رک سرور خالی با یک کابل جدا و چراغ‌های خاموش؛ یک دست نمادین کابل را وصل می‌کند؛ پیام ضمنی «اولین سرور را متصل کنید».","id":"empty-servers","page":"servers","priority":"high","section":"سرورها — حالت خالی (هنوز سروری متصل نشده)","styleNotes":"سرمه‌ای #0b2447 برای بدنه رک، فیروزه‌ای #06b6d4 برای چراغ‌های روشن؛ کنتراست بالا تا در تم تیره هم خوانا باشد","suggestedSize":"320×240px"},{"aspect":"4:3","descriptionFa":"ذره‌بین بزرگ روی یک صفحه خالی با چند خط محو؛ حس «چیزی پیدا نشد، عبارت دیگری امتحان کنید»؛ یک تصویر مشترک برای هر سه بخش.","id":"empty-search","page":"tickets, assets, knowledge-base","priority":"medium","section":"جستجو — نتیجه‌ای پیدا نشد (در تیکت، دارایی و پایگاه دانش)","styleNotes":"تک‌رنگ آبی برند با خطوط نازک؛ بدون رنگ هشدار تا حس خطا ندهد؛ قابل استفاده مجدد در هر سه بخش","suggestedSize":"320×240px"},{"aspect":"16:9","descriptionFa":"کتابخانه دانش: قفسه کتاب باز با کتاب‌هایی به رنگ‌های برند، یک چراغ مطالعه و چند برگه راهنما که از کتاب بیرون آمده‌اند؛ حس «راه‌حل اینجاست».","id":"kb-hero","page":"knowledge-base","priority":"medium","section":"پایگاه دانش — بالای صفحه و کنار دسته‌بندی‌ها","styleNotes":"آبی و فیروزه‌ای با لهجه بنفش #7c3aed برای یکی از کتاب‌ها؛ سبک تخت و مینیمال","suggestedSize":"640×360px"},{"aspect":"16:9","descriptionFa":"نقشه راه سه‌قدمی: سه ایستگاه (تیکت، دارایی، دانش) که با یک مسیر نقطه‌چین به هم وصل شده‌اند و یک پرچم کوچک روی ایستگاه اول؛ راهنمای شروع کار با تیدا.","id":"onboarding-welcome","page":"onboarding","priority":"medium","section":"آشنایی اولیه / راهنمای شروع — قدم اول","styleNotes":"مسیر نقطه‌چین فیروزه‌ای؛ هر ایستگاه یک آیکون از مجموعه v3/icons.json؛ بدون متن داخل تصویر","suggestedSize":"640×360px"},{"aspect":"4:3","descriptionFa":"کابل شبکه جدا شده از سرور با علامت هشدار کوچک؛ پیام ضمنی «ارتباط قطع شده، دوباره تلاش کنید»؛ آرام‌بخش، نه ترسناک.","id":"error-offline","page":"all","priority":"medium","section":"خطا — قطعی ارتباط با سرور / آفلاین","styleNotes":"نارنجی هشدار #d97706 فقط برای علامت؛ بقیه تصویر آبی/خاکستری ملایم؛ بدون رنگ قرمز تند","suggestedSize":"320×240px"},{"aspect":"4:3","descriptionFa":"نقشه شهر با یک پین گمشده و یک مسیر ناتمام؛ حس «اینجا چیزی نیست، به میزکار برگردید».","id":"error-404","page":"all","priority":"low","section":"خطا — صفحه پیدا نشد (404)","styleNotes":"آبی برند و خاکستری؛ پین با رنگ قرمز ملایم #dc2626 فقط برای نقطه مقصد","suggestedSize":"320×240px"},{"aspect":"4:3","descriptionFa":"صندوق امن (گاوصندوق) باز با یک سپر تیک‌دار و نسخه‌های پشتیبان به‌صورت جعبه‌های مرتب روی هم؛ حس امنیت و اطمینان.","id":"backup-success","page":"settings","priority":"low","section":"تنظیمات — پشتیبان‌گیری موفق / نقطه بازیابی","styleNotes":"سبز #059669 برای تیک و سپر؛ سرمه‌ای برای بدنه گاوصندوق؛ کوچک، مناسب کارت تنظیمات","suggestedSize":"320×240px"},{"aspect":"16:9","descriptionFa":"نقشه ساده شهر با چند خیابان و یک پین چشمک‌زن در مرکز؛ دعوت به افزودن اولین گره (سرور/سایت) روی نقشه.","id":"map-empty","page":"live-map","priority":"medium","section":"نقشه زنده — هنوز گرهی روی نقشه نیست","styleNotes":"پس‌زمینه نقشه به رنگ سطح #eef4fa؛ خیابان‌ها خطوط سفید؛ پین فیروزه‌ای #06b6d4؛ هماهنگ با گره‌های فعلی نقشه زنده","suggestedSize":"640×360px"},{"aspect":"1:1","descriptionFa":"مدال یا نشان افتخار با ستاره‌ها و برگ‌های زیتون ساده؛ جشن کوچک پایان آزمون؛ نتیجه عددی در HTML کنار تصویر نمایش داده می‌شود، نه داخل آن.","id":"quiz-complete","page":"quiz","priority":"low","section":"آزمون — پایان آزمون و نمایش نتیجه","styleNotes":"طلایی ملایم فقط برای مدال (لهجه محدود)؛ بقیه آبی برند؛ شاد اما سازمانی","suggestedSize":"280×280px"}],"source":"v2.56 app pages (template-v2.html sections: dashboard/workbench, login, tickets, assets, servers, live map, knowledge base, settings, onboarding) + v3/design-tokens.json","style":{"background":"Transparent or the page surface (#eef4fa / #ffffff) so the illustration sits inside the existing cards; corner radius 16px to match --radius","darkTheme":"Artwork must keep its contrast on the dark theme too — prefer palette colors that read on both #eef4fa and the dark surfaces; avoid pure-white fills that vanish on light cards","family":"Flat illustration with the same Feather-style stroke language as v3/icons.json (stroke 2, round caps/joins) plus soft filled shapes; no photorealism, no stock photos","format":"Inline SVG preferred (same as the icon set); raster only for photographic hero art, if ever needed, in WebP","palette":"Brand blue #0891b2 and aqua #06b6d4 on navy #0b2447 accents; surfaces #eef4fa / #ffffff; status colors good #059669, warn #d97706, danger #dc2626, purple #7c3aed; muted ink #5b6b82 for secondary shapes","typography":"No text baked into the artwork (all labels stay in HTML, Persian, Samim/Tahoma) so the same art works in every theme and language"},"version":"v3-illustrations-1"}
+{
+ "_comment": "v3 graphic groundwork (v2.56, extended v2.63 with empty-state SVG art direction): illustration / image-slot inventory for the v3 design. Reference-only — NOT loaded by the app, so the current UI is untouched. Each slot describes what the v3 illustration should show, in which page, at which size, and with which priority; no artwork is bundled here and no external URLs are referenced. v3.0 will commission or draw the artwork when the groundwork is ready. Follows v3/design-tokens.json (palette), v3/spacing-radii.json (radii) and v3/icons.json (Feather-style stroke language).",
+ "counts": {
+  "high": 4,
+  "low": 4,
+  "medium": 5,
+  "total": 13
+ },
+ "declutterNote": "V3 declutter (user 2026-11-28 ~14:02 EST): many pages are cluttered — v3.0 lands with clean, uncluttered pages (grouping, collapsing, progressive disclosure, fewer visible controls at once). Cluttered pages noted: Settings — 19 cards in one scroll (group into sections with progressive disclosure; the v2.51 search helps but grouping is still pending); live map — toolbar + side panel crowd the canvas (collapse the panel, group toolbar controls, fewer controls visible at once); server form — long single-column identity + monitoring form (tabbed form, progressive disclosure). Fix direction for v3.0: section grouping + progressive disclosure in Settings, collapsible map toolbar groups, tabbed server form. Illustrations in this file must not add clutter: each slot is one small image inside an existing card or empty state, never a new full-width banner except the two hero slots (login-hero, dashboard-hero).",
+ "emptyStates": {
+  "_comment": "v2.63: SVG art direction for the app's empty states — the open piece from v3/motion.json nextPieces. One small line-art SVG per empty state, drawn in the Feather-style stroke language of v3/icons.json, palette from v3/design-tokens.json (brand blue/cyan on light, muted slate for the drawing, amber only for the single accent). Each SVG is inline (no external file), max ~120x120px, centred above the existing empty-state text — the text stays, the art is added, never a full-width banner.",
+  "states": [
+   {
+    "accent": "the small check mark, green (#22c55e)",
+    "existingText": "تیکتی نیست / صف خالی است",
+    "id": "empty-tickets",
+    "page": "tickets",
+    "sceneFa": "صندوق ورودی خالی با یک تیک سبز کوچک — «تیکتی نیست»"
+   },
+   {
+    "accent": "the label tag, brand blue",
+    "existingText": "تحویلی نیست",
+    "id": "empty-assets",
+    "page": "delivery",
+    "sceneFa": "جعبه باز خالی با برچسب — «تحویلی نیست»"
+   },
+   {
+    "accent": "the single power dot, amber (#f59e0b)",
+    "existingText": "سروری نیست",
+    "id": "empty-servers",
+    "page": "servers",
+    "sceneFa": "سرور (رک) با چراغ خاموش و یک ابر کوچک بالای آن — «سروری ثبت نشده»"
+   },
+   {
+    "accent": "the map pin, brand blue",
+    "existingText": "گره‌ای نیست",
+    "id": "empty-map",
+    "page": "topomap",
+    "sceneFa": "نقشه کوچک با پین و مسیر نقطه‌چین — «گره‌ای روی نقشه نیست»"
+   },
+   {
+    "accent": "the magnifier handle, brand blue",
+    "existingText": "موردی پیدا نشد",
+    "id": "empty-search",
+    "page": "global search / lists",
+    "sceneFa": "ذره‌بین روی صفحه خالی — «موردی پیدا نشد»"
+   }
+  ],
+  "style": {
+   "accent": "brand blue (#2563eb) for one focal element only",
+   "background": "none (transparent, sits on the card)",
+   "language": "Feather-style: round caps/joins, 24x24 grid, no fills except the single accent",
+   "size": "96-120px square",
+   "stroke": "slate-400 (#94a3b8)",
+   "strokeWidth": "1.5px"
+  }
+ },
+ "nextPieces": [
+  "polished demo content that shows the v3 graphics well",
+  "v3 declutter mock: grouped Settings sections",
+  "commission or draw the high-priority slots first (login-hero, dashboard-hero, empty-tickets, empty-assets, empty-servers)"
+ ],
+ "slots": [
+  {
+   "aspect": "4:3",
+   "descriptionFa": "تصویر اصلی ورود: خورشید طلوع‌کننده (اشاره به معنای تیدا: زاده خورشید) بالای افق شهر اراک با برج‌ها و ساختمان‌های ساده، و در پیش‌زمینه یک میزکار فناوری اطلاعات با تیکت، سرور و کتاب دانش؛ حس آرام، مطمئن و سازمانی.",
+   "id": "login-hero",
+   "page": "login",
+   "priority": "high",
+   "section": "صفحه ورود — کنار فرم ورود",
+   "styleNotes": "پالت برند آبی/فیروزه‌ای روی پس‌زمینه روشن؛ خورشید با گرادیان ملایم نارنجی-طلایی فقط برای همین تصویر مجاز است؛ خطوط نرم و گرد",
+   "suggestedSize": "640×480px"
+  },
+  {
+   "aspect": "16:6",
+   "descriptionFa": "بنر خوش‌آمد میزکار: نمای ساده از مرکز عملیات فناوری اطلاعات — تیکت‌های باز، سرورهای سالم و کتاب دانش که با خطوط نازک به هم وصل‌اند؛ فضای خالی کافی برای متن خوش‌آمد و تاریخ روز.",
+   "id": "dashboard-hero",
+   "page": "dashboard",
+   "priority": "high",
+   "section": "میزکار (داشبورد) — بالای صفحه، کنار کارت‌های خلاصه",
+   "styleNotes": "پس‌زمینه شفاف یا سفید کارت؛ رنگ‌های برند؛ بدون متن داخل تصویر؛ سمت چپ تصویر خالی بماند تا در چیدمان راست‌به‌چپ با متن تداخل نکند",
+   "suggestedSize": "960×360px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "صندوق ورودی خالی و مرتب: یک سینی ورودی خالی با یک تیک سبز و چند کاغذ مرتب‌شده؛ پیام ضمنی «همه تیکت‌ها رسیدگی شده‌اند».",
+   "id": "empty-tickets",
+   "page": "tickets",
+   "priority": "high",
+   "section": "تیکت‌ها — حالت خالی (هیچ تیکت بازی نیست)",
+   "styleNotes": "رنگ غالب سبز #059669 با آبی برند؛ کوچک و سبک؛ روی کارت سفید با گوشه 16px",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "قفسه خالی انبار دارایی: قفسه‌ای با چند جعبه و یک لپ‌تاپ و برچسب QR؛ دعوت به ثبت اولین دارایی.",
+   "id": "empty-assets",
+   "page": "assets",
+   "priority": "high",
+   "section": "دارایی‌ها — حالت خالی (هنوز دارایی ثبت نشده)",
+   "styleNotes": "آبی برند و خاکستری ملایم #5b6b82؛ برچسب QR به‌صورت نمادین (مربع‌های ساده)، نه کد واقعی",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "رک سرور خالی با یک کابل جدا و چراغ‌های خاموش؛ یک دست نمادین کابل را وصل می‌کند؛ پیام ضمنی «اولین سرور را متصل کنید».",
+   "id": "empty-servers",
+   "page": "servers",
+   "priority": "high",
+   "section": "سرورها — حالت خالی (هنوز سروری متصل نشده)",
+   "styleNotes": "سرمه‌ای #0b2447 برای بدنه رک، فیروزه‌ای #06b6d4 برای چراغ‌های روشن؛ کنتراست بالا تا در تم تیره هم خوانا باشد",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "ذره‌بین بزرگ روی یک صفحه خالی با چند خط محو؛ حس «چیزی پیدا نشد، عبارت دیگری امتحان کنید»؛ یک تصویر مشترک برای هر سه بخش.",
+   "id": "empty-search",
+   "page": "tickets, assets, knowledge-base",
+   "priority": "medium",
+   "section": "جستجو — نتیجه‌ای پیدا نشد (در تیکت، دارایی و پایگاه دانش)",
+   "styleNotes": "تک‌رنگ آبی برند با خطوط نازک؛ بدون رنگ هشدار تا حس خطا ندهد؛ قابل استفاده مجدد در هر سه بخش",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "16:9",
+   "descriptionFa": "کتابخانه دانش: قفسه کتاب باز با کتاب‌هایی به رنگ‌های برند، یک چراغ مطالعه و چند برگه راهنما که از کتاب بیرون آمده‌اند؛ حس «راه‌حل اینجاست».",
+   "id": "kb-hero",
+   "page": "knowledge-base",
+   "priority": "medium",
+   "section": "پایگاه دانش — بالای صفحه و کنار دسته‌بندی‌ها",
+   "styleNotes": "آبی و فیروزه‌ای با لهجه بنفش #7c3aed برای یکی از کتاب‌ها؛ سبک تخت و مینیمال",
+   "suggestedSize": "640×360px"
+  },
+  {
+   "aspect": "16:9",
+   "descriptionFa": "نقشه راه سه‌قدمی: سه ایستگاه (تیکت، دارایی، دانش) که با یک مسیر نقطه‌چین به هم وصل شده‌اند و یک پرچم کوچک روی ایستگاه اول؛ راهنمای شروع کار با تیدا.",
+   "id": "onboarding-welcome",
+   "page": "onboarding",
+   "priority": "medium",
+   "section": "آشنایی اولیه / راهنمای شروع — قدم اول",
+   "styleNotes": "مسیر نقطه‌چین فیروزه‌ای؛ هر ایستگاه یک آیکون از مجموعه v3/icons.json؛ بدون متن داخل تصویر",
+   "suggestedSize": "640×360px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "کابل شبکه جدا شده از سرور با علامت هشدار کوچک؛ پیام ضمنی «ارتباط قطع شده، دوباره تلاش کنید»؛ آرام‌بخش، نه ترسناک.",
+   "id": "error-offline",
+   "page": "all",
+   "priority": "medium",
+   "section": "خطا — قطعی ارتباط با سرور / آفلاین",
+   "styleNotes": "نارنجی هشدار #d97706 فقط برای علامت؛ بقیه تصویر آبی/خاکستری ملایم؛ بدون رنگ قرمز تند",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "نقشه شهر با یک پین گمشده و یک مسیر ناتمام؛ حس «اینجا چیزی نیست، به میزکار برگردید».",
+   "id": "error-404",
+   "page": "all",
+   "priority": "low",
+   "section": "خطا — صفحه پیدا نشد (404)",
+   "styleNotes": "آبی برند و خاکستری؛ پین با رنگ قرمز ملایم #dc2626 فقط برای نقطه مقصد",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "4:3",
+   "descriptionFa": "صندوق امن (گاوصندوق) باز با یک سپر تیک‌دار و نسخه‌های پشتیبان به‌صورت جعبه‌های مرتب روی هم؛ حس امنیت و اطمینان.",
+   "id": "backup-success",
+   "page": "settings",
+   "priority": "low",
+   "section": "تنظیمات — پشتیبان‌گیری موفق / نقطه بازیابی",
+   "styleNotes": "سبز #059669 برای تیک و سپر؛ سرمه‌ای برای بدنه گاوصندوق؛ کوچک، مناسب کارت تنظیمات",
+   "suggestedSize": "320×240px"
+  },
+  {
+   "aspect": "16:9",
+   "descriptionFa": "نقشه ساده شهر با چند خیابان و یک پین چشمک‌زن در مرکز؛ دعوت به افزودن اولین گره (سرور/سایت) روی نقشه.",
+   "id": "map-empty",
+   "page": "live-map",
+   "priority": "medium",
+   "section": "نقشه زنده — هنوز گرهی روی نقشه نیست",
+   "styleNotes": "پس‌زمینه نقشه به رنگ سطح #eef4fa؛ خیابان‌ها خطوط سفید؛ پین فیروزه‌ای #06b6d4؛ هماهنگ با گره‌های فعلی نقشه زنده",
+   "suggestedSize": "640×360px"
+  },
+  {
+   "aspect": "1:1",
+   "descriptionFa": "مدال یا نشان افتخار با ستاره‌ها و برگ‌های زیتون ساده؛ جشن کوچک پایان آزمون؛ نتیجه عددی در HTML کنار تصویر نمایش داده می‌شود، نه داخل آن.",
+   "id": "quiz-complete",
+   "page": "quiz",
+   "priority": "low",
+   "section": "آزمون — پایان آزمون و نمایش نتیجه",
+   "styleNotes": "طلایی ملایم فقط برای مدال (لهجه محدود)؛ بقیه آبی برند؛ شاد اما سازمانی",
+   "suggestedSize": "280×280px"
+  }
+ ],
+ "source": "v2.56 app pages (template-v2.html sections: dashboard/workbench, login, tickets, assets, servers, live map, knowledge base, settings, onboarding) + v3/design-tokens.json",
+ "style": {
+  "background": "Transparent or the page surface (#eef4fa / #ffffff) so the illustration sits inside the existing cards; corner radius 16px to match --radius",
+  "darkTheme": "Artwork must keep its contrast on the dark theme too — prefer palette colors that read on both #eef4fa and the dark surfaces; avoid pure-white fills that vanish on light cards",
+  "family": "Flat illustration with the same Feather-style stroke language as v3/icons.json (stroke 2, round caps/joins) plus soft filled shapes; no photorealism, no stock photos",
+  "format": "Inline SVG preferred (same as the icon set); raster only for photographic hero art, if ever needed, in WebP",
+  "palette": "Brand blue #0891b2 and aqua #06b6d4 on navy #0b2447 accents; surfaces #eef4fa / #ffffff; status colors good #059669, warn #d97706, danger #dc2626, purple #7c3aed; muted ink #5b6b82 for secondary shapes",
+  "typography": "No text baked into the artwork (all labels stay in HTML, Persian, Samim/Tahoma) so the same art works in every theme and language"
+ },
+ "version": "v3-illustrations-2"
+}

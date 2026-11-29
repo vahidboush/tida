@@ -1627,7 +1627,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.62 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.63 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2224,6 +2224,7 @@ body{line-height:1.65}
           <button class="btn ghost btn-sm" id="topoSaveLayoutBtn" type="button" title="چیدمان فعلی نقشه را ذخیره کن">ذخیره چیدمان</button>
           <button class="btn ghost btn-sm" id="topoResetLayoutBtn" type="button" title="بازگشت به چیدمان پیش‌فرض">بازنشانی چیدمان</button>
           <button class="btn ghost btn-sm" id="topoFsBtn" type="button" title="نقشه را تمام‌صفحه کن (خروج: Esc)">تمام‌صفحه</button><!--v2.46-FULLSCREEN-->
+          <button class="btn ghost btn-sm" id="topoExportBtn" type="button" title="دانلود تصویر نقشه (PNG)">خروجی تصویر</button><!--v2.63-MAP-EXPORT-->
           <button class="btn ghost btn-sm" id="topoDepBtn" type="button" title="زنجیره وابستگی گره انتخاب‌شده را روشن کن">مسیر وابستگی</button><!--v2.40-MAPDEPS-->
           <button class="btn ghost btn-sm" id="topoLegendBtn" type="button" title="نمایش/پنهان‌کردن پنل راهنما">راهنما</button><!--v2.40-FIX-D5-->
           <button class="btn ghost btn-sm" id="topoDepClearBtn" type="button" style="display:none">✕ پاک کردن مسیر</button><!--v2.40-MAPDEPS-->
@@ -2586,7 +2587,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.62 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.63 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14026,7 +14027,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.62'; /*v2.40*/
+const APP_VERSION = '2.63'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -25326,6 +25327,94 @@ function topoSyncFsBtn() {
   b.classList.toggle('on', on);
 }
 document.addEventListener('fullscreenchange', topoSyncFsBtn); /* v2.46-FULLSCREEN */
+/* v2.63-MAP-EXPORT: خروجی تصویر نقشه زنده — SVG مستقل از روی داده گراف و
+   چیدمان فعلی (نه اسکرین‌شات DOM): در نمای ستونی گره‌ها مستطیل + برچسب‌اند و
+   در نمای زنده دایره + برچسب؛ یال‌ها با همان مسیرهای رندر زنده کشیده می‌شوند.
+   PNG همان SVG را روی canvas رستر می‌کند (۲ برابر برای وضوح). نمای سازمانی
+   قابل خروجی نیست (درخت HTML است، نه بوم SVG). نتیجه آخرین خروجی در
+   window.topoLastExport می‌ماند تا درایور آن را بیازماید. */
+function topoExportSvgString() {
+  if (!topoGraph || typeof topoViewGet !== 'function' || topoViewGet() === 'org') return null;
+  const g = topoGraph, view = topoViewGet();
+  const laid = (typeof topoLayout !== 'undefined' && topoLayout) || {};
+  const W = TOPO_W, H = Math.max(200, topoWorldH || 560);
+  const col = function (k) { return TOPO_KIND_COLOR[k] || '#94a3b8'; };
+  const trunc = function (s, n) { s = (s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  let h = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  h += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+  h += '<text x="' + (W / 2) + '" y="26" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="16" font-weight="bold" fill="#1f2937">تیدا — نقشه سامانه (' + (view === 'mind' ? 'نمای زنده' : 'نمای ستونی') + ')</text>';
+  const visible = {};
+  g.nodes.forEach(function (n) { visible[n.id] = topoVisible(n) && topoState.layers[n.kind] && !!laid[n.id]; });
+  const collapsedGroups = topoState.collapsed;
+  const wsum = {};
+  g.edges.forEach(function (e) { if (e.weight) { wsum[e.from] = (wsum[e.from] || 0) + e.weight; wsum[e.to] = (wsum[e.to] || 0) + e.weight; } });
+  g.edges.forEach(function (e) {
+    const a = laid[e.from], b = laid[e.to];
+    if (!a || !b || !visible[e.from] || !visible[e.to]) return;
+    if (e.from.indexOf('group:') === 0 && collapsedGroups[e.from.slice(6)]) return;
+    if (e.to.indexOf('group:') === 0 && collapsedGroups[e.to.slice(6)]) return;
+    const d = view === 'mind' ? topoMindEdgePath(a, b, e.id) : topoEdgePath(a, b, e.id);
+    const w = view === 'mind' ? (1.1 + Math.min(e.weight || 0, 12) * 0.5).toFixed(1) : '2';
+    h += '<path d="' + d + '" fill="none" stroke="#7c8aa0" stroke-width="' + w + '" opacity="0.7"/>';
+  });
+  g.nodes.forEach(function (n) {
+    const L = laid[n.id];
+    if (!L || !visible[n.id]) return;
+    const c = col(n.kind);
+    if (view === 'mind') {
+      const r = 13 + Math.min(14, Math.sqrt(wsum[n.id] || 0) * 2.2);
+      const cx = L.x + L.w / 2, cy = L.y + L.h / 2;
+      h += '<g data-node="' + esc(n.id) + '"><circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + c + '" fill-opacity="0.85" stroke="#ffffff" stroke-width="2"/>'
+        + '<text x="' + cx.toFixed(1) + '" y="' + (cy + r + 18).toFixed(1) + '" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="12" fill="#1f2937">' + esc(trunc(n.label, 22)) + '</text>'
+        + (n.sub ? '<text x="' + cx.toFixed(1) + '" y="' + (cy + r + 34).toFixed(1) + '" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="11" fill="#6b7280">' + esc(trunc(n.sub, 22)) + '</text>' : '')
+        + '</g>';
+    } else {
+      const w = L.w || TOPO_NODE_W, hh = L.h || 64;
+      h += '<g data-node="' + esc(n.id) + '"><rect x="' + L.x + '" y="' + L.y + '" width="' + w + '" height="' + hh + '" rx="8" fill="#ffffff" stroke="' + c + '" stroke-width="2"/>'
+        + '<rect x="' + L.x + '" y="' + L.y + '" width="6" height="' + hh + '" rx="3" fill="' + c + '"/>'
+        + '<text x="' + (L.x + w / 2 + 4) + '" y="' + (L.y + 24) + '" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="13" font-weight="bold" fill="#111827">' + esc(trunc(n.label, 30)) + '</text>'
+        + (n.sub ? '<text x="' + (L.x + w / 2 + 4) + '" y="' + (L.y + 44) + '" text-anchor="middle" font-family="Tahoma,sans-serif" font-size="11" fill="#6b7280">' + esc(trunc(n.sub, 30)) + '</text>' : '')
+        + '</g>';
+    }
+  });
+  h += '</svg>';
+  return h;
+}
+function topoExportImage(fmt) {
+  fmt = fmt === 'svg' ? 'svg' : 'png';
+  const svgStr = topoExportSvgString();
+  if (!svgStr) { toast('خروجی تصویر در نمای سازمانی ممکن نیست.'); return Promise.resolve(false); }
+  const name = 'tida-map-' + new Date().toISOString().slice(0, 10) + '.' + fmt;
+  if (fmt === 'svg') {
+    downloadBlob(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), name);
+    window.topoLastExport = { format: 'svg', ok: true, bytes: svgStr.length, name: name };
+    toast('تصویر نقشه (SVG) دانلود شد.');
+    return Promise.resolve(true);
+  }
+  return new Promise(function (resolve) {
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const scale = 2, cv = document.createElement('canvas');
+        cv.width = TOPO_W * scale; cv.height = Math.max(200, topoWorldH || 560) * scale;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function (b) {
+          if (!b) { window.topoLastExport = { format: 'png', ok: false, bytes: 0, name: name }; toast('خروجی تصویر ناموفق بود.'); resolve(false); return; }
+          downloadBlob(b, name);
+          window.topoLastExport = { format: 'png', ok: true, bytes: b.size, name: name, w: cv.width, h: cv.height };
+          toast('تصویر نقشه (PNG) دانلود شد.');
+          resolve(true);
+        }, 'image/png');
+      } catch (e) { window.topoLastExport = { format: 'png', ok: false, bytes: 0, name: name }; toast('خروجی تصویر ناموفق بود.'); resolve(false); }
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = function () { window.topoLastExport = { format: 'png', ok: false, bytes: 0, name: name }; toast('خروجی تصویر ناموفق بود.'); resolve(false); };
+    img.src = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
+  });
+}
+window.topoLastExport = null; /* v2.63-MAP-EXPORT: نتیجه آخرین خروجی تصویر */
 function topoSavePos(id, x, y) {
   if (!supOnly()) return;
   const ex = (typeof mapPositions !== 'undefined' ? mapPositions : []).find(function (p) { return p.id === id; });
@@ -25718,6 +25807,8 @@ function topoInit() {
   if (rlb) rlb.onclick = topoResetLayout; /* v2.45-SAVELAYOUT */
   const fsb = document.getElementById('topoFsBtn');
   if (fsb) fsb.onclick = topoToggleFullscreen; /* v2.46-FULLSCREEN */
+  const exb = document.getElementById('topoExportBtn');
+  if (exb) exb.onclick = function () { topoExportImage('png'); }; /* v2.63-MAP-EXPORT */
   const zi = document.getElementById('topoZoomIn');
   if (zi) zi.onclick = function () { topoMindZoomTo(topoZoomCur().z * 1.4); }; /*GALACTIC-UI-v3 */
   const zo = document.getElementById('topoZoomOut');

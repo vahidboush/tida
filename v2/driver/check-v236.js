@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.62 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.62"') >= 0 && built.indexOf('v2.62 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.62"') >= 0));
+  check('V236-0 built HTML shows v2.63 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.63"') >= 0 && built.indexOf('v2.63 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.63"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.62', health.status === 200 && health.data && health.data.appVersion === '2.62', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.63', health.status === 200 && health.data && health.data.appVersion === '2.63', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -896,6 +896,32 @@ async function main() {
   await ev(`(function(){ var s = servers.find(function(x){ return x.id === window.__v72srv; }); if (s) { s.name = window.__v72old; } store.save(); renderServerList(); return 'ok'; })()`);
   await sleep(2500);
   await ev(`(function(){ if (typeof startMonitor === 'function') startMonitor(); return 'ok'; })()`); /* restart the live monitor stopped for V236-71 */
+
+  // ---- v2.63-MAP-EXPORT: live-map image export (standalone SVG + PNG raster) ----
+  check('V236-73 static: export button + functions + marker present in build', built.indexOf('topoExportBtn') >= 0 && built.indexOf('topoExportImage') >= 0 && built.indexOf('topoExportSvgString') >= 0 && built.indexOf('خروجی تصویر') >= 0 && built.indexOf('topoLastExport') >= 0 && tplSrc.indexOf('v2.63-MAP-EXPORT') >= 0, 'btn=' + built.indexOf('topoExportBtn'));
+  await ev(`(function(){ showView('topomap'); topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(800);
+  const exSvg = await evj(`(function(){ var s = topoExportSvgString(); if (!s) return JSON.stringify({ok:false}); return JSON.stringify({ok:true, len: s.length, hasSvg: s.indexOf('<svg') === 0, hasTitle: s.indexOf('نقشه سامانه') >= 0, nodes: (s.match(/data-node="/g)||[]).length, paths: (s.match(/<path /g)||[]).length, w: s.indexOf('width="1240"') >= 0}); })()`);
+  check('V236-74 canvas: topoExportSvgString builds a standalone SVG (title, node rects, edge paths, 1240 wide)', exSvg.ok === true && exSvg.hasSvg === true && exSvg.hasTitle === true && exSvg.nodes >= 10 && exSvg.paths >= 5 && exSvg.w === true, JSON.stringify(exSvg));
+  const exSvgDl = await evj(`(async function(){ window.topoLastExport = null; var ok = await topoExportImage('svg'); return JSON.stringify({ok: ok, last: window.topoLastExport}); })()`);
+  check('V236-75 canvas: topoExportImage(svg) downloads an SVG and records topoLastExport', exSvgDl.ok === true && exSvgDl.last && exSvgDl.last.format === 'svg' && exSvgDl.last.ok === true && exSvgDl.last.bytes > 1000 && (exSvgDl.last.name || '').indexOf('tida-map-') === 0, JSON.stringify(exSvgDl));
+  const exPng = await evj(`(async function(){ window.topoLastExport = null; var ok = await topoExportImage('png'); return JSON.stringify({ok: ok, last: window.topoLastExport}); })()`);
+  check('V236-76 canvas: topoExportImage(png) rasterizes to a real PNG blob (bytes>0, 2x canvas dims)', exPng.ok === true && exPng.last && exPng.last.format === 'png' && exPng.last.ok === true && exPng.last.bytes > 1000 && exPng.last.w === 2480, JSON.stringify(exPng));
+  await ev(`(function(){ topoViewSet('mind'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(800);
+  const exMind = await evj(`(async function(){ var s = topoExportSvgString(); window.topoLastExport = null; var ok = await topoExportImage('svg'); return JSON.stringify({svg: !!s, circles: s ? (s.match(/<circle /g)||[]).length : 0, labels: s ? s.indexOf('نمای زنده') >= 0 : false, ok: ok, last: window.topoLastExport}); })()`);
+  check('V236-77 mind: export SVG has node circles + labels and SVG download works in mind view', exMind.svg === true && exMind.circles >= 10 && exMind.labels === true && exMind.ok === true && exMind.last && exMind.last.format === 'svg', JSON.stringify(exMind));
+  await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); window.topoLastExport = null; return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ document.getElementById('topoExportBtn').click(); return 'ok'; })()`);
+  await sleep(1500);
+  const exBtn = await evj(`(function(){ return JSON.stringify(window.topoLastExport || {}); })()`);
+  check('V236-78 toolbar: the export button downloads a PNG of the current map', exBtn.format === 'png' && exBtn.ok === true && exBtn.bytes > 1000, JSON.stringify(exBtn));
+  await ev(`(function(){ topoViewSet('org'); renderTopoMap(); return 'ok'; })()`);
+  await sleep(600);
+  const exOrg = await evj(`(function(){ return JSON.stringify({svg: topoExportSvgString(), btn: !!document.getElementById('topoExportBtn')}); })()`);
+  await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
+  check('V236-79 org: export is not available in the org view (null SVG) but the button stays', exOrg.svg === null && exOrg.btn === true, JSON.stringify(exOrg));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){
