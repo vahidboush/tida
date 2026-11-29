@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.61') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.61', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.62') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.62', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.61') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.62') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1317,7 +1317,7 @@ async function run() {
   const topicView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
   check('v27-60g role-topic (default swView) gets no deliveries in server state + cannot view delivery', topic60.roleId === 'role-topic' && topicAdd60.status === 200 && (stTopic60.body.deliveries || []).length === 0 && topicView60.can === false && topicView60.navHidden, JSON.stringify({ topic: topic60, add: topicAdd60.status, stateN: (stTopic60.body.deliveries || []).length, view: topicView60 }));
   // Write gate: op may write a delivery (lands on the server), sw may not (403).
-  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.61', beneficiary: '' };
+  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.62', beneficiary: '' };
   const opWrite60 = await srvCall('/api/records', { token: tokOp60, records: [{ collection: 'deliveries', id: probeDeliv60.id, data: probeDeliv60, baseVersion: 0 }] }, tokOp60);
   const stSup60b = await srvCall('/api/state?since=0', null, tok60);
   const landed60 = (stSup60b.body.deliveries || []).some(d => d.id === 'D-V260-OP');
@@ -1328,8 +1328,110 @@ async function run() {
   const notLanded60 = !(stSup60c.body.deliveries || []).some(d => d.id === 'D-V260-SW');
   check('v27-60i sw write of a delivery via /api/records -> 403 and nothing lands', swWrite60.status === 403 && notLanded60, JSON.stringify({ status: swWrite60.status, notLanded: notLanded60 }));
 
+  // ---- v2.62-DASH-LINKS: every dashboard widget is live and navigates to its own section ----
+  // Dead before: server-status rows, units rows, category rows and the donut
+  // legend rendered real numbers but had no click handler; the attention
+  // banner was display-only. Fixed in the template (v2.62-DASH-LINKS).
+  const sup62 = await loginFresh52('supervisor', '1234', 'sup');
+  const dashSnap62 = async () => evj(`(function(){
+    showView('home');
+    var h = document.getElementById('view-home');
+    var txt = h ? h.textContent : '';
+    return JSON.stringify({ view: view, loading: txt.indexOf('در حال بارگذاری') >= 0,
+      liveCards: document.querySelectorAll('#ticketStatsBox .live-card').length,
+      statCards: document.querySelectorAll('#statRow .snipe-stat').length,
+      attn: !!document.querySelector('#attentionBox .live-attn'),
+      attnText: (document.querySelector('#attentionBox .live-attn') || {textContent:''}).textContent,
+      srvRows: document.querySelectorAll('#serverStatusBox tr[data-srvgo]').length,
+      srvEmpty: (document.getElementById('serverStatusBox') || {textContent:''}).textContent.indexOf('سالم‌اند') >= 0,
+      unitRows: document.querySelectorAll('#unitsMiniBox tr[data-unitgo]').length,
+      catRows: document.querySelectorAll('#catsMiniBox tr[data-catgo]').length,
+      donut: !!document.querySelector('#donutBox .snipe-donut'),
+      donutLegs: document.querySelectorAll('#donutBox [data-donutgo]').length,
+      recentRows: document.querySelectorAll('#recentDelivBox tr[data-delivgo]').length,
+      myRows: document.querySelectorAll('#myTicketsBox tr[data-tgo]').length,
+      myEmpty: (document.getElementById('myTicketsBox') || {textContent:''}).textContent.indexOf('ارجاع نشده') >= 0,
+      actRows: document.querySelectorAll('#activityBox table tbody tr').length });
+  })()`);
+  await sleep(1200);
+  const d62 = await dashSnap62();
+  check('v27-62a dashboard is live: 4 ticket live-cards + 4 asset stat cards, units/categories/donut/recent rows render, no loading placeholder left', sup62.level === 'sup' && d62.view === 'home' && !d62.loading && d62.liveCards === 4 && d62.statCards === 4 && d62.unitRows >= 1 && d62.catRows >= 1 && d62.donut && d62.donutLegs === 2 && d62.recentRows >= 1, JSON.stringify(d62));
+  // 62b: attention banner navigates by priority (open tickets > down servers > access reviews).
+  if (d62.attn) {
+    const attnTarget62 = d62.attnText.indexOf('نقض') >= 0 || d62.attnText.indexOf('بدون مسئول') >= 0 ? 'tickets' : (d62.attnText.indexOf('سرور قطع') >= 0 ? 'servers' : 'settings');
+    await ev(`(function(){ var b=document.querySelector('#attentionBox .live-attn'); if (b) b.click(); return 'ok'; })()`);
+    await sleep(600);
+    const attnView62 = await evj(`(function(){ return JSON.stringify({ view: view, q: (typeof ticketQueue !== 'undefined' ? ticketQueue : '') }); })()`);
+    check('v27-62b attention banner click navigates to the section that needs attention', attnView62.view === attnTarget62, JSON.stringify({ expect: attnTarget62, got: attnView62, text: d62.attnText }));
+  } else {
+    check('v27-62b attention banner absent when nothing needs attention (banner empty, not a dead card)', (await evj(`(function(){ return JSON.stringify({ t: (document.getElementById('attentionBox')||{textContent:''}).textContent }); })()`)).t.trim() === '', 'no attention items in seeded data');
+  }
+  // 62c: ticket live-card (open) -> tickets view, open queue.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ var b=document.querySelector('#ticketStatsBox [data-live="tickets-open"]'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(600);
+  const live62 = await evj(`(function(){ return JSON.stringify({ view: view, q: (typeof ticketQueue !== 'undefined' ? ticketQueue : '') }); })()`);
+  check('v27-62c ticket live-card (open) opens the tickets view with the open queue', live62.view === 'tickets' && live62.q === 'open', JSON.stringify(live62));
+  // 62d: server-status row -> servers view with the matching status filter.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  const srv62 = await dashSnap62();
+  if (srv62.srvRows >= 1) {
+    const want62 = await evj(`(function(){ var tr=document.querySelector('#serverStatusBox tr[data-srvgo]'); return JSON.stringify({ f: tr ? tr.dataset.srvgo : '' }); })()`);
+    await ev(`(function(){ var tr=document.querySelector('#serverStatusBox tr[data-srvgo]'); if (tr) tr.click(); return 'ok'; })()`);
+    await sleep(600);
+    const srvView62 = await evj(`(function(){ return JSON.stringify({ view: view, f: (typeof serverStatusFilter !== 'undefined' ? serverStatusFilter : ''), sel: (document.getElementById('serverStatusSel')||{value:''}).value }); })()`);
+    check('v27-62d server-status widget row opens the servers view with the matching status filter', srvView62.view === 'servers' && srvView62.f === want62.f && srvView62.sel === want62.f, JSON.stringify({ want: want62, got: srvView62 }));
+  } else {
+    check('v27-62d server-status widget shows the all-healthy empty note when no server is down', srv62.srvEmpty, JSON.stringify(srv62));
+  }
+  // 62e: units row -> deliveries view searched by that unit.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  const unit62 = await evj(`(function(){ var tr=document.querySelector('#unitsMiniBox tr[data-unitgo]'); return JSON.stringify({ u: tr ? tr.dataset.unitgo : '' }); })()`);
+  await ev(`(function(){ var tr=document.querySelector('#unitsMiniBox tr[data-unitgo]'); if (tr) tr.click(); return 'ok'; })()`);
+  await sleep(600);
+  const unitView62 = await evj(`(function(){ return JSON.stringify({ view: view, q: (document.getElementById('delivQ')||{value:''}).value }); })()`);
+  check('v27-62e units widget row opens the deliveries view searched by that unit', unit62.u.length > 0 && unitView62.view === 'delivery' && unitView62.q === unit62.u, JSON.stringify({ unit: unit62, got: unitView62 }));
+  // 62f: category row -> deliveries view filtered by that type.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  const cat62 = await evj(`(function(){ var tr=document.querySelector('#catsMiniBox tr[data-catgo]'); return JSON.stringify({ t: tr ? tr.dataset.catgo : '' }); })()`);
+  await ev(`(function(){ var tr=document.querySelector('#catsMiniBox tr[data-catgo]'); if (tr) tr.click(); return 'ok'; })()`);
+  await sleep(600);
+  const catView62 = await evj(`(function(){ return JSON.stringify({ view: view, f: (typeof delivTypeFilters !== 'undefined' ? delivTypeFilters : []) }); })()`);
+  check('v27-62f category widget row opens the deliveries view filtered by that category', cat62.t.length > 0 && catView62.view === 'delivery' && (catView62.f || []).indexOf(cat62.t) >= 0, JSON.stringify({ cat: cat62, got: catView62 }));
+  // 62g: donut legend (laptop) -> deliveries view filtered by laptop type.
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ var el=document.querySelector('#donutBox [data-donutgo="لپ‌تاپ و شارژر"]'); if (el) el.click(); return 'ok'; })()`);
+  await sleep(600);
+  const donutView62 = await evj(`(function(){ return JSON.stringify({ view: view, f: (typeof delivTypeFilters !== 'undefined' ? delivTypeFilters : []) }); })()`);
+  check('v27-62g donut legend (laptop) opens the deliveries view filtered by laptop type', donutView62.view === 'delivery' && (donutView62.f || []).indexOf('لپ‌تاپ و شارژر') >= 0, JSON.stringify(donutView62));
+  // 62h: my-tickets row -> tickets view, mine queue (or the empty note when none assigned).
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  const my62 = await dashSnap62();
+  if (my62.myRows >= 1) {
+    await ev(`(function(){ var tr=document.querySelector('#myTicketsBox tr[data-tgo]'); if (tr) tr.click(); return 'ok'; })()`);
+    await sleep(600);
+    const myView62 = await evj(`(function(){ return JSON.stringify({ view: view, q: (typeof ticketQueue !== 'undefined' ? ticketQueue : '') }); })()`);
+    check('v27-62h my-tickets widget row opens the tickets view with the mine queue', myView62.view === 'tickets' && myView62.q === 'mine', JSON.stringify(myView62));
+  } else {
+    check('v27-62h my-tickets widget shows the empty note when no ticket is assigned to this user', my62.myEmpty, JSON.stringify(my62));
+  }
+  // 62i: recent-delivery row -> delivery detail view (pre-existing link, still works).
+  await ev(`(function(){ showView('home'); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ var tr=document.querySelector('#recentDelivBox tr[data-delivgo]'); if (tr) tr.click(); return 'ok'; })()`);
+  await sleep(800);
+  const rec62 = await evj(`(function(){ return JSON.stringify({ view: view }); })()`);
+  check('v27-62i recent-delivery widget row opens the delivery detail view', rec62.view === 'delivdetail', JSON.stringify(rec62));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.61', ver.ver.indexOf('v2.61') >= 0, ver.ver);
+  check('v27-35 footer version v2.62', ver.ver.indexOf('v2.62') >= 0, ver.ver);
 }
 
 async function main() {

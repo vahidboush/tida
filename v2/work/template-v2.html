@@ -47,6 +47,11 @@ html.hide-hints .hint{display:none!important}
 html:not([data-theme="dark"]).bg-cream{--bg:#f5efe2;--card:#fffdf6}
 html:not([data-theme="dark"]).bg-gray{--bg:#e8ebee;--card:#f7f8fa}
 .mz-card[data-mzproject]{cursor:pointer}
+.snipe-mini tr[data-unitgo],.snipe-mini tr[data-catgo],.snipe-mini tr[data-srvgo]{cursor:pointer}
+.snipe-mini tr[data-unitgo]:hover td,.snipe-mini tr[data-catgo]:hover td,.snipe-mini tr[data-srvgo]:hover td{text-decoration:underline}
+#attentionBox .live-attn{cursor:pointer}
+.snipe-legend .lg[data-donutgo]{cursor:pointer}
+/* v2.62-DASH-LINKS: every dashboard widget row/card navigates to its own section — pointer + underline on the clickable rows above. */
 .ablagh-search-results{margin:4px 0 8px}
 .ablagh-search-results .sr-row{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;margin-top:4px;cursor:pointer;font-size:14px}
 .ablagh-search-results .sr-row:hover{border-color:var(--accent)}
@@ -1622,7 +1627,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.61 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.62 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2581,7 +2586,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.61 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.62 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -11745,11 +11750,13 @@ function renderLiveBox() {
     + '<div id="homeReviews"></div>'
     + scopeNoteHtml() + '</div>';
   var _attn = document.getElementById('attentionBox'); /* v2.38-DASHWIDGETS: بنر «نیازمند توجه» ویجت جداست */
-  if (_attn) _attn.innerHTML = attention ? '<div class="live-attn">نیازمند توجه: ' + faNum(attention) + ' مورد'
+  if (_attn) _attn.innerHTML = attention ? '<div class="live-attn" data-attngo="1" title="رفتن به بخش مربوط">نیازمند توجه: ' + faNum(attention) + ' مورد'
       + (tBreach ? ' • ' + faNum(tBreach) + ' تیکت نقض SLA' : '')
       + (srvDown ? ' • ' + faNum(srvDown) + ' سرور قطع' : '')
       + (myReviews.length ? ' • ' + faNum(myReviews.length) + ' جابه‌جایی در انتظار بررسی' : '')
       + (unassigned ? ' • ' + faNum(unassigned) + ' تیکت تازه بدون مسئول' : '') + '</div>' : '';
+  var _attnEl = _attn ? _attn.querySelector('.live-attn') : null; /* v2.62-DASH-LINKS: the attention banner navigates to the section that needs attention — open tickets first, then down servers, else access reviews in Settings. */
+  if (_attnEl) _attnEl.onclick = () => { if (tBreach + unassigned > 0) { ticketQueue = 'open'; showView('tickets'); } else if (srvDown > 0) { serverStatusFilter = 'down'; serverKindFilter = 'all'; const _ss = document.getElementById('serverStatusSel'); if (_ss) _ss.value = 'down'; const _ks = document.getElementById('serverKindSel'); if (_ks) _ks.value = ''; showView('servers'); } else { showView('settings'); showSettingsSection('users'); } };
   var _tstats = document.getElementById('ticketStatsBox'); /* v2.38-DASHWIDGETS: کارت‌های آمار تیکت ویجت جداست */
   if (_tstats) _tstats.innerHTML = '<div class="live-grid">'
     + '<button class="live-card" data-live="tickets-open"><div class="lc-n">' + faNum(tOpen) + '</div>' + (tBreach ? '<div class="lc-s"><span class="bad">' + faNum(tBreach) + ' نقض SLA</span></div>' : '') + '<div class="lc-l">تیکت‌های باز</div></button>' /*VISUAL-FIX-v2.1: breach note was inside .lc-n and broke mid-parenthesis — now its own .lc-s line */
@@ -14019,7 +14026,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.61'; /*v2.40*/
+const APP_VERSION = '2.62'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14809,7 +14816,7 @@ function openDeliveryFromDashboard(id) { /*BENEFICIARY-v2: dashboard drill-down 
   const q = document.getElementById('delivQ');
   if (r && q) { q.value = delivFullName(r); q.dispatchEvent(new Event('input', { bubbles: true })); }
   showView('delivery');
-  if (r) { const row = document.querySelector(`.deliv-row[data-deliv="${id}"]`); if (row) row.click(); }
+  if (r) openDelivDetail(id); /* v2.62-DASH-LINKS: .deliv-row click only expands the inline row — the drill-down must open the detail view directly (v27-62i caught this: view stayed 'delivery'). */
 }
 /*SNIPE-REDESIGN-v1: detail pages (Snipe-IT style) — delivery + user */
 let currentDelivId = null, delivDetailList = [];
@@ -15075,8 +15082,9 @@ function renderHome() {
   const total = laptopN + tabletN;
   const pctL = total ? Math.round(laptopN / total * 100) : 0;
   document.getElementById('donutBox').innerHTML = total
-    ? `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="snipe-donut" style="background:conic-gradient(#fbbf24 0 ${pctL}%, #22d3ee ${pctL}% 100%) /*GALACTIC-UI-v3: amber/cyan */"><div class="hole"><span class="tot">${faNum(total)}</span><span class="cap">قلم</span></div></div><div class="snipe-legend"><span class="lg"><span class="sw" style="background:#fbbf24"></span>لپ‌تاپ • ${faNum(laptopN)} (${faNum(pctL)}٪)</span><span class="lg"><span class="sw" style="background:#22d3ee"></span>تبلت • ${faNum(tabletN)} (${faNum(100 - pctL)}٪)</span></div></div>`
+    ? `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div class="snipe-donut" style="background:conic-gradient(#fbbf24 0 ${pctL}%, #22d3ee ${pctL}% 100%) /*GALACTIC-UI-v3: amber/cyan */"><div class="hole"><span class="tot">${faNum(total)}</span><span class="cap">قلم</span></div></div><div class="snipe-legend"><span class="lg" data-donutgo="لپ‌تاپ و شارژر" title="نمایش تحویل‌های لپ‌تاپ"><span class="sw" style="background:#fbbf24"></span>لپ‌تاپ • ${faNum(laptopN)} (${faNum(pctL)}٪)</span><span class="lg" data-donutgo="تبلت" title="نمایش تحویل‌های تبلت"><span class="sw" style="background:#22d3ee"></span>تبلت • ${faNum(tabletN)} (${faNum(100 - pctL)}٪)</span></div></div>`
     : '<p class="meta">هنوز تجهیز ثبت‌شده‌ای نیست.</p>';
+  document.querySelectorAll('#donutBox [data-donutgo]').forEach(el => el.onclick = () => { setDelivTypeFilter(el.dataset.donutgo); showView('delivery'); }); /* v2.62-DASH-LINKS: a donut legend segment opens the deliveries view filtered by that type. */
   /*SNIPE-REDESIGN-v1: units mini table (top 5 by items) */
   const byUnit = {};
   scopedDeliveries().forEach(d => {
@@ -15089,15 +15097,17 @@ function renderHome() {
   const unitRowsAll = Object.keys(byUnit).map(u => ({ u, items: byUnit[u].items, people: byUnit[u].people.size })).sort((a, b) => b.items - a.items);
   const unitRows = unitsMiniAll ? unitRowsAll : unitRowsAll.slice(0, 5);
   document.getElementById('unitsMiniBox').innerHTML = unitRows.length
-    ? `<table class="snipe-mini"><thead><tr><th>واحد</th><th>اقلام</th><th>افراد</th></tr></thead><tbody>${unitRows.map(r => `<tr><td>${esc(r.u)}</td><td>${faNum(r.items)}</td><td>${faNum(r.people)}</td></tr>`).join('')}</tbody></table>` + (unitRowsAll.length > 5 ? `<p style="margin:6px 0 0"><button class="btn ghost btn-sm" id="unitsMiniToggle">${unitsMiniAll ? 'کمتر' : 'مشاهده همه (' + faNum(unitRowsAll.length) + ' واحد)'}</button></p>` : '')
+    ? `<table class="snipe-mini"><thead><tr><th>واحد</th><th>اقلام</th><th>افراد</th></tr></thead><tbody>${unitRows.map(r => `<tr${r.u !== '—' ? ' data-unitgo="' + esc(r.u) + '" title="نمایش تحویل‌های این واحد"' : ''}><td>${esc(r.u)}</td><td>${faNum(r.items)}</td><td>${faNum(r.people)}</td></tr>`).join('')}</tbody></table>` + (unitRowsAll.length > 5 ? `<p style="margin:6px 0 0"><button class="btn ghost btn-sm" id="unitsMiniToggle">${unitsMiniAll ? 'کمتر' : 'مشاهده همه (' + faNum(unitRowsAll.length) + ' واحد)'}</button></p>` : '')
     : '<p class="meta">هنوز تحویلی نیست.</p>';
   const umt = document.getElementById('unitsMiniToggle');
   if (umt) umt.onclick = () => { unitsMiniAll = !unitsMiniAll; renderHome(); }; /*UI-OVERHAUL-v1 */
+  document.querySelectorAll('#unitsMiniBox tr[data-unitgo]').forEach(tr => tr.onclick = () => { delivTypeFilters = []; delivGroupFilters = []; delivPage = 1; const q = document.getElementById('delivQ'); if (q) { q.value = tr.dataset.unitgo; q.dispatchEvent(new Event('input', { bubbles: true })); } showView('delivery'); }); /* v2.62-DASH-LINKS: a units row opens the deliveries view searched by that unit (deliv search matches unit). */
   /*SNIPE-REDESIGN-v1: categories mini table */
   const catRows = Object.keys(counts).map(t => ({ t, n: counts[t] })).sort((a, b) => b.n - a.n);
   document.getElementById('catsMiniBox').innerHTML = catRows.length
-    ? `<table class="snipe-mini"><thead><tr><th>دسته</th><th>اقلام</th></tr></thead><tbody>${catRows.map(r => `<tr><td><span class="cat-chip ${r.t === 'لپ‌تاپ و شارژر' ? 'c-laptop' : r.t === 'تبلت' ? 'c-tablet' : ''}">${esc(r.t)}</span></td><td>${faNum(r.n)}</td></tr>`).join('')}</tbody></table>`
+    ? `<table class="snipe-mini"><thead><tr><th>دسته</th><th>اقلام</th></tr></thead><tbody>${catRows.map(r => `<tr data-catgo="${esc(r.t)}" title="نمایش تحویل‌های این دسته"><td><span class="cat-chip ${r.t === 'لپ‌تاپ و شارژر' ? 'c-laptop' : r.t === 'تبلت' ? 'c-tablet' : ''}">${esc(r.t)}</span></td><td>${faNum(r.n)}</td></tr>`).join('')}</tbody></table>`
     : '<p class="meta">هنوز تجهیز ثبت‌شده‌ای نیست.</p>';
+  document.querySelectorAll('#catsMiniBox tr[data-catgo]').forEach(tr => tr.onclick = () => { setDelivTypeFilter(tr.dataset.catgo); showView('delivery'); }); /* v2.62-DASH-LINKS: a category row opens the deliveries view filtered by that type. */
   const recent = scopedDeliveries().slice(0, 5); /*VISUAL-FIX-v2.1: «من کجام» */
   document.getElementById('recentDelivBox').innerHTML = recent.length
     ? `<table class="table table-hover"><thead><tr><th>نام و نام خانوادگی</th><th>کد ملی</th><th>تاریخ</th><th>واحد</th><th>اقلام</th></tr></thead><tbody>${recent.map(r =>
@@ -18437,9 +18447,10 @@ function renderServerStatusWidget() { /* v2.38-DASHWIDGETS */
   var bad = scopedServers().filter(function (s) { return !s.retired && s.status !== 'up'; }).slice(0, 8);
   box.innerHTML = bad.length
     ? '<table class="snipe-mini"><thead><tr><th>نام</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody>' + bad.map(function (s) {
-        return '<tr><td>' + esc(s.name || s.id) + '</td><td>' + esc(serverKindFa(s)) + '</td><td>' + esc(s.status === 'down' ? 'قطع' : 'مشکل‌دار') + '</td></tr>';
+        return '<tr data-srvgo="' + (s.status === 'down' ? 'down' : 'unknown') + '" title="نمایش در سرورها"><td>' + esc(s.name || s.id) + '</td><td>' + esc(serverKindFa(s)) + '</td><td>' + esc(s.status === 'down' ? 'قطع' : 'مشکل‌دار') + '</td></tr>';
       }).join('') + '</tbody></table>'
     : '<p class="meta empty-note">همه سرورها و سامانه‌ها سالم‌اند.</p>';
+  box.querySelectorAll('tr[data-srvgo]').forEach(function (tr) { tr.onclick = function () { serverStatusFilter = tr.dataset.srvgo; serverKindFilter = 'all'; var ss = document.getElementById('serverStatusSel'); if (ss) ss.value = serverStatusFilter; var ks = document.getElementById('serverKindSel'); if (ks) ks.value = ''; showView('servers'); }; }); /* v2.62-DASH-LINKS: a server-status row opens the servers view with the matching status filter. */
 }
 // بازکردن دیالوگ ویرایش داشبورد (چک‌باکس + بالا/پایین؛ ترتیب ردیف‌ها = ترتیب چیدمان).
 // Opens the dashboard edit dialog (checkboxes + up/down; row order = layout order).
