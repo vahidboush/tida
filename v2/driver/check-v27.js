@@ -620,32 +620,33 @@ async function run() {
   check('v27-47a dev-tag switch visible + checked (default on) for sup', devRow.row && devRow.shown && devRow.checked, JSON.stringify(devRow));
   await ev(`(function(){ var s=document.getElementById('devTagSwitch'); s.checked=false; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
   await sleep(800);
-  const tagsOff = await evj(`(function(){ var a=document.getElementById('mizitoDevTag'); var b=document.getElementById('kbDevTag'); return JSON.stringify({ a: !!a && a.style.display === 'none', b: !!b && b.style.display === 'none' }); })()`);
-  check('v27-47b sup turns the switch off → tags hidden', tagsOff.a && tagsOff.b, JSON.stringify(tagsOff));
+  const tagsOff = await evj(`(function(){ return JSON.stringify({ a: document.getElementById('mizitoDevTag'), b: document.getElementById('kbDevTag'), h: document.getElementById('mizitoDevTagH') }); })()`);
+  check('v27-47b sup turns the switch off → dev-tags are gone (v2.65: removed)', tagsOff.a === null && tagsOff.b === null && tagsOff.h === null, JSON.stringify(tagsOff));
   await ev(`(function(){ var s=document.getElementById('devTagSwitch'); s.checked=true; s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
   await sleep(800);
-  const tagsOn = await evj(`(function(){ var a=document.getElementById('mizitoDevTag'); return JSON.stringify({ a: !!a && a.style.display !== 'none' }); })()`);
-  check('v27-47c sup turns it back on → tags shown', tagsOn.a, JSON.stringify(tagsOn));
-  // ---- v2.47-DEVTAG-NOWRAP: dev-tag in the collapsed (50px) sidebar ----
+  const tagsOn = await evj(`(function(){ return JSON.stringify({ a: document.getElementById('mizitoDevTag'), b: document.getElementById('kbDevTag'), h: document.getElementById('mizitoDevTagH'), sw: !!document.getElementById('devTagSwitch') }); })()`);
+  check('v27-47c sup turns it back on → tags still gone, switch present (v2.65: switch now a no-op)', tagsOn.a === null && tagsOn.b === null && tagsOn.h === null && tagsOn.sw, JSON.stringify(tagsOn));
+  // ---- v2.65-DEVTAG-REMOVED: no «(در حال توسعه)» tags anywhere ----
   await ev(`(function(){ document.getElementById('sidebarToggle').click(); return 'ok'; })()`);
   await sleep(800);
-  const tagCollapsed = await evj(`(function(){ var el=document.getElementById('mizitoDevTag'); var sb=document.querySelector('.main-sidebar'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), sidebarW: sb?Math.round(sb.getBoundingClientRect().width):null, display: cs?cs.display:'', h: r?Math.round(r.height):null }); })()`);
-  const s47e = await shot('55-v27-devtag-collapsed.png');
-  check('v27-47e collapsed sidebar hides the dev-tag (no vertical stack)', tagCollapsed.collapsed && tagCollapsed.sidebarW === 50 && tagCollapsed.display === 'none', JSON.stringify(tagCollapsed) + ' shot=' + s47e);
+  const noTagCollapsed = await evj(`(function(){ var btn=document.querySelector('button[data-view="mizito"]'); var lbl=btn?btn.querySelector('.lbl'):null; var sb=document.querySelector('.main-sidebar'); return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), sidebarW: sb?Math.round(sb.getBoundingClientRect().width):null, tag: !!document.getElementById('mizitoDevTag'), lblText: lbl?lbl.textContent.trim():'' }); })()`);
+  const s65a = await shot('55-v27-notag-collapsed.png');
+  check('v27-65a collapsed sidebar: no dev-tag, mizito label is plain «میزکار»', noTagCollapsed.collapsed && noTagCollapsed.sidebarW === 50 && !noTagCollapsed.tag && noTagCollapsed.lblText === 'میزکار', JSON.stringify(noTagCollapsed) + ' shot=' + s65a);
   await ev(`(function(){ document.getElementById('sidebarToggle').click(); return 'ok'; })()`);
   await sleep(800);
-  const tagExpanded = await evj(`(function(){ var el=document.getElementById('mizitoDevTag'); var sb=document.querySelector('.main-sidebar'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), sidebarW: sb?Math.round(sb.getBoundingClientRect().width):null, display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
-  check('v27-47f expanded sidebar shows the dev-tag on one line (nowrap)', !tagExpanded.collapsed && tagExpanded.sidebarW === 200 && tagExpanded.display !== 'none' && tagExpanded.whiteSpace === 'nowrap' && tagExpanded.h !== null && tagExpanded.h <= 20, JSON.stringify(tagExpanded));
+  const noTagExpanded = await evj(`(function(){ var btn=document.querySelector('button[data-view="mizito"]'); var lbl=btn?btn.querySelector('.lbl'):null; var secs=[].slice.call(document.querySelectorAll('.main-sidebar li.section')).map(function(li){ return li.textContent.trim(); }); return JSON.stringify({ collapsed: document.body.classList.contains('sidebar-collapse'), tag: !!document.getElementById('mizitoDevTag'), kbTag: !!document.getElementById('kbDevTag'), lblText: lbl?lbl.textContent.trim():'', kbSec: secs.indexOf('پایگاه دانش') >= 0, noDevText: document.querySelector('.main-sidebar').textContent.indexOf('در حال توسعه') < 0 }); })()`);
+  check('v27-65b expanded sidebar: no dev-tags, «میزکار» + «پایگاه دانش» plain, no «در حال توسعه» text', !noTagExpanded.collapsed && !noTagExpanded.tag && !noTagExpanded.kbTag && noTagExpanded.lblText === 'میزکار' && noTagExpanded.kbSec && noTagExpanded.noDevText, JSON.stringify(noTagExpanded));
   await ev(`(function(){ showView('mizito'); return 'ok'; })()`);
   await sleep(800);
-  const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
-  check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
+  const noTagH = await evj(`(function(){ var h=document.querySelector('#view-mizito h2'); return JSON.stringify({ tag: !!document.getElementById('mizitoDevTagH'), h2: h?h.textContent.trim():'' }); })()`);
+  check('v27-65c mizito view h2 is plain «میزکار» (no dev-tag)', !noTagH.tag && noTagH.h2 === 'میزکار', JSON.stringify(noTagH));
+  check('v27-65d no console errors after toggling the (now no-op) dev-tag switch', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.64') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.64', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.65') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.65', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.64') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.65') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1317,7 +1318,7 @@ async function run() {
   const topicView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
   check('v27-60g role-topic (default swView) gets no deliveries in server state + cannot view delivery', topic60.roleId === 'role-topic' && topicAdd60.status === 200 && (stTopic60.body.deliveries || []).length === 0 && topicView60.can === false && topicView60.navHidden, JSON.stringify({ topic: topic60, add: topicAdd60.status, stateN: (stTopic60.body.deliveries || []).length, view: topicView60 }));
   // Write gate: op may write a delivery (lands on the server), sw may not (403).
-  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.64', beneficiary: '' };
+  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.65', beneficiary: '' };
   const opWrite60 = await srvCall('/api/records', { token: tokOp60, records: [{ collection: 'deliveries', id: probeDeliv60.id, data: probeDeliv60, baseVersion: 0 }] }, tokOp60);
   const stSup60b = await srvCall('/api/state?since=0', null, tok60);
   const landed60 = (stSup60b.body.deliveries || []).some(d => d.id === 'D-V260-OP');
@@ -1502,7 +1503,7 @@ async function run() {
   check('v27-64i login-page phonebook still opens as a full-screen overlay (fixed, back «برگشت به ورود», default list) and hides again', pbOver64.pos === 'fixed' && pbOver64.disp === 'flex' && pbOver64.inBody && pbOver64.back.indexOf('برگشت به ورود') >= 0 && pbOver64.rows >= 1 && pbOverAfter64.after === 'none', JSON.stringify({ over: pbOver64, after: pbOverAfter64 }));
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.64', ver.ver.indexOf('v2.64') >= 0, ver.ver);
+  check('v27-35 footer version v2.65', ver.ver.indexOf('v2.65') >= 0, ver.ver);
 }
 
 async function main() {
