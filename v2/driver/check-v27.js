@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.59') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.59', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.60') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.60', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.59') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.60') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1236,8 +1236,100 @@ async function run() {
   check('v27-52j assignee resolves the ticket via the UI (solution required) and sees no sup-only close button', resolve52.hasResolve && !resolve52.hasClose && resolved52, JSON.stringify({ resolve: resolve52, resolved: resolved52, net: net52c }));
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
 
+  // ---- v2.60-ASSETS: role-based assets (deliveries) verification — priority #2 ----
+  // Assets ARE deliveries in this app (view 'delivery', collection 'deliveries').
+  // Server truth (roles.go): deliveries are visible to sup/admin/op/net
+  // (nationalId + items' benNid stripped for non-supervisors) and EMPTY for
+  // role-sw / role-emp / role-guest / role-topic (restrictedSets -> swView).
+  // UI truth (template VIEW_ROLES): delivery/delivdetail open only to
+  // role-admin, role-sup, role-op, role-net; showView rejects the rest and
+  // updateSupLogNav hides their menu item. Write truth (records.go): a
+  // deliveries write by a restricted role is a whole-batch 403; op/net/sup
+  // may write (custodian gate aside — the probe carries no custodianId).
+  const sup60 = await loginFresh52('supervisor', '1234', 'sup');
+  const tok60 = await ev(`(function(){ return admin.token || ''; })()`);
+  const stSup60 = await srvCall('/api/state?since=0', null, tok60);
+  const supDeliv60 = stSup60.body.deliveries || [];
+  const supN60 = supDeliv60.length;
+  const supHasNid60 = supDeliv60.some(d => (d.nationalId || '').length === 10);
+  const supHasBenNid60 = supDeliv60.some(d => (d.items || []).some(it => (it.benNid || '').length === 10));
+  const delivView60 = async () => evj(`(function(){
+    showView('delivery');
+    var rows = document.querySelectorAll('#delivList .deliv-row').length;
+    var txt = (document.getElementById('delivList') || {textContent:''}).textContent;
+    var nav = document.querySelector('button[data-view="delivery"]');
+    var navLi = nav ? nav.closest('li') : null;
+    var addBtn = document.getElementById('delivAddBtn');
+    var hasMasoudArr = (typeof deliveries !== 'undefined') && deliveries.some(function(d){ return (d.firstName || '') === 'مسعود'; });
+    return JSON.stringify({ can: canView('delivery'), role: admin.roleId || '', view: view, rows: rows, hasMasoud: txt.indexOf('مسعود') >= 0 || hasMasoudArr, navHidden: !!navLi && navLi.style.display === 'none', addVisible: !!addBtn && addBtn.offsetParent !== null, hasQ: !!document.getElementById('delivQ'), hasType: !!document.getElementById('delivTypeSel'), hasStatus: !!document.getElementById('delivStatusSel') });
+  })()`);
+  await sleep(1200);
+  const vSup60 = await delivView60();
+  check('v27-60a supervisor sees deliveries in server state (with NIDs) + delivery view, list rows, filters, add button', sup60.level === 'sup' && supN60 >= 1 && supHasNid60 && supHasBenNid60 && vSup60.can && vSup60.rows > 0 && vSup60.hasMasoud && !vSup60.navHidden && vSup60.addVisible && vSup60.hasQ && vSup60.hasType && vSup60.hasStatus, JSON.stringify({ sup: sup60, n: supN60, nid: supHasNid60, benNid: supHasBenNid60, view: vSup60 }));
+  const op60 = await loginFresh52('1149495006', '1234', 'op');
+  const tokOp60 = await ev(`(function(){ return admin.token || ''; })()`);
+  const stOp60 = await srvCall('/api/state?since=0', null, tokOp60);
+  const opDeliv60 = stOp60.body.deliveries || [];
+  const opJson60 = JSON.stringify(opDeliv60);
+  await sleep(1200);
+  const vOp60 = await delivView60();
+  check('v27-60b operator sees the same deliveries as sup but with NIDs stripped + list renders + add button', op60.roleId === 'role-op' && opDeliv60.length === supN60 && opJson60.indexOf('nationalId') < 0 && opJson60.indexOf('benNid') < 0 && vOp60.can && vOp60.rows > 0 && vOp60.hasMasoud && vOp60.addVisible, JSON.stringify({ op: op60, n: opDeliv60.length, supN: supN60, view: vOp60 }));
+  await ev(`(function(){ var b=document.getElementById('delivAddBtn'); if (b) b.click(); return 'ok'; })()`);
+  await sleep(600);
+  const drawer60 = await evj(`(function(){ var d=document.getElementById('delivDrawer'); return JSON.stringify({ open: !!d && d.classList.contains('open'), title: (document.getElementById('delivDrawerTitle')||{textContent:''}).textContent }); })()`);
+  check('v27-60j operator opens the add-delivery drawer from the delivery view', drawer60.open && drawer60.title.indexOf('ثبت تحویل تازه') >= 0, JSON.stringify(drawer60));
+  await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
+  await ev(`(function(){ var q=document.getElementById('delivQ'); q.value='مسعود'; q.dispatchEvent(new Event('input', {bubbles:true})); renderDelivList(); return 'ok'; })()`);
+  await sleep(400);
+  const search60 = await evj(`(function(){ var t=(document.getElementById('delivList')||{textContent:''}).textContent; var rows=document.querySelectorAll('#delivList .deliv-row').length; return JSON.stringify({ rows: rows, hasMasoud: t.indexOf('مسعود')>=0, hasTaraneh: t.indexOf('ترانه')>=0 }); })()`);
+  check('v27-60k delivery search filters to the matching delivery only (مسعود, not ترانه)', search60.rows >= 1 && search60.hasMasoud && !search60.hasTaraneh, JSON.stringify(search60));
+  await ev(`(function(){ var q=document.getElementById('delivQ'); q.value=''; q.dispatchEvent(new Event('input', {bubbles:true})); renderDelivList(); return 'ok'; })()`);
+  const net60 = await loginFresh52('1753895707', '1234', 'op');
+  const stNet60 = await srvCall('/api/state?since=0', null, await ev(`(function(){ return admin.token || ''; })()`));
+  const netDeliv60 = stNet60.body.deliveries || [];
+  const netJson60 = JSON.stringify(netDeliv60);
+  await sleep(1200);
+  const vNet60 = await delivView60();
+  check('v27-60c net expert sees the same deliveries as sup but with NIDs stripped + list renders', net60.roleId === 'role-net' && netDeliv60.length === supN60 && netJson60.indexOf('nationalId') < 0 && netJson60.indexOf('benNid') < 0 && vNet60.can && vNet60.rows > 0 && vNet60.hasMasoud, JSON.stringify({ net: net60, n: netDeliv60.length, supN: supN60, view: vNet60 }));
+  const sw60 = await loginFresh52('3033414540', '1234', 'op');
+  const tokSw60 = await ev(`(function(){ return admin.token || ''; })()`);
+  const stSw60 = await srvCall('/api/state?since=0', null, tokSw60);
+  await sleep(1200);
+  const swReject60 = await evj(`(function(){ var before = view; showView('delivery'); var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), before: before, after: view, navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
+  check('v27-60d sw gets no deliveries in server state, cannot view delivery (canView false, nav hidden, direct showView rejected)', sw60.roleId === 'role-sw' && (stSw60.body.deliveries || []).length === 0 && swReject60.can === false && swReject60.after !== 'delivery' && swReject60.after === swReject60.before && swReject60.navHidden, JSON.stringify({ sw: sw60, stateN: (stSw60.body.deliveries || []).length, rej: swReject60 }));
+  const emp60 = await loginFresh52('5555555555', '1234', 'op');
+  const stEmp60 = await srvCall('/api/state?since=0', null, await ev(`(function(){ return admin.token || ''; })()`));
+  await sleep(1200);
+  const empView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
+  check('v27-60e employee (role-emp) gets no deliveries in server state + cannot view delivery', emp60.roleId === 'role-emp' && (stEmp60.body.deliveries || []).length === 0 && empView60.can === false && empView60.navHidden, JSON.stringify({ emp: emp60, stateN: (stEmp60.body.deliveries || []).length, view: empView60 }));
+  const guest60 = await loginFresh52('7950095938', '1234', 'op');
+  const stGuest60 = await srvCall('/api/state?since=0', null, await ev(`(function(){ return admin.token || ''; })()`));
+  await sleep(1200);
+  const guestView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
+  check('v27-60f guest gets no deliveries in server state + cannot view delivery', guest60.roleId === 'role-guest' && (stGuest60.body.deliveries || []).length === 0 && guestView60.can === false && guestView60.navHidden, JSON.stringify({ guest: guest60, stateN: (stGuest60.body.deliveries || []).length, view: guestView60 }));
+  // role-topic: no fixture exists — create one like the emp fixture in 52h.
+  const salt60 = crypto.randomBytes(16).toString('hex');
+  const hash60 = crypto.createHash('sha256').update(salt60 + '\n' + '1234').digest('hex');
+  const topicAdd60 = await srvCall('/api/admin/roster/add', { token: tok60, entry: { id: 'R-TOPIC60', name: 'مسئول موضوع تستی', username: '4444444444', roleId: 'role-topic', salt: salt60, hash: hash60, mustChange: false, scopes: [] } }, tok60);
+  const topic60 = await loginFresh52('4444444444', '1234', 'op');
+  const stTopic60 = await srvCall('/api/state?since=0', null, await ev(`(function(){ return admin.token || ''; })()`));
+  await sleep(1200);
+  const topicView60 = await evj(`(function(){ var nav = document.querySelector('button[data-view="delivery"]'); var navLi = nav ? nav.closest('li') : null; return JSON.stringify({ can: canView('delivery'), navHidden: !!navLi && navLi.style.display === 'none' }); })()`);
+  check('v27-60g role-topic (default swView) gets no deliveries in server state + cannot view delivery', topic60.roleId === 'role-topic' && topicAdd60.status === 200 && (stTopic60.body.deliveries || []).length === 0 && topicView60.can === false && topicView60.navHidden, JSON.stringify({ topic: topic60, add: topicAdd60.status, stateN: (stTopic60.body.deliveries || []).length, view: topicView60 }));
+  // Write gate: op may write a delivery (lands on the server), sw may not (403).
+  const probeDeliv60 = { id: 'D-V260-OP', firstName: 'تستی', lastName: 'دارایی', nationalId: '', region: '', organization: 'شهرداری اراک', unit: 'فناوری اطلاعات', location: '', date: '2026-11-28', items: [{ item: 'لپ‌تاپ', checked: true, serial: 'SN-V260-OP1', asset: 'V260OP1', status: 'delivered', benFirst: '', benLast: '', benNid: '' }], note: 'probe v2.60', beneficiary: '' };
+  const opWrite60 = await srvCall('/api/records', { token: tokOp60, records: [{ collection: 'deliveries', id: probeDeliv60.id, data: probeDeliv60, baseVersion: 0 }] }, tokOp60);
+  const stSup60b = await srvCall('/api/state?since=0', null, tok60);
+  const landed60 = (stSup60b.body.deliveries || []).some(d => d.id === 'D-V260-OP');
+  check('v27-60h operator writes a delivery via /api/records (200) and it lands on the server', opWrite60.status === 200 && landed60, JSON.stringify({ status: opWrite60.status, landed: landed60 }));
+  const probeSw60 = Object.assign({}, probeDeliv60, { id: 'D-V260-SW' });
+  const swWrite60 = await srvCall('/api/records', { token: tokSw60, records: [{ collection: 'deliveries', id: probeSw60.id, data: probeSw60, baseVersion: 0 }] }, tokSw60);
+  const stSup60c = await srvCall('/api/state?since=0', null, tok60);
+  const notLanded60 = !(stSup60c.body.deliveries || []).some(d => d.id === 'D-V260-SW');
+  check('v27-60i sw write of a delivery via /api/records -> 403 and nothing lands', swWrite60.status === 403 && notLanded60, JSON.stringify({ status: swWrite60.status, notLanded: notLanded60 }));
+
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.59', ver.ver.indexOf('v2.59') >= 0, ver.ver);
+  check('v27-35 footer version v2.60', ver.ver.indexOf('v2.60') >= 0, ver.ver);
 }
 
 async function main() {
