@@ -71,6 +71,7 @@ var recordCollections = []string{
 	"orgNamePrefs",             /*v2.49-ORGNAME: نام سازمان */
 	"orgLogoPrefs",             /*v2.50-ORGLOGO: لوگوی سازمان */
 	"smtpPrefs",                /*v2.57-SMTP: ایمیل سازمانی */
+	"smsPrefs",                 /*v2.59-SMS: پیامک سازمانی */
 	"msgSpaces", "msgMessages", /*v2.7-MSG: پیام‌رسان — persisted here, but never synced via /api/records (see recordCollectionAllowed) */
 } // v2.7-ABLIGH + v2.7-MSG
 
@@ -639,6 +640,7 @@ func stateRecordLists(st *State) map[string][]json.RawMessage {
 		"orgNamePrefs": st.OrgNamePrefs,                             /*v2.49-ORGNAME */
 		"orgLogoPrefs": st.OrgLogoPrefs,                             /*v2.50-ORGLOGO */
 		"smtpPrefs":    st.SmtpPrefs,                                /*v2.57-SMTP */
+		"smsPrefs":     st.SmsPrefs,                                 /*v2.59-SMS */
 		"msgSpaces":    st.MsgSpaces, "msgMessages": st.MsgMessages, /*v2.7-MSG: پیام‌رسان */
 	}
 }
@@ -682,6 +684,7 @@ func setStateRecordLists(st *State, lists map[string][]json.RawMessage) {
 	st.OrgNamePrefs = lists["orgNamePrefs"] /*v2.49-ORGNAME */
 	st.OrgLogoPrefs = lists["orgLogoPrefs"] /*v2.50-ORGLOGO */
 	st.SmtpPrefs = lists["smtpPrefs"]       /*v2.57-SMTP */
+	st.SmsPrefs = lists["smsPrefs"]         /*v2.59-SMS */
 	st.MsgSpaces = lists["msgSpaces"]       /*v2.7-MSG: پیام‌رسان — فضاها*/
 	st.MsgMessages = lists["msgMessages"]   /*v2.7-MSG: پیام‌رسان — پیام‌ها*/
 }

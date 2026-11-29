@@ -641,11 +641,11 @@ async function run() {
   const tagH = await evj(`(function(){ var el=document.getElementById('mizitoDevTagH'); var r=el?el.getBoundingClientRect():null; var cs=el?getComputedStyle(el):null; return JSON.stringify({ display: cs?cs.display:'', whiteSpace: cs?cs.whiteSpace:'', w: r?Math.round(r.width*10)/10:null, h: r?Math.round(r.height):null }); })()`);
   check('v27-47g mizito view h2 dev-tag is one line (nowrap)', tagH.display !== 'none' && tagH.whiteSpace === 'nowrap' && tagH.h !== null && tagH.h <= 20, JSON.stringify(tagH));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.58') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.58', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.59') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.59', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.58') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.59') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -788,7 +788,7 @@ async function run() {
   const vis51 = () => evj(`(function(){ var cards=[].slice.call(document.querySelectorAll('#settingsCards .set-card')); var vis=cards.filter(function(c){ return c.style.display !== 'none' && !c.classList.contains('set-search-hidden'); }); return JSON.stringify({ total: cards.length, shown: vis.map(function(c){ return c.getAttribute('data-setsec'); }), box: !!document.getElementById('settingsSearch'), ph: (document.getElementById('settingsSearch')||{}).placeholder||'', empty: (document.getElementById('settingsSearchEmpty')||{}).style.display||'', clr: (document.getElementById('settingsSearchClear')||{}).style.display||'', q: (document.getElementById('settingsSearch')||{}).value||'' }); })()`);
   const type51 = async q => { await ev(`(function(){ var b=document.getElementById('settingsSearch'); b.value=${J(q)}; b.dispatchEvent(new Event('input', { bubbles: true })); return 'ok'; })()`); await sleep(400); };
   const st51a = await vis51();
-  check('v27-51c settings search box exists (all 20 cards shown, empty + clear hidden)', st51a.box && st51a.ph.indexOf('جست‌وجو در تنظیمات') >= 0 && st51a.total === 20 && st51a.shown.length === 20 && st51a.empty === 'none' && st51a.clr === 'none', JSON.stringify(st51a));
+  check('v27-51c settings search box exists (all 21 cards shown, empty + clear hidden)', st51a.box && st51a.ph.indexOf('جست‌وجو در تنظیمات') >= 0 && st51a.total === 21 && st51a.shown.length === 21 && st51a.empty === 'none' && st51a.clr === 'none', JSON.stringify(st51a));
   await type51('لوگو');
   const st51a2 = await vis51();
   check('v27-51d search «لوگو» filters to the org-identity card only', st51a2.shown.length === 1 && st51a2.shown[0] === 'orgname' && st51a2.empty === 'none' && st51a2.clr !== 'none', JSON.stringify(st51a2));
@@ -805,7 +805,7 @@ async function run() {
   await sleep(400);
   const st51e = await vis51();
   const s51 = await shot('59-v27-setsearch.png');
-  check('v27-51h clear button restores all 20 cards + hides empty message', st51e.q === '' && st51e.shown.length === 20 && st51e.empty === 'none' && st51e.clr === 'none', JSON.stringify(st51e) + ' shot=' + s51);
+  check('v27-51h clear button restores all 21 cards + hides empty message', st51e.q === '' && st51e.shown.length === 21 && st51e.empty === 'none' && st51e.clr === 'none', JSON.stringify(st51e) + ' shot=' + s51);
   const op51 = await loginAs('عبدالله صادقی', '1234', 'op');
   await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
   await sleep(600);
@@ -823,7 +823,7 @@ async function run() {
   await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
   await sleep(400);
   const st51g = await vis51();
-  check('v27-51l sup again: clear restores all 20 cards', st51g.q === '' && st51g.shown.length === 20 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
+  check('v27-51l sup again: clear restores all 21 cards', st51g.q === '' && st51g.shown.length === 21 && st51g.empty === 'none', JSON.stringify(st51g) + ' sup=' + JSON.stringify(sup51));
 
   // ---- v2.53-THEMES: ready-made theme picker in Settings (Appearance) ----
   const acc53 = s => (s === '#22d3ee' || s.indexOf('34, 211, 238') >= 0 || s === '#67e8f9' || s.indexOf('103, 232, 249') >= 0) ? 'blue' : (s === '#34d399' || s.indexOf('52, 211, 153') >= 0 || s === '#6ee7b7' || s.indexOf('110, 231, 183') >= 0) ? 'green' : s; /* v2.53-THEMES: v27 runs in the dark theme, so the accent is the dark pair (blue #67e8f9 / green #6ee7b7), not the light one */
@@ -919,6 +919,66 @@ async function run() {
   await type51('ایمیل');
   const st57g = await vis51();
   check('v27-57g search «ایمیل» filters to the SMTP card only', st57g.shown.length === 1 && st57g.shown[0] === 'smtp', JSON.stringify(st57g));
+  await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
+  await sleep(400);
+
+  // ---- v2.59-SMS: org SMS gateway for notifications (supervisor-only) ----
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const sms59a = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="sms"]'); showSettingsSection('sms'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="sms"]'); var c=smsGet(); return JSON.stringify({ card: !!card, cardShown: !!card && card.style.display !== 'none', secShown: !!sec && sec.classList.contains('on'), provider: c.provider, endpoint: c.endpoint, sender: c.sender, ch: c.channelSms, k: (document.getElementById('smsApiKeyInput')||{}).value||'' }); })()`);
+  check('v27-59a SMS card visible to sup + section opens with defaults (no provider/endpoint/sender, channel off, key blank)', sms59a.card && sms59a.cardShown && sms59a.secShown && sms59a.provider === '' && sms59a.endpoint === '' && sms59a.sender === '' && !sms59a.ch && sms59a.k === '', JSON.stringify(sms59a));
+  await ev(`(function(){ document.getElementById('smsProviderInput').value='kavenegar'; document.getElementById('smsEndpointInput').value='http://127.0.0.1:9'; document.getElementById('smsSenderInput').value='300012345678'; document.getElementById('smsSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1500);
+  const sms59b = await evj(`(function(){ var c=smsGet(); return JSON.stringify({ provider: c.provider, endpoint: c.endpoint, sender: c.sender, st: (document.getElementById('smsStatus')||{}).textContent||'' }); })()`);
+  const tok59 = await ev(`(function(){ return admin.token || ''; })()`);
+  const srv59 = await waitFor(async () => { const st = await srvCall('/api/state', null, tok59); const recs = (st.body && st.body.smsPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.provider === 'kavenegar' && o.endpoint === 'http://127.0.0.1:9' && o.sender === '300012345678'; } catch (e) { return false; } }); }, 15000, 'sms record reaches server');
+  check('v27-59b save SMS settings persists in the form + reaches the server', sms59b.provider === 'kavenegar' && sms59b.endpoint === 'http://127.0.0.1:9' && sms59b.sender === '300012345678' && sms59b.st.indexOf('ذخیره شد') >= 0 && srv59, JSON.stringify(sms59b) + ' server=' + srv59);
+  // API key: set it via the server endpoint, prove it never lands in /api/state, then clear it.
+  const keySet59 = await srvCall('/api/admin/sms/apikey', { token: tok59, apikey: 'SmsApiKey-259-NOT-IN-STATE' }, null);
+  const stRaw59 = await srvCall('/api/state', null, tok59, true);
+  const keyGone59 = keySet59.status === 200 && keySet59.body && keySet59.body.ok === true && stRaw59.status === 200 && stRaw59.body.indexOf('SmsApiKey-259-NOT-IN-STATE') < 0;
+  await srvCall('/api/admin/sms/apikey', { token: tok59, apikey: '' }, null);
+  check('v27-59b2 SMS API key is server-side only (set ok, never in /api/state)', keyGone59, 'set=' + JSON.stringify(keySet59.body) + ' stateHasKey=' + (stRaw59.body || '').indexOf('SmsApiKey-259-NOT-IN-STATE'));
+  // Test-send against the closed-port endpoint must fail gracefully, fast, with the button live again. (No real SMS is ever sent.)
+  const t0_59 = Date.now();
+  await ev(`(function(){ document.getElementById('smsTestBtn').click(); return 'ok'; })()`);
+  let sms59c = null;
+  const ok59c = await waitFor(async () => { const r = await evj(`(function(){ var b=document.getElementById('smsTestBtn'); var st=(document.getElementById('smsStatus')||{}).textContent||''; return JSON.stringify({ dis: !!b && !!b.disabled, txt: b ? b.textContent : '', st: st }); })()`); if (!r.dis && r.st.indexOf('در حال بررسی') < 0 && r.st.length > 0) { sms59c = r; return true; } return false; }, 15000, 'test-send reports back');
+  const dt59 = Date.now() - t0_59;
+  check('v27-59c test-send to a closed-port endpoint fails gracefully (clear Persian message, button live again, under 15s)', ok59c && !!sms59c && sms59c.st.indexOf('برقرار نشد') >= 0 && sms59c.txt.indexOf('ارسال پیامک آزمایشی') >= 0 && dt59 < 15000, JSON.stringify(sms59c) + ' ms=' + dt59);
+  // Channel choice with no provider: refused with an explanation, stays off.
+  await ev(`(function(){ document.getElementById('smsProviderInput').value=''; document.getElementById('smsChannelSmsInput').checked=true; document.getElementById('smsSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1200);
+  const sms59d = await evj(`(function(){ var c=smsGet(); return JSON.stringify({ provider: c.provider, ch: c.channelSms, st: (document.getElementById('smsStatus')||{}).textContent||'', checked: !!(document.getElementById('smsChannelSmsInput')||{}).checked }); })()`);
+  check('v27-59d channel cannot be enabled without an SMS provider (explained, stored record unchanged)', sms59d.provider === 'kavenegar' && !sms59d.ch && !sms59d.checked && sms59d.st.indexOf('نخست ارائه‌دهنده') >= 0, JSON.stringify(sms59d));
+  // Channel with a provider + endpoint: enables, persists across reload, shows in the header panel.
+  await ev(`(function(){ document.getElementById('smsProviderInput').value='kavenegar'; document.getElementById('smsEndpointInput').value='http://127.0.0.1:9'; document.getElementById('smsChannelSmsInput').checked=true; document.getElementById('smsSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1500);
+  const srv59e = await waitFor(async () => { const st = await srvCall('/api/state', null, tok59); const recs = (st.body && st.body.smsPrefs) || []; return recs.some(r => { try { var o = typeof r === 'string' ? JSON.parse(r) : r; return o.provider === 'kavenegar' && o.channelSms === true; } catch (e) { return false; } }); }, 15000, 'channel flag reaches server');
+  await win.webContents.reload();
+  const boot59 = await waitFor(async () => { try { const st = await evj(`(function(){ var c=smsGet(); return JSON.stringify({ level: admin.level, provider: c.provider, ch: c.channelSms }); })()`); return st.level === 'sup' && st.provider === 'kavenegar' && st.ch === true; } catch (e) { return false; } }, 30000, 'reload restores sup session + synced SMS channel');
+  if (!boot59) { await loginAs('supervisor', '1234', 'sup'); }
+  await sleep(800);
+  const sms59e = await evj(`(function(){ var c=smsGet(); document.getElementById('headNotifBtn').click(); renderHeadNotifPanel(); var p=(document.getElementById('headNotifList')||{}).textContent||''; return JSON.stringify({ provider: c.provider, ch: c.channelSms, panel: p.indexOf('کانال فعال اعلان: پیامک') >= 0 }); })()`);
+  check('v27-59e SMS channel persists across reload + shows in the header notif panel', sms59e.provider === 'kavenegar' && sms59e.ch && sms59e.panel && srv59e, JSON.stringify(sms59e) + ' server=' + srv59e);
+  // Leave the rig clean: channel off, no provider (the "not configured" state).
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  await ev(`(function(){ showSettingsSection('sms'); document.getElementById('smsProviderInput').value=''; document.getElementById('smsEndpointInput').value=''; document.getElementById('smsSenderInput').value=''; document.getElementById('smsChannelSmsInput').checked=false; document.getElementById('smsSaveBtn').click(); return 'ok'; })()`);
+  await sleep(1200);
+  const op59 = await loginAs('عبدالله صادقی', '1234', 'op');
+  await ev(`(function(){ updateSupLogNav(); return 'ok'; })()`);
+  await sleep(600);
+  const sms59f = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="sms"]'); var ok=false; try { ok = smsSet({ provider: 'x', endpoint: 'http://127.0.0.1:9', sender: '', channelSms: false }); } catch (e) { ok = false; } return JSON.stringify({ card: !!card, shown: !!card && card.style.display !== 'none', setOk: ok }); })()`);
+  check('v27-59f SMS card hidden for operator + smsSet refused', sms59f.card && !sms59f.shown && sms59f.setOk === false, JSON.stringify(sms59f) + ' op=' + JSON.stringify(op59));
+  const sup59 = await loginAs('supervisor', '1234', 'sup');
+  await ev(`(function(){ document.getElementById('serverBtn').click(); return 'ok'; })()`);
+  await sleep(800);
+  const sms59f2 = await evj(`(function(){ var card=document.querySelector('#settingsCards .set-card[data-setsec="sms"]'); return JSON.stringify({ shown: !!card && card.style.display !== 'none' }); })()`);
+  check('v27-59f2 SMS card visible again for sup', sms59f2.shown, JSON.stringify(sms59f2) + ' sup=' + JSON.stringify(sup59));
+  await type51('پیامک');
+  const st59g = await vis51();
+  check('v27-59g search «پیامک» filters to the SMS card only', st59g.shown.length === 1 && st59g.shown[0] === 'sms', JSON.stringify(st59g));
   await ev(`(function(){ document.getElementById('settingsSearchClear').click(); return 'ok'; })()`);
   await sleep(400);
 
@@ -1177,7 +1237,7 @@ async function run() {
   await ev(`(function(){ closeDrawers(); return 'ok'; })()`);
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.58', ver.ver.indexOf('v2.58') >= 0, ver.ver);
+  check('v27-35 footer version v2.59', ver.ver.indexOf('v2.59') >= 0, ver.ver);
 }
 
 async function main() {
