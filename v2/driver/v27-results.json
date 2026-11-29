@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=821332fc"
+      "extra": "tok=f5010a66"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-28T22:10:17.062559521Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Aadd912ba6096\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T58ba1890b234\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T58ba1890b234\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-28T23:53:02.549586757Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Ad3415d4c9cbe\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T06d8689b6c1c\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T06d8689b6c1c\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "232390 bytes"
+      "extra": "232408 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "284817 bytes"
+      "extra": "284863 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "247125 bytes"
+      "extra": "247143 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "247125 bytes"
+      "extra": "247143 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "244819 bytes"
+      "extra": "245398 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -134,7 +134,7 @@
     },
     "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
       "ok": true,
-      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/Te1583c5ea01e/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
+      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/Tec570a0a0fcc/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
     },
     "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "v27-32 shot 43 agents view captured": {
       "ok": true,
-      "extra": "235986 bytes"
+      "extra": "236574 bytes"
     },
     "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
       "ok": true,
@@ -154,7 +154,7 @@
     },
     "v27-34 shot 44 settings admins captured": {
       "ok": true,
-      "extra": "358579 bytes"
+      "extra": "359011 bytes"
     },
     "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
       "ok": true,
@@ -238,7 +238,7 @@
     },
     "v27-52b edit+save keeps the confirmed second tick": {
       "ok": true,
-      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T58ba1890b234\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-28T22:10:33.977425246Z\"}"
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T06d8689b6c1c\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-28T23:53:18.914764856Z\"}"
     },
     "v27-53 suggestion diff marks changed rows (a05)": {
       "ok": true,
@@ -270,7 +270,7 @@
     },
     "v27-47e collapsed sidebar hides the dev-tag (no vertical stack)": {
       "ok": true,
-      "extra": "{\"collapsed\":true,\"sidebarW\":50,\"display\":\"none\",\"h\":0} shot=245446"
+      "extra": "{\"collapsed\":true,\"sidebarW\":50,\"display\":\"none\",\"h\":0} shot=245463"
     },
     "v27-47f expanded sidebar shows the dev-tag on one line (nowrap)": {
       "ok": true,
@@ -280,13 +280,13 @@
       "ok": true,
       "extra": "{\"display\":\"inline\",\"whiteSpace\":\"nowrap\",\"w\":78.3,\"h\":19}"
     },
-    "v27-48i footer shows creator credit (وحید بوش) + v2.55": {
+    "v27-48i footer shows creator credit (وحید بوش) + v2.56": {
       "ok": true,
-      "extra": "{\"credit\":true,\"ver\":true,\"txt\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"credit\":true,\"ver\":true,\"txt\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\"}"
     },
     "v27-48j About card exists + section shows name meaning, acronym, creator and version": {
       "ok": true,
-      "extra": "{\"card\":true,\"secShown\":true,\"meaning\":true,\"acronym\":true,\"creator\":true,\"ver\":true} shot=167764"
+      "extra": "{\"card\":true,\"secShown\":true,\"meaning\":true,\"acronym\":true,\"creator\":true,\"ver\":true} shot=168178"
     },
     "v27-49a org-identity card visible to sup + section opens with default names": {
       "ok": true,
@@ -294,15 +294,15 @@
     },
     "v27-49b save custom org name updates title/header/footer/login/phonebook/about + reaches server": {
       "ok": true,
-      "extra": "{\"get\":{\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"},\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\",\"login\":\"سازمان آزمون تیدا\",\"pb\":\"آزمون‌تیدا\",\"about\":\"سازمان آزمون تیدا\",\"alt\":\"لوگوی سازمان آزمون تیدا\"} server=true shot=172444"
+      "extra": "{\"get\":{\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"},\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\",\"login\":\"سازمان آزمون تیدا\",\"pb\":\"آزمون‌تیدا\",\"about\":\"سازمان آزمون تیدا\",\"alt\":\"لوگوی سازمان آزمون تیدا\"} server=true shot=172904"
     },
     "v27-49c custom org name persists across reload": {
       "ok": true,
-      "extra": "{\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"}"
+      "extra": "{\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"}"
     },
     "v27-49d reset restores default org names in all spots + inputs": {
       "ok": true,
-      "extra": "{\"full\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"short\":\"شهرداری اراک\",\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"head\":\"شهرداری اراک\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"inFull\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"inShort\":\"شهرداری اراک\"}"
+      "extra": "{\"full\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"short\":\"شهرداری اراک\",\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"head\":\"شهرداری اراک\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"inFull\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"inShort\":\"شهرداری اراک\"}"
     },
     "v27-49e org-identity card hidden for operator": {
       "ok": true,
@@ -318,7 +318,7 @@
     },
     "v27-50b upload test logo via file input updates header icon + login logo + preview + reaches server": {
       "ok": true,
-      "extra": "{\"loginHash\":2349802154,\"iconHash\":2349802154,\"pvHash\":2349802154,\"wantHash\":2349802154,\"getHash\":2349802154,\"getEq\":true,\"st\":\"لوگوی سازمان ذخیره شد و در سربرگ و صفحه ورود اعمال شد.\"} up={\"dispatched\":true,\"files\":1} server=true shot=276466"
+      "extra": "{\"loginHash\":2349802154,\"iconHash\":2349802154,\"pvHash\":2349802154,\"wantHash\":2349802154,\"getHash\":2349802154,\"getEq\":true,\"st\":\"لوگوی سازمان ذخیره شد و در سربرگ و صفحه ورود اعمال شد.\"} up={\"dispatched\":true,\"files\":1} server=true shot=276457"
     },
     "v27-50f oversize logo (>512KB) rejected with message, logo unchanged": {
       "ok": true,
@@ -366,7 +366,7 @@
     },
     "v27-51h clear button restores all 19 cards + hides empty message": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} shot=218224"
+      "extra": "{\"total\":19,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} shot=218383"
     },
     "v27-51i operator without viewSettings sees no settings cards (V232-20 default)": {
       "ok": true,
@@ -402,7 +402,7 @@
     },
     "v27-53e «تیدا ۲٫۵۲» restores the current look (blue, white, classic, normal density)": {
       "ok": true,
-      "extra": "{\"preset\":\"tida-252\",\"palette\":\"blue\",\"bg\":\"white\",\"accent\":\"#67e8f9\",\"skin\":\"classic\",\"cream\":false,\"dense\":false} shot=295806"
+      "extra": "{\"preset\":\"tida-252\",\"palette\":\"blue\",\"bg\":\"white\",\"accent\":\"#67e8f9\",\"skin\":\"classic\",\"cream\":false,\"dense\":false} shot=295718"
     },
     "v27-53f preset persists across reload (تیدا ۲٫۵۲ + blue accent + classic skin)": {
       "ok": true,
@@ -446,11 +446,11 @@
     },
     "v27-48d shot 47 header panels captured": {
       "ok": true,
-      "extra": "237326 bytes"
+      "extra": "237502 bytes"
     },
     "v27-54 shot 46 messenger captured": {
       "ok": true,
-      "extra": "119415 bytes"
+      "extra": "119662 bytes"
     },
     "v27-40b operator login (عبدالله صادقی)": {
       "ok": true,
@@ -508,72 +508,72 @@
       "ok": true,
       "extra": "{\"resolve\":{\"hasResolve\":true,\"hasClose\":false},\"resolved\":true,\"net\":{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"1753895707\"}}"
     },
-    "v27-35 footer version v2.55": {
+    "v27-35 footer version v2.56": {
       "ok": true,
-      "extra": "v2.55 • شبکه‌ای"
+      "extra": "v2.56 • شبکه‌ای"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "45-v27-users-view.png",
-      "bytes": 232390
+      "bytes": 232408
     },
     {
       "name": "39-v27-ablagh-form.png",
-      "bytes": 284817
+      "bytes": 284863
     },
     {
       "name": "40-v27-chat-view.png",
-      "bytes": 247125
+      "bytes": 247143
     },
     {
       "name": "41-v27-timeline.png",
-      "bytes": 247125
+      "bytes": 247143
     },
     {
       "name": "42-v27-ticket-confirm.png",
-      "bytes": 244819
+      "bytes": 245398
     },
     {
       "name": "43-v27-agents-pc.png",
-      "bytes": 235986
+      "bytes": 236574
     },
     {
       "name": "44-v27-settings-admins.png",
-      "bytes": 358579
+      "bytes": 359011
     },
     {
       "name": "55-v27-devtag-collapsed.png",
-      "bytes": 245446
+      "bytes": 245463
     },
     {
       "name": "56-v27-about.png",
-      "bytes": 167764
+      "bytes": 168178
     },
     {
       "name": "57-v27-orgname.png",
-      "bytes": 172444
+      "bytes": 172904
     },
     {
       "name": "58-v27-orglogo.png",
-      "bytes": 276466
+      "bytes": 276457
     },
     {
       "name": "59-v27-setsearch.png",
-      "bytes": 218224
+      "bytes": 218383
     },
     {
       "name": "60-v27-themes.png",
-      "bytes": 295806
+      "bytes": 295718
     },
     {
       "name": "47-v27-header-panels.png",
-      "bytes": 237326
+      "bytes": 237502
     },
     {
       "name": "46-v27-messenger.png",
-      "bytes": 119415
+      "bytes": 119662
     }
   ]
 }

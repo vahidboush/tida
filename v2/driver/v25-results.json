@@ -14,7 +14,7 @@
     },
     "V25-3 supervisor session token issued": {
       "ok": true,
-      "extra": "token=7c05c635..."
+      "extra": "token=efc067f2..."
     },
     "V25-4 GET /api/ai/settings (no token): 401": {
       "ok": true,
@@ -36,9 +36,9 @@
       "ok": true,
       "extra": "503/503/503/503"
     },
-    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v2.40": {
+    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v2.55": {
       "ok": true,
-      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.40 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.55 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V25-10 POST /api/ai/settings (sup): enable with mock URL -> 200": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "V25-22 AI view: health line shows model qwen3.5:4b, command input present": {
       "ok": true,
-      "extra": "{\"health\":\"متصل — مدل qwen3.5:4b • ۱ میلی‌ثانیه\",\"input\":true}"
+      "extra": "{\"health\":\"متصل — مدل qwen3.5:4b\",\"input\":true}"
     },
     "V25-23 command create: preview card shows the scanner ticket (urgent), nothing executed yet": {
       "ok": true,
