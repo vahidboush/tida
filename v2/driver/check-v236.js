@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.73 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.73"') >= 0 && built.indexOf('v2.73 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.73"') >= 0));
+  check('V236-0 built HTML shows v2.74 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.74"') >= 0 && built.indexOf('v2.74 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.74"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.73', health.status === 200 && health.data && health.data.appVersion === '2.73', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.74', health.status === 200 && health.data && health.data.appVersion === '2.74', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -932,7 +932,7 @@ async function main() {
 
   // ---- v2.70-MAP-MINIMAP: mini-map overview + keyboard shortcuts ----
   check('V236-80 static: mini-map element + functions + marker present in build', built.indexOf('topoMiniMap') >= 0 && built.indexOf('topoMiniSvg') >= 0 && built.indexOf('topoMiniSync') >= 0 && built.indexOf('topoMiniPanTo') >= 0 && built.indexOf('topoMapKeys') >= 0 && built.indexOf('topoMiniView') >= 0 && tplSrc.indexOf('v2.70-MAP-MINIMAP') >= 0, 'mini=' + built.indexOf('topoMiniMap') + ' keys=' + built.indexOf('topoMapKeys'));
-  // v2.71-AUDIT: mini-map radii must follow the var(--radius) system (V224-2) — v2.73 shipped px radii here.
+  // v2.71-AUDIT: mini-map radii must follow the var(--radius) system (V224-2) — v2.74 shipped px radii here.
   check('V236-85 static: mini-map radii use var(--radius), no px radius in .topo-minimap rules', built.indexOf('.topo-minimap{') >= 0 && built.indexOf('border-radius:var(--radius)') >= 0 && built.indexOf('border-radius:calc(var(--radius)/4)') >= 0 && !/\.topo-minimap[^{]*\{[^}]*border-radius:[0-9]+px/.test(built), 'mini=' + built.indexOf('.topo-minimap{'));
   await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
   await sleep(800);

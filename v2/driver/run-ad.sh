@@ -8,6 +8,19 @@ NET="$U/driver/net-ad"
 SRVDIR="$NET/server-dir"
 ELECTRON="$HOME/workspace/kb-app/electron/node_modules/.bin/electron"
 PORT=3222
+# v2.74-AUDIT: this script is RETIRED in this repo — unified-v1/work and
+# driver/check-ad.js are not tracked here (only unified-v1/ldap-test is),
+# so the build + Electron AD run below cannot work. AD end-to-end coverage
+# now lives in the v2 battery (seed-bulk-ad.sh + the check-v2xx AD
+# sections). Fail fast with a clear message instead of dying obscurely
+# at `cd $U/work`. NOTE for any future revival: a fresh server dir must
+# seed admin.json directly — /api/admin/setup rejects hash-only pushes
+# (v2.73-HASH-ONLY) and the pilot sup password '1234' cannot attest the
+# 10-rune minimum (see v2/run-v2.sh setup_server for the pattern).
+if [ ! -d "$U/work" ] || [ ! -f "$U/driver/check-ad.js" ]; then
+  echo "RUN-AD RETIRED: $U/work and/or $U/driver/check-ad.js are not in this repo — AD E2E is covered by the v2 battery (bash v2/run-v2.sh all)"
+  exit 2
+fi
 SERVER_URL="http://127.0.0.1:$PORT"
 export DISPLAY=:99
 export PATH="$HOME/go/bin:$PATH" GOPATH="$HOME/go-work" GOROOT="$HOME/go"

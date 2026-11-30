@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
 const LOG = OUT + '/diag-v225-v21925.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -72,8 +73,8 @@ async function loginAs(win, user, pw, level) {
 }
 async function run() {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  const s = await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  const s = await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   log('setup: ' + s.status);
   const v = await api('/api/admin/verify', null, { username: 'supervisor', hash });
   const tok = (v.body && v.body.token) || '';
@@ -83,7 +84,7 @@ async function run() {
   await sleep(2500);
   await ev(win, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
   await sleep(1500);
-  const sup = await loginAs(win, 'supervisor', '1234', 'sup');
+  const sup = await loginAs(win, 'supervisor', SUP_PW, 'sup');
   log('sup login: ' + JSON.stringify({ level: sup.level }));
   await ev(win, `(async function(){ await pushRoster(); return 'ok'; })()`);
   const seedOk = await waitFor(async () => {

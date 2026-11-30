@@ -11,6 +11,8 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
+const FX_PW = 'FixtureOp1234'; // v2.74-HASH-ONLY: roster/add fixture temp password, also >= 10 runes
 const LOG = OUT + '/diag-v225-u19.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -72,8 +74,8 @@ async function loginAs(win, user, pw, level) {
 }
 async function run() {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  const s = await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  const s = await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   log('setup: ' + s.status);
   const v = await api('/api/admin/verify', null, { username: 'supervisor', hash });
   const tok = (v.body && v.body.token) || '';
@@ -83,20 +85,20 @@ async function run() {
   await sleep(2500);
   await ev(win, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
   await sleep(1500);
-  const sup = await loginAs(win, 'supervisor', '1234', 'sup');
+  const sup = await loginAs(win, 'supervisor', SUP_PW, 'sup');
   log('sup login: ' + JSON.stringify({ level: sup.level }));
   await ev(win, `(async function(){ await pushRoster(); return 'ok'; })()`);
   await sleep(1000);
   // fixture R-P02 (username = name, like the unified driver) so the op
   // login as 'وحید اصفهانی' works with the realistic roster.
   const fsalt = crypto.randomBytes(16).toString('hex');
-  const fhash = crypto.createHash('sha256').update(fsalt + '\n' + '1234').digest('hex');
-  const fx = await api('/api/admin/roster/add', tok, { token: tok, entry: { id: 'R-P02', name: "وحید اصفهانی", username: "وحید اصفهانی", roleId: 'role-op', salt: fsalt, hash: fhash, mustChange: false, scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], responsibilities: [] } });
+  const fhash = crypto.createHash('sha256').update(fsalt + '\n' + FX_PW).digest('hex');
+  const fx = await api('/api/admin/roster/add', tok, { token: tok, entry: { id: 'R-P02', name: "وحید اصفهانی", username: "وحید اصفهانی", roleId: 'role-op', salt: fsalt, hash: fhash, mustChange: false, scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], responsibilities: [] , pwLen: FX_PW.length } });
   log('fixture R-P02: ' + fx.status + ' ' + JSON.stringify(fx.body));
   await ev(win, `(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   // log in as the operator (like U5: وحید اصفهانی, role-op)
-  const op = await loginAs(win, 'وحید اصفهانی', '1234', 'op');
+  const op = await loginAs(win, 'وحید اصفهانی', FX_PW, 'op');
   log('op login: ' + JSON.stringify({ level: op.level, roleId: op.roleId }));
   // instrument fetch: log record POSTs (the ticket's bv + response conflicts)
   // and state POSTs, with timestamps relative to the resolve click.

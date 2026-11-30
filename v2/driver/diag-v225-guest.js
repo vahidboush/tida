@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
 const LOG = OUT + '/diag-v225-guest.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -97,10 +98,10 @@ async function setupServer() {
   // (same steps as diag-v225-403.js) before any Electron login.
   const fs2 = require('fs');
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  const s = await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  const s = await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   log('setup sup: ' + JSON.stringify({ status: s.status, ok: s.body && s.body.ok }));
-  const v = await api('/api/admin/verify', null, { username: 'supervisor', hash: crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex') });
+  const v = await api('/api/admin/verify', null, { username: 'supervisor', hash: crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex') });
   // verify takes the raw password hash via {hash} — fall back to the
   // verifyPassword path the drivers use: hash the same way the client does.
   log('verify sup: status=' + v.status + ' ' + JSON.stringify(v.body).slice(0, 120));
@@ -111,7 +112,13 @@ async function setupServer() {
     log('verify sup retry: status=' + v2.status + ' ' + JSON.stringify(v2.body).slice(0, 120));
     tok = (v2.body && v2.body.token) || '';
   }
-  const roster = JSON.parse(fs2.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf8'));
+  const roster = (function () { // v2.74-AUDIT: v2/pilot-data/roster.json no longer exists; build the 14-entry roster from driver/test-roster-14.json like seed-test-roster.js
+    const fx = JSON.parse(fs2.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf8'));
+    return fx.accounts.map(function (a) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      return { id: a.id, name: a.name, salt: salt, hash: crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex'), mustChange: false, username: a.username, roleId: a.roleId, scopes: a.scopes === 'ALL_UNITS' ? fx.units.slice() : (a.scopes || []), serverScope: [], responsibilities: [], adLinked: false, disabled: false, test: false, allowKeyEdit: false, allowAblagh: false, departmentId: a.departmentId || '', permGrant: [], permDeny: [] };
+    });
+  })();
   const rs = await api('/api/admin/roster/sync', tok, { token: tok, roster, rosterVersion: 1 });
   log('roster sync: status=' + rs.status + ' ' + JSON.stringify(rs.body).slice(0, 160));
   return tok;
@@ -127,7 +134,7 @@ async function run() {
   await ev(win, `(async function(){ store.setServerUrl(${J(SRV)}); await store.init(); return 'ok'; })()`);
   await sleep(1500);
   // sup login + push roster + rebuild (same as drivers)
-  const sup = await loginAs(win, 'supervisor', '1234', 'sup');
+  const sup = await loginAs(win, 'supervisor', SUP_PW, 'sup');
   log('sup login: ' + JSON.stringify({ level: sup.level, tok8: (sup.token||'').slice(0,8) }));
   const supTok = sup.token;
   await ev(win, `(function(){ window.confirm = () => true; return 'ok'; })()`);

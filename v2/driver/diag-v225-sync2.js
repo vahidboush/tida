@@ -9,6 +9,8 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
+const FX_PW = 'FixtureOp1234'; // v2.74-HASH-ONLY: roster/add fixture temp password, also >= 10 runes
 const LOG = OUT + '/diag-v225-sync.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -70,12 +72,18 @@ async function loginAs(win, user, pw, level) {
 }
 async function run() {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  const s = await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  const s = await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   log('setup: ' + s.status);
   const v = await api('/api/admin/verify', null, { username: 'supervisor', hash });
   const tok = (v.body && v.body.token) || '';
-  const roster = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf8'));
+  const roster = (function () { // v2.74-AUDIT: v2/pilot-data/roster.json no longer exists; build the 14-entry roster from driver/test-roster-14.json like seed-test-roster.js
+    const fx = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf8'));
+    return fx.accounts.map(function (a) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      return { id: a.id, name: a.name, salt: salt, hash: crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex'), mustChange: false, username: a.username, roleId: a.roleId, scopes: a.scopes === 'ALL_UNITS' ? fx.units.slice() : (a.scopes || []), serverScope: [], responsibilities: [], adLinked: false, disabled: false, test: false, allowKeyEdit: false, allowAblagh: false, departmentId: a.departmentId || '', permGrant: [], permDeny: [] };
+    });
+  })();
   const rs = await api('/api/admin/roster/sync', tok, { token: tok, roster, rosterVersion: 1 });
   log('roster sync v1: ' + rs.status + ' ' + JSON.stringify(rs.body));
   const win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { partition: 'persist:diag-v225-sync2', nodeIntegration: false, contextIsolation: true } });
@@ -83,7 +91,7 @@ async function run() {
   await sleep(2500);
   await ev(win, `(async function(){ store.setServerUrl(${J(SRV)}); await store.init(); return 'ok'; })()`);
   await sleep(1500);
-  const sup = await loginAs(win, 'supervisor', '1234', 'sup');
+  const sup = await loginAs(win, 'supervisor', SUP_PW, 'sup');
   log('sup login: ' + JSON.stringify({ level: sup.level, tok8: (sup.token || '').slice(0, 8) }));
   const supTok = sup.token;
   const trace = async (label) => {
@@ -108,8 +116,8 @@ async function run() {
     { id: 'R-P09', name: 'آریا حسنی', roleId: 'role-op', scopes: ['مالی و اقتصادی'], resp: [] },
   ]) {
     const fxSalt = crypto.randomBytes(16).toString('hex');
-    const fxHash = crypto.createHash('sha256').update(fxSalt + '\n' + '1234').digest('hex');
-    const add = await api('/api/admin/roster/add', supTok, { token: supTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: fxSalt, hash: fxHash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp } });
+    const fxHash = crypto.createHash('sha256').update(fxSalt + '\n' + FX_PW).digest('hex');
+    const add = await api('/api/admin/roster/add', supTok, { token: supTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: fxSalt, hash: fxHash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp , pwLen: FX_PW.length } });
     log('fixture add ' + fx.id + ': ' + add.status + ' ' + JSON.stringify(add.body));
   }
   await trace('after 3 fixture adds');

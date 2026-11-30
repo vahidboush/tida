@@ -5,6 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 function api(path, token, body) {
   return new Promise((resolve) => {
@@ -24,10 +25,16 @@ function api(path, token, body) {
 }
 async function main() {
   const supSalt = crypto.randomBytes(16).toString('hex');
-  await api('/api/admin/setup', null, { sup: { salt: supSalt, hash: sha(supSalt + '\n' + '1234'), recoveryHash: '' } });
-  const supV = await api('/api/admin/verify', null, { which: 'sup', hash: sha(supSalt + '\n' + '1234') });
+  await api('/api/admin/setup', null, { sup: { salt: supSalt, hash: sha(supSalt + '\n' + SUP_PW), recoveryHash: '' }, pwLen: SUP_PW.length });
+  const supV = await api('/api/admin/verify', null, { which: 'sup', hash: sha(supSalt + '\n' + SUP_PW) });
   const supTok = supV.body.token;
-  const roster = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf8'));
+  const roster = (function () { // v2.74-AUDIT: v2/pilot-data/roster.json no longer exists; build the 14-entry roster from driver/test-roster-14.json like seed-test-roster.js
+    const fx = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf8'));
+    return fx.accounts.map(function (a) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      return { id: a.id, name: a.name, salt: salt, hash: crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex'), mustChange: false, username: a.username, roleId: a.roleId, scopes: a.scopes === 'ALL_UNITS' ? fx.units.slice() : (a.scopes || []), serverScope: [], responsibilities: [], adLinked: false, disabled: false, test: false, allowKeyEdit: false, allowAblagh: false, departmentId: a.departmentId || '', permGrant: [], permDeny: [] };
+    });
+  })();
   await api('/api/admin/roster/sync', supTok, { token: supTok, roster, rosterVersion: 1 });
   const opEntry = roster.find(x => x.username === '3033414540');
   const opV = await api('/api/admin/verify-operator', null, { adminId: '3033414540', hash: opEntry.hash });

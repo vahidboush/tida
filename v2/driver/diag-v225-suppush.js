@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
 const LOG = OUT + '/diag-v225-suppush.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -44,8 +45,8 @@ const evj = async (win, code) => JSON.parse(await ev(win, code));
 const J = o => JSON.stringify(o);
 async function run() {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   const v = await api('/api/admin/verify', null, { username: 'supervisor', hash });
   const tok = (v.body && v.body.token) || '';
   const win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { partition: 'persist:diag-v225-suppush', nodeIntegration: false, contextIsolation: true } });
@@ -58,7 +59,7 @@ async function run() {
   // sup login via the dialog (v224-style)
   await ev(win, `(function(){ window.confirm = () => true; window.alert = () => {}; admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, 'sup'); return 'ok'; })()`);
   await sleep(600);
-  await ev(win, `(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value='supervisor'; document.getElementById('adminPw').value='1234'; document.getElementById('adminOk').click(); return 'ok'; })()`);
+  await ev(win, `(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value='supervisor'; document.getElementById('adminPw').value='${SUP_PW}'; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await waitFor(async () => {
     const st = await evj(win, `(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
     return st.level === 'sup' && st.ran === true;

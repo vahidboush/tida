@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
 const SRV = 'http://127.0.0.1:3323';
+const SUP_PW = 'DiagSup1234'; // v2.74-HASH-ONLY: setup rejects hash-only; sup password must attest >= 10 runes
 const LOG = OUT + '/diag-v225-login.log';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };
@@ -34,10 +35,16 @@ const ev = (win, code) => win.webContents.executeJavaScript(code);
 const evj = async (win, code) => JSON.parse(await ev(win, code));
 async function run() {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-  const s = await api('/api/admin/setup', null, { sup: { salt, hash } });
+  const hash = crypto.createHash('sha256').update(salt + '\n' + SUP_PW).digest('hex');
+  const s = await api('/api/admin/setup', null, { sup: { salt, hash }, pwLen: SUP_PW.length });
   log('setup: ' + s.status + ' ' + JSON.stringify(s.body));
-  const roster = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/roster.json', 'utf8'));
+  const roster = (function () { // v2.74-AUDIT: v2/pilot-data/roster.json no longer exists; build the 14-entry roster from driver/test-roster-14.json like seed-test-roster.js
+    const fx = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf8'));
+    return fx.accounts.map(function (a) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      return { id: a.id, name: a.name, salt: salt, hash: crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex'), mustChange: false, username: a.username, roleId: a.roleId, scopes: a.scopes === 'ALL_UNITS' ? fx.units.slice() : (a.scopes || []), serverScope: [], responsibilities: [], adLinked: false, disabled: false, test: false, allowKeyEdit: false, allowAblagh: false, departmentId: a.departmentId || '', permGrant: [], permDeny: [] };
+    });
+  })();
   const v = await api('/api/admin/verify', null, { username: 'supervisor', hash });
   const tok = (v.body && v.body.token) || '';
   log('verify: ' + v.status + ' tok8=' + tok.slice(0, 8));
@@ -46,6 +53,12 @@ async function run() {
   const win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { partition: 'persist:diag-v225-login', nodeIntegration: false, contextIsolation: true } });
   await win.loadURL(HTML);
   await sleep(3000);
+  // v2.74-AUDIT: the app boots with serverUrl null on a fresh profile —
+  // point it at the test server first (like the other diag scripts), or
+  // every login fails with "server unavailable" before the password is
+  // even checked.
+  await ev(win, `(async function(){ store.setServerUrl('${SRV}'); await store.init(); return 'ok'; })()`);
+  await sleep(1500);
   const boot = await evj(win, `(function(){ return JSON.stringify({ hasAdmin: typeof admin!=='undefined', level: (typeof admin!=='undefined'?admin.level:'?'), online: (typeof store!=='undefined'?store.online:'?'), serverUrl: (typeof store!=='undefined'?store.serverUrl:'?'), loginView: !!document.getElementById('loginView'), locked: document.body.classList.contains('v2-locked'), hasSup: (typeof admin!=='undefined'?admin.hasSup():'?') }); })()`);
   log('boot: ' + JSON.stringify(boot));
   await ev(win, `(function(){ admin.lock(); window.__loginRan=false; requireAdmin('ورود تستی', function(){ window.__loginRan=true; }, 'sup'); return 'ok'; })()`);
@@ -55,7 +68,7 @@ async function run() {
     log('dialog t+' + (t === 0 ? 0 : t) + 'ms: ' + JSON.stringify(d));
     if (d.hasUser) break;
   }
-  await ev(win, `(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value='supervisor'; document.getElementById('adminPw').value='1234'; document.getElementById('adminOk').click(); return 'ok'; })()`);
+  await ev(win, `(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value='supervisor'; document.getElementById('adminPw').value='${SUP_PW}'; document.getElementById('adminOk').click(); return 'ok'; })()`);
   for (let i = 0; i < 10; i++) {
     await sleep(1000);
     const st = await evj(win, `(function(){ var err=document.getElementById('adminErr'); return JSON.stringify({ level: admin.level, ran: !!window.__loginRan, tok8: (admin.token||'').slice(0,8), err: err ? err.textContent : '', dlgOpen: (function(){ var d=document.getElementById('adminDlg'); return d ? !!d.open : null; })() }); })()`);

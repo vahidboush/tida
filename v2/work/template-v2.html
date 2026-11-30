@@ -94,7 +94,7 @@ body { overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
 .main-footer { flex: none; margin-top: 0; } /*SHELL-FIT-v2: no margin — the flex column sizes the page exactly*/
 main { display: block; }
 body.sidebar-collapse .main-sidebar { width: 50px; }
-body.sidebar-collapse .main-sidebar .lbl, body.sidebar-collapse .main-sidebar .section, body.sidebar-collapse .side-ver, body.sidebar-collapse .main-sidebar .dev-tag { display: none; } /* v2.47-DEVTAG-NOWRAP: hide the dev-tag in the 50px collapsed strip too — it was the only label left visible there and wrapped into a vertical stack. */
+body.sidebar-collapse .main-sidebar .lbl, body.sidebar-collapse .main-sidebar .section, body.sidebar-collapse .side-ver { display: none; } /* v2.74-AUDIT: dead .dev-tag selector removed (tags removed in v2.65, no element carries the class) */
 body.sidebar-collapse .main-sidebar .side-foot-btn { font-size: 0; }
 body.sidebar-collapse .main-sidebar .side-foot-btn::first-letter { font-size: 20px; }
 body.sidebar-collapse .content-wrapper { margin-right: 50px; }
@@ -102,7 +102,7 @@ body.sidebar-collapse .content-wrapper { margin-right: 50px; }
   .main-sidebar { transform: translateX(100%); width: 230px; }
   body.sidebar-open .main-sidebar { transform: none; }
   body.sidebar-collapse .main-sidebar { width: 230px; }
-  body.sidebar-collapse .main-sidebar .lbl, body.sidebar-collapse .main-sidebar .section, body.sidebar-collapse .side-ver, body.sidebar-collapse .main-sidebar .dev-tag { display: block; }
+  body.sidebar-collapse .main-sidebar .lbl, body.sidebar-collapse .main-sidebar .section, body.sidebar-collapse .side-ver { display: block; }
   .content-wrapper, body.sidebar-collapse .content-wrapper { margin-right: 0; }
   .main-header .logo small { display: none; }
 }
@@ -648,7 +648,7 @@ body.dark .tick2 { color: #81c784; }
 .head-panel .hp-row .hp-x:hover { color: var(--ink); }
 .hbtn { position: relative; }
 .hbtn .notif-badge { position: absolute; top: -4px; left: -4px; }
-.dev-tag { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; } /* v2.47-DEVTAG-NOWRAP: «(در حال توسعه)» must never wrap word-by-word — in a narrow sidebar it stacked vertically; nowrap keeps it on one line everywhere (sidebar, section header, view h2). */
+/* v2.74-AUDIT: dead .dev-tag rule removed (tags removed in v2.65; no element carries the class) */
 .msg-layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
 .msg-space-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; }
 .msg-space-item.on { border-color: var(--blue); background: var(--chip); }
@@ -1636,7 +1636,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.73 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.74 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2599,7 +2599,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.73 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.74 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -5440,7 +5440,7 @@ const store = {
          server URL was set, and a later successful init never closed it,
          so it covered every screenshot in the v26 driver run). */
       this.closeServerDown();
-      admin.syncWithServer();
+      await admin.syncWithServer(); /* v2.74-AUDIT: await the roster pull — fire-and-forget let a sup-login pushRoster() land first with the fresh profile's EMPTY roster (the v2.73-HASH-ONLY seed leaves the server at rosterVersion 1, so the driver's second push v2 was accepted and wiped the 14 seed entries; v29/v210 failed in the v2.74 audit). Every login path awaits store.init() before running its pending action, so the pull now always lands before any push can. */
       renderAll();
       v2StartRecPull();
       /* v2.40-FIX-BOOTGATE (V230-71): install the login gate on programmatic init too — the boot chain calls v2BootGate() at page load, before the driver sets the server URL, so it returns early (no server) and the lock wrapper is never installed; a later store.init() with a live server must engage the gate, otherwise admin.lock never shows the login page and the custom background is never applied. Idempotent: v2BootGate returns early when logged in and guards double-wrapping. */
@@ -14125,7 +14125,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.73'; /*v2.40*/
+const APP_VERSION = '2.74'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
