@@ -1,4 +1,4 @@
-// check-v268-appearance.js — v2.74 FULL AUDIT appearance review.
+// check-v268-appearance.js — v2.75 FULL AUDIT appearance review.
 // Logs in as supervisor, visits the main views and captures PNGs for a
 // human (eye) appearance review: dashboard, mizito, tickets, assets,
 // live map, servers, settings, AI assistant (+ users, netequip).

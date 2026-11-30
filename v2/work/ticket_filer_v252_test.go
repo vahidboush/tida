@@ -74,7 +74,9 @@ func TestTicketFilerMergeKeepsReply(t *testing.T) {
 		}
 	}
 	var m struct {
-		Messages []struct{ Text string `json:"text"` } `json:"messages"`
+		Messages []struct {
+			Text string `json:"text"`
+		} `json:"messages"`
 	}
 	if err := json.Unmarshal(gotA, &m); err != nil || len(m.Messages) != 1 || m.Messages[0].Text != "reply" {
 		t.Fatalf("filer reply must survive the merge, got %s", string(gotA))
