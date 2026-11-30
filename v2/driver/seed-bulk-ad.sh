@@ -15,14 +15,16 @@
 #   entry is re-added. -o ldif-wrap=no keeps multi-line base64 DNs intact.
 # Fails loud if slapd is not up. Safe to run repeatedly.
 set -u
-U="$HOME/workspace/kb-app/v2"
+U="$(cd "$(dirname "$0")/.." && pwd)" # v2.76-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 LDAP_DIR="$U/staging/ldap-1389"
 HOST="ldap://127.0.0.1:1389"
 BIND_DN="cn=admin,dc=shahrdari,dc=local"
 BIND_PW="testadmin"
 BASE_DN="dc=shahrdari,dc=local"
 
-ldapsearch -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" -b "$BASE_DN" "(objectClass=dcObject)" dn >/dev/null 2>&1 \
+# v2.76-CI-FIX: RootDSE probe — the old probe searched under $BASE_DN, which
+# returns 32 (No such object) on a fresh empty DB, so seeding could never start.
+ldapsearch -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" -b "" -s base "(objectClass=*)" dn >/dev/null 2>&1 \
   || { echo "FATAL: slapd is not reachable on $HOST (seed-bulk-ad.sh)"; exit 1; }
 
 present() { # present <filter> — true if any entry matches

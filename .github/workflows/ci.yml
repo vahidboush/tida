@@ -1,5 +1,13 @@
 name: CI
 
+# v2.76: rewritten for the current tree. The previous workflow was from the
+# v3/Electron era — it built template-v3.html, built the Go server in
+# server/ and smoke-tested the Electron desktop app. The desktop app is
+# deleted and the live tree is the v2 build (v2/build_v2.py) + the Go server
+# in v2/work. Minimal: build both HTML variants, gofmt/vet/build/test.
+# No Electron, no v3. (build_v2.py already node --checks all 3 script
+# blocks and decodes the .b64 fonts itself, so no separate steps for those.)
+
 on:
   push:
     branches: [main]
@@ -28,43 +36,31 @@ jobs:
         with:
           go-version: "1.27"
 
-      - name: Install Electron system dependencies
-        run: >
-          sudo apt-get update &&
-          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0
-          libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1
-          libxfixes3 libxrandr2 libgbm1 libasound2t64
-
-      - name: Decode fonts (stored as .b64; snapshot push rejects binary)
+      - name: Install esbuild (v2 build minifier)
         run: |
-          base64 -d fonts/Samim.ttf.b64 > fonts/Samim.ttf
-          base64 -d fonts/Samim-Bold.ttf.b64 > fonts/Samim-Bold.ttf
+          npm install --prefix "$HOME/.cache/tida-esbuild" esbuild
+          echo "ESBUILD_BIN=$HOME/.cache/tida-esbuild/node_modules/.bin/esbuild" >> "$GITHUB_ENV"
 
-      - name: Build HTML and verify byte-identical output
+      - name: Build v2 HTML (standard) and verify byte-identical rebuild
         run: |
-          python3 build.py
-          test -f "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html"
-          md5sum "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html" | awk '{print $1}' | diff - built-md5.txt
-          if grep -q "__KB_DATA__\|__LESSONS_DATA__\|__BOOK_DATA__\|__QUIZ_DATA__\|__DELIVERIES_DATA__\|__FONT_REG__\|__FONT_BOLD__" "built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html"; then
-            echo "FAIL: placeholder left in built HTML" >&2
-            exit 1
-          fi
+          python3 v2/build_v2.py
+          test -f v2/work/built-v2.html
+          md5sum v2/work/built-v2.html | awk '{print $1}' > /tmp/kb-md5-1.txt
+          python3 v2/build_v2.py
+          md5sum v2/work/built-v2.html | awk '{print $1}' | diff - /tmp/kb-md5-1.txt
+          md5sum v2/work/built-v2.html | awk '{print $1}' | diff - built-md5.txt
 
-      - name: node --check both script blocks
+      - name: Build v2 HTML (clean)
         run: |
-          python3 tools/extract_scripts.py template-v3.html /tmp/kb-scripts
-          node --check /tmp/kb-scripts/script-block-1.js
-          node --check /tmp/kb-scripts/script-block-2.js
+          python3 v2/build_v2.py --clean
+          test -f v2/work/built-v2-clean.html
 
-      - name: Go build + gofmt
-        working-directory: server
+      - name: Go fmt, vet, build and test
+        working-directory: v2/work
         run: |
-          go build -o /tmp/kb-server-test main.go
-          test -z "$(gofmt -l .)"
-
-      - name: Electron smoke test (xvfb)
-        working-directory: electron
-        run: |
-          npm ci
-          cp "../built/پایگاه دانش راهبر سیستم شهرداری اراک v3.html" index.html
-          xvfb-run -a npx electron ci-smoke.js --no-sandbox
+          test -z "$(find . -path ./vendor -prune -o -name '*.go' -print | xargs gofmt -l)"
+          go mod vendor
+          go vet -mod=vendor ./...
+          go build -mod=vendor -o /tmp/kb-v2-linux .
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -mod=vendor -o /tmp/kb-v2-windows.exe .
+          go test -mod=vendor ./...
