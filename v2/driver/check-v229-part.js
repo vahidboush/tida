@@ -203,11 +203,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v2.72', built.indexOf('v2.72 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.72"') >= 0);
+  check('V229-1 built HTML shows v2.73', built.indexOf('v2.73 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.73"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 2.72', health.status === 200 && health.body && health.body.appVersion === '2.72', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 2.73', health.status === 200 && health.body && health.body.appVersion === '2.73', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -605,10 +605,18 @@ async function run() {
   // AD-UPDATE-TICKET): lookup, required fields, create-on-add, AD picker,
   // AD-update ticket + the governing routing rule (one test per path) ----
   async function addRosterViaApi(id, name, roleId, scopes) {
+    // v2.73-HASH-ONLY: roster/add rejects hash-only entries now; add via
+    // the supervisor bulk push (roster/sync) instead. An id that is
+    // already present counts as added (the old path answered 409).
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-    const r = await api('/api/admin/roster/add', supTok2, { token: supTok2, entry: { id, name, salt, hash, mustChange: false, username: id, roleId, scopes, departmentId: '' } });
-    return r.status === 200 || r.status === 409;
+    const cur = await api('/api/admin/roster', supTok2);
+    if (cur.status === 200 && Array.isArray(cur.body.roster) && cur.body.roster.some(function(e){ return e.id === id; })) return true;
+    const entries = (cur.status === 200 && Array.isArray(cur.body.roster)) ? cur.body.roster.slice() : [];
+    entries.push({ id, name, salt, hash, mustChange: false, username: id, roleId, scopes, departmentId: '' });
+    const ver = (cur.status === 200 && typeof cur.body.rosterVersion === 'number') ? cur.body.rosterVersion : 0;
+    const r = await api('/api/admin/roster/sync', supTok2, { token: supTok2, roster: entries, rosterVersion: ver + 1 });
+    return r.status === 200 && r.body && r.body.ok === true;
   }
   async function lookupAd(nid) {
     const r = await api('/api/ad/user/lookup', supTok2, { token: supTok2, nationalId: nid });

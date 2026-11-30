@@ -123,10 +123,13 @@ async function run() {
   check('V29 seed roster pushed (14)', seedPushed);
   // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
   // The realistic seed has no scoped operators; this driver creates its own
-  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // fixtures via the roster/sync bulk push with the EXACT old scopes/responsibilities
   // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
-  // Hash-only creation (no password field) stores the '1234' hash exactly
-  // like the seed/push path does.
+  // v2.73-HASH-ONLY: roster/add rejects hash-only entries now, so fixtures
+  // go through the supervisor bulk push (roster/sync) — the same path the
+  // seed and the client pushRoster use. The 4-char pilot password '1234'
+  // stays: login/verify paths are never length-checked. The public roster
+  // entries read back carry no salt/hash; the server refills them.
   const FIXTURES = [
     { id: 'R-P02', name: "وحید اصفهانی", roleId: 'role-op', scopes: ["عمران و بازآفرینی فضاهای شهری", "خزانه‌داری", "منطقه ۱"], resp: [] },
     { id: 'R-P03', name: "مهسا شیرازی", roleId: 'role-op', scopes: ["برنامه و بودجه", "بازرسی", "منطقه ۲", "فناوری اطلاعات و ارتباطات"], resp: [] },
@@ -135,11 +138,17 @@ async function run() {
     { id: 'R-P15', name: "سودابه سلطانی", roleId: 'role-sw', scopes: ["مدیریت آرامستان‌ها", "مدیریت پسماند", "فرهنگی، اجتماعی و ورزشی"], resp: ["a03", "a06", "a07"] },
   ];
   let fixturesOk = true;
-  for (const fx of FIXTURES) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
-    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  {
+    const cur = await srvCall('/api/admin/roster', null, tok);
+    const entries = (cur.status === 200 && Array.isArray(cur.body.roster)) ? cur.body.roster.slice() : [];
+    for (const fx of FIXTURES) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+      entries.push({ id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] });
+    }
+    const ver = (cur.status === 200 && typeof cur.body.rosterVersion === 'number') ? cur.body.rosterVersion : 0;
+    const r = await srvCall('/api/admin/roster/sync', { token: tok, roster: entries, rosterVersion: ver + 1 }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture sync failed: ' + JSON.stringify(r)); }
   }
   check('V29-2b fixtures created (R-P02/R-P03/R-P09/R-P12/R-P15)', fixturesOk);
   const fixturesLearned = await waitFor(async () => {
@@ -189,7 +198,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V29-4 footer shows v2.72', foot.indexOf('v2.72') >= 0, foot.slice(0, 80));
+  check('V29-4 footer shows v2.73', foot.indexOf('v2.73') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });

@@ -33,6 +33,14 @@ st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'d
  "posts": [], "roles": [], "ticketCategories": [], "accessTypes": [], "userStatuses": [], "cannedReplies": [],
  "loginLog": [], "accessReviews": [], "trash": [], "history": [], "quizResults": [], "bookOverrides": {}, "stats": {}}
 pathlib.Path(d, 'kb-data.json').write_text(json.dumps(st, ensure_ascii=False))
+# v2.73-HASH-ONLY: seed the pilot supervisor (password '1234', 4 chars) as
+# admin.json directly — /api/admin/setup now rejects hash-only requests,
+# and a 4-char pilot password cannot attest length 10. The stored hash is
+# a legacy SHA-256 row: loadAdmin verifies it, and login/verify paths are
+# never length-checked, so every driver login keeps working.
+sup = json.loads((P/'sup.json').read_text())
+pathlib.Path(d, 'admin.json').write_text(json.dumps({"sup": sup, "roster": [], "rosterVersion": 0}, ensure_ascii=False))
+pathlib.Path(d, 'admin.json').chmod(0o600)
 print('server state written')
 PY
   (cd "$SRV_DIR" && ./kb-server -port 3323 > server.log 2>&1 &)
@@ -40,8 +48,6 @@ PY
     sleep 0.5
     curl -s --max-time 2 http://127.0.0.1:3323/api/health >/dev/null 2>&1 && break
   done
-  SUP_JSON=$(python3 -c "import json; d=json.load(open('/home/hatch/workspace/kb-app/v2/pilot-data/sup.json')); print(json.dumps({'sup': d}))")
-  curl -s -X POST http://127.0.0.1:3323/api/admin/setup -H 'Content-Type: application/json' -d "$SUP_JSON" | head -c 100; echo
   TOK=$(python3 - <<'PY'
 import json, urllib.request, hashlib
 sup=json.load(open('/home/hatch/workspace/kb-app/v2/pilot-data/sup.json'))

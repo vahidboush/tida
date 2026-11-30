@@ -1525,7 +1525,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.72" /*v2.40*/
+const appVersion = "2.73" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1923,7 +1923,7 @@ func (s *server) handleAdminSetup(w http.ResponseWriter, r *http.Request) {
 		Sup *adminPwCreds `json:"sup"`
 		// SEC-v2: length attestation for the new password (see
 		// checkNewPasswordLength in security.go). Hash-only requests
-		// cannot be verified and stay accepted for compatibility.
+		// are rejected (v2.73-HASH-ONLY); the client sends pwLen.
 		Password string `json:"password"`
 		PwLen    *int   `json:"pwLen"`
 	}
@@ -2342,11 +2342,17 @@ func (s *server) handleAdminRosterAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// SEC-v2: server-side minimum password length (10 characters).
-	if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Entry.Salt, req.Entry.Hash); msg != "" {
-		writeAdminErr(w, http.StatusBadRequest, msg)
-		return
-	} else {
-		req.Entry.Hash = h
+	// v2.73-HASH-ONLY: hash-only requests are rejected — except an
+	// AD-linked entry, whose stored hash is a random unusable value
+	// (login via AD/SSO only, never a password), so there is no
+	// password length to attest.
+	if !req.Entry.AdLinked {
+		if h, msg := checkNewPasswordLength(req.Password, req.PwLen, req.Entry.Salt, req.Entry.Hash); msg != "" {
+			writeAdminErr(w, http.StatusBadRequest, msg)
+			return
+		} else {
+			req.Entry.Hash = h
+		}
 	}
 	if !validRosterEntry(req.Entry) {
 		writeAdminErr(w, http.StatusBadRequest, "invalid admin entry")

@@ -5,8 +5,12 @@
 // Usage: node seed-test-roster.js <port> <supToken>
 // Reads test-roster-14.json (same dir). Idempotent: existing usernames are skipped.
 // Hash scheme (same as the app's addAdmin): salt = 16 random bytes hex;
-// hash = sha256Hex(salt + '\n' + '1234'); sent hash-only (no password/pwLen),
-// the server bcrypts it for storage (security.go checkNewPasswordLength).
+// hash = sha256Hex(salt + '\n' + '1234'). v2.73-HASH-ONLY: roster/add
+// rejects hash-only entries now, so the seed pushes the whole roster via
+// /api/admin/roster/sync (the supervisor bulk push — same as the client
+// pushRoster path). The 4-char pilot password '1234' stays: login/verify
+// paths are never length-checked. The public roster entries read back
+// carry no salt/hash; the server refills them from its stored entries.
 // Prints: seed-test-roster: added=N skipped=M
 'use strict';
 const fs = require('fs');
@@ -29,25 +33,28 @@ async function post(p, body) {
   const rr = await fetch(base + '/api/admin/roster', { headers: { 'X-KB-Token': token } });
   if (!rr.ok) { console.error('seed-test-roster: cannot read roster: HTTP ' + rr.status); process.exit(1); }
   const cur = await rr.json();
-  const existing = new Set((cur.roster || []).map(e => e.username || '').filter(Boolean));
-  const existingIds = new Set((cur.roster || []).map(e => e.id || '').filter(Boolean));
+  const roster = Array.isArray(cur.roster) ? cur.roster.slice() : [];
+  const existing = new Set(roster.map(e => e.username || '').filter(Boolean));
+  const existingIds = new Set(roster.map(e => e.id || '').filter(Boolean));
   let added = 0, skipped = 0;
   for (const a of fixture.accounts) {
     if (existing.has(a.username) || existingIds.has(a.id)) { skipped++; continue; }
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.createHash('sha256').update(salt + '\n' + '1234', 'utf8').digest('hex');
     const scopes = a.scopes === 'ALL_UNITS' ? fixture.units.slice() : (a.scopes || []);
-    const entry = {
+    roster.push({
       id: a.id, name: a.name, salt, hash, mustChange: false,
       username: a.username, roleId: a.roleId, scopes,
       serverScope: [], responsibilities: [],
       adLinked: false, disabled: false, test: false, /* v2.25: no entry carries the test flag — the fixture is 14 realistic people; the drivers assert no test-op (V218-16/V225-21/V227-21) and no «تستی» badge (V213-5) */
       allowKeyEdit: false, allowAblagh: false,
       departmentId: a.departmentId || '', permGrant: [], permDeny: [],
-    };
-    const r = await post('/api/admin/roster/add', { token, entry });
-    if (!r.ok) { console.error('seed-test-roster: add ' + a.username + ' failed: HTTP ' + r.status + ' ' + JSON.stringify(r.j)); process.exit(1); }
+    });
     added++;
   }
+  if (added === 0) { console.log('seed-test-roster: added=0 skipped=' + skipped); return; }
+  const ver = typeof cur.rosterVersion === 'number' ? cur.rosterVersion : 0;
+  const r = await post('/api/admin/roster/sync', { token, roster, rosterVersion: ver + 1 });
+  if (!r.ok) { console.error('seed-test-roster: sync failed: HTTP ' + r.status + ' ' + JSON.stringify(r.j)); process.exit(1); }
   console.log('seed-test-roster: added=' + added + ' skipped=' + skipped);
 })().catch(e => { console.error('seed-test-roster: ' + (e && e.message ? e.message : e)); process.exit(1); });

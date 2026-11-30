@@ -128,7 +128,7 @@ async function paceAuth(n) {
   authPacedTotal += n;
 }
 async function reloadPaced() {
-  await paceAuth(2); // v2.72: boot negotiate is a 2-request SPNEGO handshake
+  await paceAuth(2); // v2.73: boot negotiate is a 2-request SPNEGO handshake
   await win.webContents.reload();
 }
 
@@ -139,7 +139,7 @@ async function loginAs(user, pw, level) {
     return st.has === true;
   }, 15000, 'login dialog opens for ' + user);
   if (!dlgReady) { note('login dialog never opened for ' + user); return { level: '', roleId: '', accountId: '' }; }
-  await paceAuth(1); // v2.72: pace just before the submit click
+  await paceAuth(1); // v2.73: pace just before the submit click
   await ev(`(function(){ var u=document.getElementById('adminUser'); if(!u) return 'nodlg'; u.value=${J(user)}; document.getElementById('adminPw').value=${J(pw)}; document.getElementById('adminOk').click(); return 'ok'; })()`);
   await waitFor(async () => {
     const st = await evj(`(function(){ return JSON.stringify({level: admin.level, ran: !!window.__loginRan}); })()`);
@@ -154,7 +154,7 @@ async function pullNow() {
 }
 
 async function run() {
-  await paceAuth(2); // v2.72: the initial boot negotiate (page load, before run())
+  await paceAuth(2); // v2.73: the initial boot negotiate (page load, before run())
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   if (!SRV) { check('v28: SRV is set (test server required)', false); return; }
@@ -165,7 +165,7 @@ async function run() {
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('v27-2 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
 
-  // v2.72: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
+  // v2.73: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
   // (un-awaited pushRoster + fixed 1200ms sleep, expecting 33 entries)
   // went stale: the realistic seed has 14 operators, and R-P12/R-P22/R-P09
   // are driver fixtures created here (17 total). Without them the roster
@@ -184,21 +184,30 @@ async function run() {
   check('v27 seed roster pushed (14)', seedPushed);
   // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
   // The realistic seed has no scoped operators; this driver creates its own
-  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // fixtures via the roster/sync bulk push with the EXACT old scopes/responsibilities
   // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
-  // Hash-only creation (no password field) stores the '1234' hash exactly
-  // like the seed/push path does.
+  // v2.73-HASH-ONLY: roster/add rejects hash-only entries now, so fixtures
+  // go through the supervisor bulk push (roster/sync) — the same path the
+  // seed and the client pushRoster use. The 4-char pilot password '1234'
+  // stays: login/verify paths are never length-checked. The public roster
+  // entries read back carry no salt/hash; the server refills them.
   const FIXTURES = [
     { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
     { id: 'R-P22', name: "نسرین هاشمی", roleId: 'role-net', scopes: ["بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"], resp: ["a08", "a09", "a10"] },
     { id: 'R-P09', name: "آریا حسنی", roleId: 'role-op', scopes: ["مالی و اقتصادی", "منطقه ۲", "خزانه‌داری", "بازرسی", "سیما، منظر و فضای سبز شهری"], resp: [] },
   ];
   let fixturesOk = true;
-  for (const fx of FIXTURES) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
-    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  {
+    const cur = await srvCall('/api/admin/roster', null, tok);
+    const entries = (cur.status === 200 && Array.isArray(cur.body.roster)) ? cur.body.roster.slice() : [];
+    for (const fx of FIXTURES) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+      entries.push({ id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] });
+    }
+    const ver = (cur.status === 200 && typeof cur.body.rosterVersion === 'number') ? cur.body.rosterVersion : 0;
+    const r = await srvCall('/api/admin/roster/sync', { token: tok, roster: entries, rosterVersion: ver + 1 }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture sync failed: ' + JSON.stringify(r)); }
   }
   check('v27-2b fixtures created (R-P12/R-P22/R-P09)', fixturesOk);
   const fixturesLearned = await waitFor(async () => {
@@ -846,7 +855,7 @@ async function run() {
   const aiOff = await waitFor(async () => {
     const st = await evj(`(function(){ var v=document.getElementById('view-settings'); var sec=document.querySelector('#view-settings .set-sec[data-setsec="ai"]'); return JSON.stringify({ viewOn: !!v && v.classList.contains('on'), aiOn: !!sec && sec.classList.contains('on') }); })()`);
     return st.viewOn && st.aiOn;
-  }, 15000, 'AI settings section opens from header button'); /* v2.72: settings is a page (#view-settings, v2.21), not a serverDlg dialog — the old selector could never match */
+  }, 15000, 'AI settings section opens from header button'); /* v2.73: settings is a page (#view-settings, v2.21), not a serverDlg dialog — the old selector could never match */
   check('v28-19 AI off → header button opens the AI settings card', aiOff, 'see v28-console.log');
   const s12 = await shot('51-v28-ai-settings.png');
   check('v28-19a shot 51 AI settings captured', s12 > 30000, s12 + ' bytes');
@@ -877,7 +886,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v2.72', ver.ver.indexOf('v2.72') >= 0, ver.ver);
+  check('v28-35 footer version v2.73', ver.ver.indexOf('v2.73') >= 0, ver.ver);
 }
 
 async function main() {
@@ -886,7 +895,7 @@ async function main() {
   win.webContents.on('console-message', (e, level, message) => {
     if (level === 'error') { consoleErrors++; log('CONSOLE-ERROR ' + message); }
   });
-  await paceAuth(2); // v2.72: full reload = boot negotiate (2 requests)
+  await paceAuth(2); // v2.73: full reload = boot negotiate (2 requests)
   await win.loadURL(HTML);
   await sleep(2500);
   try { await run(); } catch (e) { check('v28: driver crashed', false, String(e && e.stack || e)); }

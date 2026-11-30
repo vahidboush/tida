@@ -138,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v2.72', built.indexOf('v2.72 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v2.73', built.indexOf('v2.73 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -154,22 +154,28 @@ async function run() {
   // The old demo seed provided these three scoped operators (5/4/3 units);
   // the realistic seed has no scoped operator (every op covers all 28
   // units), so this driver creates them as its own fixtures via
-  // /api/admin/roster/add with the EXACT old scopes (recovered from the
-  // deterministic gen_pilot.py seed). Same ids keep the ticket linkage
-  // (T-P07 -> R-P07, T-P12 -> R-P12). Hash-only creation (no password
-  // field) stores the '1234' hash exactly like the seed/push path does;
-  // the >=10-char rule only applies when a plaintext password is sent.
+  // via the roster/sync bulk push with the EXACT old scopes (recovered
+  // from the deterministic gen_pilot.py seed). Same ids keep the ticket
+  // linkage (T-P07 -> R-P07, T-P12 -> R-P12). v2.73-HASH-ONLY: roster/add
+  // rejects hash-only entries now; the 4-char pilot password '1234'
+  // stays — login/verify paths are never length-checked.
   const FIXTURES = [
     { id: 'R-P07', name: 'محمود رضوی', roleId: 'role-op', scopes: ['ارتباطات و امور بین‌الملل', 'امور زیربنایی و حمل‌ونقل شهری', 'سرمایه‌گذاری و مشارکت‌های مردمی', 'مدیریت آرامستان‌ها', 'برنامه‌ریزی و توسعه سرمایه انسانی'] },
     { id: 'R-P12', name: 'عبدالله صادقی', roleId: 'role-sw', scopes: ['درآمدهای عمومی', 'سرمایه‌گذاری و مشارکت‌های مردمی', 'امور زیربنایی و حمل‌ونقل شهری', 'خدمات شهری'] },
     { id: 'R-P22', name: 'نسرین هاشمی', roleId: 'role-net', scopes: ['بازرسی', 'فناوری اطلاعات و ارتباطات', 'منطقه ۲'] },
   ];
   let fixturesOk = true;
-  for (const fx of FIXTURES) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-    const r = await api('/api/admin/roster/add', supTok, { token: supTok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: [] } });
-    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  {
+    const cur = await api('/api/admin/roster', supTok);
+    const entries = (cur.status === 200 && Array.isArray(cur.body.roster)) ? cur.body.roster.slice() : [];
+    for (const fx of FIXTURES) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+      entries.push({ id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: [] });
+    }
+    const ver = (cur.status === 200 && typeof cur.body.rosterVersion === 'number') ? cur.body.rosterVersion : 0;
+    const r = await api('/api/admin/roster/sync', supTok, { token: supTok, roster: entries, rosterVersion: ver + 1 });
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture sync failed: ' + JSON.stringify(r)); }
   }
   check('V217-4b scoped fixtures created (R-P07/R-P12/R-P22)', fixturesOk);
   // Sync so the client roster (dropdown, pick list) learns the fixtures.
@@ -180,7 +186,7 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.40', ver.side.indexOf('v2.72') >= 0 && ver.foot.indexOf('v2.72') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.40', ver.side.indexOf('v2.73') >= 0 && ver.foot.indexOf('v2.73') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));

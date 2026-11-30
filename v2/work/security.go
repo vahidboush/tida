@@ -65,11 +65,14 @@ const bcryptCost = 10
 //     absent the server computes it, so a caller may send only password.
 //   - "pwLen": the rune count, attested by the caller.
 //
-// A hash-only request (what the current client sends) cannot be verified
-// and is accepted for compatibility — the length rule only bites once
-// the caller sends one of the two fields. The client still needs its
-// follow-up pass to send pwLen; until then the client-side check (which
-// already enforces 10) is the only enforcement for app-initiated changes.
+// A hash-only request (password empty, pwLen absent) cannot be verified
+// and is rejected (v2.73-HASH-ONLY, external-audit severe fix #2): the
+// server cannot tell a 4-character password from a 40-character one
+// behind a hash, so accepting it would void the minimum-length rule.
+// All interactive client flows already send pwLen (or the plaintext
+// password); the one hash-only caller left is the AD-linked roster add,
+// whose stored hash is a random unusable value (login via AD/SSO only)
+// — handleAdminRosterAdd skips the check for adLinked entries instead.
 // Login/verify paths are NEVER length-checked: pilot passwords are 4
 // characters and must keep working.
 const minPasswordRunes = 10
@@ -84,7 +87,8 @@ func sha256HexString(s string) string {
 // checkNewPasswordLength enforces the minimum length for a password
 // being set. It returns the hash to store (the client's hash, or the
 // hash computed from "password" when that was supplied) and "" on
-// success, or ("", reason) for a 400 response.
+// success, or ("", reason) for a 400 response. A hash-only request (no
+// password, no pwLen) is rejected: its length cannot be verified.
 func checkNewPasswordLength(password string, pwLen *int, salt, hash string) (string, string) {
 	if password != "" {
 		if utf8.RuneCountInString(password) < minPasswordRunes {
@@ -101,6 +105,11 @@ func checkNewPasswordLength(password string, pwLen *int, salt, hash string) (str
 	}
 	if pwLen != nil && *pwLen < minPasswordRunes {
 		return "", "password too short (minimum 10 characters)"
+	}
+	// v2.73-HASH-ONLY: no password and no attested length — the length
+	// cannot be verified, so the request is rejected, not accepted.
+	if password == "" && pwLen == nil {
+		return "", "password length attestation required (send password or pwLen)"
 	}
 	return hash, ""
 }

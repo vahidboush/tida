@@ -130,7 +130,7 @@ async function waitFor(fn, timeoutMs, label) {
 // handshake (401 challenge, then retry with the ticket), with the limiter
 // (in withCORS, main.go:547) counting EVERY request to the endpoint
 // (kerberos.go: SPNEGOKRB5Authenticate). v2.66-AUTH-PACE counted 1 per reload and
-// still 429'd in v2.72: the v27 run-1/run-2 server audit shows TWO
+// still 429'd in v2.73: the v27 run-1/run-2 server audit shows TWO
 // ratelimit.block rows (15:35:40 verify, 15:35:42 verify-operator) while
 // the pacer never exceeded cap 7 (66a window=5) — the uncounted calls
 // were the boot negotiates (one per reloadPaced) plus the initial boot.
@@ -162,7 +162,7 @@ async function paceAuth(n) {
   authPacedTotal += n;
 }
 async function reloadPaced() {
-  await paceAuth(2); // v2.72: boot negotiate is a 2-request SPNEGO handshake
+  await paceAuth(2); // v2.73: boot negotiate is a 2-request SPNEGO handshake
   await win.webContents.reload();
 }
 
@@ -192,7 +192,7 @@ async function pullNow() {
 }
 
 async function run() {
-  await paceAuth(2); // v2.72: the initial boot negotiate (page load, before run())
+  await paceAuth(2); // v2.73: the initial boot negotiate (page load, before run())
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   await sleep(400);
   if (!SRV) { check('v27: SRV is set (test server required)', false); return; }
@@ -219,21 +219,30 @@ async function run() {
   check('v27 seed roster pushed (14)', seedPushed);
   // ---- v2.25-REALISTIC-ROSTER: fixtures (old demo people this driver needs) ----
   // The realistic seed has no scoped operators; this driver creates its own
-  // fixtures via /api/admin/roster/add with the EXACT old scopes/responsibilities
+  // fixtures via the roster/sync bulk push with the EXACT old scopes/responsibilities
   // (deterministic gen_pilot.py seed, driver/tmp-genpilot/roster.json).
-  // Hash-only creation (no password field) stores the '1234' hash exactly
-  // like the seed/push path does.
+  // v2.73-HASH-ONLY: roster/add rejects hash-only entries now, so fixtures
+  // go through the supervisor bulk push (roster/sync) — the same path the
+  // seed and the client pushRoster use. The 4-char pilot password '1234'
+  // stays: login/verify paths are never length-checked. The public roster
+  // entries read back carry no salt/hash; the server refills them.
   const FIXTURES = [
     { id: 'R-P12', name: "عبدالله صادقی", roleId: 'role-sw', scopes: ["درآمدهای عمومی", "سرمایه‌گذاری و مشارکت‌های مردمی", "امور زیربنایی و حمل‌ونقل شهری", "خدمات شهری"], resp: ["a04", "a05"] },
     { id: 'R-P22', name: "نسرین هاشمی", roleId: 'role-net', scopes: ["بازرسی", "فناوری اطلاعات و ارتباطات", "منطقه ۲"], resp: ["a08", "a09", "a10"] },
     { id: 'R-P09', name: "آریا حسنی", roleId: 'role-op', scopes: ["مالی و اقتصادی", "منطقه ۲", "خزانه‌داری", "بازرسی", "سیما، منظر و فضای سبز شهری"], resp: [] },
   ];
   let fixturesOk = true;
-  for (const fx of FIXTURES) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
-    const r = await srvCall('/api/admin/roster/add', { token: tok, entry: { id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] } }, tok);
-    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture add failed: ' + fx.id + ' ' + JSON.stringify(r)); }
+  {
+    const cur = await srvCall('/api/admin/roster', null, tok);
+    const entries = (cur.status === 200 && Array.isArray(cur.body.roster)) ? cur.body.roster.slice() : [];
+    for (const fx of FIXTURES) {
+      const salt = crypto.randomBytes(16).toString('hex');
+      const hash = crypto.createHash('sha256').update(salt + '\n' + '1234').digest('hex');
+      entries.push({ id: fx.id, name: fx.name, username: fx.name, roleId: fx.roleId, salt: salt, hash: hash, mustChange: false, scopes: fx.scopes, responsibilities: fx.resp || [] });
+    }
+    const ver = (cur.status === 200 && typeof cur.body.rosterVersion === 'number') ? cur.body.rosterVersion : 0;
+    const r = await srvCall('/api/admin/roster/sync', { token: tok, roster: entries, rosterVersion: ver + 1 }, tok);
+    if (!(r.status === 200 && r.body && r.body.ok === true)) { fixturesOk = false; log('fixture sync failed: ' + JSON.stringify(r)); }
   }
   check('v27-2b fixtures created (R-P12/R-P22/R-P09)', fixturesOk);
   const fixturesLearned = await waitFor(async () => {
@@ -693,11 +702,11 @@ async function run() {
   check('v27-65c mizito view h2 is plain «میزکار» (no dev-tag)', !noTagH.tag && noTagH.h2 === 'میزکار', JSON.stringify(noTagH));
   check('v27-65d no console errors after toggling the (now no-op) dev-tag switch', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.72') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.72', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.73') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.73', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.72') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.73') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1116,7 +1125,7 @@ async function run() {
   // A reload restores the session from kb-session-v1 (v2.28) and pulls the
   // fresh role-filtered state — the same as a real user signing in.
   // v2.66-AUTH-PACE: pacing moved to file scope — loginAs paces itself
-  // (1 slot) and every reload is reloadPaced (v2.72: 2 slots for the
+  // (1 slot) and every reload is reloadPaced (v2.73: 2 slots for the
   // boot verify-negotiate SPNEGO handshake), so a fresh login costs
   // 3 auth slots, on ONE shared window that also covers every loginAs
   // outside this block.
@@ -1209,7 +1218,13 @@ async function run() {
   const sup52b = await loginFresh52('supervisor', '1234', 'sup');
   const salt52 = crypto.randomBytes(16).toString('hex');
   const hash52 = crypto.createHash('sha256').update(salt52 + '\n' + '1234').digest('hex');
-  const empAdd52 = await srvCall('/api/admin/roster/add', { token: tok52, entry: { id: 'R-EMP52', name: 'کارمند تستی', username: '5555555555', roleId: 'role-emp', salt: salt52, hash: hash52, mustChange: false, scopes: [] } }, tok52);
+  // v2.73-HASH-ONLY: roster/add rejects hash-only entries now; add the
+  // employee via the supervisor bulk push (roster/sync) instead.
+  const cur52 = await srvCall('/api/admin/roster', null, tok52);
+  const entries52 = (cur52.status === 200 && Array.isArray(cur52.body.roster)) ? cur52.body.roster.slice() : [];
+  entries52.push({ id: 'R-EMP52', name: 'کارمند تستی', username: '5555555555', roleId: 'role-emp', salt: salt52, hash: hash52, mustChange: false, scopes: [] });
+  const ver52 = (cur52.status === 200 && typeof cur52.body.rosterVersion === 'number') ? cur52.body.rosterVersion : 0;
+  const empAdd52 = await srvCall('/api/admin/roster/sync', { token: tok52, roster: entries52, rosterVersion: ver52 + 1 }, tok52);
   const emp52 = await loginFresh52('5555555555', '1234', 'op');
   // v2.52-RACE: same as 52c — the roster sync runs after the state apply
   // in store.init(), so roster-ready implies the employee's filtered
@@ -1557,7 +1572,7 @@ async function run() {
   check('v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run', rl66ok, JSON.stringify(rl66.map(n => n + '=' + (results.tests[n] ? results.tests[n].ok : 'missing'))));
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.72', ver.ver.indexOf('v2.72') >= 0, ver.ver);
+  check('v27-35 footer version v2.73', ver.ver.indexOf('v2.73') >= 0, ver.ver);
 }
 
 async function main() {

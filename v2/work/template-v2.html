@@ -1636,7 +1636,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.72 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.73 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2599,7 +2599,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.72 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.73 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14125,7 +14125,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.72'; /*v2.40*/
+const APP_VERSION = '2.73'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -22666,7 +22666,7 @@ var kbCache = {
       const plain = await this.readAsync(raw);
       if (plain === null) { this.dropKey(); return false; }
       const o = JSON.parse(plain);
-      if (o.sup) admin.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null };
+      if (o.sup) admin.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null, pwLen: o.sup.pwLen || null };
       /* v2.40-FIX-ROSTER-NOREWIND (V212-18): never let a stale blob rewind the version — an operator session can bump the in-memory version (e.g. the V212-14 force-change 15→16) without being able to persist it (the blob is encrypted under the supervisor's key, so kbCache.canWrite refuses), leaving the blob older; adopting it here would drop the bump and the next sync would treat the edit as already-synced (EQUAL) instead of pushing it. Adopt the blob's roster/version only when strictly newer. The sup hash/salt above must still always load (offline login after a password change). */
       if (Array.isArray(o.roster) && (o.rosterVersion === undefined || o.rosterVersion === null || o.rosterVersion > admin.rosterVersion)) admin.roster = o.roster.filter(r => r && r.id && r.name);
       if (o.rosterVersion !== undefined && o.rosterVersion !== null && o.rosterVersion > admin.rosterVersion) admin.rosterVersion = o.rosterVersion;
@@ -22796,7 +22796,7 @@ const admin = {
     if (plain === null) return;
     try {
       const o = JSON.parse(plain);
-      if (o.sup) this.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null };
+      if (o.sup) this.sup = { salt: o.sup.salt || null, hash: o.sup.hash || null, recoveryHash: o.sup.recoveryHash || null, pwLen: o.sup.pwLen || null };
       /* v2.40-FIX-ROSTER-NOREWIND (V212-18): same rule as tryAdminUnlock — a stale blob must not rewind the in-memory version or clobber newer in-memory edits (see above). The rosterLocalOnly set below is still always adopted: the flags are additive protection and pruneRosterLocalOnly reconciles them against the roster. */
       if (Array.isArray(o.roster) && (o.rosterVersion === undefined || o.rosterVersion === null || o.rosterVersion > this.rosterVersion)) this.roster = o.roster.filter(r => r && r.id && r.name);
       if (o.rosterVersion !== undefined && o.rosterVersion !== null && o.rosterVersion > this.rosterVersion) this.rosterVersion = o.rosterVersion; /*UNIFIED-v1: keep seeded literal when nothing saved (see note above) */
@@ -23105,7 +23105,7 @@ const admin = {
       try {
         let recCode = null, recHash = this.sup.recoveryHash || '';
         if (!recHash) { recCode = genRecoveryCode(); recHash = await sha256Hex(this.sup.salt + '\n' + recCode); }
-        const r = await store._fetch('/api/admin/setup', { method: 'POST', body: JSON.stringify({ sup: { salt: this.sup.salt, hash: this.sup.hash, recoveryHash: recHash } }) }, 4000);
+        const r = await store._fetch('/api/admin/setup', { method: 'POST', body: JSON.stringify({ sup: { salt: this.sup.salt, hash: this.sup.hash, recoveryHash: recHash }, pwLen: this.sup.pwLen }) }, 4000); /* v2.73-HASH-ONLY: the setup endpoint rejects hash-only requests, so the locally stored password length (saved at setup/login time) is attested here; a legacy local record without pwLen sends none (JSON drops undefined) and the push is rejected — the setup dialog re-saves it with pwLen */
         if (r.status === 403) { const s2 = await this.serverStatus(); if (s2 && s2.hasSup) { this.serverHasSup = true; this.saveLocal(); } }
         else if (r.ok && recCode) {
           this.sup.recoveryHash = recHash; this.serverHasRecovery = true; this.saveLocal();
@@ -23193,7 +23193,7 @@ const admin = {
               if (kbCache.canWrite(ADMIN_KEY)) {
                 const s = await this.fetchSalt('sup');
                 if (s) {
-                  this.sup = { salt: s, hash: await sha256Hex(s + '\n' + pw), recoveryHash: (this.sup && this.sup.recoveryHash) || null };
+                  this.sup = { salt: s, hash: await sha256Hex(s + '\n' + pw), recoveryHash: (this.sup && this.sup.recoveryHash) || null, pwLen: [...pw].length }; /* v2.73-HASH-ONLY: keep the attested length so a later first-run push to a fresh server can send it */
                   this.saveLocal();
                 }
               }
@@ -23424,7 +23424,7 @@ function setupSupervisorPassword(onDone) {
     }
     /*CACHE-ENC-v2.4.3: the cache key comes from this password. */
     await kbCache.deriveAndSet(pw);
-    admin.sup = { salt, hash, recoveryHash: recHash };
+    admin.sup = { salt, hash, recoveryHash: recHash, pwLen: [...pw].length }; /* v2.73-HASH-ONLY: store the attested length for a later first-run push to a fresh server */
     admin.saveLocal();
     closeAdminDlg();
     // Verify immediately so the supervisor gets a session token for the
@@ -23914,8 +23914,9 @@ async function addAdminFromPersonnel(u) {
 // Adds an operator picked from AD: username = SAM (national id), display
 // name from AD; login via AD/SSO only (no temp password — the stored hash
 // is a random unusable value, so the account can never verify with a
-// password). The push carries no pwLen: checkNewPasswordLength accepts a
-// hash-only entry (password empty, pwLen absent) and keeps the hash as-is.
+// password). The push carries no pwLen: handleAdminRosterAdd skips the
+// length check for adLinked entries (v2.73-HASH-ONLY) and keeps the
+// hash as-is; hash-only requests for real passwords are rejected.
 async function addAdminFromAD(u, roleId) {
   const sam = (u.sam || u.uid || '').trim();
   const name = (u.displayName || u.cn || '').trim();
