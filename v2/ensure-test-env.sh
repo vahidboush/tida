@@ -29,7 +29,7 @@
 #     (با این حال، وسط اجرای باتری فقط وقتی اجراش کن که چیزی واقعاً پایین
 #     باشد — اگر همه‌چیز بالاست، اسکریپت هیچ کاری نمی‌کند.)
 set -u
-U="$(cd "$(dirname "$0")" && pwd)" # v2.76-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
+U="$(cd "$(dirname "$0")" && pwd)" # v2.77-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 DEBS="$U/staging/debs"
 LDAPDIR="$U/staging/ldap-1389"
 CHECK_ONLY=0
@@ -181,7 +181,7 @@ slapd_up() {
 if slapd_up; then ok "slapd بالا و bind کار می‌کند"; else
   bad "slapd پایین است یا bind نمی‌شود"
   if fix "شروع slapd"; then
-    # v2.76-CI-FIX: fresh clone has no ./data — mdb refuses a missing directory (slapd.conf line 21).
+    # v2.77-CI-FIX: fresh clone has no ./data — mdb refuses a missing directory (slapd.conf line 21).
     mkdir -p "$LDAPDIR/data"
     (cd "$LDAPDIR" && /usr/sbin/slapd -f slapd.conf -h "ldap://127.0.0.1:1389 ldaps://127.0.0.1:1636" > slapd-start.log 2>&1 &)
     for _ in $(seq 1 15); do slapd_up && break; sleep 1; done

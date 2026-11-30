@@ -1036,7 +1036,7 @@ async function run() {
     // ---- Part C: merged employee login + desktop download (web-first) ----
     // v2.40-PORTALMERGE: the portal is gone — the employee logs in through
     // the main login (verify-ad) and works inside the app as role-emp.
-    const pilotUsers = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/pilot-data/users.json', 'utf8'));
+    const pilotUsers = JSON.parse(fs.readFileSync(__dirname + '/../pilot-data/users.json', 'utf8'));
     const pu = pilotUsers[0]; // U-P001 حسین همدانی
     // V19: /portal redirects to the main login
     const portalPage = await srvCall('/portal', null);

@@ -4,11 +4,11 @@
 # fresh test server. Mock Ollama on 11434 is needed for the AI checks.
 # Usage: bash driver/run-v28-only.sh
 set -u
-U="$HOME/workspace/kb-app/v2"
+U="$(cd "$(dirname "$0")/.." && pwd)" # v2.77-AUDIT: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 WORK="$U/work"
 DRIVER="$U/driver"
-ELECTRON="$HOME/workspace/kb-app/electron/node_modules/.bin/electron"
-HTML="file:///home/hatch/workspace/kb-app/v2/work/built-v2.html"
+ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.77-AUDIT: durable install under ~/workspace/tools (was kb-app/electron, deleted with the desktop version)
+HTML="file://$WORK/built-v2.html"
 export DISPLAY=:99
 SRV_DIR="$U/staging/v2test-server"
 SRV_BIN="$U/staging/v2test-server/kb-server"
@@ -25,9 +25,9 @@ setup_server() {
   fi
   cp "$U/staging/bin/kb-v2-linux" "$SRV_BIN"
   cp "$U/work/built-v2.html" "$SRV_DIR/app.html"
-  python3 - "$SRV_DIR" <<'PY'
+  python3 - "$SRV_DIR" "$U" <<'PY'
 import json, pathlib, sys
-P = pathlib.Path('/home/hatch/workspace/kb-app/v2/pilot-data')
+P = pathlib.Path(sys.argv[2]) / 'pilot-data'  # v2.77-AUDIT: was hardcoded /home/hatch/workspace/kb-app/v2/pilot-data
 d = sys.argv[1]
 st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'deliveries.json').read_text()),
  "users": json.loads((P/'users.json').read_text()), "tickets": json.loads((P/'tickets.json').read_text()),
@@ -58,9 +58,9 @@ PY
   if grep -q "address already in use" "$SRV_DIR/server.log"; then
     echo "FATAL: fresh server failed to bind (stale server on port 3323)"; tail -3 "$SRV_DIR/server.log"; exit 1
   fi
-  TOK=$(python3 - <<'PY'
-import json, urllib.request, hashlib
-sup=json.load(open('/home/hatch/workspace/kb-app/v2/pilot-data/sup.json'))
+  TOK=$(python3 - "$U" <<'PY'
+import json, urllib.request, hashlib, sys
+sup=json.load(open(sys.argv[1] + '/pilot-data/sup.json'))  # v2.77-AUDIT: was hardcoded kb-app path
 req=urllib.request.Request('http://127.0.0.1:3323/api/admin/verify', data=json.dumps({'which':'sup','hash':sup['hash']}).encode(), headers={'Content-Type':'application/json'})
 print(json.load(urllib.request.urlopen(req))['token'])
 PY
@@ -98,7 +98,7 @@ run_driver() {
 }
 
 if ! pgrep -f "[X]vfb :99" >/dev/null 2>&1; then
-  Xvfb :99 -screen 0 1914x1020x24 >/home/hatch/workspace/kb-app/v2/driver/xvfb.log 2>&1 &
+  Xvfb :99 -screen 0 1914x1020x24 >"$DRIVER/xvfb.log" 2>&1 &
   sleep 2
 fi
 # Pre-flight: kill any stale test server left by a manual run.

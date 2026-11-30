@@ -17,8 +17,8 @@ const fs = require('fs');
 const http = require('http');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
-const BUILT = '/home/hatch/workspace/kb-app/v2/work/built-v2.html';
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const PROFILE = OUT + '/profile-v219';
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v219-console.log';
@@ -137,7 +137,7 @@ async function run() {
   if (!SRV) { check('V219-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V219-1 built HTML shows v2.76', built.indexOf('v2.76 • شبکه‌ای') >= 0);
+  check('V219-1 built HTML shows v2.77', built.indexOf('v2.77 • شبکه‌ای') >= 0);
   check('V219-2 built HTML has the ablagh gate code', built.indexOf('canAblagh') >= 0 && built.indexOf('roster-ablagh') >= 0 && built.indexOf('allowAblagh') >= 0 && built.indexOf('requireAblagh') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -152,7 +152,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V219-5 footer + sidebar show v2.40', ver.side.indexOf('v2.76') >= 0 && ver.foot.indexOf('v2.76') >= 0, JSON.stringify(ver));
+  check('V219-5 footer + sidebar show v2.40', ver.side.indexOf('v2.77') >= 0 && ver.foot.indexOf('v2.77') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();

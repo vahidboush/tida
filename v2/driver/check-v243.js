@@ -13,7 +13,7 @@ const PROFILE = process.env.PROFILE || (OUT + '/profile-v243');
 const SRV = process.env.SRV || '';
 const LOG = OUT + '/v243-console.log';
 const JSON_OUT = OUT + '/v243-results.json';
-const TEST_ROSTER = JSON.parse(fs.readFileSync('/home/hatch/workspace/kb-app/v2/driver/test-roster-14.json', 'utf-8'));
+const TEST_ROSTER = JSON.parse(fs.readFileSync(__dirname + '/test-roster-14.json', 'utf-8'));
 const TEST_ACCOUNTS = TEST_ROSTER.accounts; /* v2.28: the 14 test accounts live only in this driver-side fixture (seeded onto the test server by setup_server); the shipped app has no roster seed. */
 const testScopes = e => (e.scopes === 'ALL_UNITS' ? TEST_ROSTER.units : e.scopes);
 fs.mkdirSync(PROFILE, { recursive: true });

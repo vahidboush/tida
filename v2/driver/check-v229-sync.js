@@ -29,8 +29,8 @@ const http = require('http');
 const crypto = require('crypto');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
-const BUILT = '/home/hatch/workspace/kb-app/v2/work/built-v2.html';
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const PROFILE = OUT + '/profile-v229';
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v229-console.log';
@@ -205,11 +205,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v2.76', built.indexOf('v2.76 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.76"') >= 0);
+  check('V229-1 built HTML shows v2.77', built.indexOf('v2.77 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.77"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 2.76', health.status === 200 && health.body && health.body.appVersion === '2.76', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 2.77', health.status === 200 && health.body && health.body.appVersion === '2.77', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

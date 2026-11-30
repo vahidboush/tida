@@ -16,7 +16,7 @@ const HTML = process.env.HTML || ('file://' + '/home/hatch/workspace/kb-app/v2/w
 const PROFILE = process.env.PROFILE || (OUT + '/profile-v210');
 const SRV = process.env.SRV || '';
 const MOCK = process.env.MOCK || 'http://127.0.0.1:11434';
-const WHISPER = 'python3 /home/hatch/workspace/kb-app/v2/work/mock_whisper.py {file}';
+const WHISPER = 'python3 ' + __dirname + '/../work/mock_whisper.py {file}'; // v2.77-AUDIT: was hardcoded kb-app path
 const LOG = OUT + '/v210-console.log';
 const JSON_OUT = OUT + '/v210-results.json';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -185,7 +185,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V210-4 footer shows v2.76', foot.indexOf('v2.76') >= 0, foot.slice(0, 80));
+  check('V210-4 footer shows v2.77', foot.indexOf('v2.77') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama + mock whisper command.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30, embedModel: 'bge-m3', whisperCmd: WHISPER });

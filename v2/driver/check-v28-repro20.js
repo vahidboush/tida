@@ -1,9 +1,9 @@
 // repro20: minimal .anote coverage probe in the NEW-USER form (v27-46b).
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
-const OUT = '/home/hatch/workspace/kb-app/v2/driver';
+const OUT = process.env.OUT || __dirname; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const LOG = OUT + '/v28repro20-console.log';
-const HTML = 'file:///home/hatch/workspace/kb-app/v2/work/built-v2.html';
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const SRV = 'http://127.0.0.1:3323';
 fs.writeFileSync(LOG, '');
 const log = s => { fs.appendFileSync(LOG, s + '\n'); console.log(s); };

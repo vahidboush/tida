@@ -6,10 +6,10 @@
 #   bash run-one.sh v27 check-v27.js profile-v27 [TIMEOUT=1500] [W=390 H=844] [MOCK=...]
 # Env overrides: TIMEOUT (default 780), W/H (default 1914/1020), SRV_PORT (default 3323).
 set -u
-U="$(cd "$(dirname "$0")/.." && pwd)" # v2.76-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
+U="$(cd "$(dirname "$0")/.." && pwd)" # v2.77-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 DRIVER="$U/driver"
 WORK="$U/work"
-ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.76-CI-FIX: durable install under ~/workspace/tools (was kb-app/electron, deleted with the desktop version)
+ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.77-CI-FIX: durable install under ~/workspace/tools (was kb-app/electron, deleted with the desktop version)
 NAME="$1"; SCRIPT="$2"; PROFILE_NAME="$3"; shift 3
 TIMEOUT="${TIMEOUT:-780}"
 PORT="${SRV_PORT:-3323}"
@@ -70,7 +70,7 @@ setup_server() {
   cp "$WORK/built-v2.html" "$SRV_DIR/app.html"
   python3 - "$SRV_DIR" "$U" <<'PY'
 import json, pathlib, sys
-P = pathlib.Path(sys.argv[2]) / 'pilot-data'  # v2.76-CI-FIX: was hardcoded /home/hatch/workspace/kb-app/v2/pilot-data
+P = pathlib.Path(sys.argv[2]) / 'pilot-data'  # v2.77-CI-FIX: was hardcoded /home/hatch/workspace/kb-app/v2/pilot-data
 d = sys.argv[1]
 st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'deliveries.json').read_text()),
  "users": json.loads((P/'users.json').read_text()), "tickets": json.loads((P/'tickets.json').read_text()),
@@ -102,7 +102,7 @@ PY
   fi
   TOK=$(SRV_PORT="$PORT" python3 - "$U" <<'PY'
 import json, urllib.request, os, sys
-sup=json.load(open(sys.argv[1] + '/pilot-data/sup.json'))  # v2.76-CI-FIX: was hardcoded kb-app path
+sup=json.load(open(sys.argv[1] + '/pilot-data/sup.json'))  # v2.77-CI-FIX: was hardcoded kb-app path
 port=os.environ.get('SRV_PORT','3323')
 req=urllib.request.Request('http://127.0.0.1:'+port+'/api/admin/verify', data=json.dumps({'which':'sup','hash':sup['hash']}).encode(), headers={'Content-Type':'application/json'})
 print(json.load(urllib.request.urlopen(req))['token'])
@@ -121,7 +121,7 @@ PY
 }
 
 # Xvfb on :99 (reuse if already up from the battery).
-# v2.76-CI-FIX: socket check (xdpyinfo is not installed on this VM).
+# v2.77-CI-FIX: socket check (xdpyinfo is not installed on this VM).
 if [ ! -S /tmp/.X11-unix/X99 ]; then
   Xvfb :99 -screen 0 1914x1020x24 >"$DRIVER/xvfb.log" 2>&1 &
   sleep 2
