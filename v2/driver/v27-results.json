@@ -1,6 +1,6 @@
 {
   "size": "1914x1020",
-  "passes": 127,
+  "passes": 178,
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=f5010a66"
+      "extra": "tok=3ed821b1"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-28T23:53:02.549586757Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Ad3415d4c9cbe\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T06d8689b6c1c\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T06d8689b6c1c\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-30T21:08:51.455741552Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"A6cc5539f3923\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T8b247951f0c5\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T8b247951f0c5\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "232408 bytes"
+      "extra": "229304 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "284863 bytes"
+      "extra": "282198 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "247143 bytes"
+      "extra": "244037 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "247143 bytes"
+      "extra": "244037 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "245398 bytes"
+      "extra": "244196 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -134,7 +134,7 @@
     },
     "v27-29 قطع دسترسی → ticket resolved + a08 unchecked": {
       "ok": true,
-      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/Tec570a0a0fcc/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
+      "extra": "{\"client\":{\"resolved\":true,\"tStatus\":\"resolved\",\"checked\":false,\"cutBtn\":false,\"ver\":14},\"server\":{\"ticket\":\"resolved\",\"a08checked\":false},\"cutFetch\":{\"p\":\"/api/ablagh/tickets/T326069c6f7ab/cut\",\"status\":200,\"ok\":true,\"err\":\"\"},\"serverTicket\":\"resolved v14\"}"
     },
     "v27-30 access rows: a05 has stamp, a08 «ابلاغ: نامشخص»": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "v27-32 shot 43 agents view captured": {
       "ok": true,
-      "extra": "236574 bytes"
+      "extra": "233903 bytes"
     },
     "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
       "ok": true,
@@ -154,7 +154,7 @@
     },
     "v27-34 shot 44 settings admins captured": {
       "ok": true,
-      "extra": "359011 bytes"
+      "extra": "332049 bytes"
     },
     "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
       "ok": true,
@@ -238,7 +238,7 @@
     },
     "v27-52b edit+save keeps the confirmed second tick": {
       "ok": true,
-      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T06d8689b6c1c\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-28T23:53:18.914764856Z\"}"
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T8b247951f0c5\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-11-30T21:09:07.315827159Z\"}"
     },
     "v27-53 suggestion diff marks changed rows (a05)": {
       "ok": true,
@@ -260,33 +260,41 @@
       "ok": true,
       "extra": "{\"row\":true,\"shown\":true,\"checked\":true}"
     },
-    "v27-47b sup turns the switch off → tags hidden": {
+    "v27-47b sup turns the switch off → dev-tags are gone (v2.65: removed)": {
       "ok": true,
-      "extra": "{\"a\":true,\"b\":true}"
+      "extra": "{\"a\":null,\"b\":null,\"h\":null}"
     },
-    "v27-47c sup turns it back on → tags shown": {
+    "v27-47c sup turns it back on → tags still gone, switch present (v2.65: switch now a no-op)": {
       "ok": true,
-      "extra": "{\"a\":true}"
+      "extra": "{\"a\":null,\"b\":null,\"h\":null,\"sw\":true}"
     },
-    "v27-47e collapsed sidebar hides the dev-tag (no vertical stack)": {
+    "v27-65a collapsed sidebar: no dev-tag, mizito label is plain «میزکار»": {
       "ok": true,
-      "extra": "{\"collapsed\":true,\"sidebarW\":50,\"display\":\"none\",\"h\":0} shot=245463"
+      "extra": "{\"collapsed\":true,\"sidebarW\":50,\"tag\":false,\"lblText\":\"میزکار\"} shot=249146"
     },
-    "v27-47f expanded sidebar shows the dev-tag on one line (nowrap)": {
+    "v27-65b expanded sidebar: no dev-tags, «میزکار» + «پایگاه دانش» plain, no «در حال توسعه» text": {
       "ok": true,
-      "extra": "{\"collapsed\":false,\"sidebarW\":200,\"display\":\"block\",\"whiteSpace\":\"nowrap\",\"w\":74.9,\"h\":19}"
+      "extra": "{\"collapsed\":false,\"tag\":false,\"kbTag\":false,\"lblText\":\"میزکار\",\"kbSec\":true,\"noDevText\":true}"
     },
-    "v27-47g mizito view h2 dev-tag is one line (nowrap)": {
+    "v27-65c mizito view h2 is plain «میزکار» (no dev-tag)": {
       "ok": true,
-      "extra": "{\"display\":\"inline\",\"whiteSpace\":\"nowrap\",\"w\":78.3,\"h\":19}"
+      "extra": "{\"tag\":false,\"h2\":\"میزکار\"}"
     },
-    "v27-48i footer shows creator credit (وحید بوش) + v2.56": {
+    "v27-65d no console errors after toggling the (now no-op) dev-tag switch": {
       "ok": true,
-      "extra": "{\"credit\":true,\"ver\":true,\"txt\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "consoleErrors=0"
+    },
+    "v27-74a no element carries the dead .dev-tag class (v2.74-AUDIT: CSS removed)": {
+      "ok": true,
+      "extra": "{\"n\":0}"
+    },
+    "v27-48i footer shows creator credit (وحید بوش) + v2.82": {
+      "ok": true,
+      "extra": "{\"credit\":true,\"ver\":true,\"txt\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.82 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\"}"
     },
     "v27-48j About card exists + section shows name meaning, acronym, creator and version": {
       "ok": true,
-      "extra": "{\"card\":true,\"secShown\":true,\"meaning\":true,\"acronym\":true,\"creator\":true,\"ver\":true} shot=168178"
+      "extra": "{\"card\":true,\"secShown\":true,\"meaning\":true,\"acronym\":true,\"creator\":true,\"ver\":true} shot=163694"
     },
     "v27-49a org-identity card visible to sup + section opens with default names": {
       "ok": true,
@@ -294,15 +302,15 @@
     },
     "v27-49b save custom org name updates title/header/footer/login/phonebook/about + reaches server": {
       "ok": true,
-      "extra": "{\"get\":{\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"},\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\",\"login\":\"سازمان آزمون تیدا\",\"pb\":\"آزمون‌تیدا\",\"about\":\"سازمان آزمون تیدا\",\"alt\":\"لوگوی سازمان آزمون تیدا\"} server=true shot=172904"
+      "extra": "{\"get\":{\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"},\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.82 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۱ تحویل • ۱۰۰ کاربر\",\"login\":\"سازمان آزمون تیدا\",\"pb\":\"آزمون‌تیدا\",\"about\":\"سازمان آزمون تیدا\",\"alt\":\"لوگوی سازمان آزمون تیدا\"} server=true shot=168355"
     },
     "v27-49c custom org name persists across reload": {
       "ok": true,
-      "extra": "{\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"}"
+      "extra": "{\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا\",\"head\":\"آزمون‌تیدا\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان آزمون تیدا — v2.82 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"full\":\"سازمان آزمون تیدا\",\"short\":\"آزمون‌تیدا\"}"
     },
     "v27-49d reset restores default org names in all spots + inputs": {
       "ok": true,
-      "extra": "{\"full\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"short\":\"شهرداری اراک\",\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"head\":\"شهرداری اراک\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.56 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"inFull\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"inShort\":\"شهرداری اراک\"}"
+      "extra": "{\"full\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"short\":\"شهرداری اراک\",\"title\":\"تیدا | سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"head\":\"شهرداری اراک\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.82 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"inFull\":\"سازمان فناوری اطلاعات و ارتباطات شهرداری اراک\",\"inShort\":\"شهرداری اراک\"}"
     },
     "v27-49e org-identity card hidden for operator": {
       "ok": true,
@@ -318,11 +326,11 @@
     },
     "v27-50b upload test logo via file input updates header icon + login logo + preview + reaches server": {
       "ok": true,
-      "extra": "{\"loginHash\":2349802154,\"iconHash\":2349802154,\"pvHash\":2349802154,\"wantHash\":2349802154,\"getHash\":2349802154,\"getEq\":true,\"st\":\"لوگوی سازمان ذخیره شد و در سربرگ و صفحه ورود اعمال شد.\"} up={\"dispatched\":true,\"files\":1} server=true shot=276457"
+      "extra": "{\"loginHash\":3563799409,\"iconHash\":3563799409,\"pvHash\":3563799409,\"wantHash\":3563799409,\"getHash\":3563799409,\"getEq\":true,\"st\":\"لوگوی سازمان ذخیره شد و در سربرگ و صفحه ورود اعمال شد.\"} up={\"dispatched\":true,\"files\":1} server=true shot=271688"
     },
     "v27-50f oversize logo (>512KB) rejected with message, logo unchanged": {
       "ok": true,
-      "extra": "{\"st\":\"حجم لوگو بیشتر از ۵۱۲ کیلوبایت است؛ یک تصویر کوچک‌تر انتخاب کنید.\",\"loginHash\":2349802154,\"wantHash\":2349802154,\"getEq\":true}"
+      "extra": "{\"st\":\"حجم لوگو بیشتر از ۵۱۲ کیلوبایت است؛ یک تصویر کوچک‌تر انتخاب کنید.\",\"loginHash\":3563799409,\"wantHash\":3563799409,\"getEq\":true}"
     },
     "v27-50g non-image file rejected with message, logo unchanged": {
       "ok": true,
@@ -330,7 +338,7 @@
     },
     "v27-50c custom logo persists across reload (header + login)": {
       "ok": true,
-      "extra": "{\"loginHash\":2349802154,\"iconHash\":2349802154,\"wantHash\":2349802154,\"getEq\":true}"
+      "extra": "{\"loginHash\":3563799409,\"iconHash\":3563799409,\"wantHash\":3563799409,\"getEq\":true}"
     },
     "v27-50d reset restores built-in logos in header + login + preview": {
       "ok": true,
@@ -344,45 +352,45 @@
       "ok": true,
       "extra": "{\"shown\":true,\"get\":\"\"} sup={\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
     },
-    "v27-51c settings search box exists (all 19 cards shown, empty + clear hidden)": {
+    "v27-51c settings search box exists (all 21 cards shown, empty + clear hidden)": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"}"
+      "extra": "{\"total\":21,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\",\"smtp\",\"sms\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"}"
     },
     "v27-51d search «لوگو» filters to the org-identity card only": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"لوگو\"}"
+      "extra": "{\"total\":21,\"shown\":[\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"لوگو\"}"
     },
     "v27-51e search «آرم» (data-setkeys synonym) filters to the org-identity card only": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"آرم\"}"
+      "extra": "{\"total\":21,\"shown\":[\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"آرم\"}"
     },
     "v27-51f search «تیکت» shows tickets + routing cards only": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"tickets\",\"routing\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"تیکت\"}"
+      "extra": "{\"total\":21,\"shown\":[\"tickets\",\"routing\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"تیکت\"}"
     },
     "v27-51g search with no match shows the Persian no-results message": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"\",\"clr\":\"\",\"q\":\"زززز\"}"
+      "extra": "{\"total\":21,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"\",\"clr\":\"\",\"q\":\"زززز\"}"
     },
-    "v27-51h clear button restores all 19 cards + hides empty message": {
+    "v27-51h clear button restores all 21 cards + hides empty message": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} shot=218383"
+      "extra": "{\"total\":21,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\",\"smtp\",\"sms\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} shot=230855"
     },
     "v27-51i operator without viewSettings sees no settings cards (V232-20 default)": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} op={\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+      "extra": "{\"total\":21,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} op={\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
     },
     "v27-51j operator search «امنیت» reveals nothing": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"امنیت\"}"
+      "extra": "{\"total\":21,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"امنیت\"}"
     },
     "v27-51k operator search «اکتیو» still reveals nothing (role-hidden AD card stays hidden even though it matches)": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"اکتیو\"}"
+      "extra": "{\"total\":21,\"shown\":[],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"اکتیو\"}"
     },
-    "v27-51l sup again: clear restores all 19 cards": {
+    "v27-51l sup again: clear restores all 21 cards": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} sup={\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+      "extra": "{\"total\":21,\"shown\":[\"security\",\"admins\",\"backup\",\"users\",\"tickets\",\"routing\",\"ad\",\"server\",\"config\",\"neteq\",\"sysref\",\"tags\",\"ai\",\"agents\",\"appearance\",\"delivery\",\"debug\",\"about\",\"orgname\",\"smtp\",\"sms\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"none\",\"q\":\"\"} sup={\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
     },
     "v27-53a theme preset picker exists in Appearance, default «تیدا ۲٫۵۲» selected (blue, classic, white)": {
       "ok": true,
@@ -402,7 +410,7 @@
     },
     "v27-53e «تیدا ۲٫۵۲» restores the current look (blue, white, classic, normal density)": {
       "ok": true,
-      "extra": "{\"preset\":\"tida-252\",\"palette\":\"blue\",\"bg\":\"white\",\"accent\":\"#67e8f9\",\"skin\":\"classic\",\"cream\":false,\"dense\":false} shot=295718"
+      "extra": "{\"preset\":\"tida-252\",\"palette\":\"blue\",\"bg\":\"white\",\"accent\":\"#67e8f9\",\"skin\":\"classic\",\"cream\":false,\"dense\":false} shot=281638"
     },
     "v27-53f preset persists across reload (تیدا ۲٫۵۲ + blue accent + classic skin)": {
       "ok": true,
@@ -410,7 +418,79 @@
     },
     "v27-53g search «تم آماده» filters to the appearance card only": {
       "ok": true,
-      "extra": "{\"total\":19,\"shown\":[\"appearance\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"تم آماده\"}"
+      "extra": "{\"total\":21,\"shown\":[\"appearance\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"تم آماده\"}"
+    },
+    "v27-57a SMTP card visible to sup + section opens with defaults (no host, port 587, STARTTLS, channel off, password blank)": {
+      "ok": true,
+      "extra": "{\"card\":true,\"cardShown\":true,\"secShown\":true,\"host\":\"\",\"port\":587,\"sec\":\"starttls\",\"ch\":false,\"pw\":\"\"}"
+    },
+    "v27-57b save SMTP settings persists in the form + reaches the server": {
+      "ok": true,
+      "extra": "{\"host\":\"127.0.0.1\",\"port\":2525,\"sec\":\"none\",\"user\":\"tida@example.ir\",\"from\":\"tida@example.ir\",\"st\":\"تنظیمات ایمیل ذخیره شد.\"} server=true"
+    },
+    "v27-57b2 SMTP password is server-side only (set ok, never in /api/state)": {
+      "ok": true,
+      "extra": "set={\"hasPassword\":true,\"ok\":true} stateHasPw=-1"
+    },
+    "v27-57c test-send to a non-listening host fails gracefully (clear Persian message, button live again, under 15s)": {
+      "ok": true,
+      "extra": "{\"dis\":false,\"txt\":\"ارسال ایمیل آزمایشی\",\"st\":\"اتصال به سرور SMTP برقرار نشد (127.0.0.1:2525). آدرس و پورت را بررسی کنید.\"} ms=407"
+    },
+    "v27-57d channel cannot be enabled without an SMTP host (explained, stored record unchanged)": {
+      "ok": true,
+      "extra": "{\"host\":\"127.0.0.1\",\"ch\":false,\"st\":\"برای فعال‌کردن کانال ایمیل، نخست سرور SMTP را وارد کنید.\",\"checked\":false}"
+    },
+    "v27-57e email channel persists across reload + shows in the header notif panel": {
+      "ok": true,
+      "extra": "{\"host\":\"127.0.0.1\",\"ch\":true,\"panel\":true} server=true"
+    },
+    "v27-57f SMTP card hidden for operator + smtpSet refused": {
+      "ok": true,
+      "extra": "{\"card\":true,\"shown\":false,\"setOk\":false} op={\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-57f2 SMTP card visible again for sup": {
+      "ok": true,
+      "extra": "{\"shown\":true} sup={\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-57g search «ایمیل» filters to the SMTP card only": {
+      "ok": true,
+      "extra": "{\"total\":21,\"shown\":[\"smtp\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"ایمیل\"}"
+    },
+    "v27-59a SMS card visible to sup + section opens with defaults (no provider/endpoint/sender, channel off, key blank)": {
+      "ok": true,
+      "extra": "{\"card\":true,\"cardShown\":true,\"secShown\":true,\"provider\":\"\",\"endpoint\":\"\",\"sender\":\"\",\"ch\":false,\"k\":\"\"}"
+    },
+    "v27-59b save SMS settings persists in the form + reaches the server": {
+      "ok": true,
+      "extra": "{\"provider\":\"kavenegar\",\"endpoint\":\"http://127.0.0.1:9\",\"sender\":\"300012345678\",\"st\":\"تنظیمات پیامک ذخیره شد.\"} server=true"
+    },
+    "v27-59b2 SMS API key is server-side only (set ok, never in /api/state)": {
+      "ok": true,
+      "extra": "set={\"hasApiKey\":true,\"ok\":true} stateHasKey=-1"
+    },
+    "v27-59c test-send to a closed-port endpoint fails gracefully (clear Persian message, button live again, under 15s)": {
+      "ok": true,
+      "extra": "{\"dis\":false,\"txt\":\"ارسال پیامک آزمایشی\",\"st\":\"اتصال به درگاه پیامک برقرار نشد (127.0.0.1:9). آدرس درگاه را بررسی کنید.\"} ms=428"
+    },
+    "v27-59d channel cannot be enabled without an SMS provider (explained, stored record unchanged)": {
+      "ok": true,
+      "extra": "{\"provider\":\"kavenegar\",\"ch\":false,\"st\":\"برای فعال‌کردن کانال پیامک، نخست ارائه‌دهنده و آدرس درگاه را وارد کنید.\",\"checked\":false}"
+    },
+    "v27-59e SMS channel persists across reload + shows in the header notif panel": {
+      "ok": true,
+      "extra": "{\"provider\":\"kavenegar\",\"ch\":true,\"panel\":true} server=true"
+    },
+    "v27-59f SMS card hidden for operator + smsSet refused": {
+      "ok": true,
+      "extra": "{\"card\":true,\"shown\":false,\"setOk\":false} op={\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\"}"
+    },
+    "v27-59f2 SMS card visible again for sup": {
+      "ok": true,
+      "extra": "{\"shown\":true} sup={\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-59g search «پیامک» filters to the SMS card only": {
+      "ok": true,
+      "extra": "{\"total\":21,\"shown\":[\"sms\"],\"box\":true,\"ph\":\"جست‌وجو در تنظیمات…\",\"empty\":\"none\",\"clr\":\"\",\"q\":\"پیامک\"}"
     },
     "v27-48a bell opens the notif panel": {
       "ok": true,
@@ -446,11 +526,11 @@
     },
     "v27-48d shot 47 header panels captured": {
       "ok": true,
-      "extra": "237502 bytes"
+      "extra": "250125 bytes"
     },
     "v27-54 shot 46 messenger captured": {
       "ok": true,
-      "extra": "119662 bytes"
+      "extra": "116553 bytes"
     },
     "v27-40b operator login (عبدالله صادقی)": {
       "ok": true,
@@ -508,72 +588,196 @@
       "ok": true,
       "extra": "{\"resolve\":{\"hasResolve\":true,\"hasClose\":false},\"resolved\":true,\"net\":{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"1753895707\"}}"
     },
-    "v27-35 footer version v2.56": {
+    "v27-60a supervisor sees deliveries in server state (with NIDs) + delivery view, list rows, filters, add button": {
       "ok": true,
-      "extra": "v2.56 • شبکه‌ای"
+      "extra": "{\"sup\":{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"},\"n\":31,\"nid\":true,\"benNid\":true,\"view\":{\"can\":true,\"role\":\"role-sup\",\"view\":\"delivery\",\"rows\":25,\"hasMasoud\":true,\"navHidden\":false,\"addVisible\":true,\"hasQ\":true,\"hasType\":true,\"hasStatus\":true}}"
+    },
+    "v27-60b operator sees the same deliveries as sup but with NIDs stripped + list renders + add button": {
+      "ok": true,
+      "extra": "{\"op\":{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"1149495006\"},\"n\":31,\"supN\":31,\"view\":{\"can\":true,\"role\":\"role-op\",\"view\":\"delivery\",\"rows\":25,\"hasMasoud\":true,\"navHidden\":false,\"addVisible\":true,\"hasQ\":true,\"hasType\":true,\"hasStatus\":true}}"
+    },
+    "v27-60j operator opens the add-delivery drawer from the delivery view": {
+      "ok": true,
+      "extra": "{\"open\":true,\"title\":\"ثبت تحویل تازه\"}"
+    },
+    "v27-60k delivery search filters to the matching delivery only (مسعود, not ترانه)": {
+      "ok": true,
+      "extra": "{\"rows\":1,\"hasMasoud\":true,\"hasTaraneh\":false}"
+    },
+    "v27-60c net expert sees the same deliveries as sup but with NIDs stripped + list renders": {
+      "ok": true,
+      "extra": "{\"net\":{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"1753895707\"},\"n\":31,\"supN\":31,\"view\":{\"can\":true,\"role\":\"role-net\",\"view\":\"delivery\",\"rows\":25,\"hasMasoud\":true,\"navHidden\":false,\"addVisible\":true,\"hasQ\":true,\"hasType\":true,\"hasStatus\":true}}"
+    },
+    "v27-60d sw gets no deliveries in server state, cannot view delivery (canView false, nav hidden, direct showView rejected)": {
+      "ok": true,
+      "extra": "{\"sw\":{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"3033414540\"},\"stateN\":0,\"rej\":{\"can\":false,\"before\":\"home\",\"after\":\"home\",\"navHidden\":true}}"
+    },
+    "v27-60e employee (role-emp) gets no deliveries in server state + cannot view delivery": {
+      "ok": true,
+      "extra": "{\"emp\":{\"level\":\"op\",\"roleId\":\"role-emp\",\"accountId\":\"R-EMP52\"},\"stateN\":0,\"view\":{\"can\":false,\"navHidden\":true}}"
+    },
+    "v27-60f guest gets no deliveries in server state + cannot view delivery": {
+      "ok": true,
+      "extra": "{\"guest\":{\"level\":\"op\",\"roleId\":\"role-guest\",\"accountId\":\"7950095938\"},\"stateN\":0,\"view\":{\"can\":false,\"navHidden\":true}}"
+    },
+    "v27-60g role-topic (default swView) gets no deliveries in server state + cannot view delivery": {
+      "ok": true,
+      "extra": "{\"topic\":{\"level\":\"op\",\"roleId\":\"role-topic\",\"accountId\":\"R-TOPIC60\"},\"add\":200,\"stateN\":0,\"view\":{\"can\":false,\"navHidden\":true}}"
+    },
+    "v27-60h operator writes a delivery via /api/records (200) and it lands on the server": {
+      "ok": true,
+      "extra": "{\"status\":200,\"landed\":true}"
+    },
+    "v27-60i sw write of a delivery via /api/records -> 403 and nothing lands": {
+      "ok": true,
+      "extra": "{\"status\":403,\"notLanded\":true}"
+    },
+    "v27-62a dashboard is live: 4 ticket live-cards + 4 asset stat cards, units/categories/donut/recent rows render, no loading placeholder left": {
+      "ok": true,
+      "extra": "{\"view\":\"home\",\"loading\":false,\"liveCards\":4,\"statCards\":4,\"attn\":true,\"attnText\":\"نیازمند توجه: ۱۰ مورد • ۸ تیکت نقض SLA • ۲ تیکت تازه بدون مسئول\",\"srvRows\":8,\"srvEmpty\":false,\"unitRows\":5,\"catRows\":21,\"donut\":true,\"donutLegs\":2,\"recentRows\":5,\"myRows\":2,\"myEmpty\":false,\"actRows\":5}"
+    },
+    "v27-62b attention banner click navigates to the section that needs attention": {
+      "ok": true,
+      "extra": "{\"expect\":\"tickets\",\"got\":{\"view\":\"tickets\",\"q\":\"open\"},\"text\":\"نیازمند توجه: ۱۰ مورد • ۸ تیکت نقض SLA • ۲ تیکت تازه بدون مسئول\"}"
+    },
+    "v27-62c ticket live-card (open) opens the tickets view with the open queue": {
+      "ok": true,
+      "extra": "{\"view\":\"tickets\",\"q\":\"open\"}"
+    },
+    "v27-62d server-status widget row opens the servers view with the matching status filter": {
+      "ok": true,
+      "extra": "{\"want\":{\"f\":\"unknown\"},\"got\":{\"view\":\"servers\",\"f\":\"unknown\",\"sel\":\"unknown\"}}"
+    },
+    "v27-62e units widget row opens the deliveries view searched by that unit": {
+      "ok": true,
+      "extra": "{\"unit\":{\"u\":\"فرهنگی، اجتماعی و ورزشی\"},\"got\":{\"view\":\"delivery\",\"q\":\"فرهنگی، اجتماعی و ورزشی\"}}"
+    },
+    "v27-62f category widget row opens the deliveries view filtered by that category": {
+      "ok": true,
+      "extra": "{\"cat\":{\"t\":\"تبلت\"},\"got\":{\"view\":\"delivery\",\"f\":[\"تبلت\"]}}"
+    },
+    "v27-62g donut legend (laptop) opens the deliveries view filtered by laptop type": {
+      "ok": true,
+      "extra": "{\"view\":\"delivery\",\"f\":[\"لپ‌تاپ و شارژر\"]}"
+    },
+    "v27-62h my-tickets widget row opens the tickets view with the mine queue": {
+      "ok": true,
+      "extra": "{\"view\":\"tickets\",\"q\":\"mine\"}"
+    },
+    "v27-62i recent-delivery widget row opens the delivery detail view": {
+      "ok": true,
+      "extra": "{\"view\":\"delivdetail\"}"
+    },
+    "v27-64a sidebar phonebook opens inside the app shell (view phonebook, node inside view-phonebook, position static, header + sidebar still visible)": {
+      "ok": true,
+      "extra": "{\"view\":\"phonebook\",\"secOn\":true,\"inShell\":true,\"pos\":\"static\",\"headVis\":true,\"sideVis\":true,\"back\":\"← برگشت به داشبورد\",\"rows\":50,\"count\":\"۵۰ نفر — نتیجه‌ها زیاد است؛ دقیق‌تر جستجو کنید\",\"q\":\"\",\"title\":\"دفترچه تلفن\"}"
+    },
+    "v27-64b phonebook opens with a default list (rows rendered, count in نفر, search empty)": {
+      "ok": true,
+      "extra": "{\"view\":\"phonebook\",\"secOn\":true,\"inShell\":true,\"pos\":\"static\",\"headVis\":true,\"sideVis\":true,\"back\":\"← برگشت به داشبورد\",\"rows\":50,\"count\":\"۵۰ نفر — نتیجه‌ها زیاد است؛ دقیق‌تر جستجو کنید\",\"q\":\"\",\"title\":\"دفترچه تلفن\"}"
+    },
+    "v27-64c back button says «برگشت به داشبورد» in the shell": {
+      "ok": true,
+      "extra": "← برگشت به داشبورد"
+    },
+    "v27-64d back button returns to the dashboard and hides the phonebook": {
+      "ok": true,
+      "extra": "{\"view\":\"home\",\"disp\":\"none\",\"back\":\"← برگشت به ورود\"}"
+    },
+    "v27-64e conflict banner shows a readable name for skinpref:supervisors (تنظیمات پوسته — سرپرست‌ها), not the raw key": {
+      "ok": true,
+      "extra": "{\"ok1\":true,\"ok2\":true,\"t1\":\"تعارض همگام‌سازی:نسخه سرور اعمال شد؛ نسخه تو نگه داشته شد.بستنبرگردانی «تنظیمات پوسته — سرپرست‌ها» (رونویسی با نسخه من)\",\"t2\":\"تعارض همگام‌سازی:نسخه سرور اعمال شد؛ نسخه تو نگه داشته شد.بستنبرگردانی «رکورد همگام‌سازی» (رونویسی با نسخه من)\"}"
+    },
+    "v27-64f conflict banner falls back to a generic label for an unknown key, never the raw key": {
+      "ok": true,
+      "extra": "{\"ok1\":true,\"ok2\":true,\"t1\":\"تعارض همگام‌سازی:نسخه سرور اعمال شد؛ نسخه تو نگه داشته شد.بستنبرگردانی «تنظیمات پوسته — سرپرست‌ها» (رونویسی با نسخه من)\",\"t2\":\"تعارض همگام‌سازی:نسخه سرور اعمال شد؛ نسخه تو نگه داشته شد.بستنبرگردانی «رکورد همگام‌سازی» (رونویسی با نسخه من)\"}"
+    },
+    "v27-64g phonebook search from the default list filters rows": {
+      "ok": true,
+      "extra": "{\"rows\":3,\"names\":\"حسین محمدیکارشناس فناوری اطلاعات • خدمات شهری • ساختمان مالی2189حسین همدانیکارشناس فناوری اطلاعات • مالی و اقتصادی • ساختمان منطقه 22101طاها حسینیمنشی • برنامه‌ریزی و توسعه سرمایه انسانی • دفتر حراست2187\"}"
+    },
+    "v27-64h clearing the phonebook search restores the default list": {
+      "ok": true,
+      "extra": "{\"rows\":50}"
+    },
+    "v27-64i login-page phonebook still opens as a full-screen overlay (fixed, back «برگشت به ورود», default list) and hides again": {
+      "ok": true,
+      "extra": "{\"over\":{\"pos\":\"fixed\",\"disp\":\"flex\",\"inBody\":true,\"back\":\"← برگشت به ورود\",\"rows\":50},\"after\":{\"after\":\"none\"}}"
+    },
+    "v27-66a auth pacing active: shared 60s window never over cap 7, paced logins counted": {
+      "ok": true,
+      "extra": "{\"window\":3,\"pacedTotal\":86}"
+    },
+    "v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run": {
+      "ok": true,
+      "extra": "[\"v27-59f2 SMS card visible again for sup=true\",\"v27-59g search «پیامک» filters to the SMS card only=true\",\"v27-40b operator login (عبدالله صادقی)=true\",\"v27-40c channel: non-writer member POST → 403=true\",\"v27-40d group: member POST → 200=true\",\"v27-41 messenger badge shows unread for operator=true\"]"
+    },
+    "v27-35 footer version v2.82": {
+      "ok": true,
+      "extra": "v2.82 • شبکه‌ای"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "45-v27-users-view.png",
-      "bytes": 232408
+      "bytes": 229304
     },
     {
       "name": "39-v27-ablagh-form.png",
-      "bytes": 284863
+      "bytes": 282198
     },
     {
       "name": "40-v27-chat-view.png",
-      "bytes": 247143
+      "bytes": 244037
     },
     {
       "name": "41-v27-timeline.png",
-      "bytes": 247143
+      "bytes": 244037
     },
     {
       "name": "42-v27-ticket-confirm.png",
-      "bytes": 245398
+      "bytes": 244196
     },
     {
       "name": "43-v27-agents-pc.png",
-      "bytes": 236574
+      "bytes": 233903
     },
     {
       "name": "44-v27-settings-admins.png",
-      "bytes": 359011
+      "bytes": 332049
     },
     {
-      "name": "55-v27-devtag-collapsed.png",
-      "bytes": 245463
+      "name": "55-v27-notag-collapsed.png",
+      "bytes": 249146
     },
     {
       "name": "56-v27-about.png",
-      "bytes": 168178
+      "bytes": 163694
     },
     {
       "name": "57-v27-orgname.png",
-      "bytes": 172904
+      "bytes": 168355
     },
     {
       "name": "58-v27-orglogo.png",
-      "bytes": 276457
+      "bytes": 271688
     },
     {
       "name": "59-v27-setsearch.png",
-      "bytes": 218383
+      "bytes": 230855
     },
     {
       "name": "60-v27-themes.png",
-      "bytes": 295718
+      "bytes": 281638
     },
     {
       "name": "47-v27-header-panels.png",
-      "bytes": 237502
+      "bytes": 250125
     },
     {
       "name": "46-v27-messenger.png",
-      "bytes": 119662
+      "bytes": 116553
     }
   ]
 }

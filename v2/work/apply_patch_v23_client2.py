@@ -56,7 +56,7 @@ rep(
           <select id="mzAssigneeSel"></select>
           <select id="mzPrioSel"></select>
           <select id="mzLabelSel"></select>
-          <button type="button" class="icon-btn" id="mzLabelPencil" style="display:none" title="ویرایش برچسب‌ها (سرپرست)"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+          <button type="button" class="icon-btn" id="mzLabelPencil" style="display:none" title="ویرایش برچسب‌ها (سرپرست)"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.838 2.838 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
           <select id="mzStatusSel"></select>
           <label style="display:inline-flex;gap:6px;align-items:center;margin-inline-start:10px"><input type="checkbox" id="mzShowArchived"> نمایش بایگانی‌شده‌ها</label>
         </div>

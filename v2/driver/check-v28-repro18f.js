@@ -139,10 +139,43 @@ async function run() {
   await ev(`(function(){ try { store.setTheme('dark'); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); return 'ok'; })()`);
   // REPRO10 instrumentation: 100ms heartbeat (gaps = main-thread block windows)
   // + entry/exit marks on the suspect sync functions. Read after recovery.
-  log('DBG before instrumentation');
-  const __instrCode = fs.readFileSync('/tmp/instr-code2.js', 'utf-8');
-  const __instrRes = await ev(`(function(){ try { var __r = eval(` + JSON.stringify(__instrCode) + `); return 'INSTR-OK ' + String(__r); } catch(e){ return 'INSTR-ERR ' + (e && (e.name + ': ' + e.message) || e); } })()`);
-  log('DBG instrumentation: ' + String(__instrRes));
+  // v2.83-AUDIT: /tmp/instr-code2.js دیگر وجود ندارد (‎/tmp گذرا است و با
+  // تعویض VM پاک شد؛ هیچ کپی‌ای از آن نمانده) — instrumentation به‌صورت
+  // inline آمد، همان IIFE در repro18، به‌جای خواندن فایل از /tmp.
+// v2.83-AUDIT: نصب instrumentation فقط هارنس است — رد گذرای رندرر
+  // ('Script failed to execute' در repro18/18d/18e در v2.77، با ۰ pass)
+  // نباید کل درایور را بکشد. یک بار تلاش مجدد، بعد بدون marks ادامه بده؛
+  // چک‌های محصول پایین همچنان اجرا می‌شوند.
+  let __instrOk = false;
+  for (let __try = 0; __try < 2 && !__instrOk; __try++) {
+    try { await ev(`(function(){
+    window.__hb = []; window.__marks = [];
+    window.__hbTimer = setInterval(function(){ window.__hb.push(Date.now()); if (window.__hb.length > 20000) window.__hb.splice(0, 5000); }, 100);
+    function wrap(name, fn) { return function(){ var t0 = Date.now(); window.__marks.push(['>', name, t0]); if (window.__marks.length > 8000) window.__marks.splice(0, 4000); var r; try { r = fn.apply(this, arguments); } catch(e){ window.__marks.push(['!', name, Date.now(), String(e && e.message || e)]); throw e; } if (r && typeof r.then === 'function') { r.then(function(){ window.__marks.push(['<', name, Date.now()]); }, function(e){ window.__marks.push(['!', name, Date.now(), String(e && e.message || e)]); }); } else { window.__marks.push(['<', name, Date.now()]); } return r; }; }
+    ['renderAll','renderTicketChat','renderTickets','renderTicketList','renderTicketQueues','updateSupLogNav','updateHeadUser','aiPullNow','v2ApplyRecordToGlobals','renderMyUnitSelect','loadUnits','v2MetaSnapshot','renderTicketDetail','normalizeUser','normalizeTicket','renderHome','renderUsers','renderAgents','renderSupLog','v2IdbFlush','v2IdbSaveSoon','v2RecordSave','v2IdbReadAll','v2IdbOpen','v2ApplyIdbData','reloadLocal','mergeQuizResults','sanitizeBookOverrides','bookApplyOverrides','v2EstablishSnapshot','v2RecDiff','v2SnapApplyServerVersions','updateNotifBadges','updateMzBadge','updateTrashBadge','updateMyTasksBadge','updateAgentsBadge','updateAIVisibility','aiHealthCheck','renderMyTasks','renderMz','renderTrash','renderSettings','renderTicketDetail','openTicketDetail','ticketConversations','scopedTickets','personTimelineEvents','renderPersonTimeline','openPersonTimeline'].forEach(function(n){ try { if (typeof window[n] === 'function') window[n] = wrap(n, window[n]); } catch(e){} });
+    try { if (typeof admin !== 'undefined') { if (admin.syncWithServer) admin.syncWithServer = wrap('admin.syncWithServer', admin.syncWithServer); if (admin.serverStatus) admin.serverStatus = wrap('admin.serverStatus', admin.serverStatus); if (admin.fetchRoster) admin.fetchRoster = wrap('admin.fetchRoster', admin.fetchRoster); } } catch(e){}
+    try { if (typeof kbCache !== 'undefined') { if (kbCache.decryptAllToMirror) kbCache.decryptAllToMirror = wrap('kbCache.decryptAllToMirror', kbCache.decryptAllToMirror); if (kbCache.readAsync) kbCache.readAsync = wrap('kbCache.readAsync', kbCache.readAsync); if (kbCache.read) kbCache.read = wrap('kbCache.read', kbCache.read); if (kbCache.derive) kbCache.derive = wrap('kbCache.derive', kbCache.derive); } } catch(e){}
+    try { if (typeof kbCacheRead === 'function') window.kbCacheRead = wrap('kbCacheRead', kbCacheRead); } catch(e){}
+    try { if (typeof kbCacheWriteAsync === 'function') window.kbCacheWriteAsync = wrap('kbCacheWriteAsync', kbCacheWriteAsync); } catch(e){}
+    try { if (store && store._persistLocalNow) store._persistLocalNow = wrap('store._persistLocalNow', store._persistLocalNow); } catch(e){}
+    try { if (typeof kbCache !== 'undefined') { if (kbCache.writeAsync) kbCache.writeAsync = wrap('kbCache.writeAsync', kbCache.writeAsync); if (kbCache.putAsync) kbCache.putAsync = wrap('kbCache.putAsync', kbCache.putAsync); if (kbCache.write) { var _origWrite = kbCache.write; kbCache.write = function(plain){ var t0 = Date.now(); var r; try { r = _origWrite.call(this, plain); } catch(e){ window.__wlog.push(['write-ERR', (plain||'').length, Date.now()-t0, String(e && e.message || e)]); throw e; } window.__wlog.push(['write', (plain||'').length, Date.now()-t0]); return r; }; } } } catch(e){}
+    window.__wlog = [];
+    window.__stacks = [];
+    try { if (typeof kbCacheRead === 'function') { var _origKR = kbCacheRead; window.kbCacheRead = function(raw){ var t0 = Date.now(); var len = (raw === null || raw === undefined) ? -1 : raw.length; var st = ''; try { st = (new Error().stack || '').split('\n').slice(1, 5).join(' | '); } catch(e){} var r = _origKR(raw); var d = Date.now() - t0; if (window.__stacks.length < 80) window.__stacks.push([len, d, st]); else if (d > 50) { window.__stacks.push([len, d, st]); if (window.__stacks.length > 120) window.__stacks.splice(0, 40); } return r; }; } } catch(e){}
+    window.__glog = [];
+    try { if (typeof CacheCrypto !== 'undefined' && CacheCrypto.aes256GcmEncrypt) { var _origGCM = CacheCrypto.aes256GcmEncrypt; CacheCrypto.aes256GcmEncrypt = function(key, bytes){ var t0 = Date.now(); var len = bytes ? bytes.length : -1; var p; try { p = _origGCM.call(this, key, bytes); } catch(e){ window.__glog.push(['gcm-SYNC-ERR', len, Date.now()-t0, String(e && e.message || e)]); throw e; } if (p && typeof p.then === 'function') { return p.then(function(out){ window.__glog.push(['gcm-ok', len, Date.now()-t0]); return out; }, function(e){ window.__glog.push(['gcm-ERR', len, Date.now()-t0, String(e && (e.name + ': ' + e.message) || e)]); throw e; }); } window.__glog.push(['gcm-sync-ok', len, Date.now()-t0]); return p; }; } } catch(e){}
+    try { if (typeof kbCache !== 'undefined' && kbCache.writeAsync) { var _origWA = kbCache.writeAsync; kbCache.writeAsync = function(plain){ var t0 = Date.now(); var p = _origWA.call(this, plain); if (p && typeof p.then === 'function') { return p.then(function(env){ var v = 'plain'; try { v = JSON.parse(env).v; } catch(e){} window.__wlog.push(['writeAsync', (plain||'').length, Date.now()-t0, 'v' + v]); return env; }, function(e){ window.__wlog.push(['writeAsync-ERR', (plain||'').length, Date.now()-t0, String(e && e.message || e)]); throw e; }); } return p; }; } } catch(e){}
+    try { if (typeof CacheCrypto !== 'undefined' && CacheCrypto.aes256GcmEncrypt) CacheCrypto.aes256GcmEncrypt = wrap('GCMEncrypt', CacheCrypto.aes256GcmEncrypt); } catch(e){}
+    try { if (typeof kbCacheWriteAsync === 'function') window.kbCacheWriteAsync = wrap('kbCacheWriteAsync', kbCacheWriteAsync); } catch(e){}
+    try { if (store && store._applyState) store._applyState = wrap('store._applyState', store._applyState); } catch(e){}
+    try { if (store && store.init) store.init = wrap('store.init', store.init); } catch(e){}
+    try { if (store && store._persistLocal) store._persistLocal = wrap('store._persistLocal', store._persistLocal); } catch(e){}
+    try { if (store && store._fetch) store._fetch = wrap('store._fetch', store._fetch); } catch(e){}
+    return 'instrumented';
+  })()`); __instrOk = true; log('DBG instrumentation OK'); }
+    catch (e) { log('DBG instrumentation attempt ' + (__try + 1) + ' THREW: ' + String(e && e.message || e)); await sleep(1000); }
+  }
+  if (!__instrOk) note('instrumentation unavailable — marks will be empty (harness, not product)');
   await sleep(400);
   if (!SRV) { check('v28: SRV is set (test server required)', false); return; }
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

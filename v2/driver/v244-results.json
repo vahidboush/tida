@@ -6,11 +6,11 @@
   "tests": {
     "V244-1 /api/admin/status (no token): 200 + hasSup, NO roster key": {
       "ok": true,
-      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":14}\n"
+      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":1}\n"
     },
     "V244-2 /api/admin/status (no token): no pilot name in body": {
       "ok": true,
-      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":14}\n"
+      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":1}\n"
     },
     "V244-3 GET /api/admin/roster (no token): 401": {
       "ok": true,
@@ -30,7 +30,7 @@
     },
     "V244-7 supervisor session token issued": {
       "ok": true,
-      "extra": "token=730b227f..."
+      "extra": "token=6445a980..."
     },
     "V244-8 authenticated GET /api/admin/roster: 200 + 14 entries": {
       "ok": true,
@@ -42,7 +42,7 @@
     },
     "V244-10 after login: admin blob is an encrypted envelope": {
       "ok": true,
-      "extra": "{\"v\":2,\"iv\":\"a"
+      "extra": "{\"v\":2,\"iv\":\"4"
     },
     "V244-11 after login: no plaintext data value in localStorage": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "V244-33 after login: admin blob is a v2 (GCM) envelope": {
       "ok": true,
-      "extra": "{\"v\":2,\"iv\":\"a"
+      "extra": "{\"v\":2,\"iv\":\"4"
     },
     "V244-34 after login: every LS envelope is v2 (bulk migrated)": {
       "ok": true,
@@ -70,11 +70,11 @@
     },
     "V244-36 v1 envelope migrates to v2 on persist (data intact)": {
       "ok": true,
-      "extra": "{\"wasV1\":true,\"nowV2\":true,\"nowStart\":\"{\\\"v\\\":2,\\\"iv\",\"has\":true,\"gone\":true,\"mirror\":42}"
+      "extra": "{\"wasV1\":true,\"nowV2\":true,\"nowStart\":\"{\\\"v\\\":2,\\\"iv\",\"has\":true,\"gone\":true,\"mirror\":35}"
     },
     "V244-37 GCM encrypt is >10x faster than v1 on 360KB in-page (median of 5)": {
       "ok": true,
-      "extra": "{\"bytes\":368825,\"gcmEncMs\":20.7,\"v1EncMs\":551.2,\"gcmDecMs\":0.2,\"v1DecMs\":551.4,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
+      "extra": "{\"bytes\":368825,\"gcmEncMs\":18.9,\"v1EncMs\":537.4,\"gcmDecMs\":0.2,\"v1DecMs\":546.3,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
     },
     "V244-14 marker ticket created locally": {
       "ok": true,
@@ -94,7 +94,7 @@
     },
     "V244-18 after reload (no login): admin blob still an envelope": {
       "ok": true,
-      "extra": "{\"v\":2,\"iv\":\"a"
+      "extra": "{\"v\":2,\"iv\":\"4"
     },
     "V244-19 after reload (no login): no plaintext data value in localStorage": {
       "ok": true,
@@ -166,6 +166,6 @@
     }
   },
   "notes": [
-    "V244-37 in-page 360KB benchmark: {\"bytes\":368825,\"gcmEncMs\":20.7,\"v1EncMs\":551.2,\"gcmDecMs\":0.2,\"v1DecMs\":551.4,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
+    "V244-37 in-page 360KB benchmark: {\"bytes\":368825,\"gcmEncMs\":18.9,\"v1EncMs\":537.4,\"gcmDecMs\":0.2,\"v1DecMs\":546.3,\"isV2\":true,\"isV1\":true,\"rt2\":true,\"rt1\":true}"
   ]
 }

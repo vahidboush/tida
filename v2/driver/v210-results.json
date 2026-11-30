@@ -10,7 +10,7 @@
     },
     "V210-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=08d6c78a"
+      "extra": "tok=bdb6dd8a"
     },
     "V210 seed roster pushed (14)": {
       "ok": true,
@@ -28,17 +28,17 @@
       "ok": true,
       "extra": "status=200 n=15"
     },
-    "V210-4 footer shows v2.40": {
+    "V210-4 footer shows v2.83": {
       "ok": true,
-      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+      "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
     "V210-5 enable AI with mock Ollama + whisperCmd -> 200": {
       "ok": true,
-      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"python3 /home/hatch/workspace/kb-app/v2/work/mock_whisper.py {file}\"}"
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"python3 /home/hatch/workspace/payegeh-danesh/v2/driver/../work/mock_whisper.py {file}\"}"
     },
     "V210-6 health reachable with mock": {
       "ok": true,
-      "extra": "{\"enabled\":true,\"latencyMs\":6,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+      "extra": "{\"enabled\":true,\"latencyMs\":2,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
     },
     "V210-7 /api/ai/index: 200, chunks>50, all embedded, 0 failed": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "V210-11 confirm voice ابلاغ: 200 + 1 ticket code": {
       "ok": true,
-      "extra": "{\"ablaghId\":\"A44acdf138b8a\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"Td653ace75c11\"]}"
+      "extra": "{\"ablaghId\":\"Ad9e3701de4d5\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"T5d4db7d3ba60\"]}"
     },
     "V210-12 voice ابلاغ ticket in UI (a05, U-P001)": {
       "ok": true,
@@ -74,7 +74,7 @@
     },
     "V210-15 UI: settings dialog AI section shows embedModel + whisperCmd (values from server)": {
       "ok": true,
-      "extra": "{\"hasEmbed\":true,\"embedVal\":\"bge-m3\",\"hasWhisper\":true,\"whisperVal\":\"python3 /home/hatch/workspace/kb-app/v2/work/mock_whisper.py {file}\"}"
+      "extra": "{\"hasEmbed\":true,\"embedVal\":\"bge-m3\",\"hasWhisper\":true,\"whisperVal\":\"python3 /home/hatch/workspace/payegeh-danesh/v2/driver/../work/mock_whisper.py {file}\"}"
     },
     "V210-16 UI command box: RAG answer shows منابع with کتاب ref": {
       "ok": true,

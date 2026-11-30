@@ -8,13 +8,13 @@
       "ok": true,
       "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
     },
-    "visual-v25: AI off — menu dimmed (off class), alerts hidden, side version v2.40": {
+    "visual-v25: AI off — menu dimmed (off class), alerts hidden, side version v2.82": {
       "ok": true,
-      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"ver\":\"v2.40 • شبکه‌ای\"}"
+      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"ver\":\"v2.82 • شبکه‌ای\"}"
     },
     "visual-v25: shot 30 dashboard (AI off) captured": {
       "ok": true,
-      "extra": "161185 bytes"
+      "extra": "154354 bytes"
     },
     "visual-v25: AI enabled via settings API": {
       "ok": true,
@@ -26,7 +26,7 @@
     },
     "visual-v25: shot 31 ticket AI panel captured": {
       "ok": true,
-      "extra": "247854 bytes"
+      "extra": "240660 bytes"
     },
     "visual-v25: command confirm card rendered": {
       "ok": true,
@@ -34,7 +34,7 @@
     },
     "visual-v25: shot 32 AI command + confirm card captured": {
       "ok": true,
-      "extra": "180945 bytes"
+      "extra": "175766 bytes"
     },
     "visual-v25: dashboard AI alerts box visible with >=1 alert": {
       "ok": true,
@@ -42,7 +42,7 @@
     },
     "visual-v25: shot 33 dashboard alerts captured": {
       "ok": true,
-      "extra": "160798 bytes"
+      "extra": "153938 bytes"
     },
     "visual-v25: settings AI section shows model qwen3.5:4b, switch on": {
       "ok": true,
@@ -50,30 +50,30 @@
     },
     "visual-v25: shot 34 settings AI section captured": {
       "ok": true,
-      "extra": "291703 bytes"
+      "extra": "283449 bytes"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "30-v25-dashboard-ai-off.png",
-      "bytes": 161185
+      "bytes": 154354
     },
     {
       "name": "31-v25-ticket-ai-panel.png",
-      "bytes": 247854
+      "bytes": 240660
     },
     {
       "name": "32-v25-ai-command.png",
-      "bytes": 180945
+      "bytes": 175766
     },
     {
       "name": "33-v25-dashboard-alerts.png",
-      "bytes": 160798
+      "bytes": 153938
     },
     {
       "name": "34-v25-settings-ai.png",
-      "bytes": 291703
+      "bytes": 283449
     }
   ]
 }

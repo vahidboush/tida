@@ -14,15 +14,15 @@
     },
     "V215-3 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=9b88c589"
+      "extra": "tok=6e59d1b6"
     },
     "V215-4 roster: Kerberos user 2222222222 added": {
       "ok": true,
-      "extra": "{\"ok\":true,\"rosterVersion\":16}"
+      "extra": "{\"ok\":true,\"rosterVersion\":3}"
     },
     "V215-4b roster: m.mhmdian added for manual AD SSO": {
       "ok": true,
-      "extra": "{\"ok\":true,\"rosterVersion\":17}"
+      "extra": "{\"ok\":true,\"rosterVersion\":4}"
     },
     "V215-5 kinit as 2222222222 works": {
       "ok": true,

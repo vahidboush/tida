@@ -145,7 +145,13 @@ async function run() {
   log('DBG after setTheme');
   // REPRO10 instrumentation: 100ms heartbeat (gaps = main-thread block windows)
   // + entry/exit marks on the suspect sync functions. Read after recovery.
-  await ev(`(function(){
+  // v2.83-AUDIT: نصب instrumentation فقط هارنس است — رد گذرای رندرر
+  // ('Script failed to execute' در repro18/18d/18e در v2.77، با ۰ pass)
+  // نباید کل درایور را بکشد. یک بار تلاش مجدد، بعد بدون marks ادامه بده؛
+  // چک‌های محصول پایین همچنان اجرا می‌شوند.
+  let __instrOk = false;
+  for (let __try = 0; __try < 2 && !__instrOk; __try++) {
+    try { await ev(`(function(){
     window.__hb = []; window.__marks = [];
     window.__hbTimer = setInterval(function(){ window.__hb.push(Date.now()); if (window.__hb.length > 20000) window.__hb.splice(0, 5000); }, 100);
     function wrap(name, fn) { return function(){ var t0 = Date.now(); window.__marks.push(['>', name, t0]); if (window.__marks.length > 8000) window.__marks.splice(0, 4000); var r; try { r = fn.apply(this, arguments); } catch(e){ window.__marks.push(['!', name, Date.now(), String(e && e.message || e)]); throw e; } if (r && typeof r.then === 'function') { r.then(function(){ window.__marks.push(['<', name, Date.now()]); }, function(e){ window.__marks.push(['!', name, Date.now(), String(e && e.message || e)]); }); } else { window.__marks.push(['<', name, Date.now()]); } return r; }; }
@@ -169,7 +175,10 @@ async function run() {
     try { if (store && store._persistLocal) store._persistLocal = wrap('store._persistLocal', store._persistLocal); } catch(e){}
     try { if (store && store._fetch) store._fetch = wrap('store._fetch', store._fetch); } catch(e){}
     return 'instrumented';
-  })()`);
+  })()`); __instrOk = true; log('DBG instrumentation OK'); }
+    catch (e) { log('DBG instrumentation attempt ' + (__try + 1) + ' THREW: ' + String(e && e.message || e)); await sleep(1000); }
+  }
+  if (!__instrOk) note('instrumentation unavailable — marks will be empty (harness, not product)');
   await sleep(400);
   if (!SRV) { check('v28: SRV is set (test server required)', false); return; }
   log('DBG before store.init');

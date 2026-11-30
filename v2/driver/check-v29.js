@@ -198,7 +198,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V29-4 footer shows v2.82', foot.indexOf('v2.82') >= 0, foot.slice(0, 80));
+  check('V29-4 footer shows v2.83', foot.indexOf('v2.83') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
@@ -241,6 +241,14 @@ async function run() {
   await ev(`(function(){ showView('ai'); return 'ok'; })()`);
   await sleep(600);
   await shot('v29-ai-view.png');
+  // v2.83-AUDIT: AI was enabled via API (V29-5), bypassing the settings-save
+  // forced refresh — the v2.82 gate reads stale client state, so refresh here
+  // (as the UI save does) and wait for the gate to open before sending.
+  await ev(`(function(){ refreshAIState(true); return 'ok'; })()`);
+  await waitFor(async () => {
+    const r = await evj(`(function(){ return JSON.stringify({ dis: document.getElementById('aiCmdSendBtn').disabled }); })()`);
+    return r.dis === false;
+  }, 20000, 'AI command box enabled');
   await ev(`(function(){ var i=document.getElementById('aiCmdInput'); i.value='ابلاغ نسرین هاشمی به منطقه ۱ با نقش کارشناس فناوری اطلاعات'; document.getElementById('aiCmdSendBtn').click(); return 'ok'; })()`);
   const uiCard = await waitFor(async () => {
     const r = await evj(`(function(){ return JSON.stringify({ hasConfirm: !!document.getElementById('aiConfirmBtn'), txt: (document.getElementById('aiCmdResult')||{textContent:''}).textContent }); })()`);

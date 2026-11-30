@@ -10,7 +10,7 @@
     },
     "V211-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=2135d92e"
+      "extra": "tok=bd11f110"
     },
     "V211 seed roster pushed (14)": {
       "ok": true,
@@ -28,9 +28,9 @@
       "ok": true,
       "extra": "len=15"
     },
-    "V211-4 footer shows v2.40": {
+    "V211-4 footer shows v2.82": {
       "ok": true,
-      "extra": "سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتب"
+      "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
     "V211-5 stats cards: \"کلیه کاربران\" (no retirees) + \"با احتساب بازنشسته‌ها\" present": {
       "ok": true,
@@ -110,7 +110,7 @@
     },
     "V211-24 green palette + large font apply live (CSS vars + class)": {
       "ok": true,
-      "extra": "{\"accent\":\"#6ee7b7\",\"fsLg\":true,\"stored\":\"{\\\"theme\\\":\\\"dark\\\",\\\"palette\\\":\\\"green\\\",\\\"fontSize\\\":\\\"large\\\",\\\"density\\\":\\\"normal\\\",\\\"radius\\\":\\\"round\\\",\\\"bg\\\":\\\"white\\\",\\\"animations\\\":true,\\\"hints\\\":true}\"}"
+      "extra": "{\"accent\":\"#6ee7b7\",\"fsLg\":true,\"stored\":\"{\\\"theme\\\":\\\"dark\\\",\\\"palette\\\":\\\"green\\\",\\\"fontSize\\\":\\\"large\\\",\\\"density\\\":\\\"normal\\\",\\\"radius\\\":\\\"round\\\",\\\"bg\\\":\\\"white\\\",\\\"animations\\\":true,\\\"hints\\\":true,\\\"preset\\\":\\\"\\\"}\"}"
     },
     "V211-25 appearance resets to blue / normal": {
       "ok": true,

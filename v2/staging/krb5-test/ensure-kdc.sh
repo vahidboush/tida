@@ -156,7 +156,7 @@ kdc_up() {
 }
 if ! kdc_up; then
   say "starting krb5kdc ..."
-  /usr/sbin/krb5kdc || die "krb5kdc failed to start"
+  /usr/sbin/krb5kdc 9>&- || die "krb5kdc failed to start"
   for _ in $(seq 1 10); do kdc_up && break; sleep 1; done
   kdc_up || die "krb5kdc not listening on :88 after start"
 fi

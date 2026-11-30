@@ -53,7 +53,7 @@ say "== 2. Xvfb :99 =="
 if [ -S /tmp/.X11-unix/X99 ]; then ok "سوکت X99 هست"; else
   bad "سوکت X99 نیست"
   if fix "شروع Xvfb :99"; then
-    (Xvfb :99 -screen 0 1914x1020x24 > "$U/driver/xvfb.log" 2>&1 &)
+    (Xvfb :99 -screen 0 1914x1020x24 > "$U/driver/xvfb.log" 2>&1 9>&- &)
     for _ in $(seq 1 10); do [ -S /tmp/.X11-unix/X99 ] && break; sleep 1; done
     [ -S /tmp/.X11-unix/X99 ] && ok "Xvfb بالا آمد" || bad "Xvfb بالا نیامد"
   fi
@@ -183,7 +183,7 @@ if slapd_up; then ok "slapd بالا و bind کار می‌کند"; else
   if fix "شروع slapd"; then
     # v2.76-CI-FIX: fresh clone has no ./data — mdb refuses a missing directory (slapd.conf line 21).
     mkdir -p "$LDAPDIR/data"
-    (cd "$LDAPDIR" && /usr/sbin/slapd -f slapd.conf -h "ldap://127.0.0.1:1389 ldaps://127.0.0.1:1636" > slapd-start.log 2>&1 &)
+    (cd "$LDAPDIR" && /usr/sbin/slapd -f slapd.conf -h "ldap://127.0.0.1:1389 ldaps://127.0.0.1:1636" > slapd-start.log 2>&1 9>&- &)
     for _ in $(seq 1 15); do slapd_up && break; sleep 1; done
     slapd_up && ok "slapd بالا آمد و bind کار می‌کند" || bad "slapd بالا نیامد"
   fi

@@ -1,5 +1,5 @@
 {
-  "passes": 71,
+  "passes": 73,
   "failures": 0,
   "tests": {
     "V26a connected to the test server before the boot gate": {
@@ -32,7 +32,7 @@
     },
     "V0 version label is v2 (sidebar + footer)": {
       "ok": true,
-      "extra": "{\"side\":\"v2.40 • شبکه‌ای\",\"foot\":\"سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.40 • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"side\":\"v2.82 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v2.82 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V1 KPI \"حجم (۷ روز)\" carries the explicit definition": {
       "ok": true,
@@ -42,7 +42,7 @@
       "ok": true,
       "extra": "{\"ws\":\"nowrap\"}"
     },
-    "MZ1 mizito menu under users; board renders 3 columns / 8 seed tasks; KPIs in Persian digits": {
+    "MZ1 mizito menu after phonebook (users>phonebook>mizito); board renders 3 columns / 8 seed tasks; KPIs in Persian digits": {
       "ok": true,
       "extra": "{\"menu\":true,\"underUsers\":true,\"cols\":3,\"cards\":8,\"projects\":3,\"tasks\":8,\"faDigits\":true}"
     },
@@ -140,7 +140,7 @@
     },
     "MZ12 task saved as a template (+1 template, fields copied); a task built from it is pre-filled (relative +1 task)": {
       "ok": true,
-      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmwzf1etq721\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
+      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmx3r91wg30\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
     },
     "MZ13 project copy: +1 project \"(کپی)\", fresh code, same members/units/phases, tasks copied with fresh codes, all todo, no reports, dependsOn remapped, original untouched": {
       "ok": true,
@@ -160,11 +160,11 @@
     },
     "MZ15 monitoring: per-project progress/overdue/member counts match scoped data; overdue list (top 10, by due) matches": {
       "ok": true,
-      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwzf06gd292\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwzf1kyz34\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmwzf06gd292\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmwzf1kyz34\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
+      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx3r7sn1491\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx3r97fq432\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx3r7sn1491\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx3r97fq432\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
     },
-    "MZ16a guest sign-in lands on Mizito and only the Mizito menu is visible; tickets view is rejected": {
+    "MZ16a guest sign-in lands on Mizito and only the public phonebook + Mizito menus are visible; tickets view is rejected": {
       "ok": true,
-      "extra": "{\"login\":{\"level\":\"op\",\"roleId\":\"role-guest\",\"view\":\"mizito\"},\"menu\":{\"view\":\"mizito\",\"visible\":[\"mizito\"]},\"rej\":{\"view\":\"mizito\"}}"
+      "extra": "{\"login\":{\"level\":\"op\",\"roleId\":\"role-guest\",\"view\":\"mizito\"},\"menu\":{\"view\":\"mizito\",\"visible\":[\"phonebook\",\"mizito\"]},\"rej\":{\"view\":\"mizito\"}}"
     },
     "MZ16b supervisor re-login to add the guest to P1": {
       "ok": true,
@@ -200,7 +200,7 @@
     },
     "V11 server is up (health)": {
       "ok": true,
-      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"2.40\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":240,\"version\":26}"
+      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"2.82\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":240,\"version\":26}"
     },
     "V11 client connects to the v2 server (network mode)": {
       "ok": true,
@@ -234,9 +234,17 @@
       "ok": true,
       "extra": "{\"text\":\"نتایج سرور (۶)نیما رستمی مالی و اقتصادی · 2129علی قمی عمران و بازآفرینی فضاهای شهری · 2165سام فلاحی برنامه و بودجه · 2177علی شعبانی منطقه ۲ · 2193T-1405-0007 — عدم دسترسی به پوشه اشتراکی pend"
     },
+    "V14c global-search Enter drills to the delivery detail": {
+      "ok": true,
+      "extra": "{\"want\":{\"id\":\"D-P01\",\"key\":\"667470543\"},\"got\":{\"view\":\"delivdetail\",\"deliv\":\"D-P01\",\"on\":true}}"
+    },
+    "V14d admin setup from loopback passes the loopback guard (already set)": {
+      "ok": true,
+      "extra": "{\"error\":\"supervisor password already set\"}"
+    },
     "V15a roster: m.mhmdian added for SSO (SEC-AUDIT-C4)": {
       "ok": true,
-      "extra": "{\"ok\":true,\"rosterVersion\":21}"
+      "extra": "{\"ok\":true,\"rosterVersion\":6}"
     },
     "V15 SSO: AD bind for m.mhmdian succeeds": {
       "ok": true,
