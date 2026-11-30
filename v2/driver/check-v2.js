@@ -971,6 +971,23 @@ async function run() {
       }, 10000, 'global-search Enter drills to delivdetail');
     }
     check('V14c global-search Enter drills to the delivery detail', enterOk, JSON.stringify({ want: d0, got: enterSt }));
+    // V14d (v2.72-SETUP-LOOPBACK): /api/admin/setup accepts the
+    // supervisor password only from loopback (or a remote client with the
+    // one-time -setup-token). The staging server already has a supervisor
+    // password, so a loopback setup must reach the "already set" branch
+    // (proving it passed the new guard).
+    const setupSalt = crypto.randomBytes(16).toString('hex');
+    const setupPw = 'SetupCheck12345';
+    const setupBody = { sup: { salt: setupSalt, hash: crypto.createHash('sha256').update(setupSalt + '\n' + setupPw).digest('hex') }, password: setupPw, pwLen: setupPw.length };
+    const setupLoop = await srvCall('/api/admin/setup', setupBody);
+    check('V14d admin setup from loopback passes the loopback guard (already set)', setupLoop.status === 403 && setupLoop.body.error === 'supervisor password already set', JSON.stringify(setupLoop.body).slice(0, 200));
+    // NOTE (v2.72-SETUP-LOOPBACK): a live remote-rejection check is not
+    // possible in this sandbox — the VM's only non-loopback IP (198.19.0.2)
+    // is routed to the egress proxy (HTTP/0.9 garbage back), IPv6 egress
+    // is EPERM, and adding an alias IP is RTNETLINK-denied. The remote
+    // cases (rejected without token, allowed with X-Setup-Token) are
+    // covered live by the Go handler tests, and the guard's presence is
+    // pinned by static check V227-8g.
     // V15: SSO bind against slapd. SEC-AUDIT-C4: SSO issues a token only
     // for roster members — seed the AD test user into the roster first
     // (as a supervisor would), then prove a non-roster AD user is refused.

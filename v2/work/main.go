@@ -180,6 +180,7 @@ type server struct {
 	adminPath       string
 	adminTokens     map[string]adminToken
 	adminFails      map[string]adminFail
+	setupToken      string            /*v2.72-SETUP-LOOPBACK: one-time remote setup token (-setup-token flag; "" = loopback only)*/
 	db              *sql.DB           /*v2: SQLite store (kb-data.db) */
 	dbPath          string            /*v2*/
 	recVer          map[string]int    /*v2: per-record versions, key collection+"\x00"+id */
@@ -1524,7 +1525,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.71" /*v2.40*/
+const appVersion = "2.72" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1889,11 +1890,33 @@ func (s *server) handleAdminSalt(w http.ResponseWriter, r *http.Request) {
 	writeAdminErr(w, http.StatusNotFound, "no such admin")
 }
 
+// v2.72-SETUP-LOOPBACK (external-audit severe fix #1): /api/admin/setup
+// used to accept the supervisor password from any network client, so
+// anyone who could reach the server before first setup owned it.
+// Now only a loopback client may set it — the normal first-setup flow
+// runs in the browser on the server machine itself. For a remote first
+// setup, start the server once with -setup-token <token> and send the
+// same token in the X-Setup-Token header; the token is never stored or
+// logged, and the server should be restarted without the flag right
+// after. A remote request without a valid token is rejected before any
+// credential check, so it leaks nothing about the setup state.
+func (s *server) setupAllowed(r *http.Request) bool {
+	if ip := net.ParseIP(s.clientIP(r)); ip != nil && ip.IsLoopback() {
+		return true
+	}
+	return s.setupToken != "" && r.Header.Get("X-Setup-Token") == s.setupToken
+}
+
 // هندلر ست‌کردن رمز سرپرست در راه‌اندازی اول.
 // Handler: set the supervisor password on first setup.
 func (s *server) handleAdminSetup(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeAdminErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if !s.setupAllowed(r) {
+		s.audit("system", "admin.setup.denied", "ip="+s.clientIP(r))
+		writeAdminErr(w, http.StatusForbidden, "admin setup is only allowed from this machine")
 		return
 	}
 	var req struct {
@@ -2731,8 +2754,9 @@ func main() {
 	port := flag.Int("port", 3000, "port to listen on")
 	tlsCert := flag.String("tls-cert", "", "TLS certificate file (enables HTTPS)")
 	tlsKey := flag.String("tls-key", "", "TLS key file (enables HTTPS)")
-	krbKeytabPath := flag.String("kerberos-keytab", "", "Kerberos keytab file for Windows auto-login (SPNEGO); empty = auto-login disabled") /*v2.15*/
-	krbRealm := flag.String("kerberos-realm", "", "expected Kerberos realm for Windows auto-login (empty = any realm)")                      /*v2.15*/
+	krbKeytabPath := flag.String("kerberos-keytab", "", "Kerberos keytab file for Windows auto-login (SPNEGO); empty = auto-login disabled")        /*v2.15*/
+	krbRealm := flag.String("kerberos-realm", "", "expected Kerberos realm for Windows auto-login (empty = any realm)")                             /*v2.15*/
+	setupToken := flag.String("setup-token", "", "one-time token allowing a remote /api/admin/setup (X-Setup-Token header); empty = loopback only") /*v2.72-SETUP-LOOPBACK*/
 	flag.Parse()
 	if flag.NArg() > 0 && (flag.Arg(0) == "-h" || flag.Arg(0) == "--help" || flag.Arg(0) == "help") {
 		fmt.Println("kb-server: shared-data server for the help-desk knowledge-base app")
@@ -2758,7 +2782,8 @@ func main() {
 		metrics:     &serverMetrics{startedAt: time.Now()},
 		mapHealth:   newMapHealth(*port), /*v2.40-MAPHEALTH*/
 	}
-	s.loadAdmin() // v2: before load() — the supervisor hash unlocks encrypted backup restore
+	s.loadAdmin()              // v2: before load() — the supervisor hash unlocks encrypted backup restore
+	s.setupToken = *setupToken /*v2.72-SETUP-LOOPBACK*/
 	s.krbRealm = *krbRealm
 	s.loadKerberosKeytab(*krbKeytabPath) // v2.15: Windows auto-login (SPNEGO); a bad keytab only disables it
 	s.load()

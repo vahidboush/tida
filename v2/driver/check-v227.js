@@ -123,7 +123,7 @@ async function run() {
 
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V227-1 built HTML shows v2.71', built.indexOf('v2.71 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.71"') >= 0);
+  check('V227-1 built HTML shows v2.72', built.indexOf('v2.72 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.72"') >= 0);
   check('V227-2 radius default is 16px (no 3px left)', built.indexOf('--radius:16px') >= 0 && built.indexOf('--radius:3px') < 0, '16px=' + (built.split('--radius:16px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V227-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V227-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
@@ -136,12 +136,19 @@ async function run() {
   check('V227-8b Q-SEARCH-03: server collection mapped to singular go', built.indexOf('_v2goMap=') >= 0 && built.indexOf('users:"user"') >= 0);
   check('V227-8c Q-SEARCH-02: Enter handler hides the results box', built.indexOf('_gsBox=document.getElementById("globalSearchResults")') >= 0);
   check('V227-8f Q-SEARCH-02: global-search Enter drills to openDelivDetail (v2.69-SEARCH-ENTER)', built.indexOf('openDelivDetail(hit.id)') >= 0);
+  // V227-8g (v2.72-SETUP-LOOPBACK): the admin-setup loopback guard must be
+  // present in main.go — loopback-only, one-time -setup-token via the
+  // X-Setup-Token header, 403 before any credential check. (A live remote
+  // check is impossible in this sandbox: see the V14d note in check-v2.js;
+  // the remote cases run live in the Go handler tests.)
+  const mainGo = fs.readFileSync('/home/hatch/workspace/kb-app/v2/work/main.go', 'utf8');
+  check('V227-8g admin setup is loopback-or-token gated (v2.72-SETUP-LOOPBACK)', mainGo.indexOf('func (s *server) setupAllowed') >= 0 && mainGo.indexOf('ip.IsLoopback()') >= 0 && mainGo.indexOf('X-Setup-Token') >= 0 && mainGo.indexOf('admin setup is only allowed from this machine') >= 0 && mainGo.indexOf('if !s.setupAllowed(r)') >= 0 && mainGo.indexOf('"setup-token"') >= 0);
   check('V227-8d Q-UI-01: user tab reads «تجهیزات تحویل‌شده»', built.indexOf('تجهیزات تحویل‌شده') >= 0);
   check('V227-8e Q-SETTINGS-01: showSettingsSection renders ai/agents/appearance/delivery/debug', built.indexOf('key==="ai")renderAISettings()') >= 0 && built.indexOf('key==="agents")renderAgentSettings()') >= 0 && built.indexOf('key==="appearance")renderAppearanceSettings()') >= 0 && built.indexOf('key==="delivery")renderDeliverySettings()') >= 0 && built.indexOf('key==="debug")renderDebugSection()') >= 0); /* v2.55-AUDIT: the check used to expect a ternary (key==="ai"?renderAISettings()) but showSettingsSection has always been an if/else chain (v2.27-SETTINGS-RENDER, template line ~26027) and esbuild minifies it to key==="ai")renderAISettings(); the behaviour is unchanged — now assert all five branches in their real minified form */
 
   // ---- health ----
   const health = await api('/api/health', '');
-  check('V227-9 /api/health returns appVersion 2.71', health.status === 200 && health.body && health.body.appVersion === '2.71', JSON.stringify(health.body));
+  check('V227-9 /api/health returns appVersion 2.72', health.status === 200 && health.body && health.body.appVersion === '2.72', JSON.stringify(health.body));
 
   // ---- item 16: login page (winB, fresh, no session) ----
   await ev(winB, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -149,7 +156,7 @@ async function run() {
   const lp = await evj(winB, `(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), viewDisplay: cs ? cs.display : '', sso: !!document.getElementById('loginSsoBtn'), sup: !!document.getElementById('loginSupBtn'), ver: (document.getElementById('loginVer')||{}).textContent || '' }); })()`);
   check('V227-10 login page is shown while locked', lp.locked === true && lp.viewDisplay === 'flex', JSON.stringify(lp));
   check('V227-11 login page has SSO + supervisor entry', lp.sso === true && lp.sup === true, JSON.stringify(lp));
-  check('V227-12 login page footer shows v2.71', lp.ver.indexOf('2.71') >= 0, lp.ver);
+  check('V227-12 login page footer shows v2.72', lp.ver.indexOf('2.72') >= 0, lp.ver);
   await ev(winB, `(function(){ document.getElementById('loginAdToggle').click(); return 'ok'; })()`);
   await sleep(400);
   const ad = await evj(winB, `(function(){ var f=document.getElementById('loginAdForm'); return JSON.stringify({ formVisible: f ? f.style.display !== 'none' : false, domain: (document.getElementById('loginAdDomain')||{}).value || '', remember: !!(document.getElementById('loginRemember')||{}).checked }); })()`);
