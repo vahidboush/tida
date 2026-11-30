@@ -1,6 +1,6 @@
 name: CI
 
-# v2.78: rewritten for the current tree. The previous workflow was from the
+# v2.76: rewritten for the current tree. The previous workflow was from the
 # v3/Electron era — it built template-v3.html, built the Go server in
 # server/ and smoke-tested the Electron desktop app. The desktop app is
 # deleted and the live tree is the v2 build (v2/build_v2.py) + the Go server
