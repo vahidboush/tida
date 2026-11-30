@@ -26,8 +26,8 @@ const fs = require('fs');
 const http = require('http');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const BUILT = __dirname + '/../work/built-v2.html'; // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const PROFILE = OUT + '/profile-v220';
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v220-console.log';
@@ -161,7 +161,7 @@ async function run() {
   if (!SRV) { check('V220-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V220-1 built HTML shows v2.79', built.indexOf('v2.79 • شبکه‌ای') >= 0);
+  check('V220-1 built HTML shows v2.80', built.indexOf('v2.80 • شبکه‌ای') >= 0);
   check('V220-2 built HTML has the departments + perms code', built.indexOf('renderDepartmentsMgr') >= 0 && built.indexOf('DEPARTMENT_SEED') >= 0 && built.indexOf('PERM_CATALOG') >= 0 && built.indexOf('canManageServers') >= 0 && built.indexOf('serverCoordinationText') >= 0 && built.indexOf('v2.20-DEPT') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -176,7 +176,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V220-5 footer + sidebar show v2.40', ver.side.indexOf('v2.79') >= 0 && ver.foot.indexOf('v2.79') >= 0, JSON.stringify(ver));
+  check('V220-5 footer + sidebar show v2.40', ver.side.indexOf('v2.80') >= 0 && ver.foot.indexOf('v2.80') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();

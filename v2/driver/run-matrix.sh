@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # v2 responsive matrix runner: 6 sizes x 8 views.
 set -u
-U="$(cd "$(dirname "$0")/.." && pwd)" # v2.78-AUDIT: was hardcoded $HOME/workspace/kb-app/v2 (gone on fresh clone)
+U="$(cd "$(dirname "$0")/.." && pwd)" # v2.77-AUDIT: was hardcoded $HOME/workspace/kb-app/v2 (gone on fresh clone)
 DRIVER="$U/driver"
 MATRIX="$DRIVER/matrix"
-ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.78-AUDIT: durable install under ~/workspace/tools
-HTML="file://$U/work/built-v2.html" # v2.78-AUDIT: was hardcoded kb-app path
+ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.77-AUDIT: durable install under ~/workspace/tools
+HTML="file://$U/work/built-v2.html" # v2.77-AUDIT: was hardcoded kb-app path
 SIZES="${SIZES:-1280x720 1366x768 1440x900 1600x900 1920x1080 1920x1200}"
 export DISPLAY=:99
 mkdir -p "$MATRIX"

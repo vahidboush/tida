@@ -12,7 +12,7 @@
 # خروج غیرصفر اگر هر بخشی FAIL بدهد، الکترون غیرصفر بدهد، یا درایورش
 # خط خلاصه با صفر خطا ندهد.
 set -u
-U="$(cd "$(dirname "$0")/.." && pwd)" # v2.78-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
+U="$(cd "$(dirname "$0")/.." && pwd)" # v2.76-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 DRIVER="$U/driver"
 WORK="$U/work"
 MOCK_PID="$U/staging/mock-ollama.pid"
