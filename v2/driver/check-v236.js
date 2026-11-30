@@ -127,7 +127,7 @@ async function main() {
   // ---- static checks on the built HTML (no server needed) ----
   // NOTE: JS /* */ comments are stripped by the build minifier (v2.34 lesson),
   // so only code strings + the HTML comment marker are asserted here.
-  check('V236-0 built HTML shows v2.80 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.80"') >= 0 && built.indexOf('v2.80 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.80"') >= 0));
+  check('V236-0 built HTML shows v2.81 (APP_VERSION + topomap view + markers)', built.indexOf('APP_VERSION="2.81"') >= 0 && built.indexOf('v2.81 • شبکه‌ای') >= 0 && built.indexOf('v2.36-TOPOMAP') >= 0 && built.indexOf('topoViewCanvasBtn') >= 0 && built.indexOf('topoSavePos') >= 0 && built.indexOf('sysCode') >= 0 && built.indexOf('poolDerivedMembers') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.81"') >= 0));
   check('V236-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
   check('V236-45 visual pass: separate mind renderer + HTML node cards + scaled world + side panel', built.indexOf('topoLayoutMind') >= 0 && built.indexOf('topoRenderMind') >= 0 && built.indexOf('topoNodeCardHtml') >= 0 && built.indexOf('topoWorld') >= 0 && built.indexOf('topoSideLegend') >= 0, 'mind=' + built.indexOf('topoRenderMind'));
   check('V236-45b semantic zoom symbols present in build', built.indexOf('topoMindZoom') >= 0 && built.indexOf('topoMindZoomTo') >= 0 && built.indexOf('topo-dot') >= 0 && built.indexOf('topoZoomFit') >= 0, 'zoom=' + built.indexOf('topoMindZoomTo'));
@@ -149,7 +149,7 @@ async function main() {
   }, 30000, 'login page');
   check('V236-1 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V236-2 /api/health returns appVersion 2.80', health.status === 200 && health.data && health.data.appVersion === '2.80', JSON.stringify(health.data || health));
+  check('V236-2 /api/health returns appVersion 2.81', health.status === 200 && health.data && health.data.appVersion === '2.81', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -988,6 +988,42 @@ async function main() {
   })()`);
   await ev(`(function(){ topoViewSet('canvas'); renderTopoMap(); return 'ok'; })()`);
   check('V236-84 mind: mini-map stays visible in the live view with node dots + viewport rectangle', mmMind.ok === true && mmMind.shown === true && mmMind.dots >= 10 && mmMind.vwW > 20 && mmMind.vwH > 20, JSON.stringify(mmMind));
+
+  // ---- v2.81-MAP-LIVE: manual live refresh + stale-data warning + busy-flag recovery ----
+  check('V236-89 static: live-refresh button + functions + stale marker present in build', built.indexOf('topoLiveRefreshBtn') >= 0 && built.indexOf('topoFetchLive') >= 0 && built.indexOf('topoLiveSummaryHtml') >= 0 && built.indexOf('به‌روز کن') >= 0 && built.indexOf('live-stale') >= 0 && tplSrc.indexOf('v2.81-MAP-LIVE') >= 0, 'btn=' + built.indexOf('topoLiveRefreshBtn') + ' marker=' + tplSrc.indexOf('v2.81-MAP-LIVE'));
+  const liveRef = await evj(`(async function(){
+    var b = document.getElementById('topoLiveRefreshBtn');
+    if (!b) return JSON.stringify({ok: false});
+    var t0 = Date.now();
+    while (topoLiveBusy && Date.now() - t0 < 5000) await new Promise(function(r){ setTimeout(r, 200); });
+    b.click();
+    await new Promise(function(r){ setTimeout(r, 3000); });
+    var strip = (document.getElementById('topoHealth') || {}).textContent || '';
+    return JSON.stringify({ok: true, btn: true, ageMs: Date.now() - topoLiveAt, busy: topoLiveBusy, staleShown: strip.indexOf('داده قدیمی است') >= 0});
+  })()`);
+  check('V236-90 live: refresh button triggers a fresh live fetch (topoLiveAt recent, not busy, no stale warning)', liveRef.ok === true && liveRef.btn === true && liveRef.ageMs < 10000 && liveRef.busy === false && liveRef.staleShown === false, JSON.stringify(liveRef));
+  const liveStale = await evj(`(function(){
+    topoLiveAt = Date.now() - 180000;
+    topoRenderHealth(topoGraph);
+    var strip = (document.getElementById('topoHealth') || {}).textContent || '';
+    var shown = strip.indexOf('داده قدیمی است') >= 0;
+    topoFetchLive();
+    return JSON.stringify({shown: shown});
+  })()`);
+  await sleep(3000);
+  check('V236-91 live: live data older than 2 minutes shows the «داده قدیمی است» warning in the health strip', liveStale.shown === true, JSON.stringify(liveStale));
+  const liveBusy = await evj(`(async function(){
+    var orig = store._fetch;
+    store._fetch = function(){ return Promise.resolve({status: 500}); };
+    topoLiveBusy = false;
+    try { await topoFetchLive(); } catch (e) {}
+    var busyAfter = topoLiveBusy;
+    store._fetch = orig;
+    topoFetchLive();
+    return JSON.stringify({busyAfter: busyAfter});
+  })()`);
+  await sleep(2500);
+  check('V236-92 live: a failed live fetch releases the busy flag (polling survives the failure)', liveBusy.busyAfter === false, JSON.stringify(liveBusy));
 
   // ---- cleanup: remove the staged pool + sysCode, restore scopes ----
   await ev(`(function(){

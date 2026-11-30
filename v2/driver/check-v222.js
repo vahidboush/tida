@@ -144,7 +144,7 @@ async function run() {
   if (!SRV) { check('V222-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V222-1 built HTML shows v2.80', built.indexOf('v2.80 • شبکه‌ای') >= 0);
+  check('V222-1 built HTML shows v2.81', built.indexOf('v2.81 • شبکه‌ای') >= 0);
   check('V222-2 built HTML has the v2.23 code + renamed panel (no «پنل مدیریتی»)',
     built.indexOf('projectLink') >= 0 && built.indexOf('renderMzLinkSection') >= 0 && built.indexOf('renderWebsiteMonitor') >= 0 &&
     built.indexOf('trafficText') >= 0 && built.indexOf('appLog') >= 0 && built.indexOf('renderDebugSection') >= 0 &&
@@ -164,7 +164,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V222-5 footer + sidebar show v2.40', ver.side.indexOf('v2.80') >= 0 && ver.foot.indexOf('v2.80') >= 0, JSON.stringify(ver));
+  check('V222-5 footer + sidebar show v2.40', ver.side.indexOf('v2.81') >= 0 && ver.foot.indexOf('v2.81') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
@@ -399,7 +399,7 @@ async function run() {
 
   // ---- item 16: health appVersion ----
   const health = await api('/api/health', '');
-  check('V222-36 /api/health returns appVersion 2.80', health.status === 200 && health.body && health.body.appVersion === '2.80', JSON.stringify(health.body));
+  check('V222-36 /api/health returns appVersion 2.81', health.status === 200 && health.body && health.body.appVersion === '2.81', JSON.stringify(health.body));
 
   await shot('v222-final.png');
   log('V222 RESULT passes=' + passes + ' fails=' + fails + (fails ? ' FAILED: ' + failedNames.join(' | ') : ''));
