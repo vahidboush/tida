@@ -468,6 +468,31 @@ func (s *server) withGzip(next http.Handler) http.Handler {
 	})
 }
 
+// v2.78-HTTP-HARDENING: security headers on every response (wrapped around
+// the whole mux at server start, so no route can forget them).
+//   - X-Content-Type-Options: nosniff — no MIME sniffing.
+//   - X-Frame-Options: SAMEORIGIN — no clickjacking from another site.
+//   - Referrer-Policy: same-origin — the LAN server address never leaks.
+//   - Content-Security-Policy — the app is a single self-contained file:
+//     no external scripts/styles/fonts are loaded (fonts are base64 data:
+//     URLs, the org logo is a data: URL, map export uses blob: URLs), so
+//     script/style stay 'self' + 'unsafe-inline' (the template has inline
+//     script/style by design). connect-src stays open (http:/https:) on
+//     purpose: the client may fetch a second kb-server on the LAN from a
+//     saved address (v2.13-SERVER-FIRST candidates), which is cross-origin.
+//     No HSTS: the server still runs plain HTTP on the LAN (see the CC6.6
+//     note at ListenAndServe); HSTS on HTTP would be ignored anyway.
+func (s *server) withSecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		h.Set("Referrer-Policy", "same-origin")
+		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http: https:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+		next.ServeHTTP(w, r)
+	})
+}
+
 // آیا نوع محتوا قابل فشرده‌سازی gzip است.
 // Whether a content type is gzip-compressible.
 func gzipCompressible(ct string) bool {
@@ -1525,7 +1550,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.77" /*v2.40*/
+const appVersion = "2.78" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -2973,7 +2998,7 @@ func main() {
 		s.tlsEnabled = true
 		log.Printf("TLS enabled (https://<this-PC-LAN-IP>:%d/)", *port)
 		log.Printf("operators open https://<this-PC-LAN-IP>:%d/ in a browser", *port)
-		if err := http.ListenAndServeTLS(addr, *tlsCert, *tlsKey, s.withGzip(mux)); err != nil {
+		if err := http.ListenAndServeTLS(addr, *tlsCert, *tlsKey, s.withSecurityHeaders(s.withGzip(mux))); err != nil {
 			log.Fatalf("server failed: %v", err)
 		}
 		return
@@ -2982,7 +3007,7 @@ func main() {
 	// run with -tls-cert/-tls-key (organisation certificate) in production.
 	log.Printf("WARNING: plain HTTP (no TLS) — pass -tls-cert/-tls-key for HTTPS in production")
 	log.Printf("operators open http://<this-PC-LAN-IP>:%d/ in a browser", *port)
-	if err := http.ListenAndServe(addr, s.withGzip(mux)); err != nil {
+	if err := http.ListenAndServe(addr, s.withSecurityHeaders(s.withGzip(mux))); err != nil {
 		log.Fatalf("server failed: %v", err)
 	}
 }

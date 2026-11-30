@@ -24,8 +24,8 @@ const fs = require('fs');
 const http = require('http');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const BUILT = __dirname + '/../work/built-v2.html'; // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const PROFILE = OUT + '/profile-v221-probe';
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v221-panel-probe.log';

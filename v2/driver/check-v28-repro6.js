@@ -7,7 +7,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
-const crypto = require('crypto'); // v2.77-AUDIT: fixture salts/hashes
+const crypto = require('crypto'); // v2.78-AUDIT: fixture salts/hashes
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -146,8 +146,8 @@ async function run() {
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('v27-2 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
 
-  // v2.77-AUDIT: preamble ported from check-v28.js — the stale 32-entry pilot-roster expectation was test drift (14-person seed has no R-P12); the 3 fixtures below restore the flow without weakening any check.
-  // v2.77: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
+  // v2.78-AUDIT: preamble ported from check-v28.js — the stale 32-entry pilot-roster expectation was test drift (14-person seed has no R-P12); the 3 fixtures below restore the flow without weakening any check.
+  // v2.78: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
   // (un-awaited pushRoster + fixed 1200ms sleep, expecting 33 entries)
   // went stale: the realistic seed has 14 operators, and R-P12/R-P22/R-P09
   // are driver fixtures created here (17 total). Without them the roster
@@ -383,9 +383,9 @@ async function run() {
     if (r === '__timeout__' && !pausedOnce) {
       pausedOnce = true;
       log('REPRO6 attempting Debugger.pause to capture the stuck stack');
-      try { await Promise.race([win.webContents.debugger.sendCommand('Debugger.pause'), sleep(8000).then(() => { throw new Error('pause-timeout'); })]); log('REPRO6 pause command sent'); } catch (e) { log('REPRO6 pause failed: ' + String(e)); } // v2.77-AUDIT: race — a hanging sendCommand must not stall the driver
+      try { await Promise.race([win.webContents.debugger.sendCommand('Debugger.pause'), sleep(8000).then(() => { throw new Error('pause-timeout'); })]); log('REPRO6 pause command sent'); } catch (e) { log('REPRO6 pause failed: ' + String(e)); } // v2.78-AUDIT: race — a hanging sendCommand must not stall the driver
       await sleep(3000);
-      try { await Promise.race([win.webContents.debugger.sendCommand('Debugger.resume'), sleep(8000).then(() => { throw new Error('resume-timeout'); })]); log('REPRO6 resume command sent'); } catch (e) { log('REPRO6 resume failed: ' + String(e)); } // v2.77-AUDIT: race — see above
+      try { await Promise.race([win.webContents.debugger.sendCommand('Debugger.resume'), sleep(8000).then(() => { throw new Error('resume-timeout'); })]); log('REPRO6 resume command sent'); } catch (e) { log('REPRO6 resume failed: ' + String(e)); } // v2.78-AUDIT: race — see above
     }
     await sleep(2000);
   }
@@ -398,7 +398,7 @@ async function main() {
   win.webContents.on('console-message', (e, level, message) => {
     if (level === 'error') { consoleErrors++; log('CONSOLE-ERROR ' + message); }
   });
-  // v2.77-AUDIT: the bare `await sendCommand('Debugger.enable')` hung forever
+  // v2.78-AUDIT: the bare `await sendCommand('Debugger.enable')` hung forever
   // on a fresh webContents (no renderer yet) — repro6 never logged a line and
   // died at the 780s timeout in two cycles. Race the whole attach+enable with
   // a 10s timeout; the bisect still works without the debugger, and the driver

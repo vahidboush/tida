@@ -7,7 +7,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
-const crypto = require('crypto'); // v2.77-AUDIT: fixture salts/hashes
+const crypto = require('crypto'); // v2.78-AUDIT: fixture salts/hashes
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
 const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
@@ -164,8 +164,8 @@ async function run() {
   const tok = await ev(`(function(){ return admin.token || ''; })()`);
   check('v27-2 supervisor session token issued', !!tok, 'tok=' + tok.substring(0, 8));
 
-  // v2.77-AUDIT: preamble ported from check-v28.js — the stale 32-entry pilot-roster expectation was test drift (14-person seed has no R-P12); the 3 fixtures below restore the flow without weakening any check.
-  // v2.77: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
+  // v2.78-AUDIT: preamble ported from check-v28.js — the stale 32-entry pilot-roster expectation was test drift (14-person seed has no R-P12); the 3 fixtures below restore the flow without weakening any check.
+  // v2.78: ported from check-v27.js (v2.24/v2.25) — the old v2.13 preamble
   // (un-awaited pushRoster + fixed 1200ms sleep, expecting 33 entries)
   // went stale: the realistic seed has 14 operators, and R-P12/R-P22/R-P09
   // are driver fixtures created here (17 total). Without them the roster

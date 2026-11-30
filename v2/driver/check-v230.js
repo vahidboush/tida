@@ -14,8 +14,8 @@ const http = require('http');
 const crypto = require('crypto');
 const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
+const BUILT = __dirname + '/../work/built-v2.html'; // v2.78-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const PROFILE = OUT + '/profile-v230';
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v230-console.log';
@@ -140,13 +140,13 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V230-1 built HTML shows v2.77', built.indexOf('v2.77 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.77"') >= 0);
+  check('V230-1 built HTML shows v2.78', built.indexOf('v2.78 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.78"') >= 0);
   // v2.30-SELFSUP and v2.30-SUPLOG are comment-only markers (the minifier
   // strips them from built-v2.html); their behaviour is covered by the
   // checks below. Only markers that survive minification are asserted here.
   check('V230-2 built HTML has the v2.30 feature markers', ['v2.30-EMPTYPE', 'v2.30-QUIZ-CH', 'v2.30-DELIV-MULTI', 'v2.30-POST-PENCIL'].every(m => built.indexOf(m) >= 0));
   const health = await api('/api/health', '');
-  check('V230-3 /api/health returns appVersion 2.77 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.77' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V230-3 /api/health returns appVersion 2.78 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.78' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   // ---- sup login + roster push ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

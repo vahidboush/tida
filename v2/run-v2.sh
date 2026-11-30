@@ -4,10 +4,10 @@
 # org scenarios, scale, matrix, visual QA).
 # Usage: bash run-v2.sh [all|go|ui|org|scale|matrix|visual]
 set -u
-U="$(cd "$(dirname "$0")" && pwd)" # v2.77-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
+U="$(cd "$(dirname "$0")" && pwd)" # v2.78-CI-FIX: derive from script location (was hardcoded $HOME/workspace/kb-app/v2, gone on a fresh clone)
 WORK="$U/work"
 DRIVER="$U/driver"
-ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.77-CI-FIX: durable install under ~/workspace/tools (was kb-app/electron, deleted with the desktop version)
+ELECTRON="$HOME/workspace/tools/electron/node_modules/.bin/electron" # v2.78-CI-FIX: durable install under ~/workspace/tools (was kb-app/electron, deleted with the desktop version)
 HTML="file://$U/work/built-v2.html"
 export DISPLAY=:99
 # ---- آیتم ۲۵ — اجرای تکه‌ای (v2.27-INFRA-25) ----
@@ -84,7 +84,7 @@ setup_server() {
   cp "$U/work/built-v2.html" "$SRV_DIR/app.html"
   python3 - "$SRV_DIR" "$U" <<'PY'
 import json, pathlib, sys
-P = pathlib.Path(sys.argv[2]) / 'pilot-data'  # v2.77-CI-FIX: was hardcoded /home/hatch/workspace/kb-app/v2/pilot-data
+P = pathlib.Path(sys.argv[2]) / 'pilot-data'  # v2.78-CI-FIX: was hardcoded /home/hatch/workspace/kb-app/v2/pilot-data
 d = sys.argv[1]
 st = {"version": 7, "entries": [], "lessons": [], "deliveries": json.loads((P/'deliveries.json').read_text()),
  "users": json.loads((P/'users.json').read_text()), "tickets": json.loads((P/'tickets.json').read_text()),
@@ -120,7 +120,7 @@ PY
   # verify -> token, then save AD settings (LDAPS to local slapd)
   TOK=$(python3 - "$U" <<'PY'
 import json, urllib.request, hashlib, sys
-sup=json.load(open(sys.argv[1] + '/pilot-data/sup.json'))  # v2.77-CI-FIX: was hardcoded kb-app path
+sup=json.load(open(sys.argv[1] + '/pilot-data/sup.json'))  # v2.78-CI-FIX: was hardcoded kb-app path
 req=urllib.request.Request('http://127.0.0.1:3323/api/admin/verify', data=json.dumps({'which':'sup','hash':sup['hash']}).encode(), headers={'Content-Type':'application/json'})
 print(json.load(urllib.request.urlopen(req))['token'])
 PY
