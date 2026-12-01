@@ -1550,7 +1550,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.87" /*v2.40*/
+const appVersion = "2.88" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1706,6 +1706,24 @@ func newToken() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(b), nil
+}
+
+// issueSessionToken mints a random session token and stores it with the
+// configured session timeout. Every login path issues through this helper
+// — local supervisor (verify), operator (verify-operator), AD (verify-ad)
+// and Kerberos (verify-negotiate), roster path and employee fallback
+// alike — so the claims (Kind/Level/RoleID/OperatorID/ServerScope/IP)
+// and the expiry (now + getSessionTimeoutMin(), default 30 min) of
+// session tokens stay identical everywhere. The reset token
+// (Kind "reset", adminResetMin) is NOT a session token and keeps its own
+// issuance. /*v2.88-AUTH-TOKEN-HELPER*/
+func (s *server) issueSessionToken(level, ip, roleID, operatorID string, serverScope []string) (string, error) {
+	tok, err := newToken()
+	if err != nil {
+		return "", err
+	}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: level, IP: ip, RoleID: roleID, OperatorID: operatorID, ServerScope: serverScope}
+	return tok, nil
 }
 
 // آی‌پی کلاینت از RemoteAddr.
@@ -2041,12 +2059,11 @@ func (s *server) handleAdminVerify(w http.ResponseWriter, r *http.Request) {
 	}
 	s.adminFailReset(ip)
 	s.audit("sup", "auth.ok", "ip="+ip)
-	tok, err := newToken()
+	tok, err := s.issueSessionToken("sup", ip, "", "", nil)
 	if err != nil {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "sup", IP: ip} /* v2.30-SELFSUP: configured session timeout */
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{"ok": true, "token": tok, "level": "sup"})
 }
@@ -2116,16 +2133,15 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 	}
 	s.adminFailReset(ip)
 	s.audit("op:"+entry.Name, "auth.ok", "ip="+ip)
-	tok, err := newToken()
-	if err != nil {
-		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
-		return
-	}
 	// SEC-v2: the session token carries the roster RoleID so reads and
 	// writes can be filtered by role server-side (see roles.go).
 	// SEC-v2b: it also carries the roster id and serverScope, for
 	// per-record filtering (tickets by assignee, servers by scope).
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope} /* v2.30-SELFSUP: configured session timeout */
+	tok, err := s.issueSessionToken("op", ip, entry.RoleID, entry.ID, entry.ServerScope)
+	if err != nil {
+		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	// L1-v2.4.3: the session identity rides along so a fresh client can
 	// unlock (role/scopes/serverScope) without a local roster entry.
@@ -2292,10 +2308,9 @@ func (s *server) handleAdminChangeOperator(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	resp := map[string]any{"ok": true, "rosterVersion": s.admin.RosterVersion}
-	if tok, err := newToken(); err == nil {
-		// SEC-v2: the re-issued session token carries the RoleID.
-		// SEC-v2b: and the roster id + serverScope (see roles.go).
-		s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: s.clientIP(r), RoleID: entry.RoleID, OperatorID: entry.ID, ServerScope: entry.ServerScope} /* v2.30-SELFSUP: configured session timeout */
+	// SEC-v2: the re-issued session token carries the RoleID.
+	// SEC-v2b: and the roster id + serverScope (see roles.go).
+	if tok, err := s.issueSessionToken("op", s.clientIP(r), entry.RoleID, entry.ID, entry.ServerScope); err == nil {
 		resp["token"] = tok
 	}
 	w.Header().Set("Content-Type", "application/json")

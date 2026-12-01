@@ -164,13 +164,12 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 			if empName == "" {
 				empName = name
 			}
-			tok, err := newToken()
+			tok, err := s.issueSessionToken("op", ip, "role-emp", userID, nil)
 			if err != nil {
 				s.mu.Unlock()
 				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 				return
 			}
-			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 			s.mu.Unlock()
 			s.adminFailReset(ip)
 			s.audit("ad:"+sam, "auth.ad-ok", "ip="+ip+" role=role-emp entry="+userID)
@@ -188,13 +187,14 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": "ad_auth_failed", "messageFa": "نام کاربری یا رمز AD اشتباه است.", "fallback": false})
 		return
 	}
-	tok, err := newToken()
+	// SEC-v2: token carries the roster RoleID for role filtering;
+	// SEC-v2b: + roster id and serverScope.
+	tok, err := s.issueSessionToken("op", ip, roleID, entryID, entryScope)
 	if err != nil {
 		s.mu.Unlock()
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID, ServerScope: entryScope} /*SEC-v2: token carries the roster RoleID for role filtering; SEC-v2b: + roster id and serverScope*/ /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 	s.mu.Unlock()
 	s.adminFailReset(ip)
 	s.audit("ad:"+sam, "auth.ad-ok", "ip="+ip+" role="+roleID+" entry="+entryID)

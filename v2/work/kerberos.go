@@ -28,7 +28,6 @@ import (
 	"log"
 	"net/http"
 	"strings"
-	"time"
 
 	goidentity "github.com/jcmturner/goidentity/v6"
 	"github.com/jcmturner/gokrb5/v8/keytab"
@@ -58,6 +57,7 @@ func (s *server) loadKerberosKeytab(path string) {
 // ad_not_configured) so the client skips auto-login quietly. With a
 // keytab the SPNEGO middleware does the 401 Negotiate dance first and
 // only a validated ticket reaches the inner handler.
+// /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout*/
 func (s *server) kerberosNegotiateHandler() http.HandlerFunc {
 	if s.krbKeytab == nil {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -142,13 +142,12 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 			if empName == "" {
 				empName = sam
 			}
-			tok, err := newToken()
+			tok, err := s.issueSessionToken("op", ip, "role-emp", userID, nil)
 			if err != nil {
 				s.mu.Unlock()
 				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 				return
 			}
-			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 			s.mu.Unlock()
 			s.adminFailReset(ip)
 			s.audit("kerberos:"+sam, "auth.kerberos-ok", "ip="+ip+" role=role-emp entry="+userID)
@@ -165,13 +164,12 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 		fail()
 		return
 	}
-	tok, err := newToken()
+	tok, err := s.issueSessionToken("op", ip, roleID, entryID, nil)
 	if err != nil {
 		s.mu.Unlock()
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 	s.mu.Unlock()
 	s.adminFailReset(ip)
 	s.audit("kerberos:"+sam, "auth.kerberos-ok", "ip="+ip+" role="+roleID+" entry="+entryID)

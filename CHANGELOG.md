@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.88 — ۱ دسامبر ۲۰۲۶
+
+- یکپارچه‌سازی صدور توکن ورود در یک هلپر مشترک (نشان `v2.88-AUTH-TOKEN-HELPER`): همه هفت محل صدور توکن نشست — سرپرست، اپراتور، صدور دوباره پس از تغییر رمز، AD و کربرس (روستر + کارمند) — از `issueSessionToken` استفاده می‌کنند؛ claims و انقضا در همه مسیرها یکسان + ۳ تست Go تازه (`TestIssueSessionTokenClaims`، ‏`TestIssueSessionTokenHonorsConfiguredTimeout`، ‏`TestAllLoginPathsIssueThroughSharedHelper`).
+
+## تاریخچه
+
 ### v2.87 — ۱ دسامبر ۲۰۲۶
 
 - یکپارچه‌سازی مهلت نشست در همه مسیرهای ورود (نشان `v2.87-AUTH-SESSION`): توکن‌های SSO ‏(AD و Kerberos) حالا مثل ورودهای محلی به مهلت پیکربندی‌شده سرپرست (`server.sessionTimeoutMin`، پیش‌فرض ۳۰ دقیقه) احترام می‌گذارند؛ پیش‌فرض بی‌تغییر + ۳ تست Go تازه (`TestKerberosTokenHonorsSessionTimeout`، ‏`TestKerberosEmployeeTokenHonorsSessionTimeout`، ‏`TestADTokenHonorsSessionTimeout`).
-
-## تاریخچه
 
 ### v2.86 — ۳۰ نوامبر ۲۰۲۶
 

@@ -140,13 +140,13 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V230-1 built HTML shows v2.87', built.indexOf('v2.87 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.87"') >= 0);
+  check('V230-1 built HTML shows v2.88', built.indexOf('v2.88 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.88"') >= 0);
   // v2.30-SELFSUP and v2.30-SUPLOG are comment-only markers (the minifier
   // strips them from built-v2.html); their behaviour is covered by the
   // checks below. Only markers that survive minification are asserted here.
   check('V230-2 built HTML has the v2.30 feature markers', ['v2.30-EMPTYPE', 'v2.30-QUIZ-CH', 'v2.30-DELIV-MULTI', 'v2.30-POST-PENCIL'].every(m => built.indexOf(m) >= 0));
   const health = await api('/api/health', '');
-  check('V230-3 /api/health returns appVersion 2.87 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.87' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V230-3 /api/health returns appVersion 2.88 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.88' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   // ---- sup login + roster push ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
