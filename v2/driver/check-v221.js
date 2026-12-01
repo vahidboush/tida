@@ -26,7 +26,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v221'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.94 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v221'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.95 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v221-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -52,9 +52,13 @@ function api(path, token, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
+      /* v2.95-AUDIT: buf += c decodes each TCP chunk separately, so a
+         multi-byte char split across chunks corrupts (V221-13: 'وب‌سرور تست'
+         arrived as 'وب‌سرور تس��'); collect Buffers and decode once. */
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
       res.on('end', () => {
+        const buf = Buffer.concat(chunks).toString('utf8');
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
     });
@@ -67,9 +71,9 @@ function rawGet(path) {
   return new Promise((resolve) => {
     const u = new URL(SRV + path);
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET' }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: buf }));
+      const chunks = []; /* v2.95-AUDIT: same chunk-split UTF-8 fix as api() */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
     });
     req.on('error', e => resolve({ status: 0, headers: {}, body: String(e) }));
     req.end();
@@ -152,7 +156,7 @@ async function run() {
   if (!SRV) { check('V221-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V221-1 built HTML shows v2.94', built.indexOf('v2.94 • شبکه‌ای') >= 0);
+  check('V221-1 built HTML shows v2.95', built.indexOf('v2.95 • شبکه‌ای') >= 0);
   check('V221-2 built HTML has the v2.23 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -167,7 +171,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V221-5 footer + sidebar show v2.40', ver.side.indexOf('v2.94') >= 0 && ver.foot.indexOf('v2.94') >= 0, JSON.stringify(ver));
+  check('V221-5 footer + sidebar show v2.40', ver.side.indexOf('v2.95') >= 0 && ver.foot.indexOf('v2.95') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
@@ -390,12 +394,12 @@ async function run() {
 
   // ---- item 16: health appVersion + no-store + update banner ----
   const health = await api('/api/health', '');
-  check('V221-39 /api/health returns appVersion 2.94', health.status === 200 && health.body && health.body.appVersion === '2.94', JSON.stringify(health.body));
+  check('V221-39 /api/health returns appVersion 2.95', health.status === 200 && health.body && health.body.appVersion === '2.95', JSON.stringify(health.body));
   const root = await rawGet('/');
   check('V221-40 GET / is served no-store', root.status === 200 && (root.headers['cache-control'] || '').indexOf('no-store') >= 0 && root.headers['pragma'] === 'no-cache', JSON.stringify(root.headers['cache-control']));
   const bannerOn = await evj(`(function(){ checkAppVersion({appVersion:'2.99'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false, text: b ? b.textContent : '' }); })()`);
   check('V221-41 newer server version shows the update banner', bannerOn.on === true && bannerOn.text.indexOf('2.99') >= 0, JSON.stringify(bannerOn));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.94'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.95'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
   check('V221-42 same version hides the update banner', bannerOff.on === false, JSON.stringify(bannerOff));
 
   await shot('v221-final.png');

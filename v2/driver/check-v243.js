@@ -204,9 +204,17 @@ async function run() {
   check('V243-15 marker ticket synced to the server', srvHasMarker, 'server state has marker');
 
   // ================= 3. L4 property 1: reload WITHOUT login = ciphertext only =================
+  // v2.95-AUDIT: was a fixed sleep(2000) then an immediate gate read — on a
+  // loaded VM the boot+derive+decrypt+store.init() sequence exceeds 2s, so
+  // V243-17 flaked (level='sup' restored but tickets not yet populated).
+  // Poll the gate until the marker is back in memory (max 20s), driver-only.
   await win.loadURL(HTML);
-  await sleep(2000);
-  const gate = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v243-marker'; })}); })()`);
+  const gateWaited = await waitForVal(async () => {
+    const g = await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v243-marker'; })}); })()`);
+    return (g && g.level === 'sup' && g.markerInMem === true) ? g : null;
+  }, 20000, 'marker back in memory after restore');
+  const gate0 = gateWaited || await evj(`(function(){ return JSON.stringify({level: admin.level, dlgOpen: (document.getElementById('adminDlg')||{}).open || false, hasUser: !!document.getElementById('adminUser'), keyNull: kbCache.key === null, markerInMem: !!tickets.find(function(x){ return x.id === 't-v243-marker'; })}); })()`);
+  const gate = gate0;
   check('V243-16 after reload (no login): session restores from a valid token (v2.28-SESSION-RESTORE)', gate.level === 'sup' && gate.keyNull === false && gate.dlgOpen === false, JSON.stringify(gate)); /* v2.55-AUDIT: the old expectation (locked after reload) predates v2.28 session restore — boot validates the <30min token server-side, derives the cache key from it and unlocks by design */
   check('V243-17 after reload (no login): marker back in memory after restore', gate.markerInMem === true, 'markerInMem=' + gate.markerInMem);
   const a2 = await lsAudit();
