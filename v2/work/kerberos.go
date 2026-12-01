@@ -148,7 +148,7 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 				return
 			}
-			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID}
+			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 			s.mu.Unlock()
 			s.adminFailReset(ip)
 			s.audit("kerberos:"+sam, "auth.kerberos-ok", "ip="+ip+" role=role-emp entry="+userID)
@@ -171,7 +171,7 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID}
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 	s.mu.Unlock()
 	s.adminFailReset(ip)
 	s.audit("kerberos:"+sam, "auth.kerberos-ok", "ip="+ip+" role="+roleID+" entry="+entryID)

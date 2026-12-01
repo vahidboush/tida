@@ -170,7 +170,7 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 				writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 				return
 			}
-			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID}
+			s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: "role-emp", OperatorID: userID} /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 			s.mu.Unlock()
 			s.adminFailReset(ip)
 			s.audit("ad:"+sam, "auth.ad-ok", "ip="+ip+" role=role-emp entry="+userID)
@@ -194,7 +194,7 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
 		return
 	}
-	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(adminSessionMin * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID, ServerScope: entryScope} /*SEC-v2: token carries the roster RoleID for role filtering; SEC-v2b: + roster id and serverScope*/
+	s.adminTokens[tok] = adminToken{Expires: time.Now().Add(time.Duration(s.getSessionTimeoutMin()) * time.Minute), Kind: "session", Level: "op", IP: ip, RoleID: roleID, OperatorID: entryID, ServerScope: entryScope} /*SEC-v2: token carries the roster RoleID for role filtering; SEC-v2b: + roster id and serverScope*/ /*v2.87-AUTH-SESSION: SSO tokens honour the configured session timeout, like local logins*/
 	s.mu.Unlock()
 	s.adminFailReset(ip)
 	s.audit("ad:"+sam, "auth.ad-ok", "ip="+ip+" role="+roleID+" entry="+entryID)
@@ -404,7 +404,9 @@ func (s *server) handleRetention(w http.ResponseWriter, r *http.Request) {
 // --- server config (v2.30-SELFSUP): session timeout, supervisor-configured ---
 // The session timeout (minutes) lives in meta as server.sessionTimeoutMin
 // (default adminSessionMin = 30, range 5-480). It applies to tokens
-// issued after the change; live sessions keep their original expiry.
+// issued after the change by EVERY login path — local supervisor/operator
+// (verify, verify-operator) and SSO (verify-ad, verify-negotiate);
+// live sessions keep their original expiry. /*v2.87-AUTH-SESSION*/
 
 // getSessionTimeoutMin reads the configured session timeout (minutes).
 func (s *server) getSessionTimeoutMin() int {

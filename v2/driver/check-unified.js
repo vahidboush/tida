@@ -491,7 +491,7 @@ async function run() {
   check('U29 supervisor re-login for review', sup2.level === 'sup', JSON.stringify(sup2));
   // v2.86-AUDIT: the U27 review is saved async — after the U29 re-login the
   // post-login sync may not have delivered it yet. Wait for it instead of
-  // reading accessReviews[0] on a fixed 700ms timer (v2.86 battery: r was
+  // reading accessReviews[0] on a fixed 700ms timer (v2.87 battery: r was
   // undefined here -> TypeError 'id' + watchdog hang, U30-U65 never ran).
   await waitFor(async () => { const n = await ev(`(function(){ return (typeof accessReviews !== 'undefined' ? accessReviews.length : 0); })()`); return Number(n) > 0; }, 15000, 'access review visible after re-login');
   const revApply = await evj(`(function(){

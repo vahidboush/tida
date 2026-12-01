@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.87 — ۱ دسامبر ۲۰۲۶
+
+- یکپارچه‌سازی مهلت نشست در همه مسیرهای ورود (نشان `v2.87-AUTH-SESSION`): توکن‌های SSO ‏(AD و Kerberos) حالا مثل ورودهای محلی به مهلت پیکربندی‌شده سرپرست (`server.sessionTimeoutMin`، پیش‌فرض ۳۰ دقیقه) احترام می‌گذارند؛ پیش‌فرض بی‌تغییر + ۳ تست Go تازه (`TestKerberosTokenHonorsSessionTimeout`، ‏`TestKerberosEmployeeTokenHonorsSessionTimeout`، ‏`TestADTokenHonorsSessionTimeout`).
+
+## تاریخچه
+
 ### v2.86 — ۳۰ نوامبر ۲۰۲۶
 
 - ممیزی کامل (قانون هر ۳ نسخه؛ نشان `v2.86-AUDIT`): باتری کامل درایور + گروه‌های org/scale/matrix/visual + سوئیت Go با LDAP + بازبینی ظاهری v271-appearance؛ بدون ویژگی تازه.
-
-## تاریخچه
 
 ### v2.85 — ۳۰ نوامبر ۲۰۲۶
 
