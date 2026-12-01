@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.89 — ۱ دسامبر ۲۰۲۶
+
+- ممیزی کامل (قانون هر ۳ نسخه؛ نشان `v2.89-AUDIT`): باتری کامل درایور + گروه‌های org/scale/matrix/visual + سوئیت Go با LDAP + بازبینی ظاهری v271-appearance؛ بدون ویژگی تازه.
+
+## تاریخچه
+
 ### v2.88 — ۱ دسامبر ۲۰۲۶
 
 - یکپارچه‌سازی صدور توکن ورود در یک هلپر مشترک (نشان `v2.88-AUTH-TOKEN-HELPER`): همه هفت محل صدور توکن نشست — سرپرست، اپراتور، صدور دوباره پس از تغییر رمز، AD و کربرس (روستر + کارمند) — از `issueSessionToken` استفاده می‌کنند؛ claims و انقضا در همه مسیرها یکسان + ۳ تست Go تازه (`TestIssueSessionTokenClaims`، ‏`TestIssueSessionTokenHonorsConfiguredTimeout`، ‏`TestAllLoginPathsIssueThroughSharedHelper`).
-
-## تاریخچه
 
 ### v2.87 — ۱ دسامبر ۲۰۲۶
 
