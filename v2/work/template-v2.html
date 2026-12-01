@@ -936,6 +936,7 @@ dialog { border-radius: var(--radius); }
 .empty .e-t { display: block; font-size: 16px; font-weight: bold; color: var(--ink); margin-bottom: 4px; }
 .empty .e-s { display: block; font-size: 14px; }
 .empty-note { display: flex; align-items: center; justify-content: center; min-height: 72px; text-align: center; padding: 10px 12px; } /* v2.26-EMPTY-NOTE-CSS: single-line empty states sit centred, not stranded at the top of a tall box */
+#view-ai .ai-empty{min-height:min(46vh,420px);display:flex;flex-direction:column;align-items:center;justify-content:center} /* v2.94-VISUAL-POLISH: the AI empty state fills the view instead of stranding one hint line over a void */
 /*SOFT-SKIN-v1: sortable table headers */
 .table th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
 .table th[data-sort]:hover { color: var(--blue); }
@@ -1386,7 +1387,7 @@ input[data-jalali]{cursor:pointer}
 .topo-nodes .topo-node{position:absolute;left:0;top:0;width:260px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius); /*v2.36-RADIUS*/padding:7px 10px 6px;cursor:grab;user-select:none;box-shadow:0 3px 10px rgba(16,32,44,.10)}
 [data-theme="dark"] .topo-nodes .topo-node{box-shadow:0 3px 10px rgba(0,0,0,.45)} /*v2.36-TOPOVISUAL: سایه کارت در تم تیره عین موکاپ*/
 .topo-nodes .topo-node:active{cursor:grabbing}
-.topo-nodes .topo-node .n-head{display:flex;align-items:flex-start;gap:8px}
+.topo-nodes .topo-node .n-head{display:flex;align-items:center;gap:8px} /* v2.94-VISUAL-POLISH: 1-line titles used to hug the top of the 34px icon, leaving dead space under the text on sparse (access) cards */
 .topo-nodes .topo-node .n-ico{flex:0 0 auto;width:34px;height:34px;border-radius:var(--radius); /*v2.36-RADIUS*/display:flex;align-items:center;justify-content:center}
 .topo-nodes .topo-node .n-ico svg{width:20px;height:20px}
 .topo-nodes .topo-node .n-title{font-weight:800;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1637,7 +1638,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v2.93 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v2.94 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2099,7 +2100,13 @@ body{line-height:1.65}
       <button type="button" class="icon-btn" id="aiSettingsBtn" style="display:none" title="تنظیمات هوش مصنوعی">⚙</button>
     </div>
     <p class="hint" id="aiHealthLine">در حال بررسی وضعیت هوش مصنوعی…</p>
-    <div class="box box-primary">
+    <div class="empty ai-empty" id="aiEmptyState" style="display:none"><!-- v2.94-VISUAL-POLISH: proper empty state while AI is off / Ollama down — the view used to be one hint line over a ~700px void above a dead command box -->
+      <span class="e-ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>
+      <span class="e-t" id="aiEmptyTitle">دستیار هوش مصنوعی خاموش است</span>
+      <span class="e-s" id="aiEmptySub">هوش مصنوعی روی لپ‌تاپ خودت با Ollama کار می‌کند؛ هیچ داده‌ای به اینترنت نمی‌رود. از تنظیمات فعالش کن.</span>
+      <button class="btn accent" type="button" style="margin-top:14px" onclick="openHeadAi()">فعال‌کردن هوش مصنوعی</button>
+    </div>
+    <div class="box box-primary" id="aiCmdBox">
       <div class="box-header"><h3 class="box-title">فرمان با زبان طبیعی</h3></div>
       <div class="box-body">
         <p class="meta">یک جمله بگو؛ دستیار یک اقدام مشخص را پیشنهاد می‌دهد و هیچ تغییری بدون تأیید تو اجرا نمی‌شود. با دکمه «ضبط صدا» هم می‌توانی جمله را بگویی؛ رونویسی می‌شود و همان پیش‌نمایش را می‌بینی.</p>
@@ -2600,7 +2607,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.93 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v2.94 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14136,7 +14143,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '2.93'; /*v2.40*/
+const APP_VERSION = '2.94'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14288,6 +14295,20 @@ function updateAIVisibility() {
       ? ('متصل — مدل ' + aiState.model + (aiState.latencyMs ? ' • ' + faNum(aiState.latencyMs) + ' میلی‌ثانیه' : ''))
       : (aiState.enabled ? 'Ollama در دسترس نیست — قابلیت‌های AI خاموش‌اند' : 'هوش مصنوعی خاموش است — از تنظیمات (کارت هوش مصنوعی) فعالش کن');
   }
+  /* v2.94-VISUAL-POLISH: while AI is off (or Ollama is down) show the
+     empty state instead of the dead command box — the view used to be one
+     hint line over a ~700px void. The v2.82 gate (disabled inputs) stays
+     in place underneath; only visibility changes. */
+  const ae = document.getElementById('aiEmptyState');
+  const ab = document.getElementById('aiCmdBox');
+  if (ae) {
+    ae.style.display = on ? 'none' : '';
+    const at = document.getElementById('aiEmptyTitle');
+    const as = document.getElementById('aiEmptySub');
+    if (at) at.textContent = aiState.enabled ? 'Ollama در دسترس نیست' : 'دستیار هوش مصنوعی خاموش است';
+    if (as) as.textContent = aiState.enabled ? 'سوییچ هوش مصنوعی روشن است ولی Ollama جواب نمی‌دهد — وضعیت را در کارت هوش مصنوعی ببین.' : 'هوش مصنوعی روی لپ‌تاپ خودت با Ollama کار می‌کند؛ هیچ داده‌ای به اینترنت نمی‌رود. از تنظیمات فعالش کن.';
+  }
+  if (ab) ab.style.display = on ? '' : 'none';
   /* v2.82-AI-CMD-GATE: the command box must not accept input while AI is
      off or Ollama is down — otherwise the user types a command, waits up
      to 120s and only then gets a 503. The AI menu entry opens this view
@@ -25235,10 +25256,12 @@ function topoNodeCardHtml(n, L, ctx) {
     if (n.data.sysVersion) meta.push('<span class="tag">' + esc(n.data.sysVersion) + '</span>');
   }
   if (n.kind === 'group') meta.push('<span class="tag">' + faNum(members.length) + ' عضو</span>');
-  if (n.kind === 'category') meta.push('<span class="tag">' + faNum((n.data.topics || []).length) + ' موضوع</span>');
+  /* v2.94-VISUAL-POLISH: category sub already says "N موضوع" — the tag
+     repeated it and stretched every category card ~29px taller than its
+     access neighbours in the left column; dropped, sub carries it. */
   if (n.kind === 'unreg') meta.push('<span class="tag">ثبت نشده</span>');
   let h = '<div class="topo-node topo-k-' + n.kind + (dim ? ' topo-dim' : '') + (ctx.hitSet[n.id] ? ' topo-hit' : '') + (sel ? ' sel' : '') + depCls + '" data-id="' + esc(n.id) + '" style="left:' + L.x + 'px;top:' + L.y + 'px" title="' + esc(n.label + (n.sub ? ' — ' + n.sub : '')) + '">'
-    + '<div class="n-head"><div class="n-ico">' + (TOPO_ICONS[n.kind] || TOPO_ICONS.server) + '</div><div class="n-text"><div class="n-title">' + esc(n.label) + '</div><div class="n-sub">' + esc(n.sub || '') + '</div></div></div>';
+    + '<div class="n-head"><div class="n-ico">' + (TOPO_ICONS[n.kind] || TOPO_ICONS.server) + '</div><div class="n-text"><div class="n-title">' + esc(n.label) + '</div>' + (n.sub ? '<div class="n-sub">' + esc(n.sub) + '</div>' : '') + '</div></div>'; /* v2.94-VISUAL-POLISH: no empty .n-sub line on sub-less (access) cards */
   if (meta.length) h += '<div class="n-meta">' + meta.join('') + '</div>';
   if (n.kind === 'group') {
     h += '<button class="grp-btn" type="button" data-grp="' + esc(n.dataId) + '">' + (collapsed ? '＋ باز کردن گروه — دیدن اعضا' : '－ جمع کردن گروه') + '</button>';
