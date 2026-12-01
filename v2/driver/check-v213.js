@@ -169,7 +169,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V213-4 footer shows v2.84', foot.indexOf('v2.84') >= 0, foot.slice(0, 80));
+  check('V213-4 footer shows v2.85', foot.indexOf('v2.85') >= 0, foot.slice(0, 80));
 
   // ---- Realistic operator: NO «تستی» badge in the roster settings ----
   await openRosterSettings();
