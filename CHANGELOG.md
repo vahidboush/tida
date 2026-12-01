@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.92 — ۱ دسامبر ۲۰۲۶
+
+- ممیزی کامل (قانون هر ۳ نسخه؛ نشان `v2.92-AUDIT`): باتری کامل درایور + گروه‌های org/scale/matrix/visual + سوئیت Go با LDAP + بازبینی ظاهری v271-appearance؛ بدون ویژگی تازه.
+
+## تاریخچه
+
 ### v2.91 — ۱ دسامبر ۲۰۲۶
 
 - بازبینی recover/setup در برابر قرارداد مهلت/قفل (نشان `v2.91-AUTH-RECOVER`): مسیر بازیابی رمز سرپرست (`/api/admin/recover`) به IP قفل‌شده با همان بدنه JSON یکسان (`code:"locked"` + پیام فارسی) جواب می‌دهد + کد اشتباه بازیابی حالا audit و در متریک شمرده می‌شود + دیالوگ بازیابی پیام فارسی سرور را نشان می‌دهد + ۴ تست Go تازه (`TestRecoverLockoutShape`، ‏`TestRecoverFiveWrongCodesLockSixth`، ‏`TestRecoverRightCodeIssuesResetToken`، ‏`TestRecoverWrongCodeCountsAuthFail`).
-
-## تاریخچه
 
 ### v2.90 — ۱ دسامبر ۲۰۲۶
 
