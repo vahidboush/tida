@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.91 — ۱ دسامبر ۲۰۲۶
+
+- بازبینی recover/setup در برابر قرارداد مهلت/قفل (نشان `v2.91-AUTH-RECOVER`): مسیر بازیابی رمز سرپرست (`/api/admin/recover`) به IP قفل‌شده با همان بدنه JSON یکسان (`code:"locked"` + پیام فارسی) جواب می‌دهد + کد اشتباه بازیابی حالا audit و در متریک شمرده می‌شود + دیالوگ بازیابی پیام فارسی سرور را نشان می‌دهد + ۴ تست Go تازه (`TestRecoverLockoutShape`، ‏`TestRecoverFiveWrongCodesLockSixth`، ‏`TestRecoverRightCodeIssuesResetToken`، ‏`TestRecoverWrongCodeCountsAuthFail`).
+
+## تاریخچه
+
 ### v2.90 — ۱ دسامبر ۲۰۲۶
 
 - یکسان‌سازی پاسخ خطای قفل در همه مسیرهای ورود (نشان `v2.90-AUTH-LOCKOUT`): هر چهار مسیر ورود (سرپرست، اپراتور، AD، کربرس) به IP قفل‌شده با HTTP ‏429 و همان بدنه JSON (`code:"locked"` + پیام فارسی) جواب می‌دهند + هندل قفل در دیالوگ ورود سازمانی + ۵ تست Go تازه (`TestLockoutSupervisorVerify`، ‏`TestLockoutOperatorVerify`، ‏`TestLockoutADVerify`، ‏`TestLockoutKerberosVerify`، ‏`TestLockoutAfterFiveWrongSupTries`).
-
-## تاریخچه
 
 ### v2.89 — ۱ دسامبر ۲۰۲۶
 

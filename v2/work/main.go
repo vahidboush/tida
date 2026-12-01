@@ -1550,7 +1550,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.90" /*v2.40*/
+const appVersion = "2.91" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -2349,7 +2349,7 @@ func (s *server) handleAdminRecover(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.adminFailCheck(ip) {
-		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		writeLockoutErr(w) /* v2.91-AUTH-RECOVER: recover shares the unified lockout contract (v2.90) — same 429 JSON shape as every login path */
 		return
 	}
 	var req struct {
@@ -2370,10 +2370,15 @@ func (s *server) handleAdminRecover(w http.ResponseWriter, r *http.Request) {
 	}
 	if !hashMatch(s.admin.Sup.RecoveryHash, req.CodeHash) {
 		s.adminFailNote(ip)
+		if s.metrics != nil {
+			atomic.AddInt64(&s.metrics.authFails, 1)
+		}
+		s.audit("system", "auth.fail", "ip="+ip+" kind=recover")
 		writeAdminErr(w, http.StatusUnauthorized, "wrong recovery code")
 		return
 	}
 	s.adminFailReset(ip)
+	s.audit("sup", "auth.recover", "ip="+ip)
 	tok, err := newToken()
 	if err != nil {
 		writeAdminErr(w, http.StatusInternalServerError, "cannot issue token")
