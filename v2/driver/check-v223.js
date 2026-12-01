@@ -14,7 +14,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v223'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.95 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v223'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.96 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v223-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -40,9 +40,9 @@ function api(path, token, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
     });
@@ -111,7 +111,7 @@ async function run() {
   if (!SRV) { check('V223-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V223-1 built HTML shows v2.95', built.indexOf('v2.95 • شبکه‌ای') >= 0);
+  check('V223-1 built HTML shows v2.96', built.indexOf('v2.96 • شبکه‌ای') >= 0);
   const pi = built.indexOf('v2StartRecPull=function');
   const pullBlock = pi >= 0 ? built.slice(pi, pi + 3000) : '';
   // NOTE: build_v2.py minifies JS — 5000 -> 5e3, 30000 -> 3e4, and the
@@ -141,7 +141,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V223-8 footer + sidebar show v2.40', ver.side.indexOf('v2.95') >= 0 && ver.foot.indexOf('v2.95') >= 0, JSON.stringify(ver));
+  check('V223-8 footer + sidebar show v2.40', ver.side.indexOf('v2.96') >= 0 && ver.foot.indexOf('v2.96') >= 0, JSON.stringify(ver));
   const timerOn = await evj(`(function(){ return JSON.stringify({ has: !!window.__v2PullTimer, mode: store.mode, online: store.online }); })()`);
   check('V223-9 records pull timer is running (network mode)', timerOn.has === true && timerOn.mode === 'network' && timerOn.online === true, JSON.stringify(timerOn));
 
@@ -154,9 +154,9 @@ async function run() {
 
   // ---- item 16: health appVersion + update banner ----
   const health = await api('/api/health', '');
-  check('V223-11 /api/health returns appVersion 2.95', health.status === 200 && health.body && health.body.appVersion === '2.95', JSON.stringify(health.body));
-  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.95'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
-  check('V223-12 update banner stays off for appVersion 2.95', bannerOff.on === false, JSON.stringify(bannerOff));
+  check('V223-11 /api/health returns appVersion 2.96', health.status === 200 && health.body && health.body.appVersion === '2.96', JSON.stringify(health.body));
+  const bannerOff = await evj(`(function(){ checkAppVersion({appVersion:'2.96'}); var b = document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
+  check('V223-12 update banner stays off for appVersion 2.96', bannerOff.on === false, JSON.stringify(bannerOff));
 
   // ---- visual pass (dark, 1914x1020) ----
   await ev(`(function(){ showView('servers'); return 'ok'; })()`);

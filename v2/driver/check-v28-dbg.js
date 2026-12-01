@@ -70,9 +70,9 @@ function srvCall(path, body, token, raw) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         if (raw) return resolve({ status: res.statusCode, body: buf });
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
@@ -89,9 +89,9 @@ function invCall(agentTok, payload) {
     const data = JSON.stringify(payload);
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + agentTok } }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => { try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
     });
     req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
     req.write(data);
@@ -886,7 +886,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v2.95', ver.ver.indexOf('v2.95') >= 0, ver.ver);
+  check('v28-35 footer version v2.96', ver.ver.indexOf('v2.96') >= 0, ver.ver);
 }
 
 async function main() {

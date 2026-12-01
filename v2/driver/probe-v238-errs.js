@@ -115,9 +115,9 @@ async function portalCall(path, body) {
     const u = new URL(SRV + path);
     const data = body ? JSON.stringify(body) : null;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' } }, (res) => {
-      let buf = '';
-      res.on('data', (c) => { buf += c; });
-      res.on('end', () => { let j = {}; try { j = JSON.parse(buf || '{}'); } catch (e) {} resolve({ status: res.statusCode, body: j, text: buf, headers: res.headers }); });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', (c) => { chunks.push(c); });
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); let j = {}; try { j = JSON.parse(buf || '{}'); } catch (e) {} resolve({ status: res.statusCode, body: j, text: buf, headers: res.headers }); });
     });
     req.on('error', (e) => resolve({ status: 0, body: { error: String(e) }, text: '', headers: {} }));
     if (data) req.write(data);

@@ -16,7 +16,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v230'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.95 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v230'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.96 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v230-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -41,9 +41,9 @@ function api(path, token, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method: payload ? 'POST' : 'GET', headers }, res => {
-      let data = '';
-      res.on('data', c => { data += c; });
-      res.on('end', () => { let b = null; try { b = JSON.parse(data); } catch (e) {} resolve({ status: res.statusCode, body: b }); });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => { chunks.push(c); });
+      res.on('end', () => { const data = Buffer.concat(chunks).toString('utf8'); let b = null; try { b = JSON.parse(data); } catch (e) {} resolve({ status: res.statusCode, body: b }); });
     });
     req.on('error', e => resolve({ status: 0, body: null, error: String(e) }));
     if (payload) req.write(payload);
@@ -140,13 +140,13 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V230-1 built HTML shows v2.95', built.indexOf('v2.95 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.95"') >= 0);
+  check('V230-1 built HTML shows v2.96', built.indexOf('v2.96 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.96"') >= 0);
   // v2.30-SELFSUP and v2.30-SUPLOG are comment-only markers (the minifier
   // strips them from built-v2.html); their behaviour is covered by the
   // checks below. Only markers that survive minification are asserted here.
   check('V230-2 built HTML has the v2.30 feature markers', ['v2.30-EMPTYPE', 'v2.30-QUIZ-CH', 'v2.30-DELIV-MULTI', 'v2.30-POST-PENCIL'].every(m => built.indexOf(m) >= 0));
   const health = await api('/api/health', '');
-  check('V230-3 /api/health returns appVersion 2.95 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.95' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V230-3 /api/health returns appVersion 2.96 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '2.96' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   // ---- sup login + roster push ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

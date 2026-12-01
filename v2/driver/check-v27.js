@@ -68,9 +68,9 @@ function srvCall(path, body, token, raw) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         if (raw) return resolve({ status: res.statusCode, body: buf });
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
@@ -87,9 +87,9 @@ function invCall(agentTok, payload) {
     const data = JSON.stringify(payload);
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + agentTok } }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => { try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
     });
     req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
     req.write(data);
@@ -704,11 +704,11 @@ async function run() {
   const noDevTagDom = await evj(`(function(){ return JSON.stringify({ n: document.querySelectorAll('.dev-tag').length }); })()`);
   check('v27-74a no element carries the dead .dev-tag class (v2.74-AUDIT: CSS removed)', noDevTagDom.n === 0, JSON.stringify(noDevTagDom));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.95') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v2.95', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v2.96') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v2.96', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.95') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('2.96') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1582,7 +1582,7 @@ async function run() {
   check('v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run', rl66ok, JSON.stringify(rl66.map(n => n + '=' + (results.tests[n] ? results.tests[n].ok : 'missing'))));
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v2.95', ver.ver.indexOf('v2.95') >= 0, ver.ver);
+  check('v27-35 footer version v2.96', ver.ver.indexOf('v2.96') >= 0, ver.ver);
 }
 
 async function main() {

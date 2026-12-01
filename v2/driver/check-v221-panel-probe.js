@@ -52,9 +52,9 @@ function api(path, token, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
     });
@@ -67,9 +67,9 @@ function rawGet(path) {
   return new Promise((resolve) => {
     const u = new URL(SRV + path);
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET' }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: buf }));
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
     });
     req.on('error', e => resolve({ status: 0, headers: {}, body: String(e) }));
     req.end();

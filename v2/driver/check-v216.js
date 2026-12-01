@@ -84,9 +84,9 @@ function srvCall(path, body, token, raw) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         if (raw) return resolve({ status: res.statusCode, headers: res.headers, body: buf });
         try { resolve({ status: res.statusCode, headers: res.headers, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, headers: res.headers, body: {} }); }
       });
@@ -250,7 +250,7 @@ async function run() {
 
   // ---- item 1 (live): version strings + security card subtitle ----
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V216-5 footer + sidebar show v2.40', ver.side.indexOf('v2.95') >= 0 && ver.foot.indexOf('v2.95') >= 0, JSON.stringify(ver));
+  check('V216-5 footer + sidebar show v2.40', ver.side.indexOf('v2.96') >= 0 && ver.foot.indexOf('v2.96') >= 0, JSON.stringify(ver));
   const secTxt = await ev(`(function(){ var c=document.querySelector('[data-setsec="security"] .set-d'); return c ? c.textContent : ''; })()`);
   check('V216-6 settings security card subtitle says «نام کاربری»', secTxt.indexOf('نام کاربری') >= 0 && secTxt.indexOf('یوزرنیم') < 0, secTxt);
   await ev(`(function(){ showSettingsSection('security'); refreshAdminSettings(); return 'ok'; })()`);

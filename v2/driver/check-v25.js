@@ -44,9 +44,9 @@ function srvCall(path, body, token, raw) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         if (raw) return resolve({ status: res.statusCode, body: buf });
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
@@ -114,7 +114,7 @@ async function run() {
   check('V25-8 triage/draft/command/alerts when off: all 503 ai disabled', trOff.status === 503 && drOff.status === 503 && cmdOff.status === 503 && alOff.status === 503, [trOff.status, drOff.status, cmdOff.status, alOff.status].join('/'));
   await ev(`(async function(){ await refreshAIState(true); return 'ok'; })()`);
   const offUI = await evj(`(function(){ var b=document.getElementById('aiMenuBtn'); return JSON.stringify({ menu: b?b.style.display:'', off: b?b.classList.contains('off'):false, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, footer: (document.querySelector('.main-footer')||{textContent:''}).textContent }); })()`);
-  check('V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v2.95', offUI.menu !== 'none' && offUI.off === true && offUI.alerts === 'none' && offUI.footer.indexOf('v2.95') >= 0, JSON.stringify(offUI));
+  check('V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v2.96', offUI.menu !== 'none' && offUI.off === true && offUI.alerts === 'none' && offUI.footer.indexOf('v2.96') >= 0, JSON.stringify(offUI));
 
   // ================= 2. Enable AI (mock Ollama) + model change =================
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });

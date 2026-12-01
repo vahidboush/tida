@@ -56,9 +56,9 @@ function srvCall(path, body, token, raw) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => {
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); 
         if (raw) return resolve({ status: res.statusCode, body: buf });
         try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); }
       });
@@ -169,7 +169,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V213-4 footer shows v2.95', foot.indexOf('v2.95') >= 0, foot.slice(0, 80));
+  check('V213-4 footer shows v2.96', foot.indexOf('v2.96') >= 0, foot.slice(0, 80));
 
   // ---- Realistic operator: NO «تستی» badge in the roster settings ----
   await openRosterSettings();

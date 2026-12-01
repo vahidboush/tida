@@ -16,7 +16,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v225'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.95 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v225'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v2.96 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v225-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -44,9 +44,9 @@ function api(path, token, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-KB-Token'] = token;
     const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method: payload ? 'POST' : 'GET', headers }, res => {
-      let data = '';
-      res.on('data', c => { data += c; });
-      res.on('end', () => { let b = null; try { b = JSON.parse(data); } catch (e) {} resolve({ status: res.statusCode, body: b }); });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => { chunks.push(c); });
+      res.on('end', () => { const data = Buffer.concat(chunks).toString('utf8'); let b = null; try { b = JSON.parse(data); } catch (e) {} resolve({ status: res.statusCode, body: b }); });
     });
     req.on('error', e => resolve({ status: 0, body: null, error: String(e) }));
     if (payload) req.write(payload);
@@ -123,7 +123,7 @@ async function run() {
 
   // ---- static: built HTML ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V225-1 built HTML shows v2.95', built.indexOf('v2.95 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.95"') >= 0);
+  check('V225-1 built HTML shows v2.96', built.indexOf('v2.96 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.96"') >= 0);
   check('V225-2 radius default is 16px (no 3px left)', built.indexOf('--radius:16px') >= 0 && built.indexOf('--radius:3px') < 0, '16px=' + (built.split('--radius:16px').length - 1) + ' 3px=' + (built.split('--radius:3px').length - 1));
   check('V225-3 settings rows are one-line flex (.mgr-row)', built.indexOf('.mgr-row{display:flex') >= 0);
   check('V225-4 bug-6 code: poll advances store.version on empty pull', built.indexOf('store.version=d.version') >= 0);
@@ -134,7 +134,7 @@ async function run() {
 
   // ---- health ----
   const health = await api('/api/health', '');
-  check('V225-9 /api/health returns appVersion 2.95', health.status === 200 && health.body && health.body.appVersion === '2.95', JSON.stringify(health.body));
+  check('V225-9 /api/health returns appVersion 2.96', health.status === 200 && health.body && health.body.appVersion === '2.96', JSON.stringify(health.body));
 
   // ---- item 16: login page (winB, fresh, no session) ----
   await ev(winB, `(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -142,7 +142,7 @@ async function run() {
   const lp = await evj(winB, `(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), viewDisplay: cs ? cs.display : '', sso: !!document.getElementById('loginSsoBtn'), sup: !!document.getElementById('loginSupBtn'), ver: (document.getElementById('loginVer')||{}).textContent || '' }); })()`);
   check('V225-10 login page is shown while locked', lp.locked === true && lp.viewDisplay === 'flex', JSON.stringify(lp));
   check('V225-11 login page has SSO + supervisor entry', lp.sso === true && lp.sup === true, JSON.stringify(lp));
-  check('V225-12 login page footer shows v2.95', lp.ver.indexOf('2.95') >= 0, lp.ver);
+  check('V225-12 login page footer shows v2.96', lp.ver.indexOf('2.96') >= 0, lp.ver);
   await ev(winB, `(function(){ document.getElementById('loginAdToggle').click(); return 'ok'; })()`);
   await sleep(400);
   const ad = await evj(winB, `(function(){ var f=document.getElementById('loginAdForm'); return JSON.stringify({ formVisible: f ? f.style.display !== 'none' : false, domain: (document.getElementById('loginAdDomain')||{}).value || '', remember: !!(document.getElementById('loginRemember')||{}).checked }); })()`);

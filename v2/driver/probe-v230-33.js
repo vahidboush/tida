@@ -31,8 +31,8 @@ function api(path, token) {
   return new Promise(resolve => {
     const u = new URL(SRV + path);
     const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET', headers: token ? { 'X-KB-Token': token } : {} }, res => {
-      let data = ''; res.on('data', c => data += c);
-      res.on('end', () => { try { resolve({ status: res.statusCode, body: JSON.parse(data) }); } catch (e) { resolve({ status: res.statusCode, body: null }); } });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */ res.on('data', c => chunks.push(c));
+      res.on('end', () => { const data = Buffer.concat(chunks).toString('utf8'); try { resolve({ status: res.statusCode, body: JSON.parse(data) }); } catch (e) { resolve({ status: res.statusCode, body: null }); } });
     });
     req.on('error', e => resolve({ status: 0, body: null }));
     req.end();

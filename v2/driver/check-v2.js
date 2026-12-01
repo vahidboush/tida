@@ -116,9 +116,9 @@ async function srvCall(path, body, token) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) { headers['X-KB-Token'] = token; headers['X-Portal-Token'] = token; } /* v2.25-HDR: admin endpoints read X-KB-Token only (portal reads X-Portal-Token); sending only the portal header made every admin GET 401 (v2 seed push + V7a). Send both — each endpoint reads the one it needs. */
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: headers }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => { try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
     });
     req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
     if (data) req.write(data);

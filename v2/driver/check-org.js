@@ -75,9 +75,9 @@ async function srvCall(path, body, attempt) {
     const u = new URL(SRV + path);
     const data = body ? JSON.stringify(body) : null;
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' } }, (res) => {
-      let buf = '';
-      res.on('data', c => buf += c);
-      res.on('end', () => { try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
+      const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => { const buf = Buffer.concat(chunks).toString('utf8'); try { resolve({ status: res.statusCode, body: JSON.parse(buf || '{}') }); } catch (e) { resolve({ status: res.statusCode, body: {} }); } });
     });
     req.on('error', e => resolve({ status: 0, body: { error: String(e) } }));
     if (data) req.write(data);
@@ -347,7 +347,7 @@ async function run() {
       await sleep(500);
       const h = await new Promise((resolve) => {
         const req = http.get('http://127.0.0.1:3324/api/health', (res) => {
-          let b = ''; res.on('data', c => b += c); res.on('end', () => { try { resolve(JSON.parse(b)); } catch (e) { resolve(null); } });
+          const chunks = []; /* v2.96-BUF-FIX: collect Buffers, decode once (chunk-split UTF-8) */ res.on('data', c => chunks.push(c)); res.on('end', () => { const b = Buffer.concat(chunks).toString('utf8'); try { resolve(JSON.parse(b)); } catch (e) { resolve(null); } });
         });
         req.on('error', () => resolve(null));
       });
