@@ -139,8 +139,8 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V240-0 built HTML shows v2.89 + restore-point + employee markers', built.indexOf('APP_VERSION="2.89"') >= 0 && built.indexOf('v2.89 • شبکه‌ای') >= 0 && built.indexOf('restorePtsList') >= 0 && built.indexOf('rpSummary') >= 0 && built.indexOf('rpCreateBtn') >= 0 && built.indexOf('rpPreviewDlg') >= 0 && built.indexOf('loadRestorePts') >= 0 && built.indexOf('rpSchedHour') >= 0 && built.indexOf('role-emp') >= 0 && built.indexOf('v2.40-PORTALMERGE') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.89"') >= 0) + ' rp=' + (built.indexOf('restorePtsList') >= 0) + ' emp=' + (built.indexOf('role-emp') >= 0));
-  check('V240-0b clean build has no pilot names and shows 2.89', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.89"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V240-0 built HTML shows v2.90 + restore-point + employee markers', built.indexOf('APP_VERSION="2.90"') >= 0 && built.indexOf('v2.90 • شبکه‌ای') >= 0 && built.indexOf('restorePtsList') >= 0 && built.indexOf('rpSummary') >= 0 && built.indexOf('rpCreateBtn') >= 0 && built.indexOf('rpPreviewDlg') >= 0 && built.indexOf('loadRestorePts') >= 0 && built.indexOf('rpSchedHour') >= 0 && built.indexOf('role-emp') >= 0 && built.indexOf('v2.40-PORTALMERGE') >= 0 && built.indexOf('/api/portal/') < 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="2.90"') >= 0) + ' rp=' + (built.indexOf('restorePtsList') >= 0) + ' emp=' + (built.indexOf('role-emp') >= 0));
+  check('V240-0b clean build has no pilot names and shows 2.90', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="2.90"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });
@@ -156,7 +156,7 @@ async function main() {
   }, 30000, 'login page');
   check('V240-1b login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health');
-  check('V240-1 /api/health returns appVersion 2.89', health.status === 200 && health.data && health.data.appVersion === '2.89', JSON.stringify(health.data || health));
+  check('V240-1 /api/health returns appVersion 2.90', health.status === 200 && health.data && health.data.appVersion === '2.90', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
@@ -357,7 +357,8 @@ async function main() {
   // ---- merged login: M6 lockout (LAST — locks the IP for 60s) ----
   // V240-11 spent 1 failure, but the V240-12 success reset the counter,
   // so this is a fresh count: 5 wrong passwords, then the right one gets
-  // 200 ad_locked (verify-ad answers lockout with 200, not 429).
+  // 429 + the unified lockout body (v2.90-AUTH-LOCKOUT: every login path
+  // answers a locked-out IP with HTTP 429 + code "locked" + messageFa).
   // fix11: wait out the auth rate-limit window (10 verify calls/min/IP)
   // before the loop — see the long comment in the patch script.
   await sleep(70000);
@@ -369,7 +370,7 @@ async function main() {
   }
   await paceAuth();
   const lockedOut = await api('/api/admin/verify-ad', '', { username: '0099887721', password: 'UserPass123!' });
-  check('V240-20 verify-ad M6 lockout: 5 wrong passwords, then even the right one gets ad_locked', lockFails === 5 && lockedOut.status === 200 && lockedOut.data.ok === false && lockedOut.data.code === 'ad_locked', JSON.stringify({ lockFails: lockFails, status: lockedOut.status, code: (lockedOut.data || {}).code }));
+  check('V240-20 verify-ad M6 lockout: 5 wrong passwords, then even the right one gets 429 locked', lockFails === 5 && lockedOut.status === 429 && lockedOut.data.ok === false && lockedOut.data.code === 'locked' && lockedOut.data.messageFa === 'تلاش‌های ناموفق زیاد است؛ ۶۰ ثانیه صبر کنید.' && lockedOut.data.fallback === false, JSON.stringify({ lockFails: lockFails, status: lockedOut.status, code: (lockedOut.data || {}).code }));
 
   const errs = (win.__errs || []).length;
   console.log('RESULT v240 checks=' + checks + ' failures=' + fails + ' consoleErrors=' + errs + ' ms=' + (Date.now() - started));

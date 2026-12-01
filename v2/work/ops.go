@@ -54,7 +54,7 @@ func (s *server) handleAdminVerifyAD(w http.ResponseWriter, r *http.Request) {
 	locked := s.adminFailCheck(ip)
 	s.mu.Unlock()
 	if locked {
-		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": "ad_locked", "messageFa": "تلاش‌های ناموفق زیاد است؛ ۶۰ ثانیه صبر کنید.", "fallback": false})
+		writeLockoutErr(w) /* v2.90-AUTH-LOCKOUT */
 		return
 	}
 	var req struct {

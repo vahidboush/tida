@@ -1550,7 +1550,7 @@ const (
 // v2.21-LIVE: نسخه اپ که سرور سرو می‌کند — در پاسخ /api/health برمی‌گردد تا
 // کلاینت بفهمد نسخه تازه‌ای روی سرور آماده است (آیتم ۱۶). با هر بامپ نسخه
 // این ثابت هم با رشته‌های نسخه در قالب بالا می‌رود.
-const appVersion = "2.89" /*v2.40*/
+const appVersion = "2.90" /*v2.40*/
 
 // آیا رشته hex معتبر با طول زوج است.
 // Whether a string is valid even-length hex.
@@ -1827,6 +1827,27 @@ func writeAdminErr(w http.ResponseWriter, status int, msg string) {
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
+// v2.90-AUTH-LOCKOUT: one lockout contract for every login path — HTTP
+// 429 + {ok:false, code:"locked", error, messageFa, fallback:false}.
+// Before v2.90 the local logins (verify / verify-operator) answered 429
+// with a bare English {"error":...} while AD/Kerberos answered 200 with
+// {ok:false, code:"ad_locked", messageFa} — the client had no single
+// shape to recognise. The Persian message is what the login dialog
+// shows; fallback:false means "do not fall back to the local password"
+// (a locked-out IP is locked out on every path). The 5-failures /
+// 60-seconds rule, the local break-glass login and recover/setup keep
+// their own behaviour (recover/setup is piece C, next cycle).
+func writeLockoutErr(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusTooManyRequests)
+	json.NewEncoder(w).Encode(map[string]any{
+		"ok": false, "code": "locked",
+		"error":     "too many wrong tries; wait 60 seconds",
+		"messageFa": "تلاش‌های ناموفق زیاد است؛ ۶۰ ثانیه صبر کنید.",
+		"fallback":  false,
+	})
+}
+
 // rosterPublic is the safe, public view of a roster entry: no salt/hash.
 type rosterPublic struct {
 	ID               string   `json:"id"`
@@ -2022,7 +2043,7 @@ func (s *server) handleAdminVerify(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.adminFailCheck(ip) {
-		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		writeLockoutErr(w) /* v2.90-AUTH-LOCKOUT */
 		return
 	}
 	var req struct {
@@ -2079,7 +2100,7 @@ func (s *server) handleAdminVerifyOperator(w http.ResponseWriter, r *http.Reques
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.adminFailCheck(ip) {
-		writeAdminErr(w, http.StatusTooManyRequests, "too many wrong tries; wait 60 seconds")
+		writeLockoutErr(w) /* v2.90-AUTH-LOCKOUT */
 		return
 	}
 	var req struct {

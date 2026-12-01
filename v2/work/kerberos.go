@@ -110,7 +110,7 @@ func (s *server) handleAdminVerifyNegotiateInner(w http.ResponseWriter, r *http.
 	locked := s.adminFailCheck(ip)
 	s.mu.Unlock()
 	if locked {
-		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": "ad_locked", "messageFa": "تلاش‌های ناموفق زیاد است؛ ۶۰ ثانیه صبر کنید."})
+		writeLockoutErr(w) /* v2.90-AUTH-LOCKOUT */
 		return
 	}
 	// Map to a roster entry (role/scopes) when the username matches. A

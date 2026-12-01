@@ -8,11 +8,15 @@
 
 ## نسخه جاری
 
+### v2.90 — ۱ دسامبر ۲۰۲۶
+
+- یکسان‌سازی پاسخ خطای قفل در همه مسیرهای ورود (نشان `v2.90-AUTH-LOCKOUT`): هر چهار مسیر ورود (سرپرست، اپراتور، AD، کربرس) به IP قفل‌شده با HTTP ‏429 و همان بدنه JSON (`code:"locked"` + پیام فارسی) جواب می‌دهند + هندل قفل در دیالوگ ورود سازمانی + ۵ تست Go تازه (`TestLockoutSupervisorVerify`، ‏`TestLockoutOperatorVerify`، ‏`TestLockoutADVerify`، ‏`TestLockoutKerberosVerify`، ‏`TestLockoutAfterFiveWrongSupTries`).
+
+## تاریخچه
+
 ### v2.89 — ۱ دسامبر ۲۰۲۶
 
 - ممیزی کامل (قانون هر ۳ نسخه؛ نشان `v2.89-AUDIT`): باتری کامل درایور + گروه‌های org/scale/matrix/visual + سوئیت Go با LDAP + بازبینی ظاهری v271-appearance؛ بدون ویژگی تازه.
-
-## تاریخچه
 
 ### v2.88 — ۱ دسامبر ۲۰۲۶
 
