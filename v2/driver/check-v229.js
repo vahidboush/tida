@@ -203,11 +203,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v2.85', built.indexOf('v2.85 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.85"') >= 0);
+  check('V229-1 built HTML shows v2.86', built.indexOf('v2.86 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="2.86"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 2.85', health.status === 200 && health.body && health.body.appVersion === '2.85', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 2.86', health.status === 200 && health.body && health.body.appVersion === '2.86', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -423,6 +423,17 @@ async function run() {
   // role-net: the onchange pre-check ticks all boxes; narrowing to 3 sticks.
   const C = await addRosterViaUI('0099887703', 'تست پ');
   check('V229-30 roster account C created via the settings UI', C.ok === true && !!C.entry, JSON.stringify(C));
+  // v2.29-TEST-GUARD (v2.86-AUDIT): same guard as B above — if C failed, the
+  // dependent checks must FAIL loudly instead of throwing on C.entry.id
+  // and aborting the driver with no RESULT (v2.86 battery: v229 died here).
+  if (!C.entry) {
+    check('V229-31 switching the role select to role-net pre-ticks all 28 scope boxes', false, 'C missing — V229-30 failed');
+    check('V229-32 role-net row saves with the 3 narrowed units', false, 'C missing — V229-30 failed');
+    check('V229-33 role-net keeps exactly the 3 narrowed units', false, 'C missing — V229-30 failed');
+    check('V229-34 supervisor narrowing survives a sync + re-render', false, 'C missing — V229-30 failed');
+    check('V229-35 role round-trip step 1: net -> op keeps the 3 units', false, 'C missing — V229-30 failed');
+    check('V229-36 role round-trip step 2: op -> net does NOT re-grant (still 3)', false, 'C missing — V229-30 failed');
+  } else {
   await openRow(C.entry.id);
   await ev(`(function(){ var row = document.querySelector('[data-roster-row="${C.entry.id}"]'); var sel = row.querySelector('.roster-role'); sel.value = 'role-net'; sel.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
   await sleep(500);
@@ -448,6 +459,7 @@ async function run() {
   await saveRow(C.entry.id);
   const rt2 = await clientEntry(C.entry.id);
   check('V229-36 role round-trip step 2: op -> net does NOT re-grant (still 3)', rt2 && rt2.roleId === 'role-net' && rt2.scopes.length === 3, JSON.stringify(rt2));
+  }
   await closeSettings();
 
   // ---- corporate-ابلاغ rule ----
