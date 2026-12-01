@@ -163,7 +163,7 @@ rep("netEqTypes: NETEQ_TYPES, deliveryGroups: DELIVERY_GROUPS, cannedReplies",
 
 # R23 settings card + section
 rep('</button> <!--v2.28-NETEQ-TYPES-MGR-->',
-    '</button> <!--v2.28-NETEQ-TYPES-MGR-->\n  <button type="button" class="set-card" data-setsec="tags" onclick="showSettingsSection(\'tags\')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.83z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="set-tx"><b>برچسب‌ها</b><span class="set-d">برچسب مشترک اقلام تحویل و تجهیزات شبکه</span></span></button> <!--v2.28-ASSET-TAGS-->', 1, 'R23a')
+    '</button> <!--v2.28-NETEQ-TYPES-MGR-->\n  <button type="button" class="set-card" data-setsec="tags" onclick="showSettingsSection(\'tags\')"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.84 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.84z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="set-tx"><b>برچسب‌ها</b><span class="set-d">برچسب مشترک اقلام تحویل و تجهیزات شبکه</span></span></button> <!--v2.28-ASSET-TAGS-->', 1, 'R23a')
 rep('  <div class="set-sec admin-sec" data-setsec="ai">',
     '''  <div class="set-sec admin-sec" data-setsec="tags">
     <button class="btn ghost btn-sm set-back" type="button" onclick="showSettingsSection('')">← بازگشت به کارت‌ها</button>

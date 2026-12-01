@@ -1135,7 +1135,14 @@ func (s *server) backupEncryptedLocked() {
 	if s.metrics != nil {
 		s.metrics.noteBackup()
 	}
-	// Prune to the newest 30.
+	// Prune to the newest N, where N is the supervisor-configured keep
+	// count (retention.backupKeep, default 30) — v2.84-BACKUP-KEEP: this
+	// was a hardcoded 30, so the "نگه‌داشتن پشتیبان‌ها" setting in the
+	// retention policy never took effect.
+	keep := s.getRetention().BackupKeep
+	if keep < 1 {
+		keep = 30
+	}
 	ents, err := os.ReadDir(s.backupDir)
 	if err != nil {
 		return
@@ -1147,7 +1154,7 @@ func (s *server) backupEncryptedLocked() {
 		}
 	}
 	sort.Strings(names)
-	for _, n := range names[:max(0, len(names)-30)] {
+	for _, n := range names[:max(0, len(names)-keep)] {
 		_ = os.Remove(filepath.Join(s.backupDir, n))
 	}
 }
