@@ -642,6 +642,8 @@ body.dark .tick2 { color: #81c784; }
 .head-panel .hp-head .btn { width: auto; padding: 4px 8px; }
 .head-panel .hp-row { display: block; width: 100%; text-align: right; font-family: inherit; background: none; border: none; padding: 8px 10px; font-size: 13px; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line); }
 .head-panel .hp-row:hover { background: var(--chip); }
+/*v3.08-NOTIF-READ-ONE: unread rows render bold so new notifications stand out; clicking a row marks that one item read. */
+.head-panel .hp-row.unread { font-weight: 700; }
 .head-panel .hp-row .hp-t { display: block; color: var(--muted); font-size: 11px; }
 /*v2.42-NOTIF-DISMISS: per-item dismiss (×) in the header notif panel — small ghost button, right side of the row. */
 .head-panel .hp-row .hp-x { float: left; background: none; border: none; padding: 0 2px; font-size: 16px; line-height: 1; color: var(--muted); cursor: pointer; }
@@ -1614,7 +1616,7 @@ body{line-height:1.65}
     <li><button data-view="delivery"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="lbl">دارایی</span></button></li>
     <li><button data-view="agents"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="lbl">موجودی سیستم‌ها</span> <span class="notif-badge" id="agentsBadge" style="display:none"></span></button></li> <!--v2.6-AGENTS-->
     <li><button data-view="users"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="lbl">لیست پرسنل</span></button></li>
-    <li><button data-view="phonebook" id="navPhonebookBtn"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span class="lbl">دفترچه تلفن</span></button></li> <!--v2.64-PHONEBOOK: real in-shell view now (was a full-screen overlay via showPhonebook) -->
+    <li><button data-view="phonebook" id="navPhonebookBtn"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.08 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.08-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span class="lbl">دفترچه تلفن</span></button></li> <!--v2.64-PHONEBOOK: real in-shell view now (was a full-screen overlay via showPhonebook) -->
     <li><button data-view="mizito"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="lbl">میزکار</span> <span class="notif-badge" id="mizitoBadge" style="display:none"></span></button></li>
     <li><button data-view="tickets"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span><span class="lbl">تیکت‌ها</span> <span class="notif-badge" id="ticketBadge" style="display:none"></span></button></li>
     <li><button data-view="messenger"><span class="ic"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="lbl">پیام‌رسان</span> <span class="notif-badge" id="msgBadge" style="display:none"></span></button></li><!--v2.7-MSG-MENU-->
@@ -1638,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.07 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.08 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2607,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.07 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.08 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7160,6 +7162,9 @@ function notifVisible(n) {
   return true;
 }
 function markNotifsRead() { notifs.forEach(n => n.read = true); saveColl(KEY_NOTIF, notifs); updateNotifBadges(); }
+/*v3.08-NOTIF-READ-ONE: mark ONE notification read (seen on click) — the
+  panel keeps per-item read state; read-all / dismiss / clear-all unchanged. */
+function markNotifRead(id) { var n = notifs.find(x => x.id === id); if (!n || n.read) return; n.read = true; saveColl(KEY_NOTIF, notifs); updateNotifBadges(); }
 /*v2.42-NOTIF-DISMISS: dismiss one notification from the header panel, or
   clear them all — header panel only; the ticket notif box, notifVisible
   filtering, the 50-item cap and pushNotif/unread semantics are untouched. */
@@ -7668,12 +7673,16 @@ function renderHeadNotifPanel() {
   var _chLine = (_smtpCh && _smtpCh.channelEmail && _smtpCh.host) ? '<p class="meta">کانال فعال اعلان: ایمیل (' + esc(_smtpCh.host) + ')</p>' : ''; /*v2.57-SMTP*/
   var _smsCh = null; try { _smsCh = (typeof smsGet === 'function') ? smsGet() : null; } catch (e) {}
   _chLine += (_smsCh && _smsCh.channelSms && _smsCh.provider) ? '<p class="meta">کانال فعال اعلان: پیامک (' + esc(_smsCh.provider) + ')</p>' : ''; /*v2.59-SMS*/
-  list.innerHTML = _chLine + (vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row" style="cursor:pointer" data-nkind="' + esc(n.kind || '') + '" data-nref="' + esc(n.ref || '') + '" title="باز کردن"><button class="hp-x" type="button" data-nid="' + esc(n.id) + '" title="حذف" aria-label="حذف اعلان">×</button>' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>');
-  list.querySelectorAll('[data-nid]').forEach(b => b.onclick = ev => { ev.stopPropagation(); dismissNotif(b.dataset.nid); }); /*v2.42-NOTIF-DISMISS*/
+  list.innerHTML = _chLine + (vis.length ? vis.slice(0, 20).map(n => '<div class="hp-row' + (n.read ? '' : ' unread') + '" style="cursor:pointer" data-nid="' + esc(n.id) + '" data-nkind="' + esc(n.kind || '') + '" data-nref="' + esc(n.ref || '') + '" title="باز کردن"><button class="hp-x" type="button" data-nid="' + esc(n.id) + '" title="حذف" aria-label="حذف اعلان">×</button>' + esc(n.text) + '<span class="hp-t">' + esc(fmtJalaliDT(n.ts)) + '</span></div>').join('') : '<p class="meta">اعلانی نیست.</p>');
+  list.querySelectorAll('.hp-x[data-nid]').forEach(b => b.onclick = ev => { ev.stopPropagation(); dismissNotif(b.dataset.nid); }); /*v2.42-NOTIF-DISMISS — .hp-x only: the row itself now also carries data-nid (v3.08-NOTIF-READ-ONE) */
   /*v2.85-NOTIF-NAV: click a notification row to open its target — ticket
     detail, server card, or the access-review list (settings -> users);
-    unknown kinds and stale refs stay put. Mirrors renderHeadUrgentPanel. */
-  list.querySelectorAll('.hp-row[data-nkind]').forEach(r => r.onclick = () => { const k = r.dataset.nkind, ref = r.dataset.nref; if (k === 'ticket') { const t = (tickets || []).find(x => x.id === ref); if (t) { closeHeadPanels(); showView('tickets'); openTicketDetail(t.id); } } else if (k === 'server') { if ((servers || []).some(x => x.id === ref)) { closeHeadPanels(); openServerDetail(ref); } } else if (k === 'review') { closeHeadPanels(); showView('settings'); showSettingsSection('users'); } });
+    unknown kinds and stale refs stay put. Mirrors renderHeadUrgentPanel.
+    v3.08-NOTIF-READ-ONE: the click also marks that one item read; when
+    nothing navigates, the row just loses its bold in place (no panel
+    re-render — re-rendering would detach the click target and the
+    document-level click-outside handler would close the panel). */
+  list.querySelectorAll('.hp-row[data-nkind]').forEach(r => r.onclick = () => { const k = r.dataset.nkind, ref = r.dataset.nref; markNotifRead(r.dataset.nid); var nav = false; if (k === 'ticket') { const t = (tickets || []).find(x => x.id === ref); if (t) { closeHeadPanels(); showView('tickets'); openTicketDetail(t.id); nav = true; } } else if (k === 'server') { if ((servers || []).some(x => x.id === ref)) { closeHeadPanels(); openServerDetail(ref); nav = true; } } else if (k === 'review') { closeHeadPanels(); showView('settings'); showSettingsSection('users'); nav = true; } if (!nav) r.classList.remove('unread'); });
 }
 // رندر پنل هشدارهای فوری هدر.
 // Renders the header urgent alerts panel.
@@ -14180,7 +14189,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.07'; /*v2.40*/
+const APP_VERSION = '3.08'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it

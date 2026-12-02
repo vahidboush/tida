@@ -1,0 +1,13 @@
+{
+  "size": "1914x1020",
+  "passes": 0,
+  "failures": 1,
+  "consoleErrors": 0,
+  "tests": {
+    "V308-0 SRV is set (test server required)": {
+      "ok": false,
+      "extra": "run with SRV=http://127.0.0.1:3323"
+    }
+  },
+  "notes": []
+}
