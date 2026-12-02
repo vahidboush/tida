@@ -10,8 +10,8 @@ const http = require('http');
 const crypto = require('crypto'); // v2.77-AUDIT: fixture salts/hashes
 const W = parseInt(process.env.W || '1914', 10);
 const H = parseInt(process.env.H || '1020', 10);
-const OUT = process.env.OUT || '/home/hatch/workspace/kb-app/v2/driver';
-const HTML = process.env.HTML || ('file://' + '/home/hatch/workspace/kb-app/v2/work/built-v2.html');
+const OUT = process.env.OUT || __dirname; // v3.01-REPRO19: was hardcoded kb-app path (gone on fresh clone)
+const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v3.01-REPRO19: was hardcoded kb-app path
 const PROFILE = process.env.PROFILE || (OUT + '/profile-v28');
 const SRV = process.env.SRV || '';
 const LOG = OUT + '/v28repro19-console.log';
@@ -229,4 +229,19 @@ async function run() {
   log('REPRO19 anote probe: ' + JSON.stringify(probe));
   await sleep(300);
 }
-main();
+
+async function main() {
+  win = new BrowserWindow({ width: W, height: H, show: true, webPreferences: { nodeIntegration: false, contextIsolation: true } });
+  win.webContents.on('render-process-gone', (e, details) => { log('RENDERER-GONE ' + JSON.stringify(details)); });
+  win.webContents.on('console-message', (e, level, message) => {
+    if (level === 'error') { consoleErrors++; log('CONSOLE-ERROR ' + message); }
+  });
+  await win.loadURL(HTML);
+  await sleep(2500);
+  try { await run(); } catch (e) { check('v28: driver crashed', false, String(e && e.stack || e)); }
+  results.passes = passes; results.failures = failures; results.consoleErrors = consoleErrors;
+  fs.writeFileSync(JSON_OUT, JSON.stringify(results, null, 2));
+  log('v28 done: ' + passes + ' pass, ' + failures + ' fail, ' + consoleErrors + ' console errors');
+  app.quit();
+}
+app.whenReady().then(main);
