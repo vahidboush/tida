@@ -79,9 +79,22 @@ async function run() {
   const _ros242 = await waitForVal(async () => { const n = await evj(`(function(){ return JSON.stringify({n: (admin.roster||[]).length}); })()`); return n.n >= 14 ? n : null; }, 20000, 'roster synced (14)');
   check('V242-0b roster synced (14 entries incl. role-sw)', !!_ros242, _ros242 ? 'n=' + _ros242.n : 'timeout waiting for roster');
 
+  // v3.04-SW-SCOPE: the section-1 gates were written for the SCOPED
+  // software expert (عبدالله صادقی / R-P12, 4 units — same fixture as
+  // v217/v2/v216); the seeded 14-roster sw covers all 28 units, so every
+  // ticket/user/delivery is in scope for them and the out-of-scope gates
+  // (V242-5/7/8/10/12) cannot pass. Ensure the R-P12 fixture exists in
+  // the client roster (client-side only — section 1 tests client gating)
+  // with a non-empty serverScope so V242-11 really runs.
+  await ev(`(function(){
+    if (!(admin.roster || []).some(r => r.id === 'R-P12')) {
+      (admin.roster = admin.roster || []).push({ id: 'R-P12', name: 'عبدالله صادقی', username: 'عبدالله صادقی', roleId: 'role-sw', scopes: ['درآمدهای عمومی', 'سرمایه‌گذاری و مشارکت‌های مردمی', 'امور زیربنایی و حمل‌ونقل شهری', 'خدمات شهری'], serverScope: ['SV-P01'], responsibilities: [] });
+    }
+    return 'ok'; })()`);
+
   // ================= 1. unlock as a software expert (role-sw) =================
   const sw = await evj(`(function(){
-    var e = (admin.roster || []).find(r => r.roleId === 'role-sw');
+    var e = (admin.roster || []).find(r => r.id === 'R-P12') || (admin.roster || []).find(r => r.roleId === 'role-sw');
     if (!e) return JSON.stringify(null);
     admin.lock();
     admin.unlock('op', e.name, null, { roleId: 'role-sw', username: e.username || e.name, scopes: e.scopes || [], accountId: e.id });
@@ -96,6 +109,23 @@ async function run() {
   else {
     check('V242-3 unlock as role-sw', sw.roleId === 'role-sw' && sw.level === 'op', sw.name + ' / ' + sw.id);
     note('sw fixture: ' + sw.name + ' scopes=[' + (sw.scopes || []).join(',') + '] serverScope=[' + (sw.serverScope || []).join(',') + '] mine=' + sw.mineCode + ' other=' + sw.otherCode);
+    if (!sw.mineId) {
+      // v3.04-SW-SCOPE: the fresh seed has no ticket assigned to the seeded
+      // role-sw (pilot tickets point at the retired R-Pxx roster), so the
+      // section-1 gates would always skip — create the mine fixture here,
+      // same pattern as v217/v235 (drivers own their fixtures). No check
+      // is weakened: the notification + gate assertions below stay strict.
+      await ev(`(function(){
+        tickets.push(normalizeTicket({ id: 'T-V242-MINE', code: 'T-V242-MINE', title: 'تیکت تستی v242 (فیکسچر گیت role-sw)', desc: 'فیکسچر درایور v242', type: 'incident', categoryId: 'tc-software', topicId: '', priority: 'medium', status: 'open', requesterId: 'U-P023', assigneeId: ${J(sw.id)}, createdAt: new Date().toISOString() }));
+        return 'ok'; })()`);
+      const re = await evj(`(function(){
+        var mine = tickets.find(t => t.assigneeId === ${J(sw.id)});
+        var other = tickets.find(t => t.assigneeId && t.assigneeId !== ${J(sw.id)});
+        return JSON.stringify({ mineId: mine ? mine.id : null, mineCode: mine ? mine.code : null, otherId: other ? other.id : null, otherCode: other ? other.code : null });
+      })()`);
+      sw.mineId = re.mineId; sw.mineCode = re.mineCode; sw.otherId = re.otherId; sw.otherCode = re.otherCode;
+      note('V242 mine fixture created: ' + sw.mineCode + ' (other=' + sw.otherCode + ')');
+    }
     if (!sw.mineId || !sw.otherId) {
       note('V242 ticket fixtures missing (mine/other) — notification + gate checks skipped');
     } else {

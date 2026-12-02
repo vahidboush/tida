@@ -1,6 +1,6 @@
 {
   "size": "1914x1020",
-  "passes": 13,
+  "passes": 15,
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
@@ -11,6 +11,14 @@
     "V242-2 seed: no «میزیتو» left in project descriptions": {
       "ok": true,
       "extra": "found 0"
+    },
+    "V242-0 supervisor login (roster sync setup)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"ran\":true}"
+    },
+    "V242-0b roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "n=14"
     },
     "V242-3 unlock as role-sw": {
       "ok": true,
@@ -44,13 +52,13 @@
       "ok": true,
       "extra": "مالی و اقتصادی"
     },
+    "V242-11 openServerDetail: out-of-scope server blocked": {
+      "ok": true,
+      "extra": "سرور مالی و ذی‌حسابی"
+    },
     "V242-12 openDelivDetail: out-of-scope delivery blocked": {
       "ok": true,
       "extra": "برنامه‌ریزی و توسعه سرمایه انسانی"
-    },
-    "V242-14 openServerDetail: out-of-scope server blocked": {
-      "ok": true,
-      "extra": "{\"blocked\":true,\"allowed\":false}"
     },
     "V242-13 supervisor: first ticket still opens": {
       "ok": true,
@@ -58,7 +66,7 @@
     }
   },
   "notes": [
-    "sw fixture: عبدالله صادقی scopes=[درآمدهای عمومی,سرمایه‌گذاری و مشارکت‌های مردمی,امور زیربنایی و حمل‌ونقل شهری,خدمات شهری] serverScope=[] mine=T-1405-0012 other=T-1405-0002",
-    "V242-11 server gate: sw has empty serverScope (sees all) — skipped"
+    "sw fixture: عبدالله صادقی scopes=[درآمدهای عمومی,سرمایه‌گذاری و مشارکت‌های مردمی,امور زیربنایی و حمل‌ونقل شهری,خدمات شهری] serverScope=[SV-P01] mine=T-1405-0012 other=T-1405-0002",
+    "V242-14 server gate: no out-of-scope server in pilot data — skipped"
   ]
 }

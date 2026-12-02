@@ -45,7 +45,7 @@ async function post(p, body) {
     roster.push({
       id: a.id, name: a.name, salt, hash, mustChange: false,
       username: a.username, roleId: a.roleId, scopes,
-      serverScope: [], responsibilities: [],
+      serverScope: [], responsibilities: [], /* v3.04-SW-SCOPE: the seed deliberately leaves serverScope empty for every account — a non-empty seed scope broke v221/v225/v227 (the server enforces serverScope on writes, and those drivers need the sw on ANY server incl. runtime-created ones); the restricted scoped-sw fixture lives in check-v242.js as R-P12 */
       adLinked: false, disabled: false, test: false, /* v2.25: no entry carries the test flag — the fixture is 14 realistic people; the drivers assert no test-op (V218-16/V225-21/V227-21) and no «تستی» badge (V213-5) */
       allowKeyEdit: false, allowAblagh: false,
       departmentId: a.departmentId || '', permGrant: [], permDeny: [],
