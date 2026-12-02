@@ -8,7 +8,7 @@
     "S2": {
       "title": "تیکت کارمند: ثبت + تخصیص چرخشی + گفت‌وگو + حل با راه‌حل + بستن خودکار",
       "ok": true,
-      "evidence": "{\"created\":{\"found\":true,\"id\":\"Tmx624ekj492\",\"assignee\":\"1149495006\",\"status\":\"open\"},\"msg\":true,\"resolved\":true,\"autoClosed\":true,\"before\":15}"
+      "evidence": "{\"created\":{\"found\":true,\"id\":\"Tmx6jdql2181\",\"assignee\":\"1149495006\",\"status\":\"open\"},\"msg\":true,\"resolved\":true,\"autoClosed\":true,\"before\":15}"
     },
     "S3": {
       "title": "قطع سرور: اعلان + تیکت خودکار",
@@ -18,7 +18,7 @@
     "S4": {
       "title": "تغییر پست/واحد: هشدار مدیر با فهرست دارایی‌ها + تأیید و اعمال",
       "ok": true,
-      "evidence": "{\"created\":{\"review\":true,\"id\":\"ARmx624h3o7\",\"assets\":2,\"notif\":true,\"pending\":1},\"decided\":true,\"why\":\"\",\"after\":{\"status\":\"decided\",\"decidedBy\":\"supervisor\"}}"
+      "evidence": "{\"created\":{\"review\":true,\"id\":\"ARmx6jdt0g404\",\"assets\":2,\"notif\":true,\"pending\":1},\"decided\":true,\"why\":\"\",\"after\":{\"status\":\"decided\",\"decidedBy\":\"supervisor\"}}"
     },
     "S5": {
       "title": "تحویل تجهیز: رسید چاپی + تأیید دریافت توسط راهبر",
@@ -28,7 +28,7 @@
     "S6": {
       "title": "پشتیبان روزانه + بازیابی از بکاپ رمزنگاری‌شده",
       "ok": true,
-      "evidence": "{\"encBackups\":2,\"restoredRecords\":361,\"rtoMs\":532}"
+      "evidence": "{\"encBackups\":1,\"restoredRecords\":361,\"rtoMs\":561}"
     },
     "S7": {
       "title": "۶۰ کاربر هم‌زمان با سناریوهای واقعی (خواندن + ثبت رکورد + جست‌وجو) بدون از دست رفتن دیتا",
