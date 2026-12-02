@@ -1,6 +1,6 @@
 {
   "size": "1914x1020",
-  "passes": 30,
+  "passes": 33,
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
@@ -10,11 +10,23 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=b1edb7bd"
+      "extra": "tok=54faae43"
     },
-    "v27-3 roster synced to server (32 entries)": {
+    "v27 seed roster pushed (14)": {
       "ok": true,
-      "extra": "status=200 n=32"
+      "extra": ""
+    },
+    "v27-2b fixtures created (R-P12/R-P22/R-P09)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27-3 roster synced to server (17 entries)": {
+      "ok": true,
+      "extra": "status=200 n=17"
     },
     "v27-4 R-P12 responsibilities [a04,a05] on server": {
       "ok": true,
@@ -26,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-11-12T23:37:17.178952917Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"firstName\":\"حسین\",\"id\":\"A3ca05eb0d5b6\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T4ee7d0511dfe\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"R-P09\"],\"code\":\"T-1405-0016\",\"id\":\"T4ee7d0511dfe\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-02T11:32:57.202749175Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Af5dedf5e8229\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T2385c94886b4\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T2385c94886b4\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -34,11 +46,11 @@
     },
     "v27-8 a05 ticket → assignee R-P12 (عبدالله صادقی) + راهبر CC": {
       "ok": true,
-      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"1149495006\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
     },
     "v27-9 user post updated to post-6 by ابلاغ": {
       "ok": true,
-      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"R-P09\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
+      "extra": "{\"has\":true,\"assignee\":\"R-P12\",\"cc\":[\"1149495006\"],\"post\":\"post-6\",\"unit\":\"مالی و اقتصادی\"}"
     },
     "v27-10 «ابلاغ جدید» button in Users view, next to «کاربر تازه», sup-only": {
       "ok": true,
@@ -46,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "256026 bytes"
+      "extra": "229429 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -58,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "288687 bytes"
+      "extra": "282390 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -66,7 +78,7 @@
     },
     "v27-15 a08 ticket → assignee راهبر (role-op) + کارشناس شبکه CC": {
       "ok": true,
-      "extra": "{\"has\":true,\"assignee\":\"R-P09\",\"assigneeRole\":\"role-op\",\"cc\":[\"R-P22\"]}"
+      "extra": "{\"has\":true,\"assignee\":\"1149495006\",\"assigneeRole\":\"role-op\",\"cc\":[\"R-P22\"]}"
     },
     "v27-16 ابلاغ list shows 2 records": {
       "ok": true,
@@ -78,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "257393 bytes"
+      "extra": "244170 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -94,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "257393 bytes"
+      "extra": "244170 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -106,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "237055 bytes"
+      "extra": "244496 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -129,23 +141,23 @@
   "shots": [
     {
       "name": "45-v28-users-view.png",
-      "bytes": 256026
+      "bytes": 229429
     },
     {
       "name": "39-v28-ablagh-form.png",
-      "bytes": 288687
+      "bytes": 282390
     },
     {
       "name": "40-v28-chat-view.png",
-      "bytes": 257393
+      "bytes": 244170
     },
     {
       "name": "41-v28-timeline.png",
-      "bytes": 257393
+      "bytes": 244170
     },
     {
       "name": "42-v28-ticket-confirm.png",
-      "bytes": 237055
+      "bytes": 244496
     }
   ]
 }

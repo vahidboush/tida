@@ -10,13 +10,13 @@
     },
     "V212-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=bd6b4ab2"
+      "extra": "tok=a8087b37"
     },
     "V212-3 roster synced (14 entries)": {
       "ok": true,
       "extra": "len=14"
     },
-    "V212-4 footer shows v2.82": {
+    "V212-4 footer shows v3.02": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
@@ -78,7 +78,7 @@
     },
     "V212-18 after sync the server has the new username": {
       "ok": true,
-      "extra": "{\"id\":\"5b0f611332bd39a6\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
+      "extra": "{\"id\":\"03d2b1d5389ab692\",\"name\":\"راهبر آفلاین\",\"mustChange\":false,\"username\":\"raahbar-test\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
     "V212-19 offline remove: warning toast (\"هنوز می‌تواند وارد شود\")": {
       "ok": true,
@@ -105,7 +105,12 @@
       "extra": "{\"noMatch\":{\"n\":1,\"onlyPicked\":true,\"value\":\"1149495006\"},\"cleared\":{\"n\":14}}"
     }
   },
-  "notes": [],
+  "notes": [
+    "waitFor timed out: loginAs supervisor attempt 0",
+    "waitFor timed out: loginAs supervisor attempt 0",
+    "waitFor timed out: loginAs supervisor attempt 0",
+    "waitFor timed out: loginAs supervisor attempt 0"
+  ],
   "shots": [
     "v212-offline-add.png",
     "v212-roster-badge.png",

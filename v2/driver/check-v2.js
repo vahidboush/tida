@@ -208,8 +208,11 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('v2 fixtures synced to the client roster', fixturesLearned);
   // ================= Part A: offline =================
-  const ver = await evj(`(function(){ return JSON.stringify({side: (document.querySelector('.side-ver')||{}).textContent||'', foot: (document.querySelector('.main-footer')||{}).textContent||''}); })()`);
-  check('V0 version label is v2 (sidebar + footer)', /v2/.test(ver.side) && /v2/.test(ver.foot) && !/UNIFIED/.test(ver.side + ver.foot), JSON.stringify(ver));
+  const ver = await evj(`(function(){ return JSON.stringify({side: (document.querySelector('.side-ver')||{}).textContent||'', foot: (document.querySelector('.main-footer')||{}).textContent||'', appVer: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}); })()`);
+  // v3.03-AUDIT: V0 asserted a hardcoded /v2/ label — test drift since the
+  // v3.00 bump (label is legitimately "v3.03 • شبکه‌ای"). Assert the label
+  // carries the app's own APP_VERSION instead, so the check survives bumps.
+  check('V0 version label matches APP_VERSION (sidebar + footer)', ver.appVer !== '' && ver.side.indexOf('v' + ver.appVer) !== -1 && ver.foot.indexOf('v' + ver.appVer) !== -1 && !/UNIFIED/.test(ver.side + ver.foot), JSON.stringify(ver));
 
   // V1: KPI volume definition
   await ev(`(function(){ showView('tickets'); return 'ok'; })()`);
