@@ -1638,7 +1638,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.06 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.07 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2607,7 +2607,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.06 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.07 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -3365,6 +3365,34 @@ function v2MetaSnapshot() {
 // اعمال یک رکورد سرور روی گلوبال‌های کلاینت.
 // Applies one server record to the client globals.
 function v2ApplyRecordToGlobals(coll, data, deleted, id) {
+  /* v3.07-STATS-POLL: singletons have no V2_COLLS accessor, so the 5s pull
+     (and aiPullNow) dropped the stats/bookOverrides singleton records the
+     server sends — the local `stats` went stale after another session
+     saved meta, and this session's next whole-state save (the only carrier
+     of stats — mergeStatePostForView does not protect it for non-sup) wrote
+     the stale value back over the server's fresh one (REPORT-fa.md §120
+     note 2). Apply the singleton in place and persist it locally; the meta
+     baseline is refreshed for the applied key only, so the next save does
+     not re-send it as a change. No server write happens here, so no write
+     loop. */
+  if (coll === 'singletons') {
+    if (id === 'stats') {
+      if (deleted) stats = {};
+      else if (data && typeof data === 'object') stats = data;
+      else return;
+      try { if (typeof store !== 'undefined' && store) { store._recMeta = store._recMeta || {}; store._recMeta.stats = v2Hash(JSON.stringify(stats)); store._persistLocal(); } } catch (e) {}
+      return;
+    }
+    if (id === 'bookOverrides') {
+      if (deleted) bookOverrides = {};
+      else if (data && typeof data === 'object') bookOverrides = sanitizeBookOverrides(data);
+      else return;
+      try { if (typeof bookApplyOverrides === 'function') bookApplyOverrides(); } catch (e) {}
+      try { if (typeof store !== 'undefined' && store) { store._recMeta = store._recMeta || {}; store._recMeta.book = v2Hash(JSON.stringify(bookOverrides)); store._persistLocal(); } } catch (e) {}
+      return;
+    }
+    return;
+  }
   var acc = V2_COLLS[coll]; if (!acc) return;
   var arr = acc.get() || [], rid = id || (data && v2RecIdOf(data));
   if (!rid) return;
@@ -4033,6 +4061,15 @@ window.v2StartRecPull = function () {
           var loc = null;
           v2CollArr(it.collection).forEach(function (o) { if (v2RecIdOf(o) === it.id) loc = o; });
           if (loc && known.h !== v2Hash(JSON.stringify(loc))) return;
+        }
+        /* v3.07-STATS-POLL: same U19-PULL2 guard for singletons — a
+           locally-dirty stats/bookOverrides (hash differs from the meta
+           baseline) must not be overwritten by a pull; the pending save
+           carries the local edit to the server instead. */
+        if (it.collection === 'singletons' && (it.id === 'stats' || it.id === 'bookOverrides')) {
+          var _sl = it.id === 'stats' ? (typeof stats !== 'undefined' ? stats : {}) : (typeof bookOverrides !== 'undefined' ? bookOverrides : {});
+          var _sb = (store._recMeta || {})[it.id === 'stats' ? 'stats' : 'book'];
+          if (_sb && v2Hash(JSON.stringify(_sl)) !== _sb) return;
         }
         var data = it.data;
         if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
@@ -14143,7 +14180,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.06'; /*v2.40*/
+const APP_VERSION = '3.07'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14585,6 +14622,14 @@ async function aiPullNow() {
         var loc = null;
         window.v2CollArr(it.collection).forEach(function (o) { if (window.v2RecIdOf(o) === it.id) loc = o; });
         if (loc && known.h !== v2Hash(JSON.stringify(loc))) return;
+      }
+      /* v3.07-STATS-POLL: same U19-PULL2 guard for singletons as the 5s
+         pull — a locally-dirty stats/bookOverrides must not be overwritten
+         by the post-POST pull; the pending save carries the local edit. */
+      if (it.collection === 'singletons' && (it.id === 'stats' || it.id === 'bookOverrides')) {
+        var _sl2 = it.id === 'stats' ? (typeof stats !== 'undefined' ? stats : {}) : (typeof bookOverrides !== 'undefined' ? bookOverrides : {});
+        var _sb2 = (store._recMeta || {})[it.id === 'stats' ? 'stats' : 'book'];
+        if (_sb2 && v2Hash(JSON.stringify(_sl2)) !== _sb2) return;
       }
       let data = it.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }

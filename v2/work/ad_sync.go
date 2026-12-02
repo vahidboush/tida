@@ -157,12 +157,30 @@ var adSyncFieldCatalog = []adSyncFieldDef{
 // adSyncDefaults fills nil FieldShow/FieldSync maps with the catalogue
 // defaults and forces the locked-ON show ticks. It works on a copy: the
 // caller assigns the result back when it needs the stored value changed.
+// v3.07-AD-RACE: the maps are COPIED first — the value receiver shares the
+// underlying maps with s.admin.AD, so filling defaults in place wrote to
+// shared maps; two concurrent /api/ad/status requests (both under a shared
+// RLock) crashed the server with "fatal error: concurrent map writes"
+// (rig 3323 died mid-probe, 2026-12-02). No caller relies on the in-place
+// write: every call site uses the returned value only.
 func (a adSettings) adSyncDefaults() adSettings {
 	if a.FieldShow == nil {
 		a.FieldShow = map[string]bool{}
+	} else {
+		cp := make(map[string]bool, len(a.FieldShow))
+		for k, v := range a.FieldShow {
+			cp[k] = v
+		}
+		a.FieldShow = cp
 	}
 	if a.FieldSync == nil {
 		a.FieldSync = map[string]bool{}
+	} else {
+		cp := make(map[string]bool, len(a.FieldSync))
+		for k, v := range a.FieldSync {
+			cp[k] = v
+		}
+		a.FieldSync = cp
 	}
 	for _, d := range adSyncFieldCatalog {
 		if _, ok := a.FieldShow[d.Key]; !ok {
