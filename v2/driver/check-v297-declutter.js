@@ -1,4 +1,4 @@
-// check-v297-declutter.js — v2.97 drivercheck (marker v2.97-DECLUTTER-SETTINGS):
+// check-v297-declutter.js — v2.98 drivercheck (marker v2.97-DECLUTTER-SETTINGS):
 // the v3 settings declutter plan (v3/declutter-settings.json) must list the
 // REAL settings cards: every listed card exists in template-v2.html (same
 // data-setsec key + same <b> title), the groups cover all template cards
