@@ -92,6 +92,23 @@ async function run() {
     }
     return 'ok'; })()`);
 
+  // v3.05-OP-SCOPE: section 2 needs a SCOPED op/net user whose unit scopes
+  // are a strict subset of the 28 units. The seeded op/net accounts carry
+  // scopes "ALL_UNITS", expanded by seed-test-roster.js to all 28 units,
+  // so every server is in scope for them and V242-14/15 always skipped
+  // (v304 log: "no out-of-scope server in pilot data"). Ensure a
+  // driver-local op fixture exists in the client roster (client-side
+  // only — section 2 tests client gating): 2 units that own servers
+  // (مالی و اقتصادی، شهرسازی و معماری) so both an in-scope and an
+  // out-of-scope server exist in pilot data. No serverScope: it only
+  // applies to role-sw (serverScopeIds), and the seed deliberately stays
+  // scope-free (v3.04-SW-SCOPE).
+  await ev(`(function(){
+    if (!(admin.roster || []).some(r => r.id === 'R-V242-OP')) {
+      (admin.roster = admin.roster || []).push({ id: 'R-V242-OP', name: 'راهبر تستی v242', username: 'راهبر تستی v242', roleId: 'role-op', scopes: ['مالی و اقتصادی', 'شهرسازی و معماری'], responsibilities: [] });
+    }
+    return 'ok'; })()`);
+
   // ================= 1. unlock as a software expert (role-sw) =================
   const sw = await evj(`(function(){
     var e = (admin.roster || []).find(r => r.id === 'R-P12') || (admin.roster || []).find(r => r.roleId === 'role-sw');
@@ -197,7 +214,12 @@ async function run() {
 
   // ================= 2. server gate with a scoped op/net user =================
   const op = await evj(`(function(){
-    var e = (admin.roster || []).find(r => (r.roleId === 'role-op' || r.roleId === 'role-net') && Array.isArray(r.scopes) && r.scopes.length);
+    // v3.05-OP-SCOPE: prefer the driver-local R-V242-OP fixture — the
+    // generic lookup would return a seeded op/net account whose scopes
+    // cover all 28 units (ALL_UNITS), for which no out-of-scope server
+    // exists. Fallback keeps the original generic path.
+    var e = (admin.roster || []).find(r => r.id === 'R-V242-OP')
+      || (admin.roster || []).find(r => (r.roleId === 'role-op' || r.roleId === 'role-net') && Array.isArray(r.scopes) && r.scopes.length);
     if (!e) return JSON.stringify(null);
     admin.lock();
     admin.unlock('op', e.name, null, { roleId: e.roleId, username: e.username || e.name, scopes: e.scopes || [], accountId: e.id });
@@ -209,6 +231,7 @@ async function run() {
   if (!op) note('V242-14 server gate: no scoped op/net roster entry — skipped');
   else if (!op.outId) note('V242-14 server gate: no out-of-scope server in pilot data — skipped');
   else {
+    note('op fixture: ' + op.name + ' / ' + op.roleId + ' scopes=[' + (op.scopes || []).join(',') + '] out=' + op.outUnit + ' in=' + (op.inId || 'none'));
     const gate5 = await evj(`(function(){
       currentServerId = null;
       openServerDetail(${J(op.outId)});
