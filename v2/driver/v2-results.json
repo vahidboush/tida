@@ -32,7 +32,7 @@
     },
     "V0 version label matches APP_VERSION (sidebar + footer)": {
       "ok": true,
-      "extra": "{\"side\":\"v3.05 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.05 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"appVer\":\"3.05\"}"
+      "extra": "{\"side\":\"v3.08 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.08 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"appVer\":\"3.08\"}"
     },
     "V1 KPI \"حجم (۷ روز)\" carries the explicit definition": {
       "ok": true,
@@ -140,7 +140,7 @@
     },
     "MZ12 task saved as a template (+1 template, fields copied); a task built from it is pre-filled (relative +1 task)": {
       "ok": true,
-      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmx6bqhw154\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
+      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmx6qeawn562\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
     },
     "MZ13 project copy: +1 project \"(کپی)\", fresh code, same members/units/phases, tasks copied with fresh codes, all todo, no reports, dependsOn remapped, original untouched": {
       "ok": true,
@@ -160,7 +160,7 @@
     },
     "MZ15 monitoring: per-project progress/overdue/member counts match scoped data; overdue list (top 10, by due) matches": {
       "ok": true,
-      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx6bp8sg280\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx6bqnky168\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx6bp8sg280\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx6bqnky168\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
+      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx6qd1c5971\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx6qegkt312\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx6qd1c5971\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx6qegkt312\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
     },
     "MZ16a guest sign-in lands on Mizito and only the public phonebook + Mizito menus are visible; tickets view is rejected": {
       "ok": true,
@@ -200,11 +200,11 @@
     },
     "V11 server is up (health)": {
       "ok": true,
-      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"3.05\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":240,\"version\":26}"
+      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"3.08\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":241,\"version\":25}"
     },
     "V11 client connects to the v2 server (network mode)": {
       "ok": true,
-      "extra": "{\"mode\":\"network\",\"online\":true,\"version\":26,\"users\":100}"
+      "extra": "{\"mode\":\"network\",\"online\":true,\"version\":25,\"users\":100}"
     },
     "V11 supervisor login works against the server": {
       "ok": true,
@@ -272,7 +272,7 @@
     },
     "V20 merged login: wrong password is ad_auth_failed; AD username+password returns a role-emp token + accountId": {
       "ok": true,
-      "extra": "{\"wrong\":\"ad_auth_failed\",\"rec\":{\"ok\":true,\"status\":200,\"j\":{\"applied\":[\"users:U-AD238\"],\"conflicts\":[],\"ok\":true,\"version\":32}},\"ok\":true,\"roleId\":\"role-emp\",\"accountId\":\"U-AD238\"}"
+      "extra": "{\"wrong\":\"ad_auth_failed\",\"rec\":{\"ok\":true,\"status\":200,\"j\":{\"applied\":[\"users:U-AD238\"],\"conflicts\":[],\"ok\":true,\"version\":31}},\"ok\":true,\"roleId\":\"role-emp\",\"accountId\":\"U-AD238\"}"
     },
     "V21 employee state: only own tickets, no nationalId anywhere": {
       "ok": true,

@@ -704,11 +704,11 @@ async function run() {
   const noDevTagDom = await evj(`(function(){ return JSON.stringify({ n: document.querySelectorAll('.dev-tag').length }); })()`);
   check('v27-74a no element carries the dead .dev-tag class (v2.74-AUDIT: CSS removed)', noDevTagDom.n === 0, JSON.stringify(noDevTagDom));
   // ---- v2.48-CREDIT + v2.48-ABOUT: footer credit + About card in Settings ----
-  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v3.08') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
-  check('v27-48i footer shows creator credit (وحید بوش) + v3.08', foot48.credit && foot48.ver, JSON.stringify(foot48));
+  const foot48 = await evj(`(function(){ var f=document.querySelector('.main-footer'); return JSON.stringify({ credit: f ? f.textContent.indexOf('وحید بوش') >= 0 : false, ver: f ? f.textContent.indexOf('v3.09') >= 0 : false, txt: f ? f.textContent.slice(0, 200) : '' }); })()`);
+  check('v27-48i footer shows creator credit (وحید بوش) + v3.09', foot48.credit && foot48.ver, JSON.stringify(foot48));
   await ev(`(function(){ showSettingsSection('about'); return 'ok'; })()`);
   await sleep(600);
-  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('3.08') >= 0 }); })()`);
+  const about48 = await evj(`(function(){ var sec=document.querySelector('#view-settings .set-sec[data-setsec="about"]'); var card=document.querySelector('#settingsCards .set-card[data-setsec="about"]'); var t=sec?sec.textContent:''; return JSON.stringify({ card: !!card, secShown: !!sec && sec.classList.contains('on'), meaning: t.indexOf('زاده خورشید') >= 0, acronym: t.indexOf('تیکت') >= 0 && t.indexOf('دانش') >= 0 && t.indexOf('دارایی') >= 0, creator: t.indexOf('وحید بوش') >= 0, ver: t.indexOf('3.09') >= 0 }); })()`);
   const s48 = await shot('56-v27-about.png');
   check('v27-48j About card exists + section shows name meaning, acronym, creator and version', about48.card && about48.secShown && about48.meaning && about48.acronym && about48.creator && about48.ver, JSON.stringify(about48) + ' shot=' + s48);
   // ---- v2.49-ORGNAME: editable org name in Settings (admin-only) ----
@@ -1059,9 +1059,9 @@ async function run() {
   const disBase = await evj(`(function(){ var l=document.getElementById('headNotifList'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1 }); })()`);
   await ev(`(function(){ pushNotif('info', 'اعلان تستی حذف v27-48e', ''); renderHeadNotifPanel(); return 'ok'; })()`);
   await sleep(400);
-  const disPushed = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, hasX: !!l && !!l.querySelector('[data-nid]'), badgeShown: !!b && b.style.display !== 'none', badge: b ? b.textContent : '' }); })()`);
+  const disPushed = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, hasX: !!l && !!l.querySelector('.hp-x[data-nid]'), badgeShown: !!b && b.style.display !== 'none', badge: b ? b.textContent : '' }); })()`);
   check('v27-48e pushed test notif appears in the panel with a dismiss button + badge', disPushed.rows === disBase.rows + 1 && disPushed.hasX && disPushed.badgeShown, JSON.stringify({ base: disBase.rows, pushed: disPushed }));
-  await ev(`(function(){ var l=document.getElementById('headNotifList'); var x=l.querySelector('[data-nid]'); if (x) x.click(); return 'ok'; })()`);
+  await ev(`(function(){ var l=document.getElementById('headNotifList'); var x=l.querySelector('.hp-x[data-nid]'); if (x) x.click(); return 'ok'; })()`);
   await sleep(400);
   const disGone = await evj(`(function(){ var l=document.getElementById('headNotifList'); var b=document.getElementById('headNotifBadge'); var gone = l ? l.textContent.indexOf('اعلان تستی حذف v27-48e') < 0 : false; return JSON.stringify({ rows: l ? l.querySelectorAll('.hp-row').length : -1, gone: gone, badgeHidden: !b || b.style.display === 'none' }); })()`);
   check('v27-48e dismiss (×) removes that one notif and the badge drops', disGone.rows === disBase.rows && disGone.gone && disGone.badgeHidden, JSON.stringify(disGone));
@@ -1582,7 +1582,7 @@ async function run() {
   check('v27-66b the six former rate-limit FAILs (59f2/59g/40b/40c/40d/41) are all green in this run', rl66ok, JSON.stringify(rl66.map(n => n + '=' + (results.tests[n] ? results.tests[n].ok : 'missing'))));
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v27-35 footer version v3.08', ver.ver.indexOf('v3.08') >= 0, ver.ver);
+  check('v27-35 footer version v3.09', ver.ver.indexOf('v3.09') >= 0, ver.ver);
 }
 
 async function main() {

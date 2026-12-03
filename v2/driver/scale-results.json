@@ -6,7 +6,7 @@
     },
     "scale: 1500 users render under 1000ms": {
       "ok": true,
-      "extra": "renderMs=33"
+      "extra": "renderMs=35"
     },
     "scale: 1500 users render one page (25 rows, no freeze)": {
       "ok": true,
@@ -14,7 +14,7 @@
     },
     "scale: 1500 users filter under 500ms": {
       "ok": true,
-      "extra": "filterMs=0"
+      "extra": "filterMs=1"
     },
     "scale: 1500 users save under 2000ms": {
       "ok": true,
@@ -26,48 +26,48 @@
     },
     "scale: 1000 tickets filter+render under 1000ms": {
       "ok": true,
-      "extra": "{\"tickets\":1015,\"filterMs\":2,\"renderMs\":21,\"rows\":0,\"vis\":1015}"
+      "extra": "{\"tickets\":1015,\"filterMs\":2,\"renderMs\":17,\"rows\":0,\"vis\":1015}"
     }
   },
   "measures": {
     "pilot-100-users": {
       "users": 100,
-      "renderMs": 41,
+      "renderMs": 56,
       "rows": 25,
       "rowsDirect": 600,
       "filterMs": 0,
       "searchHits": 7,
-      "searchMs": 5,
+      "searchMs": 6,
       "saveMs": 0,
       "lsBytes": 15045,
       "dumpBytes": 3031580,
-      "dumpMs": 35
+      "dumpMs": 53
     },
     "org-1500-users": {
       "users": 1500,
-      "renderMs": 33,
+      "renderMs": 35,
       "rows": 25,
       "rowsDirect": 600,
-      "filterMs": 0,
+      "filterMs": 1,
       "searchHits": 7,
-      "searchMs": 15,
+      "searchMs": 16,
       "saveMs": 0,
       "lsBytes": 2639694,
       "dumpBytes": 13291781,
-      "dumpMs": 229
+      "dumpMs": 250
     },
     "ceiling-10000-users": {
       "users": 10000,
-      "renderMs": 90,
+      "renderMs": 47,
       "rows": 25,
       "rowsDirect": 600,
-      "filterMs": 8,
+      "filterMs": 7,
       "searchHits": 7,
-      "searchMs": 67,
+      "searchMs": 97,
       "saveMs": 0,
       "lsBytes": 8513695,
       "dumpBytes": 75599786,
-      "dumpMs": 1241
+      "dumpMs": 1445
     },
     "persist-10000-after-reload": {
       "users": 10000
@@ -75,7 +75,7 @@
     "tickets-1000": {
       "tickets": 1015,
       "filterMs": 2,
-      "renderMs": 21,
+      "renderMs": 17,
       "rows": 0,
       "vis": 1015
     }
