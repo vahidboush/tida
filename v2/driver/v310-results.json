@@ -1,0 +1,75 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V310-0 built HTML shows 3.10 + scoped read-all (markNotifsRead filters notifVisible)": {
+      "ok": true,
+      "extra": "APP_VERSION=true"
+    },
+    "V310-0b clean build has no pilot names and shows 3.10": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V310-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V310-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V310-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V310-4 unlock as role-sw (R-P12, 4 scopes)": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V310-5 mine + other tickets resolved (mine visible, other out-of-scope)": {
+      "ok": true,
+      "extra": "mine=T-1405-0012 other=T-1405-0001"
+    },
+    "V310-6 scope gate: mine ticket visible, other ticket invisible to role-sw": {
+      "ok": true,
+      "extra": "{\"mineVisible\":true,\"otherVisible\":false}"
+    },
+    "V310-7 panel lists only the two visible notifs as unread (mine ticket + info); out-of-scope ticket notif hidden from panel": {
+      "ok": true,
+      "extra": "[{\"kind\":\"info\",\"ref\":\"\",\"nid\":\"Nmx7005q3948\",\"unread\":true,\"bold\":\"700\",\"text\":\"×اطلاعیه تست v310 (همه‌قابل‌مشاهده)۱۴۰۵/۰۹/۱۲ — ۰۳:۳۱\"},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"nid\":\"Nmx7005q2844\",\"unread\":true,\"bold\":\"700\",\"text\":\"×تیکت تازه T-1405-0012 ثبت شد: تست۱۴۰۵/۰۹/۱۲ — ۰۳:۳۱\"}]"
+    },
+    "V310-8 badge counts visible-only unread (2) — the invisible notif is not counted": {
+      "ok": true,
+      "extra": "unread=2 notifs=[{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"read\":false,\"visible\":false},{\"kind\":\"info\",\"ref\":\"\",\"read\":false,\"visible\":true},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"read\":false,\"visible\":true}]"
+    },
+    "V310-9 read-all marks the visible ticket + info notifs read": {
+      "ok": true,
+      "extra": "[{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"read\":false,\"visible\":false},{\"kind\":\"info\",\"ref\":\"\",\"read\":true,\"visible\":true},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"read\":true,\"visible\":true}]"
+    },
+    "V310-10 read-all leaves the out-of-scope ticket notif UNREAD (still new for its role)": {
+      "ok": true,
+      "extra": "[{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"read\":false,\"visible\":false},{\"kind\":\"info\",\"ref\":\"\",\"read\":true,\"visible\":true},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"read\":true,\"visible\":true}]"
+    },
+    "V310-11 badge hides after scoped read-all (visible unread 0) and panel rows lose unread": {
+      "ok": true,
+      "extra": "badgeHidden=true unread=0 rows=[{\"kind\":\"info\",\"ref\":\"\",\"nid\":\"Nmx7005q3948\",\"unread\":false,\"bold\":\"400\",\"text\":\"×اطلاعیه تست v310 (همه‌قابل‌مشاهده)۱۴۰۵/۰۹/۱۲ — ۰۳:۳۱\"},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"nid\":\"Nmx7005q2844\",\"unread\":false,\"bold\":\"400\",\"text\":\"×تیکت تازه T-1405-0012 ثبت شد: تست۱۴۰۵/۰۹/۱۲ — ۰۳:۳۱\"}]"
+    },
+    "V310-12 ticket-notif box open (2nd markNotifsRead caller) still leaves the out-of-scope notif unread": {
+      "ok": true,
+      "extra": "box= notifs=[{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"read\":false,\"visible\":false},{\"kind\":\"info\",\"ref\":\"\",\"read\":true,\"visible\":true},{\"kind\":\"ticket\",\"ref\":\"T-P12\",\"read\":true,\"visible\":true}]"
+    },
+    "V310-13 dismiss (×) still removes one row (v2.42 guard)": {
+      "ok": true,
+      "extra": "before=2 after=1"
+    },
+    "V310-14 clear-all still empties the panel to «اعلانی نیست» + badge hidden (panel stays open)": {
+      "ok": true,
+      "extra": "{\"hidden\":false,\"rows\":[],\"badgeHidden\":true,\"badge\":\"۰\",\"unread\":0}"
+    }
+  },
+  "notes": [
+    "sw fixture: عبدالله صادقی scopes=[درآمدهای عمومی,سرمایه‌گذاری و مشارکت‌های مردمی,امور زیربنایی و حمل‌ونقل شهری,خدمات شهری]"
+  ]
+}
