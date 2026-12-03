@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=cc4e5855"
+      "extra": "tok=cf0edb90"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-03T07:11:38.225093781Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Afa8f0e42922b\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"Td9aaccda046a\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"Td9aaccda046a\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-03T15:16:59.403299635Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Af599ca550338\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T2e63781e71a7\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T2e63781e71a7\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "229176 bytes"
+      "extra": "229255 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "282202 bytes"
+      "extra": "282285 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "v27-18 shot 40 chat view captured": {
       "ok": true,
-      "extra": "243918 bytes"
+      "extra": "243994 bytes"
     },
     "v27-19 search by کد ملی → 1 conversation": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "v27-22 shot 41 timeline captured": {
       "ok": true,
-      "extra": "243918 bytes"
+      "extra": "243994 bytes"
     },
     "v27-23 operator login (عبدالله صادقی)": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "243686 bytes"
+      "extra": "244182 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "v27-32 shot 43 agents view captured": {
       "ok": true,
-      "extra": "232722 bytes"
+      "extra": "234219 bytes"
     },
     "v27-33 settings: R-P12 responsibilities a04/a05 checked, a08 off": {
       "ok": true,
@@ -154,7 +154,7 @@
     },
     "v27-34 shot 44 settings admins captured": {
       "ok": true,
-      "extra": "325598 bytes"
+      "extra": "326883 bytes"
     },
     "v27-36 header bell + urgent icons exist, theme toggle visible at 1914, header fits": {
       "ok": true,
@@ -238,7 +238,7 @@
     },
     "v27-52b edit+save keeps the confirmed second tick": {
       "ok": true,
-      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"Td9aaccda046a\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-12-03T07:11:52.678458867Z\"}"
+      "extra": "{\"key\":\"a05\",\"title\":\"سامان‌شهر (یوزر)\",\"checked\":true,\"note\":\"\",\"ablaghDate\":\"۱۴۰۵/۰۸/۱۷\",\"ablaghRef\":\"۹۰۰۱\",\"reqAction\":\"grant\",\"reqRef\":\"۹۰۰۱\",\"reqDate\":\"۱۴۰۵/۰۸/۱۷\",\"reqTicketId\":\"T2e63781e71a7\",\"confirmed\":true,\"confirmedBy\":\"عبدالله صادقی\",\"confirmedAt\":\"2026-12-03T15:17:16.44450477Z\"}"
     },
     "v27-53 suggestion diff marks changed rows (a05)": {
       "ok": true,
@@ -286,11 +286,11 @@
     },
     "v27-48d shot 47 header panels captured": {
       "ok": true,
-      "extra": "284037 bytes"
+      "extra": "284114 bytes"
     },
     "v27-54 shot 46 messenger captured": {
       "ok": true,
-      "extra": "129182 bytes"
+      "extra": "129413 bytes"
     },
     "v27-40b operator login (عبدالله صادقی)": {
       "ok": true,
@@ -322,7 +322,7 @@
     },
     "v28-2a shot 48 users list captured": {
       "ok": true,
-      "extra": "229122 bytes"
+      "extra": "229200 bytes"
     },
     "v28-3 row ablagh button opens the form prefilled (کد ملی + نام)": {
       "ok": true,
@@ -346,7 +346,7 @@
     },
     "v28-7 API ابلاغ ۹۰۰۳ → 200 + a10 ticket routed to R-P22": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-03T07:12:45.214744431Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Ac2c65162f5e1\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۳\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"post-6\",\"ticketIds\":[\"T336ef19cd967\",\"T424cd57763a9\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"revoke\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0018\",\"id\":\"T336ef19cd967\",\"status\":\"open\"},{\"accessKey\":\"a10\",\"action\":\"grant\",\"assigneeId\":\"R-P22\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0019\",\"id\":\"T424cd57763a9\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-03T15:18:11.454966914Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"A472d7bd51ff2\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۳\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"post-6\",\"ticketIds\":[\"T83169a8a8cc7\",\"T370048b99d96\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"revoke\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0018\",\"id\":\"T83169a8a8cc7\",\"status\":\"open\"},{\"accessKey\":\"a10\",\"action\":\"grant\",\"assigneeId\":\"R-P22\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0019\",\"id\":\"T370048b99d96\",\"status\":\"open\"}]}"
     },
     "v28-8 conversation row like the mockup (avatar + unread dot on the row owning a new ticket)": {
       "ok": true,
@@ -358,7 +358,7 @@
     },
     "v28-9a shot 49 thread captured": {
       "ok": true,
-      "extra": "188573 bytes"
+      "extra": "188374 bytes"
     },
     "v28-10 first line expands the ticket details": {
       "ok": true,
@@ -366,7 +366,7 @@
     },
     "v28-11 pending a10 ticket found": {
       "ok": true,
-      "extra": "{\"id\":\"T424cd57763a9\",\"st\":\"open\"}"
+      "extra": "{\"id\":\"T370048b99d96\",\"st\":\"open\"}"
     },
     "v28-23 a10 ticket routes to the hardware expert (R-P22 نسرین هاشمی, role-net)": {
       "ok": true,
@@ -398,7 +398,7 @@
     },
     "v28-14a shot 50 agents view captured": {
       "ok": true,
-      "extra": "134530 bytes"
+      "extra": "135409 bytes"
     },
     "v28-15 settings card «توکن ایجنت سیستم‌ها»": {
       "ok": true,
@@ -422,7 +422,7 @@
     },
     "v28-19a shot 51 AI settings captured": {
       "ok": true,
-      "extra": "232212 bytes"
+      "extra": "263418 bytes"
     },
     "v28-20 AI settings box renders (checkbox present)": {
       "ok": true,
@@ -438,70 +438,70 @@
     },
     "v28-22a shot 52 AI assistant captured": {
       "ok": true,
-      "extra": "146270 bytes"
+      "extra": "146605 bytes"
     },
-    "v28-35 footer version v3.11": {
+    "v28-35 footer version v3.14": {
       "ok": true,
-      "extra": "v3.11 • شبکه‌ای"
+      "extra": "v3.14 • شبکه‌ای"
     }
   },
   "notes": [],
   "shots": [
     {
       "name": "45-v28-users-view.png",
-      "bytes": 229176
+      "bytes": 229255
     },
     {
       "name": "39-v28-ablagh-form.png",
-      "bytes": 282202
+      "bytes": 282285
     },
     {
       "name": "40-v28-chat-view.png",
-      "bytes": 243918
+      "bytes": 243994
     },
     {
       "name": "41-v28-timeline.png",
-      "bytes": 243918
+      "bytes": 243994
     },
     {
       "name": "42-v28-ticket-confirm.png",
-      "bytes": 243686
+      "bytes": 244182
     },
     {
       "name": "43-v28-agents-pc.png",
-      "bytes": 232722
+      "bytes": 234219
     },
     {
       "name": "44-v28-settings-admins.png",
-      "bytes": 325598
+      "bytes": 326883
     },
     {
       "name": "47-v28-header-panels.png",
-      "bytes": 284037
+      "bytes": 284114
     },
     {
       "name": "46-v28-messenger.png",
-      "bytes": 129182
+      "bytes": 129413
     },
     {
       "name": "48-v28-users-list.png",
-      "bytes": 229122
+      "bytes": 229200
     },
     {
       "name": "49-v28-thread.png",
-      "bytes": 188573
+      "bytes": 188374
     },
     {
       "name": "50-v28-agents.png",
-      "bytes": 134530
+      "bytes": 135409
     },
     {
       "name": "51-v28-ai-settings.png",
-      "bytes": 232212
+      "bytes": 263418
     },
     {
       "name": "52-v28-ai-assistant.png",
-      "bytes": 146270
+      "bytes": 146605
     }
   ]
 }
