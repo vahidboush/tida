@@ -99,8 +99,8 @@ async function run() {
     var ver = (document.querySelector('.side-ver') || {}).textContent || '';
     return JSON.stringify({title: document.title, logo: logo.trim(), foot: foot.trim(), ver: ver.trim()});
   })()`);
-  check('visual-v244: side version is v3.12', hd.ver.indexOf('v3.12') >= 0, hd.ver);
-  check('visual-v244: footer has new name + v3.12', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v3.12') >= 0, hd.foot.slice(0, 120));
+  check('visual-v244: side version is v3.13', hd.ver.indexOf('v3.13') >= 0, hd.ver);
+  check('visual-v244: footer has new name + v3.13', hd.foot.indexOf('سامانه جامع راهبری') >= 0 && hd.foot.indexOf('v3.13') >= 0, hd.foot.slice(0, 120));
   check('visual-v244: document.title has the official name', hd.title.indexOf('سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای') >= 0, hd.title);
   check('visual-v244: brand is تیدا (title + header logo + footer)', hd.title.indexOf('تیدا') === 0 && hd.logo.indexOf('تیدا') >= 0 && hd.foot.indexOf('تیدا') >= 0, hd.title.slice(0, 40) + ' | ' + hd.logo.slice(0, 40));
   await shot('28-v244-dashboard.png');
