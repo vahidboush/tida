@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.10 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.11 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.10 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.11 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7766,7 +7766,7 @@ function renderTicketList() {
       const remMs = ticketDue(t, 'resolve') - Date.now();
       slaTimer = remMs >= 3600000 ? faNum(Math.floor(remMs / 3600000)) + ' ساعت مانده' : faNum(Math.max(1, Math.ceil(remMs / 60000))) + ' دقیقه مانده';
     }
-    return '<tr data-ticket="' + t.id + '"><td><input type="checkbox" class="tkt-bulk" data-id="' + t.id + '"' + (ticketBulkSel.has(t.id) ? ' checked' : '') + '></td><td>' + esc(t.code || '') + '</td><td><a href="javascript:void(0)" class="ticket-link" data-id="' + t.id + '">' + esc(t.title) + '</a>' + (t.followUpOf ? ' <span class="meta">(پیگیری)</span>' : '') + '</td><td>' + esc(rq ? userFullName(rq) : '—') + '</td><td>' + esc(tun || '—') + ((treg && treg !== tun) ? '<br><span class="meta">' + esc(treg) + '</span>' : '') + '</td><td>' + esc((ticketCatById(t.categoryId) || {}).name || '—') + '</td><td><span class="tkt-prio ' + t.priority + '">' + TICKET_PRIO_FA[t.priority] + '</span></td><td><span class="label ' + (t.status === 'closed' ? 'label-gray' : t.status === 'resolved' ? 'label-green' : t.status === 'pending' ? 'label-yellow' : 'label-net') + '">' + TICKET_STATUS_FA[t.status] + '</span></td><td>' + esc(ticketAssigneeName(t)) + '</td><td>' + (sla === 'breached' ? '<span class="tkt-prio urgent">نقض‌شده</span>' : '<span class="meta">' + slaTimer + '</span>') + '</td><td>' + esc(fmtJalali(t.createdAt ? t.createdAt.slice(0, 10) : '')) + '</td><td><span class="mini-act"><button type="button" class="icon-btn" data-tact="detail" data-id="' + t.id + '" title="جزئیات">' + IC.eye + '</button><button type="button" class="icon-btn" data-tact="edit" data-id="' + t.id + '" title="ویرایش (وضعیت، مسئول، راه‌حل)">' + IC.edit + '</button><button type="button" class="icon-btn" data-tact="close" data-id="' + t.id + '" title="بستن تیکت (حذف نمی‌شود)">' + IC.check + '</button></span></td></tr>';
+    return '<tr data-ticket="' + t.id + '"><td><input type="checkbox" class="tkt-bulk" data-id="' + t.id + '"' + (ticketBulkSel.has(t.id) ? ' checked' : '') + '></td><td>' + esc(t.code || '') + '</td><td><a href="javascript:void(0)" class="ticket-link" data-id="' + t.id + '">' + esc(t.title) + '</a>' + (t.followUpOf ? ' <span class="meta">(پیگیری)</span>' : '') + '</td><td>' + esc(rq ? userFullName(rq) : '—') + '</td><td>' + esc(tun || '—') + ((treg && treg !== tun) ? '<br><span class="meta">' + esc(treg) + '</span>' : '') + '</td><td>' + esc((ticketCatById(t.categoryId) || {}).name || '—') + '</td><td><span class="tkt-prio ' + t.priority + '">' + TICKET_PRIO_FA[t.priority] + '</span></td><td><span class="label ' + (t.status === 'closed' ? 'label-gray' : t.status === 'resolved' ? 'label-green' : t.status === 'pending' ? 'label-yellow' : 'label-net') + '">' + TICKET_STATUS_FA[t.status] + '</span></td><td>' + esc(ticketAssigneeName(t)) + '</td><td>' + (sla === 'breached' ? '<span class="tkt-prio urgent">نقض‌شده</span>' : '<span class="meta">' + slaTimer + '</span>') + '</td><td>' + esc(fmtJalali(t.createdAt ? t.createdAt.slice(0, 10) : '')) + '</td><td><span class="mini-act"><button type="button" class="icon-btn" data-tact="detail" data-id="' + t.id + '" title="جزئیات">' + IC.eye + '</button>' + (canTakeTicket(t) ? '<button type="button" class="icon-btn" data-tact="take" data-id="' + t.id + '" title="ارجاع به من">' + IC.checkCircle + '</button>' : '') + '<button type="button" class="icon-btn" data-tact="edit" data-id="' + t.id + '" title="ویرایش (وضعیت، مسئول، راه‌حل)">' + IC.edit + '</button><button type="button" class="icon-btn" data-tact="close" data-id="' + t.id + '" title="بستن تیکت (حذف نمی‌شود)">' + IC.check + '</button></span></td></tr>';
   }).join('') + '</tbody></table>';
   v2RenderPager(el, 'tickets', _v2all.length);
   bindTicketBulkBar(el); /*v2.33-MGMT*/
@@ -7777,6 +7777,7 @@ function renderTicketList() {
     const t = tickets.find(x => x.id === b.dataset.id);
     if (!t) return;
     if (b.dataset.tact === 'detail') openTicketDetail(t.id);
+    if (b.dataset.tact === 'take') requireAdmin('برداشتن تیکت', () => ticketTakeByMe(t), 'op'); /*v3.11-TICKET-TAKE: ارجاع به من — یک‌کلیکی، بدون دلیل جابه‌جایی*/
     if (b.dataset.tact === 'edit') openTicketDetail(t.id); /*VISUAL-FIX-v2.1: row edit opens the same detail drawer — there is no full ticket edit in the app; the drawer only changes status, assignee and solution */
     if (b.dataset.tact === 'close') requireAdmin('بستن تیکت', () => ticketCloseWithReason(t), 'op'); /*v2.33-MGMT: بستن با دلیل — در دیتا می‌ماند*/
   });
@@ -9774,6 +9775,29 @@ function canReferTicket(t) {
   if (['op', 'net', 'sw'].indexOf(lv) < 0) return false;
   return t.assigneeId === (admin.accountId || '') || !t.assigneeId;
 }
+/*v3.11-TICKET-TAKE: «ارجاع به من» یک‌کلیکی — برداشتن تیکت بدون مسئول توسط
+  راهبر/کارشناس جاری؛ همان گیت ارجاع (canReferTicket) + تیکت بدون مسئول و
+  باز (نه حل‌شده/بسته). برخلاف تغییر مسئول از کشوی جزئیات، دلیل جابه‌جایی
+  نمی‌خواهد — برداشتن تیکتِ خود، جابه‌جایی نیست. وضعیت new به open می‌رود،
+  مسئول می‌شود accountId جاری، در تاریخچه + routingLog ثبت می‌شود. */
+function canTakeTicket(t) {
+  if (!t || t.assigneeId) return false;
+  if (t.status === 'resolved' || t.status === 'closed') return false;
+  return canReferTicket(t);
+}
+function ticketTakeByMe(t) {
+  if (!t || !canTakeTicket(t)) return false;
+  const me = admin.accountId || '';
+  if (!me) return false;
+  if (t.status === 'new') setTicketStatus(t, 'open');
+  t.assigneeId = me;
+  ticketHist(t, 'تیکت را برداشت — مسئول «' + ticketAssigneeName(t) + '» شد');
+  t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'برداشتن تیکت توسط مسئول', assigneeId: me }]);
+  t.updatedAt = new Date().toISOString();
+  store.save(); renderTicketList();
+  toast('تیکت به شما ارجاع شد.');
+  return true;
+}
 // HTML باکس ارجاع تیکت (v2.7).
 // HTML for the ticket referral box (v2.7).
 function referTicketBoxHtml(t) {
@@ -10106,6 +10130,7 @@ function renderTicketDetail() {
     + '<div class="row" style="margin-top:8px;flex-wrap:wrap">'
     + '<button class="btn btn-sm" id="tDetailSave">ذخیره تغییرها</button>'
     + (t.status !== 'resolved' && t.status !== 'closed' ? '<button class="btn btn-sm" id="tDetailResolve">حل‌شده (با راه‌حل)</button>' : '')
+    + (canTakeTicket(t) ? '<button class="btn btn-sm accent" id="tDetailTake">ارجاع به من</button>' : '') /*v3.11-TICKET-TAKE*/
     + (t.status !== 'resolved' && t.status !== 'closed' && t.assigneeId ? '<button class="btn btn-sm" id="tDetailEscalate">ارجاع به سرپرست</button>' : '') /*v2.33-MGMT: اسکالیشن*/
     + (t.status !== 'closed' ? '<button class="btn btn-sm" id="tDetailMerge">ادغام با تیکت دیگر</button>' : '') /*v2.33-MGMT: ادغام تکراری*/
     + (t.status === 'resolved' && admin.levelRank(admin.level) >= 2 ? '<button class="btn btn-sm" id="tDetailClose">بستن تیکت</button>' : '')
@@ -10150,6 +10175,8 @@ function renderTicketDetail() {
   fillDetailTopics(t.categoryId, t.topicId); /*v2.33-MGMT*/
   bindAblaghTicketBox(t); /*v2.7*/
   bindReferTicketBox(t); /*v2.7-REFER: ارجاع تیکت (item 16) */
+  const tkTake = document.getElementById('tDetailTake');
+  if (tkTake) tkTake.onclick = () => requireAdmin('برداشتن تیکت', () => { if (ticketTakeByMe(t)) renderTicketDetail(); }, 'op'); /*v3.11-TICKET-TAKE*/
   const tkSrv = document.getElementById('tkOpenSrvBtn'); if (tkSrv) tkSrv.onclick = () => { const s = ticketResReqServer(t); if (s) { closeDrawers(); openServerDetail(s.id); } }; /* v2.21-RESREQ */
   const archBtn = document.getElementById('tDetailArchive');
   if (archBtn) archBtn.onclick = () => requireAdmin('بایگانی تیکت', () => {
@@ -14193,7 +14220,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.10'; /*v2.40*/
+const APP_VERSION = '3.11'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it

@@ -1,0 +1,77 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V311-0 built HTML shows 3.11 + take feature (ticketTakeByMe/canTakeTicket)": {
+      "ok": true,
+      "extra": "APP_VERSION=true"
+    },
+    "V311-0b clean build has no pilot names and shows 3.11": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V311-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V311-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V311-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V311-4 unlock as role-sw (R-P12, 4 scopes)": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V311-5 fixtures resolved (2 unassigned + 1 assigned, all in scope)": {
+      "ok": true,
+      "extra": "{\"un1\":\"T-V311-OPEN1\",\"un2\":\"T-V311-OPEN2\",\"asg\":\"T-V311-ASG\"}"
+    },
+    "V311-6 canTakeTicket gate: open/new unassigned true; assigned/resolved/closed false": {
+      "ok": true,
+      "extra": "{\"openUn\":true,\"newUn\":true,\"asg\":false,\"res\":false,\"closed\":false}"
+    },
+    "V311-7 list row of the unassigned ticket HAS the take button": {
+      "ok": true,
+      "extra": "{\"found\":true,\"take\":true,\"assignee\":\"—\",\"status\":\"new\",\"assigneeId\":\"\",\"hist\":[],\"route\":[]}"
+    },
+    "V311-8 list row of the assigned ticket has NO take button (negative control)": {
+      "ok": true,
+      "extra": "{\"found\":true,\"take\":false,\"assignee\":\"نیما عسگری\",\"status\":\"open\",\"assigneeId\":\"1149495006\",\"hist\":[],\"route\":[]}"
+    },
+    "V311-9 row take assigns the ticket to me (assigneeId = my accountId)": {
+      "ok": true,
+      "extra": "assigneeId=R-P12 me=R-P12"
+    },
+    "V311-10 row take moves new -> open (or keeps open/pending) and writes history + routingLog": {
+      "ok": true,
+      "extra": "before=new after=open hist=[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد\",\"وضعیت از «جدید» به «باز» تغییر کرد\"] route=[\"برداشتن تیکت توسط مسئول\"]"
+    },
+    "V311-11 after take the row shows my name and the take button is gone": {
+      "ok": true,
+      "extra": "{\"found\":true,\"take\":false,\"assignee\":\"عبدالله صادقی\",\"status\":\"open\",\"assigneeId\":\"R-P12\",\"hist\":[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد\",\"وضعیت از «جدید» به «باز» تغییر کرد\"],\"route\":[\"برداشتن تیکت توسط مسئول\"]}"
+    },
+    "V311-12 detail drawer of the 2nd unassigned ticket HAS the «ارجاع به من» button": {
+      "ok": true,
+      "extra": "{\"takeBtn\":true,\"assigneeSel\":\"\",\"assigneeId\":\"\"}"
+    },
+    "V311-13 detail take assigns to me, re-renders (button gone, select = me)": {
+      "ok": true,
+      "extra": "{\"takeBtn\":false,\"assigneeId\":\"R-P12\",\"assigneeSel\":\"R-P12\",\"hist\":[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد\",\"وضعیت از «جدید» به «باز» تغییر کرد\"]}"
+    },
+    "V311-14 detail take writes the «برداشت» history entry": {
+      "ok": true,
+      "extra": "[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد\",\"وضعیت از «جدید» به «باز» تغییر کرد\"]"
+    }
+  },
+  "notes": [
+    "sw fixture: عبدالله صادقی scopes=[درآمدهای عمومی,سرمایه‌گذاری و مشارکت‌های مردمی,امور زیربنایی و حمل‌ونقل شهری,خدمات شهری]",
+    "V311 unassigned fixtures created: T-V311-OPEN1/2 (had 0)",
+    "V311 assigned fixture created: T-V311-ASG"
+  ]
+}
