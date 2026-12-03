@@ -10,7 +10,7 @@
     },
     "V214-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=ee575ae6"
+      "extra": "tok=0403fed7"
     },
     "V214-3 roster synced incl. first realistic op (1149495006)": {
       "ok": true,
@@ -28,7 +28,7 @@
       "ok": true,
       "extra": ""
     },
-    "V214-4 footer shows v3.08": {
+    "V214-4 footer shows v3.11": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },

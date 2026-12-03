@@ -1,0 +1,38 @@
+{
+  "size": "1914x1020",
+  "passes": 7,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "v27-1 supervisor login": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "v27-2 supervisor session token issued": {
+      "ok": true,
+      "extra": "tok=c5b705fd"
+    },
+    "v27 seed roster pushed (14)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27-2b fixtures created (R-P12/R-P22/R-P09)": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27 fixtures synced to the client roster": {
+      "ok": true,
+      "extra": ""
+    },
+    "v27-3 roster synced to server (17 entries)": {
+      "ok": true,
+      "extra": "status=200 n=17"
+    },
+    "v27-4 R-P12 responsibilities [a04,a05] on server": {
+      "ok": true,
+      "extra": "[\"a04\",\"a05\"]"
+    }
+  },
+  "notes": [],
+  "shots": []
+}

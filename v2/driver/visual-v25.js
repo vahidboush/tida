@@ -114,7 +114,7 @@ async function run() {
 
   // 1. AI off by default: no AI menu item, no alerts box (classic behavior)
   const off = await evj(`(function(){ var b=document.getElementById('aiMenuBtn'); return JSON.stringify({ menu: b?b.style.display:'', off: b?b.classList.contains('off'):false, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('visual-v25: AI off — menu dimmed (off class), alerts hidden, side version v3.11', off.menu !== 'none' && off.off === true && off.alerts === 'none' && off.ver.indexOf('v3.11') >= 0, JSON.stringify(off));
+  check('visual-v25: AI off — menu dimmed (off class), alerts hidden, side version v3.12', off.menu !== 'none' && off.off === true && off.alerts === 'none' && off.ver.indexOf('v3.12') >= 0, JSON.stringify(off));
   const s1 = await shot('30-v25-dashboard-ai-off.png');
   check('visual-v25: shot 30 dashboard (AI off) captured', s1 > 30000, s1 + ' bytes');
 
