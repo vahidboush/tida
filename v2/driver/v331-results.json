@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V331-0 built HTML shows 3.31 + bulk assignee same-skip-count marker + «هم‌مسئول» toast text": {
+      "ok": true,
+      "extra": "marker in tpl=true toastFrag=true"
+    },
+    "V331-0b clean build has no pilot names and shows 3.31": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V331-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V331-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V331-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V331-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V331-5 fixtures created (1 already-assigned + 2 open + 1 resolved + 1 closed + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"assigneeId\":\"R-P12\",\"updatedAt\":\"2026-12-04T23:20:57.020Z\",\"histLen\":0,\"hist\":[]}}"
+    },
+    "V331-6 bulk bar offers all four selects (وضعیت/اولویت/دسته/مسئول) + «— بدون تغییر —» + apply button": {
+      "ok": true,
+      "extra": "{\"hasStatus\":true,\"hasPrio\":true,\"hasCat\":true,\"hasAssignee\":true,\"hasEmpty\":true,\"hasApply\":true}"
+    },
+    "V331-7 selecting 2 fixtures shows the bulk bar (۲) with all four selects": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"statusSel\":true,\"prioSel\":true,\"catSel\":true,\"assigneeSel\":true}"
+    },
+    "V331-8 nothing chosen: toast asks to choose something and the selection stays (2), statuses unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 status=open"
+    },
+    "V331-9 full skip (single field): open ticket already assigned to R-P12 asked for the same assignee counts ۰ updated + ۱ assignee skip «(حل‌شده/بسته یا از قبل هم‌مسئول)», and leaves NO trace — updatedAt + history length unchanged, no «اقدام دسته‌جمعی» log entry": {
+      "ok": true,
+      "extra": "toast=۰ تیکت به‌روز شد. ۱ تیکت برای مسئول رد شد (حل‌شده/بسته یا از قبل هم‌مسئول). updatedAt=2026-12-04T23:20:57.020Z->2026-12-04T23:20:57.020Z histLen=0->0 log=0->0"
+    },
+    "V331-10 mixed batch (assignee only): OPEN1 applies (assignee → R-P12, history «مسئول به», log entry, server R-P12) while the already-assigned SAME ticket is skipped and counted — toast ۱ updated + ۱ assignee skip «هم‌مسئول», SAME updatedAt/history/log unchanged": {
+      "ok": true,
+      "extra": "open=R-P12 same=R-P12 toast=۱ تیکت به‌روز شد. ۱ تیکت برای مسئول رد شد (حل‌شده/بسته یا از قبل هم‌مسئول). openLog=1 sameLog=0->0"
+    },
+    "V331-11 full skip (combined fields): resolved + closed asked for priority + category + assignee count ۰ updated + ۲ skips per field, and leave NO trace — updatedAt + history length unchanged, no log entries": {
+      "ok": true,
+      "extra": "toast=۰ تیکت به‌روز شد. ۲ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت). ۲ تیکت برای دسته رد شد (حل‌شده/بسته یا از قبل هم‌دسته). ۲ تیکت برای مسئول رد شد (حل‌شده/بسته یا از قبل هم‌مسئول). resHist=0->0 closedHist=0->0"
+    },
+    "V331-12 partial apply: OPEN1 already assigned to R-P12 (assignee skipped, no new «مسئول به» history) but status applies to pending — toast ۱ updated + ۱ assignee skip «هم‌مسئول», server pending": {
+      "ok": true,
+      "extra": "status=pending assigneeHist=1->1 toast=۱ تیکت به‌روز شد. ۱ تیکت برای مسئول رد شد (حل‌شده/بسته یا از قبل هم‌مسئول)."
+    },
+    "V331-13 combined apply: OPEN2 gets all four fields (pending + high + tc-hardware + R-P12, topic reset) local + server, with history + log entry, toast ۱ updated and no skip fragment": {
+      "ok": true,
+      "extra": "local=pending/high/tc-hardware/R-P12 server=pending/high/tc-hardware/R-P12 toast=۱ تیکت به‌روز شد."
+    },
+    "V331-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"open\",\"level\":\"sup\"}"
+    },
+    "V331-15 with nothing selected there is no bulk bar and no bulk selects": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"statusSel\":false,\"prioSel\":false,\"catSel\":false,\"assigneeSel\":false}"
+    },
+    "V331-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

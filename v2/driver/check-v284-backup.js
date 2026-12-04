@@ -1,4 +1,4 @@
-// check-v284-backup.js — v3.30 drivercheck (marker v2.84-BACKUP-KEEP):
+// check-v284-backup.js — v3.31 drivercheck (marker v2.84-BACKUP-KEEP):
 // the backup slice of Settings: restore-points list (create/pin/
 // preview/restore/delete), the auto-point schedule, retention policy
 // (backupKeep/backupIntervalH), the manual encrypted backup (API + the
@@ -124,8 +124,8 @@ async function run() {
   const built = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2.html'), 'utf8');
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
   const storeGo = fs.readFileSync(path.join(__dirname, '..', 'work', 'store.go'), 'utf8');
-  check('V284-0 built HTML shows v3.30 + backup markers (fix marker lives in store.go)', built.indexOf('APP_VERSION="3.30"') >= 0 && built.indexOf('v3.30 • شبکه‌ای') >= 0 && built.indexOf('v2BackupNow') >= 0 && built.indexOf('loadRestorePts') >= 0 && storeGo.indexOf('v2.84-BACKUP-KEEP') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="3.30"') >= 0));
-  check('V284-0b clean build has no pilot names and shows 3.30', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('APP_VERSION="3.30"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V284-0 built HTML shows v3.31 + backup markers (fix marker lives in store.go)', built.indexOf('APP_VERSION="3.31"') >= 0 && built.indexOf('v3.31 • شبکه‌ای') >= 0 && built.indexOf('v2BackupNow') >= 0 && built.indexOf('loadRestorePts') >= 0 && storeGo.indexOf('v2.84-BACKUP-KEEP') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="3.31"') >= 0));
+  check('V284-0b clean build has no pilot names and shows 3.31', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('APP_VERSION="3.31"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return 'ok'; })()`);
   await ev(`(function(){ return store.init(); })()`);
