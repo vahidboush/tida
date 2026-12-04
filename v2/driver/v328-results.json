@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V328-0 built HTML shows 3.28 + bulk status skip (bulkStatus, marker)": {
+      "ok": true,
+      "extra": "bulkStatus in built=true marker in tpl=true"
+    },
+    "V328-0b clean build has no pilot names and shows 3.28": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V328-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V328-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V328-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V328-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V328-5 fixtures created (2 open + 1 resolved + 1 closed + 1 already open + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"assigneeId\":\"\",\"hist\":[]}}"
+    },
+    "V328-6 bulk bar offers a «وضعیت» select with one option per TICKET_STATUS + «— بدون تغییر —»": {
+      "ok": true,
+      "extra": "{\"hasStatus\":true,\"hasOpen\":true,\"hasPending\":true,\"hasEmpty\":true,\"nOpts\":6,\"nStatus\":5}"
+    },
+    "V328-7 selecting 2 fixtures shows the bulk bar (۲) with the «وضعیت» select": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"statusSel\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V328-8 nothing chosen: toast asks to choose something and the selection stays (2), statuses unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 status=open"
+    },
+    "V328-9 bulk status change moves both fixtures to pending (local + server), toast counts ۲ updated with no skip": {
+      "ok": true,
+      "extra": "local=pending/pending server=pending/pending toast=۲ تیکت به‌روز شد."
+    },
+    "V328-10 bulk status writes «وضعیت از «باز» به «در انتظار کاربر» تغییر کرد» in history locally and on the server, and leaves the old topic untouched": {
+      "ok": true,
+      "extra": "s1=[\"وضعیت از «باز» به «در انتظار کاربر» تغییر کرد\"] topic=tc-software-1 sv1=[\"وضعیت از «باز» به «در انتظار کاربر» تغییر کرد\"]"
+    },
+    "V328-11 after bulk apply the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V328-12 negative: resolved + closed REOPEN to open via setTicketStatus (history «وضعیت از … به «باز» تغییر کرد» local + server) while the already-open ticket is skipped (no new «وضعیت از» history) and counted in the toast (۱ رد شد، ۳ به‌روز شد); selection cleared": {
+      "ok": true,
+      "extra": "status=open/open/open toast=۳ تیکت به‌روز شد. ۱ تیکت برای وضعیت رد شد (از قبل هم‌وضعیت)."
+    },
+    "V328-13 mixed batch: both open fixtures move to pending (no false skip — target differs), toast counts ۲ updated with no skip fragment": {
+      "ok": true,
+      "extra": "gate=pending same=pending toast=۲ تیکت به‌روز شد."
+    },
+    "V328-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"pending\",\"level\":\"sup\"}"
+    },
+    "V328-15 with nothing selected there is no bulk bar and no bulk-status select": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"statusSel\":false}"
+    },
+    "V328-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

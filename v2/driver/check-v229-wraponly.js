@@ -217,11 +217,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V229-1 built HTML shows v3.27', built.indexOf('v3.27 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.27"') >= 0);
+  check('V229-1 built HTML shows v3.28', built.indexOf('v3.28 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.28"') >= 0);
   check('V229-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V229-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V229-4 /api/health returns appVersion 3.27', health.status === 200 && health.body && health.body.appVersion === '3.27', JSON.stringify(health.body));
+  check('V229-4 /api/health returns appVersion 3.28', health.status === 200 && health.body && health.body.appVersion === '3.28', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
