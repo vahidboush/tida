@@ -15,7 +15,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v217'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.21 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v217'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.22 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v217-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -138,7 +138,7 @@ async function run() {
   if (!SRV) { check('V217-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V217-1 built HTML shows v3.21', built.indexOf('v3.21 • شبکه‌ای') >= 0);
+  check('V217-1 built HTML shows v3.22', built.indexOf('v3.22 • شبکه‌ای') >= 0);
   check('V217-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -186,7 +186,7 @@ async function run() {
   }, 30000, 'fixtures synced to client');
   check('V217-4c fixtures synced to the client roster', fixturesLearned);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V217-5 footer + sidebar show v2.40', ver.side.indexOf('v3.21') >= 0 && ver.foot.indexOf('v3.21') >= 0, JSON.stringify(ver));
+  check('V217-5 footer + sidebar show v2.40', ver.side.indexOf('v3.22') >= 0 && ver.foot.indexOf('v3.22') >= 0, JSON.stringify(ver));
   const supDump = await waitSettled();
   check('V217-6 supervisor sees all units in «من کجام» (29 options)', supDump.myUnitOpts.length === 29 && supDump.myUnitOpts[0] === 'همه واحدها', 'n=' + supDump.myUnitOpts.length);
   check('V217-7 supervisor sees all personnel (100/100)', supDump.usersScoped === 100 && supDump.usersTotal === 100, JSON.stringify({ s: supDump.usersScoped, t: supDump.usersTotal }));
