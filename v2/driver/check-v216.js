@@ -250,7 +250,7 @@ async function run() {
 
   // ---- item 1 (live): version strings + security card subtitle ----
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V216-5 footer + sidebar show v2.40', ver.side.indexOf('v3.24') >= 0 && ver.foot.indexOf('v3.24') >= 0, JSON.stringify(ver));
+  check('V216-5 footer + sidebar show v2.40', ver.side.indexOf('v3.25') >= 0 && ver.foot.indexOf('v3.25') >= 0, JSON.stringify(ver));
   const secTxt = await ev(`(function(){ var c=document.querySelector('[data-setsec="security"] .set-d'); return c ? c.textContent : ''; })()`);
   check('V216-6 settings security card subtitle says «نام کاربری»', secTxt.indexOf('نام کاربری') >= 0 && secTxt.indexOf('یوزرنیم') < 0, secTxt);
   await ev(`(function(){ showSettingsSection('security'); refreshAdminSettings(); return 'ok'; })()`);
