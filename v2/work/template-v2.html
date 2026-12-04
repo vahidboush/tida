@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.22 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.23 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.22 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.23 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10133,7 +10133,7 @@ function ticketBulkBarHtml() {
   if (!ticketBulkSel.size) return '';
   return '<div class="box" id="ticketBulkBar" style="margin-bottom:8px"><div class="box-body"><b>' + faNum(ticketBulkSel.size) + ' تیکت انتخاب شد</b> '
     + '<label>وضعیت <select id="bulkStatus"><option value="">— بدون تغییر —</option>' + TICKET_STATUS.map(s => '<option value="' + s + '">' + TICKET_STATUS_FA[s] + '</option>').join('') + '</select></label> '
-    + '<label>اولویت <select id="bulkPrio"><option value="">— بدون تغییر —</option>' + Object.keys(TICKET_PRIO_FA).map(p => '<option value="' + p + '">' + TICKET_PRIO_FA[p] + '</option>').join('') + '</select></label> '
+    + '<label>اولویت <select id="bulkPrio"><option value="">— بدون تغییر —</option>' + Object.keys(TICKET_PRIO_FA).map(p => '<option value="' + p + '">' + TICKET_PRIO_FA[p] + '</option>').join('') + '</select></label> ' /*v3.23-TICKET-BULK-PRIORITY: bulk priority skips resolved/closed + already-same-priority tickets (counted in the toast) — same op gate + single-ticket path as the detail edit*/
     + '<label>مسئول <select id="bulkAssignee"><option value="">— بدون تغییر —</option>' + admin.roster.filter(r => (r.roleId || '') !== 'role-guest').map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select></label> '
     + '<label>دسته <select id="bulkCat"><option value="">— بدون تغییر —</option>' + ticketCats.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('') + '</select></label> ' /*v3.22-TICKET-BULK-CATEGORY: bulk category change — same op gate + single-ticket path as the detail edit*/
     + '<button class="btn btn-sm" id="bulkApplyBtn" type="button">اعمال روی انتخاب‌شده‌ها</button> '
@@ -10175,12 +10175,15 @@ function bindTicketBulkBar(el) {
     const na = document.getElementById('bulkAssignee').value;
     const nc = document.getElementById('bulkCat').value; /*v3.22-TICKET-BULK-CATEGORY*/
     if (!ns && !np && !na && !nc) { toast('چیزی برای اعمال انتخاب نشده است.'); return; }
-    let n = 0;
+    let n = 0, skippedPrio = 0; /*v3.23-TICKET-BULK-PRIORITY*/
     ticketBulkSel.forEach(function (id) {
       const t = tickets.find(function (x) { return x.id === id; });
       if (!t) return;
       if (ns) setTicketStatus(t, ns);
-      if (np && np !== t.priority) { ticketHist(t, 'اولویت از «' + TICKET_PRIO_FA[t.priority] + '» به «' + TICKET_PRIO_FA[np] + '» تغییر کرد (دسته‌جمعی)'); t.priority = np; }
+      if (np) { /*v3.23-TICKET-BULK-PRIORITY: bulk priority change skips resolved/closed tickets and tickets already at the target priority — no new history for them, counted in the toast; otherwise the same single-ticket path as the detail edit (ticketHist + logChange below)*/
+        if (t.status === 'resolved' || t.status === 'closed' || np === t.priority) { skippedPrio++; }
+        else { ticketHist(t, 'اولویت از «' + TICKET_PRIO_FA[t.priority] + '» به «' + TICKET_PRIO_FA[np] + '» تغییر کرد (دسته‌جمعی)'); t.priority = np; }
+      }
       if (na && na !== t.assigneeId) { ticketHist(t, 'مسئول به «' + ((admin.roster.find(function (r) { return r.id === na; }) || {}).name || '') + '» تغییر کرد (دسته‌جمعی)'); t.assigneeId = na; }
       if (nc && nc !== t.categoryId) { ticketHist(t, 'دسته از «' + ((ticketCatById(t.categoryId) || {}).name || '—') + '» به «' + ((ticketCatById(nc) || {}).name || '—') + '» تغییر کرد (دسته‌جمعی)'); t.categoryId = nc; t.topicId = ''; } /*v3.22-TICKET-BULK-CATEGORY: same path as the single-ticket edit (tDetailCat) — the old topic belongs to the old category, so it resets like the detail form refills it*/
       t.updatedAt = new Date().toISOString();
@@ -10188,7 +10191,7 @@ function bindTicketBulkBar(el) {
       n++;
     });
     ticketBulkSel.clear();
-    store.save(); renderTicketList(); toast(faNum(n) + ' تیکت به‌روز شد.');
+    store.save(); renderTicketList(); toast(faNum(n) + ' تیکت به‌روز شد.' + (np && skippedPrio ? ' ' + faNum(skippedPrio) + ' تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت).' : '')); /*v3.23-TICKET-BULK-PRIORITY: skipped-priority count in the toast*/
   }, 'op');
   const tk = document.getElementById('bulkTakeBtn');
   if (tk) tk.onclick = () => requireAdmin('ارجاع دسته‌جمعی به من', () => { ticketBulkTakeByMe(); }, 'op'); /*v3.14-TICKET-BULK-TAKE: same op gate as the bulk apply*/
@@ -14384,7 +14387,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.22'; /*v2.40*/
+const APP_VERSION = '3.23'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
