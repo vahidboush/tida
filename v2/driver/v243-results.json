@@ -6,11 +6,11 @@
   "tests": {
     "V243-1 /api/admin/status (no token): 200 + hasSup, NO roster key": {
       "ok": true,
-      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":3}\n"
+      "extra": "status=200 body={\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":1}\n"
     },
     "V243-2 /api/admin/status (no token): no pilot name in body": {
       "ok": true,
-      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":3}\n"
+      "extra": "{\"hasRecovery\":false,\"hasSup\":true,\"rosterVersion\":1}\n"
     },
     "V243-3 GET /api/admin/roster (no token): 401": {
       "ok": true,
@@ -30,23 +30,23 @@
     },
     "V243-7 supervisor session token issued": {
       "ok": true,
-      "extra": "token=701ccf00..."
+      "extra": "token=c023c5a6..."
     },
-    "V243-8 authenticated GET /api/admin/roster: 200 + 32 entries": {
+    "V243-8 authenticated GET /api/admin/roster: 200 + 14 entries": {
       "ok": true,
-      "extra": "roster pushed by sup login"
+      "extra": "roster from the test fixture"
     },
     "V243-9 roster response carries no salt/hash": {
       "ok": true,
-      "extra": "keys=id,name,mustChange,username,roleId,scopes,serverScope"
+      "extra": "keys=id,name,mustChange,username,roleId,scopes,serverScope,responsibilities,adLinked,disabled,test,allowKeyEdit,allowAblagh,departmentId,permGrant,permDeny"
     },
     "V243-10 after login: admin blob is an encrypted envelope": {
       "ok": true,
-      "extra": "{\"v\":1,\"iv\":\"3"
+      "extra": "{\"v\":2,\"iv\":\"2"
     },
     "V243-11 after login: no plaintext data value in localStorage": {
       "ok": true,
-      "extra": "leaks=[] env=22/26"
+      "extra": "leaks=[] env=25/32"
     },
     "V243-12 after login: no pilot name in raw localStorage dump": {
       "ok": true,
@@ -54,27 +54,27 @@
     },
     "V243-13 after login: IndexedDB big collections are envelopes": {
       "ok": true,
-      "extra": "{\"entries\":\"{\\\"v\\\":1,\\\"iv\",\"lessons\":\"{\\\"v\\\":1,\\\"iv\",\"deliveries\":\"{\\\"v\\\":1,\\\"iv\",\"users\":\"{\\\"v\\\":1,\\\"iv\",\"tickets\":\"{\\\"v\\\":1,\\\"iv\",\"servers\":\"{\\\"v\\\":1,\\\"iv\",\"netEquip\":\"{\\\"v\\\":1,\\\"iv\"}"
+      "extra": "{\"entries\":\"{\\\"v\\\":2,\\\"iv\",\"lessons\":\"{\\\"v\\\":2,\\\"iv\",\"deliveries\":\"{\\\"v\\\":2,\\\"iv\",\"users\":\"{\\\"v\\\":2,\\\"iv\",\"tickets\":\"{\\\"v\\\":2,\\\"iv\",\"servers\":\"{\\\"v\\\":2,\\\"iv\",\"netEquip\":\"{\\\"v\\\":2,\\\"iv\"}"
     },
     "V243-14 marker ticket created locally": {
       "ok": true,
-      "extra": "tickets=17"
+      "extra": "tickets=16"
     },
     "V243-15 marker ticket synced to the server": {
       "ok": true,
       "extra": "server state has marker"
     },
-    "V243-16 after reload (no login): gate is locked, cache key is null": {
+    "V243-16 after reload (no login): session restores from a valid token (v2.28-SESSION-RESTORE)": {
       "ok": true,
-      "extra": "{\"level\":\"none\",\"dlgOpen\":true,\"hasUser\":true,\"keyNull\":true,\"markerInMem\":false}"
+      "extra": "{\"level\":\"sup\",\"dlgOpen\":false,\"hasUser\":false,\"keyNull\":false,\"markerInMem\":true}"
     },
-    "V243-17 after reload (no login): marker NOT in memory (seed only)": {
+    "V243-17 after reload (no login): marker back in memory after restore": {
       "ok": true,
-      "extra": "markerInMem=false"
+      "extra": "markerInMem=true"
     },
     "V243-18 after reload (no login): admin blob still an envelope": {
       "ok": true,
-      "extra": "{\"v\":1,\"iv\":\"3"
+      "extra": "{\"v\":2,\"iv\":\"2"
     },
     "V243-19 after reload (no login): no plaintext data value in localStorage": {
       "ok": true,
@@ -94,7 +94,7 @@
     },
     "V243-23 after re-login: marker ticket is back (decrypted)": {
       "ok": true,
-      "extra": "{\"marker\":true,\"users\":100,\"tickets\":17}"
+      "extra": "{\"marker\":true,\"users\":100,\"tickets\":16}"
     },
     "V243-24 offline edit after re-login works": {
       "ok": true,
@@ -102,7 +102,7 @@
     },
     "V243-25 after re-login + edit: cache still fully encrypted": {
       "ok": true,
-      "extra": "leaks=[] env=22"
+      "extra": "leaks=[] env=25"
     },
     "V243-26 lock(): level none + cache key null + blob unreadable": {
       "ok": true,
@@ -114,19 +114,19 @@
     },
     "V243-28 fresh-machine operator login by username (server-resolved)": {
       "ok": true,
-      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\",\"accountId\":\"R-P02\",\"scopes\":[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"],\"err\":\"\",\"ran\":true,\"key\":true}"
+      "extra": "{\"dlg\":\"ok\",\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"2442925281\",\"accountId\":\"2442925281\",\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"],\"err\":\"\",\"ran\":true,\"key\":true}"
     },
     "V243-29 operator identity from server: role + scopes applied": {
       "ok": true,
-      "extra": "scopes=[\"عمران و بازآفرینی فضاهای شهری\",\"خزانه‌داری\",\"منطقه ۱\"]"
+      "extra": "scopes=[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"]"
     },
-    "V243-30 after operator login: roster synced (32) + entry has salt": {
+    "V243-30 after operator login: roster synced (14) + entry has salt": {
       "ok": true,
       "extra": "roster synced with token"
     },
     "V243-31 operator session keeps role/scopes (no regression)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"وحید اصفهانی\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"username\":\"2442925281\"}"
     },
     "V243-32 /api/admin/status still has no roster after all logins": {
       "ok": true,
