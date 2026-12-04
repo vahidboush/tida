@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V329-0 built HTML shows 3.29 + bulk apply skip-count marker": {
+      "ok": true,
+      "extra": "marker in tpl=true"
+    },
+    "V329-0b clean build has no pilot names and shows 3.29": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V329-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V329-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V329-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V329-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V329-5 fixtures created (2 open + 1 resolved + 1 closed + 1 already open + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"assigneeId\":\"\",\"updatedAt\":\"2026-12-04T19:22:49.594Z\",\"histLen\":0,\"hist\":[]}}"
+    },
+    "V329-6 bulk bar offers all four selects (وضعیت/اولویت/دسته/مسئول) + «— بدون تغییر —» + apply button": {
+      "ok": true,
+      "extra": "{\"hasStatus\":true,\"hasPrio\":true,\"hasCat\":true,\"hasAssignee\":true,\"hasEmpty\":true,\"hasApply\":true}"
+    },
+    "V329-7 selecting 2 fixtures shows the bulk bar (۲) with all four selects": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"statusSel\":true,\"prioSel\":true,\"catSel\":true,\"assigneeSel\":true}"
+    },
+    "V329-8 nothing chosen: toast asks to choose something and the selection stays (2), statuses unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 status=open"
+    },
+    "V329-9 full skip (single field): resolved ticket asked only for priority counts ۰ updated + ۱ priority skip, and leaves NO trace — updatedAt + history length unchanged, no «اقدام دسته‌جمعی» log entry": {
+      "ok": true,
+      "extra": "toast=۰ تیکت به‌روز شد. ۱ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت). updatedAt=2026-12-04T19:22:49.594Z->2026-12-04T19:22:49.594Z histLen=0->0 log=0->0"
+    },
+    "V329-10 mixed batch (priority only): open ticket applies (medium→high, history «اولویت از», log entry, server high) while the resolved ticket is fully skipped — toast ۱ updated + ۱ priority skip, resolved updatedAt/history/log unchanged": {
+      "ok": true,
+      "extra": "open=high resolved=medium toast=۱ تیکت به‌روز شد. ۱ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت). openLog=1 resLog=0->0"
+    },
+    "V329-11 full skip (combined fields): resolved + closed asked for priority + category + assignee count ۰ updated + ۲ skips per field, and leave NO trace — updatedAt + history length unchanged, no log entries": {
+      "ok": true,
+      "extra": "toast=۰ تیکت به‌روز شد. ۲ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت). ۲ تیکت برای دسته رد شد (حل‌شده/بسته یا از قبل هم‌دسته). ۲ تیکت برای مسئول رد شد (حل‌شده/بسته). resHist=0->0 closedHist=0->0"
+    },
+    "V329-12 partial apply: OPEN1 already high-priority (priority skipped, no new «اولویت از» history) but status applies to pending — toast ۱ updated + ۱ priority skip, server pending": {
+      "ok": true,
+      "extra": "status=pending prioHist=1->1 toast=۱ تیکت به‌روز شد. ۱ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت)."
+    },
+    "V329-13 combined apply: OPEN2 gets all four fields (pending + high + tc-hardware + R-P12, topic reset) local + server, with history + log entry, toast ۱ updated and no skip fragment": {
+      "ok": true,
+      "extra": "local=pending/high/tc-hardware/R-P12 server=pending/high/tc-hardware/R-P12 toast=۱ تیکت به‌روز شد."
+    },
+    "V329-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"open\",\"level\":\"sup\"}"
+    },
+    "V329-15 with nothing selected there is no bulk bar and no bulk selects": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"statusSel\":false,\"prioSel\":false,\"catSel\":false,\"assigneeSel\":false}"
+    },
+    "V329-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
