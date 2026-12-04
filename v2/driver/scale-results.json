@@ -6,7 +6,7 @@
     },
     "scale: 1500 users render under 1000ms": {
       "ok": true,
-      "extra": "renderMs=35"
+      "extra": "renderMs=53"
     },
     "scale: 1500 users render one page (25 rows, no freeze)": {
       "ok": true,
@@ -26,48 +26,48 @@
     },
     "scale: 1000 tickets filter+render under 1000ms": {
       "ok": true,
-      "extra": "{\"tickets\":1015,\"filterMs\":2,\"renderMs\":14,\"rows\":0,\"vis\":1015}"
+      "extra": "{\"tickets\":1015,\"filterMs\":2,\"renderMs\":15,\"rows\":0,\"vis\":1015}"
     }
   },
   "measures": {
     "pilot-100-users": {
       "users": 100,
-      "renderMs": 50,
+      "renderMs": 44,
       "rows": 25,
       "rowsDirect": 600,
       "filterMs": 0,
       "searchHits": 7,
-      "searchMs": 7,
+      "searchMs": 5,
       "saveMs": 0,
       "lsBytes": 15045,
       "dumpBytes": 3031580,
-      "dumpMs": 61
+      "dumpMs": 35
     },
     "org-1500-users": {
       "users": 1500,
-      "renderMs": 35,
+      "renderMs": 53,
       "rows": 25,
       "rowsDirect": 600,
       "filterMs": 1,
       "searchHits": 7,
-      "searchMs": 15,
+      "searchMs": 16,
       "saveMs": 0,
       "lsBytes": 2639694,
       "dumpBytes": 13291781,
-      "dumpMs": 247
+      "dumpMs": 219
     },
     "ceiling-10000-users": {
       "users": 10000,
-      "renderMs": 68,
+      "renderMs": 38,
       "rows": 25,
       "rowsDirect": 600,
-      "filterMs": 7,
+      "filterMs": 2,
       "searchHits": 7,
-      "searchMs": 119,
+      "searchMs": 63,
       "saveMs": 0,
       "lsBytes": 8513695,
       "dumpBytes": 75599786,
-      "dumpMs": 1322
+      "dumpMs": 959
     },
     "persist-10000-after-reload": {
       "users": 10000
@@ -75,7 +75,7 @@
     "tickets-1000": {
       "tickets": 1015,
       "filterMs": 2,
-      "renderMs": 14,
+      "renderMs": 15,
       "rows": 0,
       "vis": 1015
     }

@@ -14,7 +14,7 @@
     },
     "V25-3 supervisor session token issued": {
       "ok": true,
-      "extra": "token=2a60a61c..."
+      "extra": "token=c60c0e33..."
     },
     "V25-4 GET /api/ai/settings (no token): 401": {
       "ok": true,
@@ -36,9 +36,9 @@
       "ok": true,
       "extra": "503/503/503/503"
     },
-    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.23": {
+    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.26": {
       "ok": true,
-      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.23 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.26 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V25-10 POST /api/ai/settings (sup): enable with mock URL -> 200": {
       "ok": true,

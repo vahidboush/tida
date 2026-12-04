@@ -134,7 +134,7 @@
     },
     "U22 ticket dashboard KPIs computed (volume, backlog, first response, breached)": {
       "ok": true,
-      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5003000925925926,\"slaPct\":100}"
+      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5002984259259259,\"slaPct\":100}"
     },
     "U23 scope filter: op with scopes sees only his units (fewer than 100 users)": {
       "ok": true,
@@ -170,7 +170,7 @@
     },
     "U31 supervisor adds a post with its own access template": {
       "ok": true,
-      "extra": "{\"id\":\"Pmx8rhyc0\",\"keys\":[\"a01\",\"a03\"]}"
+      "extra": "{\"id\":\"Pmx94mmo0\",\"keys\":[\"a01\",\"a03\"]}"
     },
     "U32 deleting a post in use is refused (users named)": {
       "ok": true,
@@ -182,7 +182,7 @@
     },
     "U34 server created via UI with PAM + remote rows": {
       "ok": true,
-      "extra": "{\"id\":\"SVmx8ri0nv737\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
+      "extra": "{\"id\":\"SVmx94moxf83\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
     },
     "U35 live probe (offline fetch): reachable server -> up with lastCheck": {
       "ok": true,
@@ -194,7 +194,7 @@
     },
     "U37 system links to its server; address + backup fields saved": {
       "ok": true,
-      "extra": "{\"linked\":\"SVmx8ri0nv737\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
+      "extra": "{\"linked\":\"SVmx94moxf83\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
     },
     "U38 home shows the live unified dashboard (4 cards)": {
       "ok": true,
@@ -206,7 +206,7 @@
     },
     "U40 network equipment created via UI with custodian from users": {
       "ok": true,
-      "extra": "{\"id\":\"NEmx8ri8ln889\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
+      "extra": "{\"id\":\"NEmx94mwvz320\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
     },
     "U41 duplicate serial rejected (owner named in the message)": {
       "ok": true,
@@ -254,7 +254,7 @@
     },
     "U52 export/import round-trip keeps all unified collections": {
       "ok": true,
-      "extra": "{\"before\":{\"t\":18,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"after\":{\"t\":18,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"same\":true}"
+      "extra": "{\"before\":{\"t\":17,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"after\":{\"t\":17,\"s\":23,\"n\":25,\"u\":101,\"d\":31,\"p\":9},\"same\":true}"
     },
     "U53 regression: quiz 136, delivItemType intact, printDelivery works": {
       "ok": true,
