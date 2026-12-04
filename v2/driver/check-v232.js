@@ -135,7 +135,7 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V232-0 built HTML shows v3.19 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="3.19"') >= 0 && built.indexOf('3.19') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="3.19"') >= 0));
+  check('V232-0 built HTML shows v3.20 (side-ver + APP_VERSION)', built.indexOf('APP_VERSION="3.20"') >= 0 && built.indexOf('3.20') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="3.20"') >= 0));
   check('V232-0b no static phonebook data in either build', built.indexOf('__PHONEBOOK_DATA__') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0 && built.indexOf('__ORG_FAVICON_DATA__') < 0 && builtClean.indexOf('__ORG_FAVICON_DATA__') < 0, 'std=' + built.indexOf('__PHONEBOOK_DATA__') + ' clean=' + builtClean.indexOf('__PHONEBOOK_DATA__'));
   check('V232-0c favicon + apple-touch links exist in the built HTML', built.indexOf('rel="icon"') >= 0 && built.indexOf('apple-touch-icon') >= 0, 'icon=' + built.indexOf('rel="icon"'));
   check('V232-0d clean build has no pilot names (all 6 supervisors + IDs)', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0, 'mhd=' + builtClean.indexOf('محمدیان') + ' hmd=' + builtClean.indexOf('همدانی'));
@@ -166,11 +166,11 @@ async function main() {
   }, 30000, 'login page');
   check('V232-2 login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health', '');
-  check('V232-3 /api/health returns appVersion 3.19', health.status === 200 && health.data && health.data.appVersion === '3.19', JSON.stringify(health.data || health));
+  check('V232-3 /api/health returns appVersion 3.20', health.status === 200 && health.data && health.data.appVersion === '3.20', JSON.stringify(health.data || health));
 
   // ---- brand on the login page (item 16) ----
   const brand = await evj(`(function(){ var img=document.querySelector('.login-logo img'); var fav=document.querySelector('link[rel="icon"]'); return JSON.stringify({logo: img ? (img.src||'').slice(0,30) : 'missing', fav: fav ? (fav.href||'').slice(0,30) : 'missing', foot: (document.getElementById('loginVer')||{}).textContent||''}); })()`);
-  check('V232-4 login page: org logo img (data jpeg) + favicon link + footer 3.19', brand.logo.indexOf('data:image/jpeg') === 0 && brand.fav.indexOf('data:image/png') === 0 && brand.foot.indexOf('3.19') >= 0, JSON.stringify(brand));
+  check('V232-4 login page: org logo img (data jpeg) + favicon link + footer 3.20', brand.logo.indexOf('data:image/jpeg') === 0 && brand.fav.indexOf('data:image/png') === 0 && brand.foot.indexOf('3.20') >= 0, JSON.stringify(brand));
   await setTheme(true);
   await shot('v232-login-dark.png');
   await setTheme(false);
