@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.18 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.19 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.18 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.19 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -9875,6 +9875,35 @@ function ticketBulkReopen() {
   toast(faNum(reopened) + ' تیکت باز شد.' + (skipped ? ' ' + faNum(skipped) + ' تیکت رد شد (از قبل باز است).' : ''));
   return reopened;
 }
+/*v3.19-TICKET-BULK-REFER: «ارجاع انتخاب‌شده‌ها» — ارجاع دسته‌جمعی تیکت‌های
+  انتخاب‌شده (ticketBulkSel از v3.13) به مقصد انتخاب‌شده در #bulkAssignee
+  همان نوار (UI تازه ساخته نمی‌شود)؛ همان گیت op نوار bulk + همان مسیر
+  تک‌تیکتی ارجاع (canReferTicket + POST /api/tickets/{id}/refer — ممیزی
+  سروری، تاریخچه + تایم‌لاین). مقصد خالی → toast و هیچ تغییری، انتخاب
+  می‌ماند. تیکت‌های حل‌شده/بسته، تیکت‌هایی که از قبل به همان شخص ارجاع
+  شده‌اند و تیکت‌هایی که گیت ارجاع را ندارند رد می‌شوند و شمارشان در پیام
+  می‌آید؛ خطای سرور برای یک تیکت هم همان تیکت را رد می‌کند. یک pull +
+  یک رندر برای کل دسته. bulkApply و تغییر محلی assignee دست نخورده‌اند
+  (مسیر متفاوت است). */
+async function ticketBulkRefer() {
+  const toId = (document.getElementById('bulkAssignee') || {}).value || '';
+  if (!toId) { toast('مقصد ارجاع را انتخاب کن.'); return 0; }
+  const destName = ((admin.roster.find(function (r) { return r.id === toId; }) || {}).name || '');
+  let referred = 0, skipped = 0;
+  const ids = Array.from(ticketBulkSel);
+  for (const id of ids) {
+    const t = tickets.find(function (x) { return x.id === id; });
+    if (!t || t.status === 'resolved' || t.status === 'closed' || t.assigneeId === toId || !canReferTicket(t)) { skipped++; continue; }
+    const r = await aiFetchJSON('/api/tickets/' + encodeURIComponent(t.id) + '/refer', { method: 'POST', body: JSON.stringify({ token: admin.token, toId: toId, note: 'دسته‌جمعی' }) }, 8000);
+    if (!r.ok) { skipped++; continue; }
+    referred++;
+  }
+  ticketBulkSel.clear();
+  await aiPullNow();
+  renderTicketList();
+  toast(faNum(referred) + ' تیکت به «' + destName + '» ارجاع شد.' + (skipped ? ' ' + faNum(skipped) + ' تیکت رد شد (حل‌شده/بسته، از قبل ارجاع‌شده یا بدون دسترسی).' : ''));
+  return referred;
+}
 // HTML باکس ارجاع تیکت (v2.7).
 // HTML for the ticket referral box (v2.7).
 function referTicketBoxHtml(t) {
@@ -10082,6 +10111,7 @@ function ticketBulkBarHtml() {
     + '<label>مسئول <select id="bulkAssignee"><option value="">— بدون تغییر —</option>' + admin.roster.filter(r => (r.roleId || '') !== 'role-guest').map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select></label> '
     + '<button class="btn btn-sm" id="bulkApplyBtn" type="button">اعمال روی انتخاب‌شده‌ها</button> '
     + '<button class="btn accent btn-sm" id="bulkTakeBtn" type="button">ارجاع انتخاب‌شده‌ها به من</button> '
+    + '<button class="btn accent btn-sm" id="bulkReferBtn" type="button">ارجاع انتخاب‌شده‌ها</button> '
     + '<button class="btn btn-sm" id="bulkCloseBtn" type="button">بستن انتخاب‌شده‌ها</button> '
     + '<button class="btn btn-sm" id="bulkReopenBtn" type="button">باز کردن دوبارهٔ انتخاب‌شده‌ها</button> '
     + '<button class="btn ghost btn-sm" id="bulkClearBtn" type="button">لغو انتخاب</button></div></div>';
@@ -10136,6 +10166,8 @@ function bindTicketBulkBar(el) {
   if (bc) bc.onclick = () => requireAdmin('بستن دسته‌جمعی تیکت‌ها', () => { ticketBulkClose(); }, 'op'); /*v3.16-TICKET-BULK-CLOSE: same op gate as the bulk apply*/
   const br = document.getElementById('bulkReopenBtn');
   if (br) br.onclick = () => requireAdmin('باز کردن دوبارهٔ دسته‌جمعی تیکت‌ها', () => { ticketBulkReopen(); }, 'op'); /*v3.17-TICKET-BULK-REOPEN: same op gate as the bulk apply*/
+  const bf = document.getElementById('bulkReferBtn');
+  if (bf) bf.onclick = () => requireAdmin('ارجاع دسته‌جمعی تیکت‌ها', () => { ticketBulkRefer(); }, 'op'); /*v3.19-TICKET-BULK-REFER: same op gate as the bulk apply*/
   const cl = document.getElementById('bulkClearBtn');
   if (cl) cl.onclick = function () { ticketBulkSel.clear(); renderTicketList(); };
 }
@@ -14320,7 +14352,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.18'; /*v2.40*/
+const APP_VERSION = '3.19'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
