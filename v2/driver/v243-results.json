@@ -30,7 +30,7 @@
     },
     "V243-7 supervisor session token issued": {
       "ok": true,
-      "extra": "token=8dce79a5..."
+      "extra": "token=e13035fb..."
     },
     "V243-8 authenticated GET /api/admin/roster: 200 + 14 entries": {
       "ok": true,
