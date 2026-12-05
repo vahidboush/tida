@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V337-0 built HTML shows 3.37 + reopen-badge marker twice in template (one per reopen handler, each after renderTicketList)": {
+      "ok": true,
+      "extra": "markerTpl=2 m1=true m2=true r1=true r2=true"
+    },
+    "V337-0b clean build has no pilot names and shows 3.37": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V337-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V337-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V337-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V337-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V337-5 fixtures created (2 resolved + 2 closed + 2 open + 1 gate) with stale stamps, and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":22},\"serverResolved\":\"2026-01-05T10:00:00.000Z\",\"serverClosed\":\"2026-01-05T10:00:00.000Z\"}"
+    },
+    "V337-6 baseline badge (role-sw): #ticketBadge shows the scoped open count": {
+      "ok": true,
+      "extra": "badge=۳ (3) scopedOpen=3"
+    },
+    "V337-7 single-ticket reopen (detail «بازگشایی») of the resolved fixture: status open, stamp cleared (local + server), badge +1": {
+      "ok": true,
+      "extra": "local=open/ server=open badge 3→4 toast=تیکت بازگشایی شد."
+    },
+    "V337-8 single-ticket reopen (detail «بازگشایی (لغو بستن)») of the closed fixture: status open, BOTH stamps cleared (local + server), badge +1; supervisor still logged in": {
+      "ok": true,
+      "extra": "local=open r= c= server=open badge 12→13 toast=تیکت بازگشایی شد."
+    },
+    "V337-9 cancelled reopen (empty reason) of RESOLVED2: still resolved, badge unchanged": {
+      "ok": true,
+      "extra": "local=resolved/2026-01-05T10:00:00.000Z badge 13→13 toast=دلیل بازگشایی را بنویس."
+    },
+    "V337-10 sibling: detail «حل تیکت» of OPEN1 still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 13→12 toast=تیکت حل شد."
+    },
+    "V337-11 sibling: dedicated «باز کردن دوبارهٔ انتخاب‌شده‌ها» button still reopens CLOSED2 with badge +1 (local + server)": {
+      "ok": true,
+      "extra": "local=open/ server=open badge 12→13 toast=۱ تیکت باز شد."
+    },
+    "V337-12 sibling: bulkApply status → closed still refreshes the badge -1 (local + server)": {
+      "ok": true,
+      "extra": "local=closed badge 13→12 toast=۱ تیکت به‌روز شد."
+    },
+    "V337-13 re-closing the reopened RESOLVED via detail: resolve drops the badge -1, then «بستن تیکت» stamps a FRESH closedAt (local + server), badge unchanged (resolved→closed)": {
+      "ok": true,
+      "extra": "resolved=resolved badge 12→11 closedAt=2026-12-05T10:20:59.811Z t0=2026-12-05T10:20:59.811Z badgeAfterClose=11 toast=تیکت بسته شد."
+    },
+    "V337-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"open\",\"level\":\"sup\"}"
+    },
+    "V337-15 final badge agrees with the scoped open count and equals the sup baseline -1 (net of all +1/-1 moves)": {
+      "ok": true,
+      "extra": "badge=۱۱ (11) scopedOpen=11 supBaseline=12"
+    },
+    "V337-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
