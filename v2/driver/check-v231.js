@@ -12,7 +12,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v231'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.40 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v231'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.41 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v231-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -136,10 +136,10 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V231-1 built HTML shows v3.40', built.indexOf('v3.40 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.40"') >= 0);
+  check('V231-1 built HTML shows v3.41', built.indexOf('v3.41 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.41"') >= 0);
   check('V231-2 built HTML has the phonebook view, no static data (v2.32 live source), no clearServer leftovers', built.indexOf('v2.32-PHONEBOOK') >= 0 && built.indexOf('id="phonebookView"') >= 0 && built.indexOf('__PHONEBOOK_DATA__') === -1 && built.indexOf('clearServerBtn') === -1 && built.indexOf('clearServerSettings') === -1);
   const health = await api('/api/health', '');
-  check('V231-3 /api/health returns appVersion 3.40 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '3.40' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V231-3 /api/health returns appVersion 3.41 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '3.41' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   const loginState = async () => await evj(`(function(){ var v=document.getElementById('loginView'); var cs=v?getComputedStyle(v):null; var b=document.getElementById('loginPhonebookBtn'); var bcs=b?getComputedStyle(b):null; return JSON.stringify({ locked: document.body.classList.contains('v2-locked'), disp: cs ? cs.display : '', theme: document.documentElement.getAttribute('data-theme'), ver: (document.getElementById('loginVer')||{}).textContent || '', pbBtn: !!b, pbVisible: !!(b && bcs && bcs.display !== 'none' && b.offsetParent !== null), pbText: b ? b.textContent : '' }); })()`);
 
@@ -153,7 +153,7 @@ async function run() {
     return st.locked === true && st.disp === 'flex' && st.theme === 'light';
   }, 15000, 'login page (light)');
   const lpLight = await loginState();
-  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('3.40') >= 0, JSON.stringify(lpLight));
+  check('V231-4 login page is shown while locked (light theme)', lightShown === true && lpLight.ver.indexOf('3.41') >= 0, JSON.stringify(lpLight));
   check('V231-5 phonebook link is on the login page (light)', lpLight.pbBtn === true && lpLight.pbVisible === true && lpLight.pbText.indexOf('دفترچه تلفن') >= 0, JSON.stringify(lpLight));
   await shot('v231-login-light.png');
 

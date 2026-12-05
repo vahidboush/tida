@@ -1,0 +1,73 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V341-0 built HTML shows 3.41 + restore-badge marker once in template (in trashRestore, after updateTrashBadge)": {
+      "ok": true,
+      "extra": "markerTpl=1 tr=true utb=true upd=true upd<m1=true"
+    },
+    "V341-0b clean build has no pilot names and shows 3.41": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V341-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V341-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V341-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V341-4 fixtures created (OPEN + GATE open, CLOSED closed with stale stamp) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":18},\"serverClosed\":\"2026-01-05T10:00:00.000Z\",\"serverOpen\":\"open\"}"
+    },
+    "V341-5 baseline badge (sup): #ticketBadge shows the scoped open count": {
+      "ok": true,
+      "extra": "badge=۱۰ (10) scopedOpen=10"
+    },
+    "V341-6 delete OPEN ticket to trash (detail «حذف»): ticket gone, in trash, badge -1, trash badge 1": {
+      "ok": true,
+      "extra": "found=false trash=true/ticket badge 10→9 trashBadge=1 toast=رکورد اشتباه به سطل بازیافت رفت."
+    },
+    "V341-7 restore OPEN ticket from trash: ticket back open (local + server), badge +1 WITHOUT manual sync, trash empty, toast «برگردانده شد»": {
+      "ok": true,
+      "extra": "trashView=true local=open server=open inTrash=false badge 9→10 trashBadge=0 toast=تیکت برگردانده شد."
+    },
+    "V341-8 delete CLOSED ticket to trash: ticket gone, in trash, badge unchanged (closed is not counted)": {
+      "ok": true,
+      "extra": "found=false trash=true badge 10→10 toast=رکورد اشتباه به سطل بازیافت رفت."
+    },
+    "V341-9 restore CLOSED ticket from trash: still closed with STALE closedAt (local + server), badge unchanged": {
+      "ok": true,
+      "extra": "local=closed/2026-01-05T10:00:00.000Z server=closed badge 10→10 toast=تیکت برگردانده شد."
+    },
+    "V341-10 restore of missing trash item refused: toast «این مورد در سطل نیست», tickets unchanged, badge unchanged": {
+      "ok": true,
+      "extra": "tickets 18→18 badge 10→10 toast=این مورد در سطل نیست."
+    },
+    "V341-11 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 10→9 toast=تیکت حل شد."
+    },
+    "V341-12 gate negative: locked requireAdmin(op) does not run and opens the login dialog; restored fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"closedStatus\":\"closed\",\"closedAt\":\"2026-01-05T10:00:00.000Z\",\"level\":\"sup\"}"
+    },
+    "V341-13 final badge agrees with the scoped open count (sup scope) and equals baseline -1 (delete -1, restore +1, resolve -1) and the sup baseline (no moves after re-login)": {
+      "ok": true,
+      "extra": "badge=۹ (9) scopedOpen=9 supBaseline=9 baseline=10"
+    },
+    "V341-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
