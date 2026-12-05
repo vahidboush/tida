@@ -1,0 +1,73 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V344-0 built HTML shows 3.44 + register-badge marker once in template (in registerResourceRequest, after renderResourceRequests, before toast)": {
+      "ok": true,
+      "extra": "markerTpl=1 fn=true rr=true upd=true upd<m1=true m1<toast=true"
+    },
+    "V344-0b clean build has no pilot names and shows 3.44": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V344-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V344-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V344-3 roster synced (14 entries) + a network expert exists for resreq tickets": {
+      "ok": true,
+      "extra": "roster>=14: true firstNet=1753895707"
+    },
+    "V344-4 fixtures: GATE ticket + server SV-V344 on the server, edit form shows the resource-request box with the add button": {
+      "ok": true,
+      "extra": "{\"local\":{\"gate\":true,\"srv\":true,\"srvName\":\"سرور تستی v344\"},\"serverSrv\":true,\"serverGate\":\"open\",\"box\":{\"box\":true,\"add\":true,\"hasTitle\":true}}"
+    },
+    "V344-5 THE BUG: register RR1 via UI — rr pending with a linked open ticket (local + server), badge +1 WITHOUT manual sync, toast «ثبت شد»": {
+      "ok": true,
+      "extra": "baseline=۹ (9) scopedOpen=9 rr=RRmxaz6sv3 ticket=Tmxaz6sv3212 badge 9→10 (raw, no sync) toast=درخواست ثبت شد و تیکت به کارشناس سخت‌افزار رفت"
+    },
+    "V344-6 register RR2 via UI: rr pending with a linked open ticket (local + server), badge +1 again WITHOUT manual sync": {
+      "ok": true,
+      "extra": "rr2=RRmxaz6w0h badge 10→11 toast=درخواست ثبت شد و تیکت به کارشناس سخت‌افزار رفت"
+    },
+    "V344-7 negative no-server: empty server name — register rejected, no new rr, badge unchanged, toast «اول نام سرور را بنویسید»": {
+      "ok": true,
+      "extra": "rrs 2→2 badge 11→11 toast=اول نام سرور را بنویسید"
+    },
+    "V344-8 negative no-expert: all role-net roster entries disabled — register rejected, no new rr, badge unchanged, toast «کارشناس سخت‌افزار فعالی پیدا نشد», experts restored": {
+      "ok": true,
+      "extra": "net before={\"net\":\"\"} rrs 2→2 badge 11→11 toast=کارشناس سخت‌افزار فعالی پیدا نشد netBack=1753895707"
+    },
+    "V344-9 negative empty-details: UI guard rejects, no new rr, badge unchanged, toast «منابع موردنیاز را بنویسید»": {
+      "ok": true,
+      "extra": "rrs 2→2 badge 11→11 toast=منابع موردنیاز را بنویسید"
+    },
+    "V344-10 sibling v3.43: approve RR1 via UI — linked ticket resolved with solution + resolvedAt (local + server), rr approved, badge -1 WITHOUT manual sync, toast «تأیید شد»": {
+      "ok": true,
+      "extra": "rr=approved ticket=resolved serverTicket=resolved badge 11→10 toast=درخواست تأیید شد"
+    },
+    "V344-11 RR2 registration fields kept: status pending, ticketId linked, requestedBy = supervisor account, createdAt set (local + server)": {
+      "ok": true,
+      "extra": "local={\"by\":\"\",\"at\":true,\"ticket\":\"Tmxaz6w0h589\"} server={\"by\":\"\",\"at\":true,\"ticket\":\"Tmxaz6w0h589\"} sup="
+    },
+    "V344-12 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 10→9 toast=تیکت حل شد."
+    },
+    "V344-13 final badge agrees with the scoped open count (sup scope) and equals baseline (registers +2, approve -1, GATE resolve -1)": {
+      "ok": true,
+      "extra": "badge=۹ (9) scopedOpen=9 baseline=9"
+    },
+    "V344-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
