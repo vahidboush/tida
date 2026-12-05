@@ -1,0 +1,65 @@
+{
+  "size": "1914x1020",
+  "passes": 14,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V285-0 built HTML shows v2.99 + clickable rows (marker lives in the template source: minifier strips JS comments)": {
+      "ok": true,
+      "extra": "APP_VERSION=true"
+    },
+    "V285-0b clean build has no pilot names and shows 2.99": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V285-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V285-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V285-3 seed data has a visible ticket + server for the notif refs": {
+      "ok": true,
+      "extra": "{\"tid\":\"T-P01\",\"tcode\":\"T-1405-0001\",\"sid\":\"SV-P01\",\"sname\":\"سرور اتوماسیون اداری\"}"
+    },
+    "V285-4 panel lists all three seeded notifs as clickable rows (cursor pointer, data-nkind)": {
+      "ok": true,
+      "extra": "[{\"kind\":\"review\",\"ref\":\"RV-T285\",\"cursor\":\"pointer\",\"text\":\"×بررسی تست اعلان۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"},{\"kind\":\"server\",\"ref\":\"SV-P01\",\"cursor\":\"pointer\",\"text\":\"×سرور تست اعلان سرور اتوماسیون اداری۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"},{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"cursor\":\"pointer\",\"text\":\"×تیکت تست اعلان T-1405-0001۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"}]"
+    },
+    "V285-5 unread badge shows the seeded notifs": {
+      "ok": true,
+      "extra": "badge=۳"
+    },
+    "V285-6 click ticket row → tickets view + that ticket detail drawer opens": {
+      "ok": true,
+      "extra": "{\"open\":true,\"title\":\"تیکت T-1405-0001\",\"code\":\"T-1405-0001\"}"
+    },
+    "V285-7 click server row → that server card drawer opens": {
+      "ok": true,
+      "extra": "{\"open\":true,\"title\":\"کارت «سرور اتوماسیون اداری»\",\"name\":\"سرور اتوماسیون اداری\"}"
+    },
+    "V285-8 click review row → settings opens on the users section with the review list": {
+      "ok": true,
+      "extra": "{\"found\":true,\"usersOn\":true,\"mgr\":true,\"mgrHasTest\":true}"
+    },
+    "V285-9 click unknown-kind row → no navigation: panel stays open, no drawer opens": {
+      "ok": true,
+      "extra": "before=[{\"kind\":\"mystery\",\"ref\":\"\",\"cursor\":\"pointer\",\"text\":\"×اعلان ناشناخته تست۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"},{\"kind\":\"server\",\"ref\":\"SV-P01\",\"cursor\":\"pointer\",\"text\":\"×سرور تست اعلان سرور اتوماسیون اداری۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"},{\"kind\":\"ticket\",\"ref\":\"T-P01\",\"cursor\":\"pointer\",\"text\":\"×تیکت تست اعلان T-1405-0001۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"}] after={\"panelOpen\":true,\"drawersOpen\":0}"
+    },
+    "V285-10 dismiss (×) still removes one row (v2.42 guard)": {
+      "ok": true,
+      "extra": "before=3 after=2"
+    },
+    "V285-11 read-all still clears the unread badge": {
+      "ok": true,
+      "extra": "badgeHidden=true"
+    },
+    "V285-12 clear-all still empties the panel to «اعلانی نیست» + badge hidden": {
+      "ok": true,
+      "extra": "{\"hidden\":false,\"rows\":[],\"badgeHidden\":true,\"badge\":\"۰\"}"
+    }
+  },
+  "notes": []
+}

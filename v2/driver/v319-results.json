@@ -1,0 +1,77 @@
+{
+  "size": "1914x1020",
+  "passes": 17,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V319-0 built HTML shows 3.19 + bulk-refer (bulkReferBtn, ticketBulkRefer, marker)": {
+      "ok": true,
+      "extra": "bulkReferBtn in built=true marker in tpl=true"
+    },
+    "V319-0b clean build has no pilot names and shows 3.19": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V319-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V319-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V319-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V319-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V319-5 fixtures created (2 open + 1 already-to-dest + 1 resolved + 1 other-assignee) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":20},\"server\":{\"found\":true,\"status\":\"open\",\"assigneeId\":\"\",\"hist\":[]}}"
+    },
+    "V319-6 ticketBulkRefer exists; canReferTicket allows the unassigned open ticket and denies another operator’s ticket": {
+      "ok": true,
+      "extra": "{\"bulkFn\":true,\"openOk\":true,\"otherNo\":false}"
+    },
+    "V319-7 selecting 2 open fixtures shows the bulk bar (۲) with the «ارجاع انتخاب‌شده‌ها» button + #bulkAssignee select": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"referBtn\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V319-8 empty destination: toast asks for the destination and the selection stays (2)": {
+      "ok": true,
+      "extra": "toast=مقصد ارجاع را انتخاب کن. sel=2"
+    },
+    "V319-9 bulk refer moves both fixtures to the destination (assigneeId, local + server)": {
+      "ok": true,
+      "extra": "local=3033414540/3033414540 server=3033414540/3033414540"
+    },
+    "V319-10 bulk refer writes «ارجاع شد» in history locally and on the server": {
+      "ok": true,
+      "extra": "s1=[\"ارجاع شد: از «بدون مسئول» به «آرش نظری» • توضیح: دسته‌جمعی\"] sv1=[\"ارجاع شد: از «بدون مسئول» به «آرش نظری» • توضیح: دسته‌جمعی\"]"
+    },
+    "V319-11 after bulk refer the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V319-12 negative: 3 ineligible fixtures selected, bulk bar + refer button shown": {
+      "ok": true,
+      "extra": "{\"sel\":0}"
+    },
+    "V319-13 negative: bulk refer skips all three — assignees/status unchanged, no new «ارجاع شد» history, selection cleared": {
+      "ok": true,
+      "extra": "already=3033414540 resolved=resolved other=1149495006 toast=۰ تیکت به «آرش نظری» ارجاع شد. ۳ تیکت رد شد (حل‌شده/بسته، از قبل ارجاع‌شده یا بدون دسترسی)."
+    },
+    "V319-14 with nothing selected there is no bulk bar and no bulk-refer button": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"referBtn\":false,\"assigneeSel\":false}"
+    },
+    "V319-15 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

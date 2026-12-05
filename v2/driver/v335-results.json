@@ -1,0 +1,85 @@
+{
+  "size": "1914x1020",
+  "passes": 19,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V335-0 built HTML shows 3.35 + reopen marker (marker in template; setTicketStatus clears BOTH stamps on open; built HTML carries the call)": {
+      "ok": true,
+      "extra": "markerTpl=true clearInFn=true"
+    },
+    "V335-0b clean build has no pilot names and shows 3.35": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V335-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V335-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V335-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V335-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V335-5 fixtures created (2 closed + 1 resolved→closed + 1 resolved + 1 closed + 2 open + 1 gate) with stale stamps, and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":23},\"serverClosed\":\"2026-01-05T10:00:00.000Z\",\"serverResClosed\":\"2026-01-05T10:00:00.000Z/2026-01-05T10:00:00.000Z\"}"
+    },
+    "V335-6 bulk bar offers all four selects (وضعیت/اولویت/دسته/مسئول) + «— بدون تغییر —» + apply button": {
+      "ok": true,
+      "extra": "{\"hasStatus\":true,\"hasPrio\":true,\"hasCat\":true,\"hasAssignee\":true,\"hasEmpty\":true,\"hasApply\":true}"
+    },
+    "V335-7 selecting 2 fixtures shows the bulk bar (۲) with all four selects": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"statusSel\":true,\"prioSel\":true,\"catSel\":true,\"assigneeSel\":true}"
+    },
+    "V335-8 bulk status → open reopens the CLOSED fixture: status open AND stale closedAt cleared (local + server)": {
+      "ok": true,
+      "extra": "local=open closedAt= server=open/ toast=۲ تیکت به‌روز شد."
+    },
+    "V335-9 bulk status → open reopens the resolved→closed fixture: BOTH stale stamps cleared (local + server)": {
+      "ok": true,
+      "extra": "local=open r= c= server r= c="
+    },
+    "V335-10 single-ticket reopen (detail «بازگشایی») of the resolved fixture clears resolvedAt (local + server)": {
+      "ok": true,
+      "extra": "local=open/ server=open/ toast=تیکت بازگشایی شد."
+    },
+    "V335-11 single-ticket reopen (detail «بازگشایی (لغو بستن)») of the closed fixture clears BOTH stamps (local + server); supervisor still logged in": {
+      "ok": true,
+      "extra": "local=open r= c= server=open toast=تیکت بازگشایی شد."
+    },
+    "V335-12 re-closing the reopened OPEN1 via bulkApply stamps a FRESH closedAt (not the stale one, local + server)": {
+      "ok": true,
+      "extra": "closedAt=2026-12-05T05:16:29.628Z t0=2026-12-05T05:16:28.518Z server=2026-12-05T05:16:29.628Z"
+    },
+    "V335-13 re-resolving OPEN2 via bulkApply stamps a FRESH resolvedAt (local + server)": {
+      "ok": true,
+      "extra": "resolvedAt=2026-12-05T05:16:32.174Z t0=2026-12-05T05:16:31.065Z server=2026-12-05T05:16:32.174Z"
+    },
+    "V335-14 avg-solve metric: no reopened fixture carries any stamp, and zero open tickets carry resolvedAt (stale stamps no longer counted)": {
+      "ok": true,
+      "extra": "{\"bad\":[],\"solvedOpen\":0}"
+    },
+    "V335-15 dedicated «باز کردن دوبارهٔ انتخاب‌شده‌ها» button still reopens CLOSED3 with closedAt cleared (local + server)": {
+      "ok": true,
+      "extra": "local=open/ server=open toast=۱ تیکت باز شد."
+    },
+    "V335-16 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"open\",\"level\":\"sup\"}"
+    },
+    "V335-17 with nothing selected there is no bulk bar and no bulk selects, and no console errors during the run": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"statusSel\":false,\"prioSel\":false,\"catSel\":false,\"assigneeSel\":false} consoleErrors=0"
+    }
+  },
+  "notes": []
+}

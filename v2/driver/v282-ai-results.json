@@ -1,0 +1,65 @@
+{
+  "size": "1914x1020",
+  "passes": 14,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V282-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V282-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V282-3 supervisor session token issued": {
+      "ok": true,
+      "extra": "token=8bb3466d..."
+    },
+    "V282-4 AI starts off (enabled=false)": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":false,\"model\":\"qwen3.5:4b\",\"ollamaUrl\":\"http://localhost:11434\",\"timeoutSec\":120,\"whisperCmd\":\"\"}"
+    },
+    "V282-5 AI off: input+send+voice disabled, health line says off": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":true,\"sendDisabled\":true,\"voiceDisabled\":true,\"health\":\"هوش مصنوعی خاموش است — از تنظیمات (کارت هوش مصنوعی) فعالش کن\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":false}"
+    },
+    "V282-6 aiSendCommand while off: result box untouched (no fetch, no 503)": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":true,\"sendDisabled\":true,\"voiceDisabled\":true,\"health\":\"هوش مصنوعی خاموش است — از تنظیمات (کارت هوش مصنوعی) فعالش کن\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":false}"
+    },
+    "V282-7 aiVoiceToggle while off: no recording starts": {
+      "ok": true,
+      "extra": "{\"rec\":false}"
+    },
+    "V282-8 enable AI with mock Ollama": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V282-9 AI on + Ollama reachable: input+send+voice enabled, health says connected": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":false,\"sendDisabled\":false,\"voiceDisabled\":false,\"health\":\"متصل — مدل qwen3.5:4b • ۱ میلی‌ثانیه\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":true}"
+    },
+    "V282-10 point Ollama at dead port": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11999\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V282-11 Ollama down: input+send+voice disabled again, health says unreachable": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":true,\"sendDisabled\":true,\"voiceDisabled\":true,\"health\":\"Ollama در دسترس نیست — قابلیت‌های AI خاموش‌اند\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":false}"
+    },
+    "V282-12 gate survives re-render of the AI view while Ollama down": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":true,\"sendDisabled\":true,\"voiceDisabled\":true,\"health\":\"Ollama در دسترس نیست — قابلیت‌های AI خاموش‌اند\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":false}"
+    },
+    "V282-13 restore mock Ollama settings": {
+      "ok": true,
+      "extra": "{\"agentMode\":false,\"embedModel\":\"bge-m3\",\"enabled\":true,\"model\":\"qwen3.5:4b\",\"ok\":true,\"ollamaUrl\":\"http://127.0.0.1:11434\",\"timeoutSec\":30,\"whisperCmd\":\"\"}"
+    },
+    "V282-14 restored: command box enabled again": {
+      "ok": true,
+      "extra": "{\"inputDisabled\":false,\"sendDisabled\":false,\"voiceDisabled\":false,\"health\":\"متصل — مدل qwen3.5:4b • ۱ میلی‌ثانیه\",\"result\":\"یک جمله بگو؛ مثلاً «ثبت تیکت: پرینتر طبقه دوم چاپ نمی‌کند» یا «گزارش هفتگی تیکت‌ها».\",\"avail\":true}"
+    }
+  },
+  "notes": []
+}

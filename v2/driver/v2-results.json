@@ -32,7 +32,7 @@
     },
     "V0 version label matches APP_VERSION (sidebar + footer)": {
       "ok": true,
-      "extra": "{\"side\":\"v3.32 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.32 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"appVer\":\"3.32\"}"
+      "extra": "{\"side\":\"v3.35 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.35 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\",\"appVer\":\"3.35\"}"
     },
     "V1 KPI \"حجم (۷ روز)\" carries the explicit definition": {
       "ok": true,
@@ -140,7 +140,7 @@
     },
     "MZ12 task saved as a template (+1 template, fields copied); a task built from it is pre-filled (relative +1 task)": {
       "ok": true,
-      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmx9ptynu239\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
+      "extra": "{\"beforeTpl\":2,\"afterTpl\":3,\"tpl\":{\"name\":\"وظیفه تست مدل میزیتو\",\"title\":\"وظیفه تست مدل میزیتو\",\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"]},\"filled\":{\"title\":\"وظیفه تست مدل میزیتو\",\"desc\":\"\",\"prio\":\"high\",\"phase\":\"آماده‌سازی\",\"tplSel\":\"TTPLmxa0jrf089\"},\"beforeTasks\":10,\"afterTasks\":11,\"t2\":{\"phase\":\"آماده‌سازی\",\"prio\":\"high\",\"labels\":[\"فنی\"],\"desc\":\"\"}}"
     },
     "MZ13 project copy: +1 project \"(کپی)\", fresh code, same members/units/phases, tasks copied with fresh codes, all todo, no reports, dependsOn remapped, original untouched": {
       "ok": true,
@@ -160,7 +160,7 @@
     },
     "MZ15 monitoring: per-project progress/overdue/member counts match scoped data; overdue list (top 10, by due) matches": {
       "ok": true,
-      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx9psovv129\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx9pu48w2\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmx9psovv129\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmx9pu48w2\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
+      "extra": "{\"projects\":5,\"match\":true,\"exp\":[{\"id\":\"PJT-1405-001\",\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmxa0ii0k519\",\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmxa0jx89507\",\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"dom\":[{\"id\":\"PJT-1405-001\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3},{\"id\":\"PJT-1405-002\",\"found\":true,\"total\":2,\"done\":0,\"over\":2,\"members\":2},{\"id\":\"PJT-1405-003\",\"found\":true,\"total\":3,\"done\":1,\"over\":2,\"members\":3},{\"id\":\"PJTmxa0ii0k519\",\"found\":true,\"total\":1,\"done\":0,\"over\":1,\"members\":2},{\"id\":\"PJTmxa0jx89507\",\"found\":true,\"total\":5,\"done\":0,\"over\":4,\"members\":3}],\"overdueExp\":10,\"overdueDom\":10,\"overdueOk\":true,\"memberRows\":13}"
     },
     "MZ16a guest sign-in lands on Mizito and only the public phonebook + Mizito menus are visible; tickets view is rejected": {
       "ok": true,
@@ -200,7 +200,7 @@
     },
     "V11 server is up (health)": {
       "ok": true,
-      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"3.32\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":240,\"version\":25}"
+      "extra": "{\"adDomain\":\"am.local\",\"appVersion\":\"3.35\",\"db\":\"sqlite\",\"ok\":true,\"records\":418,\"tls\":false,\"topoMapEnabled\":true,\"uptimeSec\":240,\"version\":25}"
     },
     "V11 client connects to the v2 server (network mode)": {
       "ok": true,

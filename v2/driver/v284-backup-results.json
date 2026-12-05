@@ -1,0 +1,93 @@
+{
+  "size": "1914x1020",
+  "passes": 21,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V284-0 built HTML shows v2.99 + backup markers (fix marker lives in store.go)": {
+      "ok": true,
+      "extra": "APP_VERSION=true"
+    },
+    "V284-0b clean build has no pilot names and shows 2.99": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V284-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V284-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V284-3 supervisor session token issued": {
+      "ok": true,
+      "extra": "len=32"
+    },
+    "V284-4 backup card visible to sup + section opens with empty restore-points list": {
+      "ok": true,
+      "extra": "{\"secOn\":true,\"cardVis\":true,\"listHtml\":\"<p class=\\\"meta\\\">هنوز نقطه بازیابی ساخته نشده است.</p>\",\"summary\":\"۰ نقطه ذخیره شده است.\"}"
+    },
+    "V284-5 create restore point via UI (prompt stub) → appears in list, summary ۱ نقطه": {
+      "ok": true,
+      "extra": "{\"secOn\":true,\"cardVis\":true,\"listHtml\":\"<div class=\\\"admin-pw-row\\\"><div class=\\\"admin-pw-info\\\"><b>نقطه تست بکاپ</b><div class=\\\"meta\\\">۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰ — 1 کلید، 62 رکورد — یادداشت تست</div></div><button class=\\\"btn ghost btn-sm\\\" type=\\\"button\\\" onclick=\\\"previewRestorePt(&quot;rp-18ed5467a6d5071b-44573261&quot;)\\\">پیش‌نمایش</button><button class=\\\"btn ghost btn-sm\\\" type=\\\"button\\\" onclick=\\\"togglePinRestorePt(&quot;rp-18ed5467a6d5071b-44573261&quot;,true)\\\">پین</button><button class=\\\"btn ghost btn-sm\\\" type=\\\"button\\\" onclick=\\\"deleteRestorePt(&quot;rp-18ed5467a6d5071b-44573261&quot;)\\\">حذف</button></div>\",\"summary\":\"۱ نقطه ذخیره شده است؛ آخرین نقطه: ۱۴۰۵/۰۹/۱۱ — ۰۴:۱۰\"}"
+    },
+    "V284-6 pin toggle: point shows «پین» + «برداشتن پین»": {
+      "ok": true,
+      "extra": ""
+    },
+    "V284-7 save auto-point schedule (hour 3) → toast «زمان‌بندی نقطه بازیابی ثبت شد.»": {
+      "ok": true,
+      "extra": "زمان‌بندی نقطه بازیابی ثبت شد."
+    },
+    "V284-8 schedule persisted server-side (hour 3)": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"schedule\":{\"enabled\":true,\"hour\":3,\"freq\":\"daily\",\"weekday\":6}}"
+    },
+    "V284-9 preview dialog opens with content": {
+      "ok": true,
+      "extra": ""
+    },
+    "V284-10 restore via preview apply → toast «تنظیمات بازیابی شد.»": {
+      "ok": true,
+      "extra": "تنظیمات بازیابی شد."
+    },
+    "V284-11 delete restore point → list empty again": {
+      "ok": true,
+      "extra": ""
+    },
+    "V284-12 retention GET returns defaults (backupKeep 30, interval 6h)": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"retention\":{\"archiveAfterDays\":180,\"purgeTrashAfterDays\":30,\"backupKeep\":30,\"backupIntervalH\":6}}"
+    },
+    "V284-13 retention POST backupKeep=7 / interval=3h persists": {
+      "ok": true,
+      "extra": "{\"ok\":true,\"retention\":{\"archiveAfterDays\":180,\"purgeTrashAfterDays\":30,\"backupKeep\":7,\"backupIntervalH\":3}}"
+    },
+    "V284-14 manual backup via API → ok + a backup file freshly written in the server backups dir": {
+      "ok": true,
+      "extra": "before=1 after=1 newestMtime=2026-12-02T04:10:34.160Z"
+    },
+    "V284-15 manual backup via UI button «پشتیبان فوری» → toast «پشتیبان رمزنگاری‌شده گرفته شد.»": {
+      "ok": true,
+      "extra": "btn=yes toast=پشتیبان رمزنگاری‌شده گرفته شد."
+    },
+    "V284-16 prune honors backupKeep=2 live: 2 oldest fakes gone, only 2 files remain": {
+      "ok": true,
+      "extra": "files=[\"kb-data-2020-01-03-0000.db.enc\",\"kb-data-2026-12-02-0410.db.enc\"]"
+    },
+    "V284-17 manual backup without token → 401": {
+      "ok": true,
+      "extra": "status=401"
+    },
+    "V284-18 retention POST backupKeep=0 → 400 (out of range)": {
+      "ok": true,
+      "extra": "status=400"
+    },
+    "V284-19 server down: manual backup toasts «سرور در دسترس نیست.» + restore-points list shows the load failure, and it recovers when the server is back": {
+      "ok": true,
+      "extra": "toast=سرور در دسترس نیست. down=<p class=\"meta\">بارگیری نقاط بازیابی ناموفق بود.</p>"
+    }
+  },
+  "notes": []
+}

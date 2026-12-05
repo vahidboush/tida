@@ -1,0 +1,73 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V317-0 built HTML shows 3.17 + bulk-reopen (bulkReopenBtn, ticketBulkReopen, marker)": {
+      "ok": true,
+      "extra": "bulkReopenBtn in built=true marker in tpl=true"
+    },
+    "V317-0b clean build has no pilot names and shows 3.17": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V317-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V317-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V317-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V317-4 unlock as role-sw (R-P12, 4 scopes)": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V317-5 fixtures created (2 closed + 1 already-open + 1 closed with resolvedAt)": {
+      "ok": true,
+      "extra": "{\"all\":true,\"n\":19}"
+    },
+    "V317-6 ticketBulkReopen exists": {
+      "ok": true,
+      "extra": "{\"bulkFn\":true}"
+    },
+    "V317-7 selecting 2 closed fixtures shows the bulk bar (۲) with the «باز کردن دوبارهٔ انتخاب‌شده‌ها» button": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"reopenBtn\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V317-8 bulk reopen reopens both fixtures (status open, closedAt cleared; resolvedAt cleared too)": {
+      "ok": true,
+      "extra": "c1=open/ c2=open//"
+    },
+    "V317-9 bulk reopen writes «بازگشایی شد» in history on both": {
+      "ok": true,
+      "extra": "s1=[\"بازگشایی شد — بستن لغو شد (دسته‌جمعی)\",\"وضعیت از «بسته» به «باز» تغییر کرد\"]"
+    },
+    "V317-10 after bulk reopen the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V317-11 negative: already-open selected, bulk bar + reopen button shown (1 selected)": {
+      "ok": true,
+      "extra": "{\"sel\":0}"
+    },
+    "V317-12 negative: bulk reopen skips the already-open ticket — no «بازگشایی» history written, selection cleared": {
+      "ok": true,
+      "extra": "{\"st\":\"open\",\"hist\":[],\"sel\":0}"
+    },
+    "V317-13 with nothing selected there is no bulk bar and no bulk-reopen button": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"reopenBtn\":false}"
+    },
+    "V317-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

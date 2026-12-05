@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V326-0 built HTML shows 3.26 + bulk assignee skip (bulkAssignee, marker)": {
+      "ok": true,
+      "extra": "bulkAssignee in built=true marker in tpl=true"
+    },
+    "V326-0b clean build has no pilot names and shows 3.26": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V326-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V326-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V326-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V326-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V326-5 fixtures created (2 open unassigned + 1 resolved + 1 closed + 1 already R-P12 + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"assigneeId\":\"\",\"hist\":[]}}"
+    },
+    "V326-6 bulk bar offers a «مسئول» select with one option per non-guest roster entry + «— بدون تغییر —»": {
+      "ok": true,
+      "extra": "{\"hasAssignee\":true,\"hasR12\":true,\"hasEmpty\":true,\"nOpts\":15,\"nRoster\":14}"
+    },
+    "V326-7 selecting 2 fixtures shows the bulk bar (۲) with the «مسئول» select": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"assigneeSel\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V326-8 nothing chosen: toast asks to choose something and the selection stays (2), assignees unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 assignee="
+    },
+    "V326-9 bulk assignee change moves both fixtures to R-P12 (local + server)": {
+      "ok": true,
+      "extra": "local=R-P12/R-P12 server=R-P12/R-P12"
+    },
+    "V326-10 bulk assignee writes «مسئول به «عبدالله صادقی» تغییر کرد» in history locally and on the server, and leaves the old topic untouched": {
+      "ok": true,
+      "extra": "s1=[\"مسئول به «عبدالله صادقی» تغییر کرد (دسته‌جمعی)\"] topic=tc-software-1 sv1=[\"مسئول به «عبدالله صادقی» تغییر کرد (دسته‌جمعی)\"]"
+    },
+    "V326-11 after bulk apply the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V326-12 negative: resolved + closed are skipped for assignee (no new «مسئول به» history, assignees stay) and counted in the toast (۲); the already-R-P12 ticket stays R-P12 with no new history either (pre-existing silent skip, not counted), selection cleared": {
+      "ok": true,
+      "extra": "assignee=//R-P12 toast=۳ تیکت به‌روز شد. ۲ تیکت برای مسئول رد شد (حل‌شده/بسته)."
+    },
+    "V326-13 mixed batch: the open fixture moves to R-P12, the resolved one stays unassigned, toast counts both (۲ به‌روز شد + ۱ رد شد)": {
+      "ok": true,
+      "extra": "gate=R-P12 resolved= toast=۲ تیکت به‌روز شد. ۱ تیکت برای مسئول رد شد (حل‌شده/بسته)."
+    },
+    "V326-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateAssignee\":\"R-P12\",\"level\":\"sup\"}"
+    },
+    "V326-15 with nothing selected there is no bulk bar and no bulk-assignee select": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"assigneeSel\":false}"
+    },
+    "V326-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

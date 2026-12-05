@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V322-0 built HTML shows 3.23 + bulk priority (bulkPrio, marker)": {
+      "ok": true,
+      "extra": "bulkPrio in built=true marker in tpl=true"
+    },
+    "V322-0b clean build has no pilot names and shows 3.23": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V322-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V322-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V322-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V322-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V322-5 fixtures created (2 open medium + 1 resolved + 1 closed + 1 already high + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"hist\":[]}}"
+    },
+    "V322-6 bulk bar offers an «اولویت» select with one option per priority + «— بدون تغییر —»": {
+      "ok": true,
+      "extra": "{\"hasPrio\":true,\"hasHigh\":true,\"hasUrgent\":true,\"hasEmpty\":true,\"nOpts\":4,\"nKeys\":4}"
+    },
+    "V322-7 selecting 2 fixtures shows the bulk bar (۲) with the «اولویت» select": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"prioSel\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V322-8 nothing chosen: toast asks to choose something and the selection stays (2), priorities unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 prio=medium"
+    },
+    "V322-9 bulk priority change moves both fixtures to high (local + server)": {
+      "ok": true,
+      "extra": "local=high/high server=high/high"
+    },
+    "V322-10 bulk priority writes «اولویت از «معمولی» به «زیاد» تغییر کرد» in history locally and on the server": {
+      "ok": true,
+      "extra": "s1=[\"اولویت از «معمولی» به «زیاد» تغییر کرد (دسته‌جمعی)\"] sv1=[\"اولویت از «معمولی» به «زیاد» تغییر کرد (دسته‌جمعی)\"]"
+    },
+    "V322-11 after bulk apply the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V322-12 negative: resolved + closed + already-high are skipped for priority (no new «اولویت از» history, priorities stay), toast counts all 3 skipped, selection cleared": {
+      "ok": true,
+      "extra": "prio=medium/medium/high toast=۳ تیکت به‌روز شد. ۳ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت)."
+    },
+    "V322-13 mixed batch: the open fixture moves to high, the resolved one stays medium, toast counts both (۲ به‌روز شد + ۱ رد شد)": {
+      "ok": true,
+      "extra": "gate=high resolved=medium toast=۲ تیکت به‌روز شد. ۱ تیکت برای اولویت رد شد (حل‌شده/بسته یا از قبل هم‌اولویت)."
+    },
+    "V322-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gatePrio\":\"high\",\"level\":\"sup\"}"
+    },
+    "V322-15 with nothing selected there is no bulk bar and no bulk-priority select": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"prioSel\":false}"
+    },
+    "V322-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

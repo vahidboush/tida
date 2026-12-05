@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V320-0 built HTML shows 3.20 + bulk-resolve (bulkResolveBtn, ticketBulkResolve, marker)": {
+      "ok": true,
+      "extra": "bulkResolveBtn in built=true marker in tpl=true"
+    },
+    "V320-0b clean build has no pilot names and shows 3.20": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V320-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V320-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V320-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V320-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V320-5 fixtures created (3 open + 1 already-resolved + 1 closed) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":20},\"server\":{\"found\":true,\"status\":\"open\",\"solution\":\"\",\"hist\":[],\"resolvedAt\":\"\"}}"
+    },
+    "V320-6 ticketBulkResolve exists": {
+      "ok": true,
+      "extra": "{\"bulkFn\":true}"
+    },
+    "V320-7 selecting 2 open fixtures shows the bulk bar (۲) with the «حل کردن انتخاب‌شده‌ها» button": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"resolveBtn\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V320-8 empty solution: toast asks for the solution and the selection stays (2), ticket still open": {
+      "ok": true,
+      "extra": "toast=راه‌حل را بنویس. sel=2 status=open"
+    },
+    "V320-9 bulk resolve moves both fixtures to resolved with the shared solution + resolvedAt (local + server)": {
+      "ok": true,
+      "extra": "local=resolved/راه‌حل تستی v320 server=resolved/راه‌حل تستی v320"
+    },
+    "V320-10 bulk resolve writes «حل شد» in history locally and on the server": {
+      "ok": true,
+      "extra": "s1=[\"حل شد • راه‌حل: راه‌حل تستی v320 (دسته‌جمعی)\",\"وضعیت از «باز» به «حل‌شده» تغییر کرد\"] sv1=[\"حل شد • راه‌حل: راه‌حل تستی v320 (دسته‌جمعی)\",\"وضعیت از «باز» به «حل‌شده» تغییر کرد\"]"
+    },
+    "V320-11 after bulk resolve the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V320-12 negative: 2 ineligible fixtures selected, bulk bar + resolve button shown": {
+      "ok": true,
+      "extra": "{\"sel\":0}"
+    },
+    "V320-13 negative: bulk resolve skips both — statuses/solution unchanged, no new «حل شد» history, selection cleared": {
+      "ok": true,
+      "extra": "resolved=resolved/راه‌حل قبلی closed=closed toast=۰ تیکت حل شد. ۲ تیکت رد شد (از قبل حل‌شده/بسته است)."
+    },
+    "V320-14 negative: cancelled prompt — ticket still open, no solution, selection stays (1)": {
+      "ok": true,
+      "extra": "{\"st\":\"open\",\"sol\":\"\",\"sel\":1,\"bar\":true}"
+    },
+    "V320-15 with nothing selected there is no bulk bar and no bulk-resolve button": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"resolveBtn\":false}"
+    },
+    "V320-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

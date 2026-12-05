@@ -16,7 +16,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v230'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.35 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v230'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.36 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v230-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -140,13 +140,13 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V230-1 built HTML shows v3.35', built.indexOf('v3.35 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.35"') >= 0);
+  check('V230-1 built HTML shows v3.36', built.indexOf('v3.36 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.36"') >= 0);
   // v2.30-SELFSUP and v2.30-SUPLOG are comment-only markers (the minifier
   // strips them from built-v2.html); their behaviour is covered by the
   // checks below. Only markers that survive minification are asserted here.
   check('V230-2 built HTML has the v2.30 feature markers', ['v2.30-EMPTYPE', 'v2.30-QUIZ-CH', 'v2.30-DELIV-MULTI', 'v2.30-POST-PENCIL'].every(m => built.indexOf(m) >= 0));
   const health = await api('/api/health', '');
-  check('V230-3 /api/health returns appVersion 3.35 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '3.35' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
+  check('V230-3 /api/health returns appVersion 3.36 + AD domain am.local', health.status === 200 && health.body && health.body.appVersion === '3.36' && String(health.body.adDomain || '').toLowerCase() === 'am.local', JSON.stringify(health.body));
 
   // ---- sup login + roster push ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);

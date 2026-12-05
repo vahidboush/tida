@@ -1,0 +1,35 @@
+{
+  "section": "v299-item18-2sess",
+  "checks": 8,
+  "failures": 0,
+  "verdict": "PASS",
+  "seenMs": 3006,
+  "seenBackMs": 3007,
+  "retiredId": "SV-P20",
+  "beforeN": 0,
+  "elapsedMs": 20145,
+  "sup": {
+    "role": "sup",
+    "ok": true,
+    "errs": [],
+    "elapsedMs": 19023,
+    "loginOk": true,
+    "viewOk": true,
+    "beforeN": 0,
+    "retiredId": "SV-P20",
+    "seenMs": 3006,
+    "seenBackMs": 3007,
+    "restored": true
+  },
+  "op": {
+    "role": "op",
+    "ok": true,
+    "errs": [],
+    "elapsedMs": 15716,
+    "loginOk": true,
+    "viewOk": true,
+    "retireOk": true,
+    "retiredId": "SV-P20",
+    "restoreOk": true
+  }
+}

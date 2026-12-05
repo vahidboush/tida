@@ -1,0 +1,153 @@
+{
+  "passes": 36,
+  "failures": 0,
+  "tests": {
+    "V297-1": {
+      "ok": true,
+      "extra": "declutter-settings.json parses"
+    },
+    "V297-2": {
+      "ok": true,
+      "extra": "marker=v2.97-DECLUTTER-SETTINGS"
+    },
+    "V297-3": {
+      "ok": true,
+      "extra": "groups=5"
+    },
+    "V297-4": {
+      "ok": true,
+      "extra": "template has 21 .set-card buttons (expected 21)"
+    },
+    "V297-5": {
+      "ok": true,
+      "extra": "template keys unique"
+    },
+    "V297-G1-meta": {
+      "ok": true,
+      "extra": "group 1 (هویت و ظاهر): name + defaultOpen=true + reason + 3 cards"
+    },
+    "V297-G2-meta": {
+      "ok": true,
+      "extra": "group 2 (امنیت و دسترسی): name + defaultOpen=false + reason + 3 cards"
+    },
+    "V297-G3-meta": {
+      "ok": true,
+      "extra": "group 3 (اتصال‌ها): name + defaultOpen=false + reason + 6 cards"
+    },
+    "V297-G4-meta": {
+      "ok": true,
+      "extra": "group 4 (تیکت و دارایی): name + defaultOpen=false + reason + 5 cards"
+    },
+    "V297-G5-meta": {
+      "ok": true,
+      "extra": "group 5 (داده، مرجع و پیشرفته): name + defaultOpen=false + reason + 4 cards"
+    },
+    "V297-6": {
+      "ok": true,
+      "extra": "plan lists 21 cards (expected 21)"
+    },
+    "V297-7": {
+      "ok": true,
+      "extra": "no duplicate keys in plan"
+    },
+    "V297-8": {
+      "ok": true,
+      "extra": "plan keys == template keys (exact coverage, each once)"
+    },
+    "V297-C01": {
+      "ok": true,
+      "extra": "orgname in group \"هویت و ظاهر\" :: template title=\"هویت سازمان\" plan title=\"هویت سازمان\""
+    },
+    "V297-C02": {
+      "ok": true,
+      "extra": "appearance in group \"هویت و ظاهر\" :: template title=\"ظاهر\" plan title=\"ظاهر\""
+    },
+    "V297-C03": {
+      "ok": true,
+      "extra": "about in group \"هویت و ظاهر\" :: template title=\"درباره سامانه\" plan title=\"درباره سامانه\""
+    },
+    "V297-C04": {
+      "ok": true,
+      "extra": "security in group \"امنیت و دسترسی\" :: template title=\"امنیت\" plan title=\"امنیت\""
+    },
+    "V297-C05": {
+      "ok": true,
+      "extra": "admins in group \"امنیت و دسترسی\" :: template title=\"کارشناسان، راهبرها و نقش‌ها\" plan title=\"کارشناسان، راهبرها و نقش‌ها\""
+    },
+    "V297-C06": {
+      "ok": true,
+      "extra": "users in group \"امنیت و دسترسی\" :: template title=\"کاربران و واحدها\" plan title=\"کاربران و واحدها\""
+    },
+    "V297-C07": {
+      "ok": true,
+      "extra": "server in group \"اتصال‌ها\" :: template title=\"اتصال به سرور\" plan title=\"اتصال به سرور\""
+    },
+    "V297-C08": {
+      "ok": true,
+      "extra": "ad in group \"اتصال‌ها\" :: template title=\"اکتیو دایرکتوری\" plan title=\"اکتیو دایرکتوری\""
+    },
+    "V297-C09": {
+      "ok": true,
+      "extra": "ai in group \"اتصال‌ها\" :: template title=\"هوش مصنوعی\" plan title=\"هوش مصنوعی\""
+    },
+    "V297-C10": {
+      "ok": true,
+      "extra": "agents in group \"اتصال‌ها\" :: template title=\"توکن ایجنت سیستم‌ها\" plan title=\"توکن ایجنت سیستم‌ها\""
+    },
+    "V297-C11": {
+      "ok": true,
+      "extra": "smtp in group \"اتصال‌ها\" :: template title=\"ایمیل سازمانی (SMTP)\" plan title=\"ایمیل سازمانی (SMTP)\""
+    },
+    "V297-C12": {
+      "ok": true,
+      "extra": "sms in group \"اتصال‌ها\" :: template title=\"پیامک سازمانی (SMS)\" plan title=\"پیامک سازمانی (SMS)\""
+    },
+    "V297-C13": {
+      "ok": true,
+      "extra": "tickets in group \"تیکت و دارایی\" :: template title=\"تیکت‌ها\" plan title=\"تیکت‌ها\""
+    },
+    "V297-C14": {
+      "ok": true,
+      "extra": "routing in group \"تیکت و دارایی\" :: template title=\"مسیریابی تیکت\" plan title=\"مسیریابی تیکت\""
+    },
+    "V297-C15": {
+      "ok": true,
+      "extra": "delivery in group \"تیکت و دارایی\" :: template title=\"دارایی‌ها و تحویل\" plan title=\"دارایی‌ها و تحویل\""
+    },
+    "V297-C16": {
+      "ok": true,
+      "extra": "neteq in group \"تیکت و دارایی\" :: template title=\"تجهیزات شبکه\" plan title=\"تجهیزات شبکه\""
+    },
+    "V297-C17": {
+      "ok": true,
+      "extra": "tags in group \"تیکت و دارایی\" :: template title=\"برچسب‌ها\" plan title=\"برچسب‌ها\""
+    },
+    "V297-C18": {
+      "ok": true,
+      "extra": "backup in group \"داده، مرجع و پیشرفته\" :: template title=\"پشتیبان‌گیری\" plan title=\"پشتیبان‌گیری\""
+    },
+    "V297-C19": {
+      "ok": true,
+      "extra": "sysref in group \"داده، مرجع و پیشرفته\" :: template title=\"شناسنامه سامانه\" plan title=\"شناسنامه سامانه\""
+    },
+    "V297-C20": {
+      "ok": true,
+      "extra": "config in group \"داده، مرجع و پیشرفته\" :: template title=\"پیکربندی یکپارچه\" plan title=\"پیکربندی یکپارچه\""
+    },
+    "V297-C21": {
+      "ok": true,
+      "extra": "debug in group \"داده، مرجع و پیشرفته\" :: template title=\"لاگ و دیباگ\" plan title=\"لاگ و دیباگ\""
+    },
+    "V297-9": {
+      "ok": true,
+      "extra": "group orders are 1..5: 1,2,3,4,5"
+    },
+    "V297-10": {
+      "ok": true,
+      "extra": "exactly one group open by default: هویت و ظاهر"
+    }
+  },
+  "notes": [
+    "source: v2/work/template-v2.html (v2.96), counted 1 Dec 2026: 21 .set-card buttons in #settingsCards, each with a unique data-setsec key and a matching .set-sec section"
+  ]
+}

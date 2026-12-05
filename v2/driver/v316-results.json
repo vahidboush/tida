@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V316-0 built HTML shows 3.16 + bulk-close (bulkCloseBtn, ticketBulkClose, marker)": {
+      "ok": true,
+      "extra": "bulkCloseBtn in built=true marker in tpl=true"
+    },
+    "V316-0b clean build has no pilot names and shows 3.16": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V316-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V316-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V316-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V316-4 unlock as role-sw (R-P12, 4 scopes)": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V316-5 fixtures created (1 open + 1 new + 1 already-closed + 1 open for cancel/empty)": {
+      "ok": true,
+      "extra": "{\"all\":true,\"n\":19}"
+    },
+    "V316-6 ticketBulkClose exists": {
+      "ok": true,
+      "extra": "{\"bulkFn\":true}"
+    },
+    "V316-7 selecting 2 fixtures shows the bulk bar (۲) with the «بستن انتخاب‌شده‌ها» button": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"closeBtn\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V316-8 bulk close closes both fixtures (status closed, closedAt set)": {
+      "ok": true,
+      "extra": "o1=closed/2026-12-03T17:12:38.219Z n1=closed/2026-12-03T17:12:38.220Z"
+    },
+    "V316-9 bulk close writes the shared reason in history on both («بسته شد — دلیل: دلیل تستی…»)": {
+      "ok": true,
+      "extra": "s1=[\"بسته شد — دلیل: دلیل تستی بستن دسته‌ای (دسته‌جمعی)\",\"وضعیت از «باز» به «بسته» تغییر کرد\"]"
+    },
+    "V316-10 after bulk close the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V316-11 negative: already-closed selected, bulk bar + close button shown (1 selected)": {
+      "ok": true,
+      "extra": "{\"sel\":0}"
+    },
+    "V316-12 negative: bulk close skips the already-closed ticket — no «بسته شد» history written, selection cleared": {
+      "ok": true,
+      "extra": "{\"st\":\"closed\",\"hist\":[],\"sel\":0}"
+    },
+    "V316-13 cancel: prompt cancelled -> ticket stays open and the selection is kept": {
+      "ok": true,
+      "extra": "{\"st\":\"open\",\"sel\":1,\"bar\":true}"
+    },
+    "V316-14 empty reason: ticket stays open and the selection is kept": {
+      "ok": true,
+      "extra": "{\"st\":\"open\",\"sel\":1}"
+    },
+    "V316-15 with nothing selected there is no bulk bar and no bulk-close button": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"closeBtn\":false}"
+    },
+    "V316-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

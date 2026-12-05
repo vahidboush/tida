@@ -14,7 +14,7 @@
     },
     "V25-3 supervisor session token issued": {
       "ok": true,
-      "extra": "token=b475f650..."
+      "extra": "token=3327ae53..."
     },
     "V25-4 GET /api/ai/settings (no token): 401": {
       "ok": true,
@@ -36,9 +36,9 @@
       "ok": true,
       "extra": "503/503/503/503"
     },
-    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.32": {
+    "V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.35": {
       "ok": true,
-      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.32 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"menu\":\"\",\"off\":true,\"alerts\":\"none\",\"footer\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.35 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V25-10 POST /api/ai/settings (sup): enable with mock URL -> 200": {
       "ok": true,
@@ -46,7 +46,7 @@
     },
     "V25-11 health when on: reachable=true, model=qwen3.5:4b, latencyMs present": {
       "ok": true,
-      "extra": "{\"enabled\":true,\"latencyMs\":1,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+      "extra": "{\"enabled\":true,\"latencyMs\":2,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
     },
     "V25-12 AI on: menu visible, aiAvailable()=true, model=qwen3.5:4b": {
       "ok": true,

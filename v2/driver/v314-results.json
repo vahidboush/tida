@@ -1,0 +1,77 @@
+{
+  "size": "1914x1020",
+  "passes": 17,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V314-0 built HTML shows 3.14 + bulk-take (bulkTakeBtn, ticketBulkTakeByMe, marker)": {
+      "ok": true,
+      "extra": "bulkTakeBtn in built=true marker in tpl=true"
+    },
+    "V314-0b clean build has no pilot names and shows 3.14": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V314-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V314-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V314-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V314-4 unlock as role-sw (R-P12, 4 scopes)": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12"
+    },
+    "V314-5 fixtures resolved (2 unassigned new + 1 unassigned open + 1 assigned + 1 resolved)": {
+      "ok": true,
+      "extra": "{\"all\":true,\"n\":20}"
+    },
+    "V314-6 ticketBulkTakeByMe exists; canTakeTicket gate: open/new unassigned true; assigned/resolved false": {
+      "ok": true,
+      "extra": "{\"bulkFn\":true,\"openUn\":true,\"newUn\":true,\"asg\":false,\"res\":false}"
+    },
+    "V314-7 selecting 2 new fixtures shows the bulk bar (۲) with the «ارجاع انتخاب‌شده‌ها به من» button": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"takeBtn\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرح\"}"
+    },
+    "V314-8 bulk take assigns both new fixtures to me (assigneeId = my accountId)": {
+      "ok": true,
+      "extra": "n1=R-P12 n2=R-P12 me=R-P12"
+    },
+    "V314-9 bulk take moves new -> open and writes «برداشت» history + routingLog on both": {
+      "ok": true,
+      "extra": "s1={\"st\":\"open\",\"hist\":[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد (دسته‌جمعی)\",\"وضعیت از «جدید» به «باز» تغییر کرد\"],\"route\":[\"برداشتن تیکت توسط مسئول\"]}"
+    },
+    "V314-10 after bulk take the selection is cleared, the bulk bar is gone, and the row take buttons are gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false,\"rowTake\":false,\"assignee\":\"عبدالله صادقی\"}"
+    },
+    "V314-11 negative: assigned + resolved selected, bulk bar + take button shown (2 selected)": {
+      "ok": true,
+      "extra": "{\"sel\":0}"
+    },
+    "V314-12 negative: bulk take skips both — assignee unchanged, resolved stays resolved/unassigned, selection cleared": {
+      "ok": true,
+      "extra": "{\"asg\":\"1149495006\",\"asgSt\":\"open\",\"resSt\":\"resolved\",\"resAsg\":\"\",\"sel\":0}"
+    },
+    "V314-13 unassigned open fixture is taken (assigned to me, status stays open, history written)": {
+      "ok": true,
+      "extra": "{\"asg\":\"R-P12\",\"st\":\"open\",\"hist\":[\"تیکت را برداشت — مسئول «عبدالله صادقی» شد (دسته‌جمعی)\"]}"
+    },
+    "V314-14 with nothing selected there is no bulk bar and no bulk-take button": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"takeBtn\":false}"
+    },
+    "V314-15 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

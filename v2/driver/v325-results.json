@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V325-0 built HTML shows 3.25 + bulk category skip (bulkCat, marker)": {
+      "ok": true,
+      "extra": "bulkCat in built=true marker in tpl=true"
+    },
+    "V325-0b clean build has no pilot names and shows 3.25": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V325-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V325-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V325-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V325-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V325-5 fixtures created (2 open tc-software + 1 resolved + 1 closed + 1 already tc-network + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":21},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"hist\":[]}}"
+    },
+    "V325-6 bulk bar offers a «دسته» select with one option per category + «— بدون تغییر —»": {
+      "ok": true,
+      "extra": "{\"hasCat\":true,\"hasNetwork\":true,\"hasSoftware\":true,\"hasEmpty\":true,\"nOpts\":9,\"nKeys\":9}"
+    },
+    "V325-7 selecting 2 fixtures shows the bulk bar (۲) with the «دسته» select": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"catSel\":true,\"text\":\"۲ تیکت انتخاب شد وضعیت — بدون تغییر —جدیدبازدر انتظار کاربرحل‌شدهبسته اولویت — ب\"}"
+    },
+    "V325-8 nothing chosen: toast asks to choose something and the selection stays (2), categories unchanged": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 cat=tc-software"
+    },
+    "V325-9 bulk category change moves both fixtures to tc-network (local + server)": {
+      "ok": true,
+      "extra": "local=tc-network/tc-network server=tc-network/tc-network"
+    },
+    "V325-10 bulk category writes «دسته از «نرم افزار» به «شبکه» تغییر کرد» in history locally and on the server, and resets the old topic": {
+      "ok": true,
+      "extra": "s1=[\"دسته از «نرم افزار» به «شبکه» تغییر کرد (دسته‌جمعی)\"] topic= sv1=[\"دسته از «نرم افزار» به «شبکه» تغییر کرد (دسته‌جمعی)\"]"
+    },
+    "V325-11 after bulk apply the selection is cleared and the bulk bar is gone": {
+      "ok": true,
+      "extra": "{\"sel\":0,\"bar\":false}"
+    },
+    "V325-12 negative: resolved + closed + already-tc-network are skipped for category (no new «دسته از» history, categories stay), toast counts all 3 skipped, selection cleared": {
+      "ok": true,
+      "extra": "cat=tc-software/tc-software/tc-network toast=۳ تیکت به‌روز شد. ۳ تیکت برای دسته رد شد (حل‌شده/بسته یا از قبل هم‌دسته)."
+    },
+    "V325-13 mixed batch: the open fixture moves to tc-network, the resolved one stays tc-software, toast counts both (۲ به‌روز شد + ۱ رد شد)": {
+      "ok": true,
+      "extra": "gate=tc-network resolved=tc-software toast=۲ تیکت به‌روز شد. ۱ تیکت برای دسته رد شد (حل‌شده/بسته یا از قبل هم‌دسته)."
+    },
+    "V325-14 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateCat\":\"tc-network\",\"level\":\"sup\"}"
+    },
+    "V325-15 with nothing selected there is no bulk bar and no bulk-category select": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"catSel\":false}"
+    },
+    "V325-16 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}

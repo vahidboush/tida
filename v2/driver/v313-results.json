@@ -1,0 +1,89 @@
+{
+  "size": "1914x1020",
+  "passes": 20,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V313-0 built HTML shows 3.13 + select-all (tktBulkAll, marker in template)": {
+      "ok": true,
+      "extra": "tktBulkAll in built=true marker in tpl=true"
+    },
+    "V313-0b clean build has no pilot names and shows 3.13": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V313-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V313-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V313-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V313-4 fixtures: 30 tickets total (15 pilot + 15 v313)": {
+      "ok": true,
+      "extra": "{\"total\":30,\"rq\":\"U-P001\"}"
+    },
+    "V313-5 page 1 shows 25 rows and the header select-all checkbox exists": {
+      "ok": true,
+      "extra": "{\"rows\":25,\"header\":true}"
+    },
+    "V313-6 initial state: header unchecked, not indeterminate, no bulk bar, selection empty": {
+      "ok": true,
+      "extra": "{\"header\":true,\"headerChecked\":false,\"headerIndet\":false,\"rows\":25,\"checked\":0,\"selSize\":0,\"selIds\":[],\"bulkBar\":false,\"bulkText\":\"\",\"page\":1}"
+    },
+    "V313-7 header click selects all 25 rows on page 1 (bulk bar shows ۲۵)": {
+      "ok": true,
+      "extra": "{\"checked\":25,\"sel\":25,\"bar\":\"۲۵ تیکت انتخاب شد وضعیت — بدون تغییر —جد\"}"
+    },
+    "V313-8 unchecking one row: header indeterminate, unchecked, 24 selected, bar stays": {
+      "ok": true,
+      "extra": "{\"indet\":true,\"checked\":false,\"sel\":24}"
+    },
+    "V313-9 header click from indeterminate re-selects all 25 on the page": {
+      "ok": true,
+      "extra": "{\"checked\":25,\"sel\":25}"
+    },
+    "V313-10 header click deselects all: 0 selected, bulk bar gone": {
+      "ok": true,
+      "extra": "{\"header\":true,\"headerChecked\":false,\"headerIndet\":false,\"rows\":25,\"checked\":0,\"selSize\":0,\"selIds\":[],\"bulkBar\":false,\"bulkText\":\"\",\"page\":1}"
+    },
+    "V313-11 one row checked -> header indeterminate; unchecked -> header clean": {
+      "ok": true,
+      "extra": "oneSel=true after={\"indet\":false,\"sel\":0}"
+    },
+    "V313-12 page 2: 5 rows, none checked, header unchecked (selection stays 25)": {
+      "ok": true,
+      "extra": "{\"page\":2,\"rows\":5,\"checked\":0,\"sel\":25}"
+    },
+    "V313-13 select-all on page 2 -> 30 total; back on page 1 the header is checked": {
+      "ok": true,
+      "extra": "page2ok=true page1={\"page\":1,\"checked\":25,\"sel\":30}"
+    },
+    "V313-14a one fixture selected: header indeterminate, 1 selected": {
+      "ok": true,
+      "extra": "{\"indet\":true,\"sel\":1}"
+    },
+    "V313-14 filter closed: header unchecked (no closed ticket selected), selection still 1": {
+      "ok": true,
+      "extra": "{\"rows\":4,\"checked\":0,\"sel\":1}"
+    },
+    "V313-15 filter cleared: page 1 header indeterminate again (1 of 25 selected)": {
+      "ok": true,
+      "extra": "{\"page\":1,\"checked\":1,\"sel\":1}"
+    },
+    "V313-16 select-all + explicit re-render keeps the header checked and 25 selected": {
+      "ok": true,
+      "extra": "{\"hc\":true,\"sel\":25}"
+    },
+    "V313-17 bulk clear: selection empty, header unchecked, bulk bar gone": {
+      "ok": true,
+      "extra": "{\"header\":true,\"headerChecked\":false,\"headerIndet\":false,\"rows\":25,\"checked\":0,\"selSize\":0,\"selIds\":[],\"bulkBar\":false,\"bulkText\":\"\",\"page\":1}"
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,81 @@
+{
+  "size": "1914x1020",
+  "passes": 18,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V334-0 built HTML shows 3.34 + bulk-apply badge marker (marker in template; updateNotifBadges called inside the bulkApply handler; built HTML carries the call)": {
+      "ok": true,
+      "extra": "markerTpl=true badgeCallInHandler=true builtHasCall=true"
+    },
+    "V334-0b clean build has no pilot names and shows 3.34": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V334-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V334-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V334-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V334-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V334-5 fixtures created (5 open + 1 resolved + 1 closed + 1 gate) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":23},\"server\":{\"found\":true,\"status\":\"open\",\"priority\":\"medium\",\"categoryId\":\"tc-software\",\"assigneeId\":\"\",\"solution\":\"\",\"closedAt\":\"\",\"resolvedAt\":\"\",\"updatedAt\":\"2026-12-05T04:23:19.693Z\",\"histLen\":0,\"hist\":[]}}"
+    },
+    "V334-6 bulk bar offers all four selects (وضعیت/اولویت/دسته/مسئول) + «— بدون تغییر —» + apply button": {
+      "ok": true,
+      "extra": "{\"hasStatus\":true,\"hasPrio\":true,\"hasCat\":true,\"hasAssignee\":true,\"hasEmpty\":true,\"hasApply\":true}"
+    },
+    "V334-7 selecting 2 fixtures shows the bulk bar (۲) with all four selects": {
+      "ok": true,
+      "extra": "{\"sel\":2,\"bar\":true,\"statusSel\":true,\"prioSel\":true,\"catSel\":true,\"assigneeSel\":true}"
+    },
+    "V334-8 nothing chosen: toast asks to choose something, the selection stays (2), statuses unchanged, no prompt fires, and the badge is untouched": {
+      "ok": true,
+      "extra": "toast=چیزی برای اعمال انتخاب نشده است. sel=2 status=open promptCalled=false badge=6->6"
+    },
+    "V334-9 bulk status → closed closes both (closedAt set, history reason, log entry, server closed) AND the sidebar ticket badge drops by exactly 2": {
+      "ok": true,
+      "extra": "local=closed/closed server=closed toast=۲ تیکت به‌روز شد. badge=6->4 log=1"
+    },
+    "V334-10 priority-only bulk apply changes both priorities (open stays open, toast ۲) and leaves the badge unchanged": {
+      "ok": true,
+      "extra": "prio=high/high badge=4->4 toast=۲ تیکت به‌روز شد."
+    },
+    "V334-11 bulk status → resolved resolves OPEN3 (resolvedAt set, shared solution on the record + server) AND the badge drops by exactly 1": {
+      "ok": true,
+      "extra": "local=resolved server=resolved badge=4->3 toast=۱ تیکت به‌روز شد."
+    },
+    "V334-12 bulk status → open reopens the resolved fixture (resolvedAt cleared, no prompt needed) AND the badge rises by exactly 1": {
+      "ok": true,
+      "extra": "status=open badge=3->4 toast=۱ تیکت به‌روز شد."
+    },
+    "V334-13 full skip to closed: already-closed ticket counts ۰ updated + ۱ status skip, asks NO prompt, leaves NO trace, and the badge is unchanged": {
+      "ok": true,
+      "extra": "toast=۰ تیکت به‌روز شد. ۱ تیکت برای وضعیت رد شد (از قبل هم‌وضعیت). promptCalled=false histLen=0->0 badge=4->4"
+    },
+    "V334-14 dedicated «بستن انتخاب‌شده‌ها» button still closes OPEN5 (server closed) and refreshes the badge (−۱)": {
+      "ok": true,
+      "extra": "local=closed server=closed badge=4->3 toast=۱ تیکت بسته شد."
+    },
+    "V334-15 gate negative: locked requireAdmin(op) does not run and opens the login dialog; gate fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"gateStatus\":\"open\",\"level\":\"sup\"}"
+    },
+    "V334-16 with nothing selected there is no bulk bar and no bulk selects, and no console errors during the run": {
+      "ok": true,
+      "extra": "{\"selSize\":0,\"bar\":false,\"barText\":\"\",\"statusSel\":false,\"prioSel\":false,\"catSel\":false,\"assigneeSel\":false} consoleErrors=0"
+    }
+  },
+  "notes": []
+}
