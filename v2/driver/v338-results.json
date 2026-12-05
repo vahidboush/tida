@@ -1,0 +1,85 @@
+{
+  "size": "1914x1020",
+  "passes": 19,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V338-0 built HTML shows 3.38 + save-badge marker once in template (in tDetailSave, after renderTicketList)": {
+      "ok": true,
+      "extra": "markerTpl=1 saveIdx=true m1>save=true r1=true r1<m1=true"
+    },
+    "V338-0b clean build has no pilot names and shows 3.38": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V338-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V338-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V338-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V338-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V338-5 fixtures created (2 open + 1 resolved + 1 closed + 1 gate) with stale stamps, and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":20},\"serverResolved\":\"2026-01-05T10:00:00.000Z\",\"serverClosed\":\"2026-01-05T10:00:00.000Z\"}"
+    },
+    "V338-6 baseline badge (role-sw): #ticketBadge shows the scoped open count": {
+      "ok": true,
+      "extra": "badge=۳ (3) scopedOpen=3"
+    },
+    "V338-7 detail save (dropdown open→resolved) of OPEN1: status resolved with FRESH resolvedAt, badge -1 (local + server)": {
+      "ok": true,
+      "extra": "local=resolved/2026-12-05T11:20:31.489Z server=resolved badge 3→2 toast=ذخیره شد."
+    },
+    "V338-8 detail save (dropdown resolved→open) of RESOLVED: status open, BOTH stamps cleared, badge +1 (local + server)": {
+      "ok": true,
+      "extra": "local=open r= c= server=open badge 2→3 toast=ذخیره شد."
+    },
+    "V338-9 detail save with NO status change (title-only edit) of OPEN2: title changed, still open, badge unchanged (local + server)": {
+      "ok": true,
+      "extra": "local=open/عنوان تازه v338 server=عنوان تازه v338 badge 3→3 toast=ذخیره شد."
+    },
+    "V338-10 detail save (dropdown open→closed) of OPEN2: status closed with FRESH closedAt, badge -1 (local + server)": {
+      "ok": true,
+      "extra": "local=closed/2026-12-05T11:20:40.809Z server=closed badge 3→2 toast=ذخیره شد."
+    },
+    "V338-11 detail save (dropdown open→pending) of RESOLVED: status pending (still in the open set), badge unchanged (local + server)": {
+      "ok": true,
+      "extra": "local=pending server=pending badge 2→2 toast=ذخیره شد."
+    },
+    "V338-12 cancelled save (empty title) of GATE: still open, title unchanged, badge unchanged": {
+      "ok": true,
+      "extra": "local=open/تیکت تستی v338 (T-V338-GATE) badge 2→2 toast=عنوان تیکت را بنویس."
+    },
+    "V338-13 cancelled save (assignee change without reason) of GATE: still open, assignee unchanged, badge unchanged": {
+      "ok": true,
+      "extra": "local=open/ badge 2→2 toast=دلیل جابه‌جایی مسئول را بنویس."
+    },
+    "V338-14 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 2→1 toast=تیکت حل شد."
+    },
+    "V338-15 gate negative: locked requireAdmin(op) does not run and opens the login dialog; closed fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"closedStatus\":\"closed\",\"level\":\"sup\"}"
+    },
+    "V338-16 final badge agrees with the scoped open count (sup scope) and equals the sup baseline (no moves after re-login)": {
+      "ok": true,
+      "extra": "badge=۹ (9) scopedOpen=9 supBaseline=9 roleSwBaseline=3"
+    },
+    "V338-17 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
