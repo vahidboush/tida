@@ -1,0 +1,77 @@
+{
+  "size": "1914x1020",
+  "passes": 17,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V340-0 built HTML shows 3.40 + merge-badge marker once in template (in mergeTickets, after setTicketStatus(other, closed))": {
+      "ok": true,
+      "extra": "markerTpl=1 mg=true set=true upd=true upd<m1=true"
+    },
+    "V340-0b clean build has no pilot names and shows 3.40": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V340-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V340-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\"}"
+    },
+    "V340-3 roster synced (14 entries incl. role-sw)": {
+      "ok": true,
+      "extra": "roster>=14: true"
+    },
+    "V340-4 unlock as role-sw (R-P12, 4 scopes) keeping the session token": {
+      "ok": true,
+      "extra": "عبدالله صادقی / R-P12 token=true"
+    },
+    "V340-5 fixtures created (KEEP + DUP1 + GATE open, DUP2 closed with stale stamp) and on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"all\":true,\"n\":19},\"serverDup2\":\"2026-01-05T10:00:00.000Z\",\"serverKeep\":\"open\"}"
+    },
+    "V340-6 baseline badge (role-sw): #ticketBadge shows the scoped open count": {
+      "ok": true,
+      "extra": "badge=۳ (3) scopedOpen=3"
+    },
+    "V340-7 merge of OPEN duplicate DUP1 into KEEP: DUP1 closed with FRESH closedAt + mergedInto=KEEP, KEEP history +1, badge -1 (local + server)": {
+      "ok": true,
+      "extra": "local=closed/2026-12-05T15:33:47.079Z mergedInto=T-V340-KEEP server=closed keepHist 0→1 badge 3→2 toast=تیکت T-V340-DUP1 در T-V340-KEEP ادغام شد."
+    },
+    "V340-8 merge of ALREADY-CLOSED duplicate DUP2 into KEEP: still closed with STALE closedAt + mergedInto=KEEP, badge unchanged (local + server)": {
+      "ok": true,
+      "extra": "local=closed/2026-01-05T10:00:00.000Z mergedInto=T-V340-KEEP server=closed badge 2→2 toast=تیکت T-V340-DUP2 در T-V340-KEEP ادغام شد."
+    },
+    "V340-9 merge of KEEP into itself refused: KEEP still open, history unchanged, badge unchanged": {
+      "ok": true,
+      "extra": "local=open histLen=2 badge 2→2 toast=همان تیکت است."
+    },
+    "V340-10 merge of unknown code refused: KEEP still open, history unchanged, badge unchanged": {
+      "ok": true,
+      "extra": "local=open histLen=2 badge 2→2 toast=تیکتی با این کد پیدا نشد."
+    },
+    "V340-11 merge of already-merged DUP1 refused: DUP1 still closed + mergedInto=KEEP, badge unchanged": {
+      "ok": true,
+      "extra": "local=closed mergedInto=T-V340-KEEP badge 2→2 toast=این تیکت قبلاً ادغام شده است."
+    },
+    "V340-12 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 2→1 toast=تیکت حل شد."
+    },
+    "V340-13 gate negative: locked requireAdmin(op) does not run and opens the login dialog; merged fixture unchanged; supervisor can log back in": {
+      "ok": true,
+      "extra": "{\"ran\":false,\"dlg\":true,\"dup2Status\":\"closed\",\"mergedInto\":\"T-V340-KEEP\",\"level\":\"sup\"}"
+    },
+    "V340-14 final badge agrees with the scoped open count (sup scope) and equals the sup baseline (no moves after re-login)": {
+      "ok": true,
+      "extra": "badge=۹ (9) scopedOpen=9 supBaseline=9 roleSwBaseline=3"
+    },
+    "V340-15 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
