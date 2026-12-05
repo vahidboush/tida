@@ -30,7 +30,7 @@
     },
     "V243-7 supervisor session token issued": {
       "ok": true,
-      "extra": "token=83dca161..."
+      "extra": "token=7436b95e..."
     },
     "V243-8 authenticated GET /api/admin/roster: 200 + 14 entries": {
       "ok": true,
@@ -42,7 +42,7 @@
     },
     "V243-10 after login: admin blob is an encrypted envelope": {
       "ok": true,
-      "extra": "{\"v\":2,\"iv\":\"3"
+      "extra": "{\"v\":2,\"iv\":\"1"
     },
     "V243-11 after login: no plaintext data value in localStorage": {
       "ok": true,
@@ -74,7 +74,7 @@
     },
     "V243-18 after reload (no login): admin blob still an envelope": {
       "ok": true,
-      "extra": "{\"v\":2,\"iv\":\"3"
+      "extra": "{\"v\":2,\"iv\":\"1"
     },
     "V243-19 after reload (no login): no plaintext data value in localStorage": {
       "ok": true,

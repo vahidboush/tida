@@ -29,7 +29,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v224'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.41 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v224'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.42 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v224-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -126,7 +126,7 @@ async function run() {
   if (!SRV) { check('V224-0b SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V224-1 built HTML shows v3.41', built.indexOf('v3.41 • شبکه‌ای') >= 0 && built.indexOf("APP_VERSION=\"3.41\"") >= 0);
+  check('V224-1 built HTML shows v3.42', built.indexOf('v3.42 • شبکه‌ای') >= 0 && built.indexOf("APP_VERSION=\"3.42\"") >= 0);
   // Bug 2 (static): the radius system — minified CSS keeps var(--radius);
   // the only px border-radius left is the 999px pills.
   const varRadius = (built.match(/var\(--radius\)/g) || []).length;
@@ -192,7 +192,7 @@ async function run() {
   await ev(`(function(){ var d = document.getElementById('serverDlg'); if (d && d.open) d.close(); return 'ok'; })()`);
   await sleep(400);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V224-13 footer + sidebar show v2.40', ver.side.indexOf('v3.41') >= 0 && ver.foot.indexOf('3.41') >= 0, JSON.stringify(ver));
+  check('V224-13 footer + sidebar show v2.40', ver.side.indexOf('v3.42') >= 0 && ver.foot.indexOf('3.42') >= 0, JSON.stringify(ver));
 
   // ---- Bug 1 live (supervisor): gear visible, dialog opens ----
   const gearSup = await evj(`(function(){ var b=document.getElementById('unitsMgrBtn'); var cs=b?getComputedStyle(b):null; return JSON.stringify({ exists: !!b, display: b ? b.style.display : '', computed: cs ? cs.display : '' }); })()`);
@@ -230,12 +230,12 @@ async function run() {
   // ---- Bug 7 live: the dark overrides really apply ----
   const chip = await evj(`(function(){ var d=document.createElement('div'); d.className='tl-chip warn'; d.textContent='تست'; d.style.position='fixed'; d.style.left='-9999px'; document.body.appendChild(d); var cs=getComputedStyle(d); var out={bg: cs.backgroundColor, color: cs.color}; d.remove(); return JSON.stringify(out); })()`);
   check('V224-20 dark .tl-chip.warn is the muted gold (#4a3a10 / #ffd970)', chip.bg === 'rgb(74, 58, 16)' && chip.color === 'rgb(255, 217, 112)', JSON.stringify(chip));
-  const banner = await evj(`(function(){ checkAppVersion({appVersion:'9.99'}); var b=document.getElementById('updateBanner'); var cs=b?getComputedStyle(b):null; var out={on: b ? b.classList.contains('on') : false, bg: cs ? cs.backgroundColor : ''}; checkAppVersion({appVersion:'3.41'}); return JSON.stringify(out); })()`);
+  const banner = await evj(`(function(){ checkAppVersion({appVersion:'9.99'}); var b=document.getElementById('updateBanner'); var cs=b?getComputedStyle(b):null; var out={on: b ? b.classList.contains('on') : false, bg: cs ? cs.backgroundColor : ''}; checkAppVersion({appVersion:'3.42'}); return JSON.stringify(out); })()`);
   check('V224-21 dark #updateBanner is the muted gold when on', banner.on === true && banner.bg === 'rgb(74, 58, 16)', JSON.stringify(banner));
   const bannerOff = await evj(`(function(){ var b=document.getElementById('updateBanner'); return JSON.stringify({ on: b ? b.classList.contains('on') : false }); })()`);
-  check('V224-22 update banner stays off for appVersion 3.41', bannerOff.on === false, JSON.stringify(bannerOff));
+  check('V224-22 update banner stays off for appVersion 3.42', bannerOff.on === false, JSON.stringify(bannerOff));
   const health = await api('/api/health', '');
-  check('V224-23 /api/health returns appVersion 3.41', health.status === 200 && health.body && health.body.appVersion === '3.41', JSON.stringify(health.body));
+  check('V224-23 /api/health returns appVersion 3.42', health.status === 200 && health.body && health.body.appVersion === '3.42', JSON.stringify(health.body));
   // Bug 3 live: the header select is readable in dark theme (not #333).
   const sel = await evj(`(function(){ var s=document.getElementById('myUnitSel'); if(!s) return JSON.stringify({found:false}); var cs=getComputedStyle(s); return JSON.stringify({found:true, color: cs.color, bg: cs.backgroundColor}); })()`);
   check('V224-24 dark header select text is not the old hardcoded #333', sel.found && sel.color !== 'rgb(51, 51, 51)', JSON.stringify(sel));

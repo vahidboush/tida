@@ -1,4 +1,4 @@
-// check-v280-item18.js — v3.41 drivercheck (PENDING-ITEMS item 18, marker v2.80-ITEM18):
+// check-v280-item18.js — v3.42 drivercheck (PENDING-ITEMS item 18, marker v2.80-ITEM18):
 // live two-session concurrency probe — an operator retires a server
 // («خارج از سرویس» row action) while a supervisor watches the servers KPI;
 // the supervisor must see the retired count rise within ~5s (one 5s pull)

@@ -134,7 +134,7 @@
     },
     "U22 ticket dashboard KPIs computed (volume, backlog, first response, breached)": {
       "ok": true,
-      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5002980555555555,\"slaPct\":100}"
+      "extra": "{\"total\":17,\"backlog\":3,\"breach\":2,\"avgFirst\":0.5003010185185185,\"slaPct\":100}"
     },
     "U23 scope filter: op with scopes sees only his units (fewer than 100 users)": {
       "ok": true,
@@ -170,7 +170,7 @@
     },
     "U31 supervisor adds a post with its own access template": {
       "ok": true,
-      "extra": "{\"id\":\"Pmxad2ap6\",\"keys\":[\"a01\",\"a03\"]}"
+      "extra": "{\"id\":\"Pmxanx4qd\",\"keys\":[\"a01\",\"a03\"]}"
     },
     "U32 deleting a post in use is refused (users named)": {
       "ok": true,
@@ -182,7 +182,7 @@
     },
     "U34 server created via UI with PAM + remote rows": {
       "ok": true,
-      "extra": "{\"id\":\"SVmxad2cy6365\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
+      "extra": "{\"id\":\"SVmxanx700645\",\"pam\":1,\"remote\":1,\"host\":\"127.0.0.1\"}"
     },
     "U35 live probe (offline fetch): reachable server -> up with lastCheck": {
       "ok": true,
@@ -194,7 +194,7 @@
     },
     "U37 system links to its server; address + backup fields saved": {
       "ok": true,
-      "extra": "{\"linked\":\"SVmxad2cy6365\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
+      "extra": "{\"linked\":\"SVmxanx700645\",\"backup\":\"بکاپ هفتگی یکشنبه‌ها\",\"addr\":\"https://example.local/app\"}"
     },
     "U38 home shows the live unified dashboard (4 cards)": {
       "ok": true,
@@ -206,7 +206,7 @@
     },
     "U40 network equipment created via UI with custodian from users": {
       "ok": true,
-      "extra": "{\"id\":\"NEmxad2kv8311\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
+      "extra": "{\"id\":\"NEmxanxexn451\",\"cust\":\"U-P022\",\"unit\":\"منطقه ۱\"}"
     },
     "U41 duplicate serial rejected (owner named in the message)": {
       "ok": true,
