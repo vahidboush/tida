@@ -1,0 +1,73 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V343-0 built HTML shows 3.43 + decide-badge marker once in template (in decideResourceRequest, after renderResourceRequests, before toast)": {
+      "ok": true,
+      "extra": "markerTpl=1 fn=true rr=true upd=true upd<m1=true m1<toast=true"
+    },
+    "V343-0b clean build has no pilot names and shows 3.43": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V343-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V343-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V343-3 roster synced (14 entries) + a network expert exists for resreq tickets": {
+      "ok": true,
+      "extra": "roster>=14: true firstNet=1753895707"
+    },
+    "V343-4 fixtures: GATE ticket + server SV-V343 on the server, edit form shows the resource-request box with the add button": {
+      "ok": true,
+      "extra": "{\"local\":{\"gate\":true,\"srv\":true,\"srvName\":\"سرور تستی v343\"},\"serverSrv\":true,\"serverGate\":\"open\",\"box\":{\"box\":true,\"add\":true,\"hasTitle\":true}}"
+    },
+    "V343-5 register RR1 via UI: baseline badge (sup) shows the scoped open count, then rr pending with a linked open ticket (local + server); re-synced badge +1 (register itself does not refresh — raw badge 9 before sync)": {
+      "ok": true,
+      "extra": "baseline=۹ (9) scopedOpen=9 rr=RRmxaxhnlr ticket=Tmxaxhnls440 badge 9→10 (raw after register 9)"
+    },
+    "V343-6 THE BUG: approve RR1 via UI — linked ticket resolved with solution + resolvedAt (local + server), rr approved, badge -1 WITHOUT manual sync, toast «تأیید شد»": {
+      "ok": true,
+      "extra": "rr=approved ticket=resolved serverTicket=resolved badge 10→9 toast=درخواست تأیید شد"
+    },
+    "V343-7 reject RR2 via UI: linked ticket resolved with «رد شد» solution (local + server), rr rejected, badge -1 WITHOUT manual sync, toast «رد شد»": {
+      "ok": true,
+      "extra": "rr2=RRmxaxhsjx badge 10→9 toast=درخواست رد شد"
+    },
+    "V343-8 decide on RR3 whose ticket was ALREADY resolved: badge unchanged, rr approved, ticket stays resolved": {
+      "ok": true,
+      "extra": "rr3=RRmxaxhx56 ticket=resolved badge 9→9 toast=درخواست تأیید شد"
+    },
+    "V343-9 gate negative: op with servers.manage denied (roster permDeny) — canDecideResReq() false, NO approve/reject buttons render for pending RR4": {
+      "ok": true,
+      "extra": "{\"op\":{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"1149495006\"},\"gate\":{\"canDecide\":false,\"permDeny\":[\"servers.manage\"],\"level\":\"op\",\"roleId\":\"role-op\"},\"btns\":{\"approveBtns\":0,\"rejectBtns\":0}}"
+    },
+    "V343-10 perms restored + back as sup: op permDeny cleared, sup can decide again, approve RR4 — ticket resolved (local + server), badge -1 WITHOUT manual sync": {
+      "ok": true,
+      "extra": "restored={\"permDeny\":[],\"canDecide\":true} supBaseline=10 (b4=10) badge 10→9 toast=درخواست تأیید شد"
+    },
+    "V343-11 RR1 decision fields kept: status approved, note «تأیید برای تست v343», decidedBy = supervisor account, decidedAt set (local + server)": {
+      "ok": true,
+      "extra": "local={\"note\":\"تأیید برای تست v343\",\"by\":\"\",\"at\":true} server={\"note\":\"تأیید برای تست v343\",\"by\":\"\",\"at\":true} sup="
+    },
+    "V343-12 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 9→8 toast=تیکت حل شد."
+    },
+    "V343-13 final badge agrees with the scoped open count (sup scope) and equals baseline -1 (registers +4, decisions -4, GATE resolve -1) and the sup baseline after re-login": {
+      "ok": true,
+      "extra": "badge=۸ (8) scopedOpen=8 supBaseline=10 baseline=9"
+    },
+    "V343-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
