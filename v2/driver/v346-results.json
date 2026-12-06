@@ -1,0 +1,73 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V346-0 built HTML shows 3.46 + setup-badge marker once in template (in mzSetupNewTicket handler, after toast)": {
+      "ok": true,
+      "extra": "markerTpl=1 h=true toast=true upd=true upd<m1=true"
+    },
+    "V346-0b clean build has no pilot names and shows 3.46": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V346-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V346-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V346-3 roster synced (14 entries) + a network expert exists for setup tickets": {
+      "ok": true,
+      "extra": "roster>=14: true firstNet=1753895707"
+    },
+    "V346-4 fixtures: GATE ticket + server SV-V346 on the server, setup drawer shows the rollout section with server select + new-ticket button": {
+      "ok": true,
+      "extra": "{\"local\":{\"gate\":true,\"srv\":true,\"srvName\":\"سرور تستی v346\"},\"serverSrv\":true,\"serverGate\":\"open\",\"drawer\":{\"box\":true,\"hasTitle\":true,\"srv\":true,\"srvOpts\":22,\"nt\":true,\"ntLabel\":\"ثبت تیکت تازه برای کارشناس سخت‌افزار\",\"sel\":true}}"
+    },
+    "V346-5 THE BUG: setup ticket 1 via UI — open setup ticket (local + server), badge +1 WITHOUT manual sync, toast «تیکت به کارشناس سخت‌افزار رفت», linked-ticket select gains + selects it": {
+      "ok": true,
+      "extra": "baseline=۹ (9) scopedOpen=9 ticket=Tmxb7vqp0103 badge 9→10 (raw, no sync) toast=تیکت به کارشناس سخت‌افزار رفت sel={\"present\":true,\"hasOpt\":true,\"selected\":\"Tmxb7vqp0103\",\"optText\":\"راه‌اندازی «سرور تستی v346»\"}"
+    },
+    "V346-6 setup ticket 2 via UI: open setup ticket (local + server), badge +1 again WITHOUT manual sync": {
+      "ok": true,
+      "extra": "ticket2=Tmxb7vtmi871 badge 10→11 toast=تیکت به کارشناس سخت‌افزار رفت"
+    },
+    "V346-7 negative no-server: no target server selected — creation rejected, no new setup ticket, badge unchanged, toast «اول سرور/سامانه هدف را انتخاب کنید»": {
+      "ok": true,
+      "extra": "setupTickets 2→2 badge 11→11 toast=اول سرور/سامانه هدف را انتخاب کنید"
+    },
+    "V346-8 negative no-expert: all role-net roster entries disabled — creation rejected, no new setup ticket, badge unchanged, toast «کارشناس سخت‌افزار فعالی پیدا نشد», experts restored": {
+      "ok": true,
+      "extra": "net before={\"net\":\"\"} setupTickets 2→2 badge 11→11 toast=کارشناس سخت‌افزار فعالی پیدا نشد netBack=1753895707"
+    },
+    "V346-9 sibling v3.44: register RR1 via UI — rr pending with a linked open ticket (local + server), badge +1 WITHOUT manual sync, toast «ثبت شد»": {
+      "ok": true,
+      "extra": "rr=RRmxb7w3zy ticket=Tmxb7w3zz219 badge 11→12 toast=درخواست ثبت شد و تیکت به کارشناس سخت‌افزار رفت"
+    },
+    "V346-10 sibling v3.43: approve RR1 via UI — linked ticket resolved with solution + resolvedAt (local + server), rr approved, badge -1 WITHOUT manual sync, toast «تأیید شد»": {
+      "ok": true,
+      "extra": "rr=approved ticket=resolved serverTicket=resolved badge 12→11 toast=درخواست تأیید شد"
+    },
+    "V346-11 setup ticket 2 fields kept: origin setup, category tc-network, priority high, assignee = network expert, title «راه‌اندازی» (local + server)": {
+      "ok": true,
+      "extra": "local={\"origin\":\"setup\",\"cat\":\"tc-network\",\"prio\":\"high\",\"assignee\":\"1753895707\"} server={\"origin\":\"setup\",\"cat\":\"tc-network\",\"prio\":\"high\",\"assignee\":\"1753895707\"} net=1753895707"
+    },
+    "V346-12 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 11→10 toast=تیکت حل شد."
+    },
+    "V346-13 final badge agrees with the scoped open count (sup scope) and equals baseline+1 (setup +2, RR +1, approve -1, GATE resolve -1)": {
+      "ok": true,
+      "extra": "badge=۱۰ (10) scopedOpen=10 baseline=9"
+    },
+    "V346-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": []
+}
