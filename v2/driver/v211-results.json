@@ -10,7 +10,7 @@
     },
     "V211-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=ab9f88ef"
+      "extra": "tok=0c4bf55a"
     },
     "V211 seed roster pushed (14)": {
       "ok": true,
@@ -28,7 +28,7 @@
       "ok": true,
       "extra": "len=15"
     },
-    "V211-4 footer shows v3.44": {
+    "V211-4 footer shows v3.47": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
