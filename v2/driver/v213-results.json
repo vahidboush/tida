@@ -10,7 +10,7 @@
     },
     "V213-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=13c38dcd"
+      "extra": "tok=de6c0fb3"
     },
     "V213-3b client learns the first realistic op on sync": {
       "ok": true,
@@ -20,7 +20,7 @@
       "ok": true,
       "extra": "len=14 op1={\"id\":\"1149495006\",\"name\":\"نیما عسگری\",\"mustChange\":false,\"username\":\"1149495006\",\"roleId\":\"role-op\",\"scopes\":[\"مالی و اقتصادی\",\"خدمات شهری\",\"امور زیربنایی و حمل‌ونقل شهری\",\"برنامه‌ریزی و توسعه سرمایه انسانی\",\"شهرسازی و معماری\",\"فرهنگی، اجتماعی و ورزشی\",\"آتش‌نشانی و خدمات ایمنی\",\"عمران و بازآفرینی فضاهای شهری\",\"مدیریت آرامستان‌ها\",\"سرمایه‌گذاری و مشارکت‌های مردمی\",\"سیما، منظر و فضای سبز شهری\",\"مدیریت پسماند\",\"مدیریت حمل‌ونقل بار و مسافر\",\"فناوری اطلاعات و ارتباطات\",\"بازرسی\",\"حراست\",\"برنامه و بودجه\",\"خزانه‌داری\",\"درآمدهای عمومی\",\"ارتباطات و امور بین‌الملل\",\"مدیریت تشخیص و وصول درآمد\",\"منطقه ۱\",\"منطقه ۲\",\"منطقه ۳\",\"منطقه ۴\",\"منطقه ۵\",\"منطقه ۶\",\"حوزه شهردار و امور شورای شهر\"],\"serverScope\":[],\"responsibilities\":[],\"adLinked\":false,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":[],\"permDeny\":[]}"
     },
-    "V213-4 footer shows v3.50": {
+    "V213-4 footer shows v3.53": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
@@ -66,7 +66,7 @@
     },
     "V213-15 AD pick adds the operator (username=SAM, adLinked)": {
       "ok": true,
-      "extra": "{\"id\":\"f37c1e742dd13a5c\",\"name\":\"مسعود محمدیان\",\"mustChange\":false,\"username\":\"m.mhmdian\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":true,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
+      "extra": "{\"id\":\"9a9ee8d090874837\",\"name\":\"مسعود محمدیان\",\"mustChange\":false,\"username\":\"m.mhmdian\",\"roleId\":\"role-op\",\"scopes\":[],\"serverScope\":null,\"responsibilities\":null,\"adLinked\":true,\"disabled\":false,\"test\":false,\"allowKeyEdit\":false,\"allowAblagh\":false,\"departmentId\":\"\",\"permGrant\":null,\"permDeny\":null}"
     },
     "V213-16 AD operator row shows the «AD» badge + \"ورود با رمز AD\"": {
       "ok": true,
@@ -78,7 +78,7 @@
     },
     "V213-18 SSO login as the AD operator works (token + role-op)": {
       "ok": true,
-      "extra": "status=200 {\"fromAD\":true,\"insecureTransport\":true,\"level\":\"op\",\"name\":\"مسعود محمدیان\",\"ok\":true,\"roleId\":\"role-op\",\"token\":\"3e7726bb28f06bb80ce4bd038c03dbd0\",\"username\":\""
+      "extra": "status=200 {\"fromAD\":true,\"insecureTransport\":true,\"level\":\"op\",\"name\":\"مسعود محمدیان\",\"ok\":true,\"roleId\":\"role-op\",\"token\":\"52c68d0d23a3f48e1ff77d01d6784bb9\",\"username\":\""
     },
     "V213-19 dead server URL: store stays offline (no local fall-back)": {
       "ok": true,
