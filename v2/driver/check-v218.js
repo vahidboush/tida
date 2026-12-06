@@ -15,7 +15,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v218'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.44 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v218'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.45 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v218-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -134,7 +134,7 @@ async function run() {
   if (!SRV) { check('V218-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V218-1 built HTML shows v3.44', built.indexOf('v3.44 • شبکه‌ای') >= 0);
+  check('V218-1 built HTML shows v3.45', built.indexOf('v3.45 • شبکه‌ای') >= 0);
   check('V218-2 built HTML has zero «یوزرنیم»', built.indexOf('یوزرنیم') < 0, 'count=' + (built.split('یوزرنیم').length - 1));
   check('V218-3 built HTML does NOT embed the test roster (1149495006)', built.indexOf('1149495006') < 0);
   check('V218-4 built HTML has the ablagh prompt code, no pilot roster / rebuild button', built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('v218AskAblagh') >= 0 && built.indexOf('adminPilotRebuildBtn') < 0);
@@ -153,7 +153,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V218-7 footer + sidebar show v2.40', ver.side.indexOf('v3.44') >= 0 && ver.foot.indexOf('v3.44') >= 0, JSON.stringify(ver));
+  check('V218-7 footer + sidebar show v2.40', ver.side.indexOf('v3.45') >= 0 && ver.foot.indexOf('v3.45') >= 0, JSON.stringify(ver));
   let roster = await serverRoster(supTok);
   check('V218-8 test roster seeded on the fresh server (14)', roster.length === 14, 'n=' + roster.length);
 
