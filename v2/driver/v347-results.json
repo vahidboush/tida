@@ -1,0 +1,75 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V347-0 built HTML shows 3.47 + refer-badge marker twice in template (single refer + bulk refer, each after aiPullNow)": {
+      "ok": true,
+      "extra": "markerTpl=2 single=true bulk=true bulkBeforeResolve=true"
+    },
+    "V347-0b clean build has no pilot names and shows 3.47": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V347-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V347-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V347-3 roster synced (14 entries) + both net experts exist (role-net)": {
+      "ok": true,
+      "extra": "roster>=14: true net1=role-net net2=role-net"
+    },
+    "V347-4 fixtures: unit-less requester U-V347 + 4 refer tickets + GATE + server SV-V347 on the server": {
+      "ok": true,
+      "extra": "{\"local\":{\"refer\":true,\"bulk\":true,\"other\":true,\"resolved\":true,\"gate\":true,\"srv\":true,\"user\":true,\"userUnit\":\"\"},\"serverRefer\":\"1753895707/open\",\"serverUser\":\"true/\",\"serverGate\":\"open\"}"
+    },
+    "V347-5 THE BUG: single refer via detail box — ticket leaves net1 scope (dropped from the local snapshot as a tombstone), badge -1 WITHOUT manual sync, toast «تیکت ارجاع داده شد»": {
+      "ok": true,
+      "extra": "box={\"sel\":true,\"btn\":true,\"opts\":[\"1149495006\",\"2442925281\",\"2585187594\",\"8919691061\",\"2233846060\",\"4360181833\",\"3904267566\",\"2697053107\",\"3640751744\",\"3033414540\",\"2152417372\"],\"val\":\"1149495006\"} local ticket dropped=true badge 3→2 (raw, no sync) scopedOpen=2 toasts=[\"تیکت ارجاع داده شد.\",\"فقط سرپرست می‌تواند فهرست‌های مرجع را تغییر بدهد.\"]"
+    },
+    "V347-6 negative no-destination: empty refer target — refer rejected, assignee stays NET1, badge unchanged, toast «مقصد ارجاع را انتخاب کن»": {
+      "ok": true,
+      "extra": "assignee 1753895707→1753895707 badge 2→2 toasts=[\"مقصد ارجاع را انتخاب کن.\"]"
+    },
+    "V347-7 bulk refer via bulk bar — ticket leaves net1 scope (dropped from the local snapshot as a tombstone), badge -1 WITHOUT manual sync, toast «ارجاع شد»": {
+      "ok": true,
+      "extra": "local ticket dropped=true badge 2→1 (raw, no sync) scopedOpen=1 toasts=[\"۱ تیکت به «الهه زارعی» ارجاع شد.\"]"
+    },
+    "V347-8 negative bulk resolved: resolved ticket in the selection — skipped (assignee stays NET1, status resolved), badge unchanged, toast «رد شد»": {
+      "ok": true,
+      "extra": "assignee=1753895707 status=resolved badge 1→1 toasts=[\"۰ تیکت به «الهه زارعی» ارجاع شد. ۱ تیکت رد شد (حل‌شده/بسته، از قبل ارجاع‌شده یا بدون دسترسی).\"]"
+    },
+    "V347-9 gate negative: ticket assigned to NET2 (requested by net1) — canReferTicket() false for net1, no refer box renders in the detail, badge unchanged": {
+      "ok": true,
+      "extra": "{\"gate\":{\"canRefer\":false,\"btn\":false,\"sel\":false,\"inScope\":true,\"title\":\"تیکت T-V347-OTHER\"},\"badge\":\"1 (was 1)\"}"
+    },
+    "V347-10 sibling v3.44: register RR1 via UI — rr pending with a linked open ticket (local + server), badge +1 WITHOUT manual sync, toast «ثبت شد»": {
+      "ok": true,
+      "extra": "rr=RRmxbb4kmi ticket=Tmxbb4kmj271 badge 12→13 toast=درخواست ثبت شد و تیکت به کارشناس سخت‌افزار رفت"
+    },
+    "V347-11 sibling v3.43: approve RR1 via UI — linked ticket resolved with solution + resolvedAt (local + server), rr approved, badge -1 WITHOUT manual sync, toast «تأیید شد»": {
+      "ok": true,
+      "extra": "rr=approved ticket=resolved serverTicket=resolved badge 13→12 toast=درخواست تأیید شد"
+    },
+    "V347-12 sibling: detail «حل تیکت» of GATE still refreshes the badge -1 (status resolved, local + server)": {
+      "ok": true,
+      "extra": "local=resolved badge 12→11 toast=تیکت حل شد."
+    },
+    "V347-13 final badge agrees with the scoped open count (sup scope) and equals baseline-1 (RR +1, approve -1, GATE resolve -1); both referred tickets are assigned to NET2 on the server": {
+      "ok": true,
+      "extra": "badge=۱۱ (11) scopedOpen=11 baseline=12 serverREFER=3640751744 serverBULK=3640751744"
+    },
+    "V347-14 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": [
+    "net1 baseline ok: badge=۳ (3) scopedOpen=3 scope={\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"1753895707\",\"scopeActive\":true,\"userInScope\":false,\"referInScope\":true,\"otherInScope\":true,\"canReferRefer\":true,\"canReferOther\":false}"
+  ]
+}
