@@ -210,7 +210,7 @@ async function run() {
   // ================= Part A: offline =================
   const ver = await evj(`(function(){ return JSON.stringify({side: (document.querySelector('.side-ver')||{}).textContent||'', foot: (document.querySelector('.main-footer')||{}).textContent||'', appVer: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}); })()`);
   // v3.03-AUDIT: V0 asserted a hardcoded /v2/ label — test drift since the
-  // v3.00 bump (label is legitimately "v3.56 • شبکه‌ای"). Assert the label
+  // v3.00 bump (label is legitimately "v3.57 • شبکه‌ای"). Assert the label
   // carries the app's own APP_VERSION instead, so the check survives bumps.
   check('V0 version label matches APP_VERSION (sidebar + footer)', ver.appVer !== '' && ver.side.indexOf('v' + ver.appVer) !== -1 && ver.foot.indexOf('v' + ver.appVer) !== -1 && !/UNIFIED/.test(ver.side + ver.foot), JSON.stringify(ver));
 

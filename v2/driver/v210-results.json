@@ -10,7 +10,7 @@
     },
     "V210-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=bf0b6b61"
+      "extra": "tok=0ca8dbdd"
     },
     "V210 seed roster pushed (14)": {
       "ok": true,
@@ -28,7 +28,7 @@
       "ok": true,
       "extra": "status=200 n=15"
     },
-    "V210-4 footer shows v3.53": {
+    "V210-4 footer shows v3.56": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
@@ -38,7 +38,7 @@
     },
     "V210-6 health reachable with mock": {
       "ok": true,
-      "extra": "{\"enabled\":true,\"latencyMs\":19,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+      "extra": "{\"enabled\":true,\"latencyMs\":12,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
     },
     "V210-7 /api/ai/index: 200, chunks>50, all embedded, 0 failed": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "V210-11 confirm voice ابلاغ: 200 + 1 ticket code": {
       "ok": true,
-      "extra": "{\"ablaghId\":\"A9e7ae300a8b4\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"T73d0ba8ef820\"]}"
+      "extra": "{\"ablaghId\":\"A0db9aa679557\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"Tcc44da315a01\"]}"
     },
     "V210-12 voice ابلاغ ticket in UI (a05, U-P001)": {
       "ok": true,
