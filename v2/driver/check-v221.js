@@ -26,7 +26,7 @@ const W = 1914, H = 1020;
 const OUT = '/home/hatch/workspace/kb-app/v2/driver';
 const HTML = process.env.HTML || ('file://' + __dirname + '/../work/built-v2.html'); // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
 const BUILT = __dirname + '/../work/built-v2.html'; // v2.77-AUDIT: was hardcoded kb-app path (gone on fresh clone)
-const PROFILE = process.env.PROFILE || OUT + '/profile-v221'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.57 بخورند */
+const PROFILE = process.env.PROFILE || OUT + '/profile-v221'; /* v2.89-AUDIT: run-one.sh پروفایل را با env می‌دهد — هاردکد OUT به kb-app باعث می‌شد پروفایل کهنه (بلاب kb-admin-v3 از ممیزی‌های پیشین: فیكسچرها/permDeny/اسکوپ‌ها) روی سرور تازه push شود و v217/v220 در ممیزی v3.58 بخورند */
 const SRV = 'http://127.0.0.1:3323';
 const LOG = OUT + '/v221-console.log';
 fs.mkdirSync(PROFILE, { recursive: true });
@@ -156,7 +156,7 @@ async function run() {
   if (!SRV) { check('V221-0 SRV is set (test server required)', false); return; }
 
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V221-1 built HTML shows v3.57', built.indexOf('v3.57 • شبکه‌ای') >= 0);
+  check('V221-1 built HTML shows v3.58', built.indexOf('v3.58 • شبکه‌ای') >= 0);
   check('V221-2 built HTML has the v2.23 code (webserver/SSL/resreq/setup/panel/busy/live)', built.indexOf('serverKindFa') >= 0 && built.indexOf('sslExpiry') >= 0 && built.indexOf('renderResourceRequests') >= 0 && built.indexOf('canCreateSetupProject') >= 0 && built.indexOf('view-settings') >= 0 && built.indexOf('setLoginBusy') >= 0 && built.indexOf('checkAppVersion') >= 0 && built.indexOf('updateBanner') >= 0);
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -171,7 +171,7 @@ async function run() {
   await ev(`(async function(){ try { await admin.syncWithServer(); } catch(e){} return 'ok'; })()`);
   await sleep(1000);
   const ver = await evj(`(function(){ var s=document.querySelector('.side-ver'); var f=document.querySelector('.main-footer'); return JSON.stringify({ side: s ? s.textContent : '', foot: f ? f.textContent : '' }); })()`);
-  check('V221-5 footer + sidebar show v2.40', ver.side.indexOf('v3.57') >= 0 && ver.foot.indexOf('v3.57') >= 0, JSON.stringify(ver));
+  check('V221-5 footer + sidebar show v2.40', ver.side.indexOf('v3.58') >= 0 && ver.foot.indexOf('v3.58') >= 0, JSON.stringify(ver));
 
   // ---- v2.28: no pilot rebuild — the test roster is pulled, not rebuilt ----
   await openRosterSettings();
@@ -394,16 +394,16 @@ async function run() {
 
   // ---- item 16: health appVersion + no-store + update banner ----
   const health = await api('/api/health', '');
-  check('V221-39 /api/health returns appVersion 3.57', health.status === 200 && health.body && health.body.appVersion === '3.57', JSON.stringify(health.body));
+  check('V221-39 /api/health returns appVersion 3.58', health.status === 200 && health.body && health.body.appVersion === '3.58', JSON.stringify(health.body));
   const root = await rawGet('/');
   check('V221-40 GET / is served no-store', root.status === 200 && (root.headers['cache-control'] || '').indexOf('no-store') >= 0 && root.headers['pragma'] === 'no-cache', JSON.stringify(root.headers['cache-control']));
-  // v3.00-AUDIT: '3.57' was hardcoded as the "newer" server version, but the
-  // client itself is now 3.57, so 3.57 is no longer newer and the banner
+  // v3.00-AUDIT: '3.58' was hardcoded as the "newer" server version, but the
+  // client itself is now 3.58, so 3.58 is no longer newer and the banner
   // correctly stays off (V221-41 failed twice, 41/1). Derive the newer
   // version from the built APP_VERSION instead, so the check survives
   // future bumps; V221-42 now passes the real current version.
   const mV = built.match(/APP_VERSION=["']([0-9]+)\.([0-9]+)["']/);
-  const curV = mV ? (mV[1] + '.' + mV[2]) : '3.57';
+  const curV = mV ? (mV[1] + '.' + mV[2]) : '3.58';
   let majV = mV ? parseInt(mV[1], 10) : 2, minV = mV ? parseInt(mV[2], 10) : 99;
   minV += 1; if (minV > 99) { majV += 1; minV = 0; }
   const newerV = majV + '.' + String(minV).padStart(2, '0');
