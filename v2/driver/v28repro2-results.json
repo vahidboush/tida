@@ -10,7 +10,7 @@
     },
     "v27-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=04faee0b"
+      "extra": "tok=9ff44f1c"
     },
     "v27 seed roster pushed (14)": {
       "ok": true,
@@ -38,7 +38,7 @@
     },
     "v27-6 API ابلاغ ۹۰۰۱ → 200 + 1 ticket (a05)": {
       "ok": true,
-      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-06T22:29:04.279230542Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Acccb022c2cba\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T1ac705010761\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T1ac705010761\",\"status\":\"open\"}]}"
+      "extra": "{\"ablagh\":{\"action\":\"update\",\"createdAt\":\"2026-12-07T04:22:27.490243925Z\",\"createdBy\":\"sup\",\"date\":\"۱۴۰۵/۰۸/۱۷\",\"employmentType\":\"\",\"firstName\":\"حسین\",\"id\":\"Af8d596908ec0\",\"lastName\":\"همدانی\",\"nationalId\":\"1389296078\",\"newPost\":\"post-6\",\"newPostName\":\"کارشناس فناوری اطلاعات\",\"number\":\"۹۰۰۱\",\"office\":\"ساختمان منطقه ۲\",\"ou\":\"مالی و اقتصادی\",\"personId\":\"U-P001\",\"prevEmploymentType\":\"\",\"prevPost\":\"مدیر واحد\",\"ticketIds\":[\"T88e89fff4b78\"],\"unit\":\"مالی و اقتصادی\"},\"createdUser\":false,\"ok\":true,\"personId\":\"U-P001\",\"reassigned\":0,\"tickets\":[{\"accessKey\":\"a05\",\"action\":\"grant\",\"assigneeId\":\"R-P12\",\"ccIds\":[\"1149495006\"],\"code\":\"T-1405-0016\",\"id\":\"T88e89fff4b78\",\"status\":\"open\"}]}"
     },
     "v27-7 GET /api/ablagh → 1 record": {
       "ok": true,
@@ -58,7 +58,7 @@
     },
     "v27-10a shot 45 users view captured": {
       "ok": true,
-      "extra": "230374 bytes"
+      "extra": "230444 bytes"
     },
     "v27-11 ابلاغ drawer opens": {
       "ok": true,
@@ -70,7 +70,7 @@
     },
     "v27-13 shot 39 ابلاغ form captured": {
       "ok": true,
-      "extra": "283234 bytes"
+      "extra": "283232 bytes"
     },
     "v27-14 form save closes drawer + 2 ابلاغs in state": {
       "ok": true,
@@ -118,7 +118,7 @@
     },
     "v27-25 shot 42 ticket confirm captured": {
       "ok": true,
-      "extra": "244725 bytes"
+      "extra": "252465 bytes"
     },
     "v27-26 تأیید → ticket resolved + a05 checked + stamp ۱۴۰۵/۰۸/۱۷ / ۹۰۰۱": {
       "ok": true,
@@ -137,11 +137,11 @@
   "shots": [
     {
       "name": "45-v28-users-view.png",
-      "bytes": 230374
+      "bytes": 230444
     },
     {
       "name": "39-v28-ablagh-form.png",
-      "bytes": 283234
+      "bytes": 283232
     },
     {
       "name": "40-v28-chat-view.png",
@@ -153,7 +153,7 @@
     },
     {
       "name": "42-v28-ticket-confirm.png",
-      "bytes": 244725
+      "bytes": 252465
     }
   ]
 }

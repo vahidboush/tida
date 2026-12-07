@@ -1,4 +1,4 @@
-// check-v282-ai.js — v3.59 drivercheck (marker v2.82-AI-CMD-GATE):
+// check-v282-ai.js — v3.60 drivercheck (marker v2.82-AI-CMD-GATE):
 // the AI command box (input + send + voice) must be disabled while AI is
 // off or Ollama is down, and aiSendCommand/aiVoiceToggle must refuse
 // early instead of sending the user into a 120s wait for a 503.
