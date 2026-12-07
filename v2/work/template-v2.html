@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v3.70 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v3.71 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.70 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v3.71 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -4648,6 +4648,7 @@ window.v2BootGate = async function () {
   /* v2.13-SERVER-FIRST: without a server there is no login gate — show the
      server-down dialog instead (covers the lock-out path too, not just boot). */
   if (typeof store === 'undefined' || !store.online || !store.serverUrl) { if (typeof store !== 'undefined') store.showServerDown(); return; }
+  if (window.__v2RestorePromise) return window.__v2RestorePromise; /* v3.71 boot sweep: a restore is already in flight (started by init's v2BootGate call) — share its promise so this call awaits the SAME restore instead of racing it; the boot sweep chained off it only runs once the session is restored and the fresh state has landed, so its save reaches the server */
   try {
     if (typeof admin === 'undefined' || admin.level !== 'none') return;
     document.body.classList.add('v2-locked');
@@ -4688,27 +4689,39 @@ window.v2BootGate = async function () {
        and its write must be encrypted). */
     if (!window.__v2RestoreTried) {
       window.__v2RestoreTried = true;
-      try {
-        var _rsSess = JSON.parse(localStorage.getItem('kb-session-v1') || 'null');
-        if (_rsSess && _rsSess.token && _rsSess.level && _rsSess.level !== 'none') {
-          if ((Date.now() - (_rsSess.ts || 0)) >= 30 * 60 * 1000) { try { localStorage.removeItem('kb-session-v1'); } catch (e) {} }
-          else {
-            var _rsValid = false;
-            try {
-              var _rsR = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': _rsSess.token } }, 10000); /* v2.37-SYNC-TIMEOUTS */
-              if (_rsR && _rsR.ok) _rsValid = true;
-              else if (_rsR && (_rsR.status === 401 || _rsR.status === 403)) { try { localStorage.removeItem('kb-session-v1'); } catch (e) {} }
-            } catch (e) { /* offline: keep the token, fall through to login */ }
-            if (_rsValid) {
-              try { await kbCache.deriveAndSet('sso:' + _rsSess.token); } catch (e) {}
-              admin.unlock(_rsSess.level, _rsSess.name || _rsSess.username || 'کاربر', _rsSess.token, { roleId: _rsSess.roleId || 'role-op', username: _rsSess.username || '', scopes: _rsSess.scopes || [], accountId: _rsSess.accountId || '' });
-              try { await kbCache.unlockCache(); } catch (e) {}
-              if (store.online && store.serverUrl) { try { await store.init(); } catch (e) {} }
-              return;
+      /* v3.71 boot sweep: run the restore as a shared promise (see the
+         early return at the top of this function) — a second concurrent
+         v2BootGate() call awaits the same restore instead of starting a
+         second one. Resolves true when the session was restored (token set
+         + fresh state pulled), false otherwise; the caller then falls
+         through to the login dialog exactly as before. Cleared on settle
+         so a later call (e.g. after logout) runs the gate normally. */
+      window.__v2RestorePromise = (async function () {
+        try {
+          var _rsSess = JSON.parse(localStorage.getItem('kb-session-v1') || 'null');
+          if (_rsSess && _rsSess.token && _rsSess.level && _rsSess.level !== 'none') {
+            if ((Date.now() - (_rsSess.ts || 0)) >= 30 * 60 * 1000) { try { localStorage.removeItem('kb-session-v1'); } catch (e) {} }
+            else {
+              var _rsValid = false;
+              try {
+                var _rsR = await store._fetch('/api/admin/roster', { headers: { 'X-KB-Token': _rsSess.token } }, 10000); /* v2.37-SYNC-TIMEOUTS */
+                if (_rsR && _rsR.ok) _rsValid = true;
+                else if (_rsR && (_rsR.status === 401 || _rsR.status === 403)) { try { localStorage.removeItem('kb-session-v1'); } catch (e) {} }
+              } catch (e) { /* offline: keep the token, fall through to login */ }
+              if (_rsValid) {
+                try { await kbCache.deriveAndSet('sso:' + _rsSess.token); } catch (e) {}
+                admin.unlock(_rsSess.level, _rsSess.name || _rsSess.username || 'کاربر', _rsSess.token, { roleId: _rsSess.roleId || 'role-op', username: _rsSess.username || '', scopes: _rsSess.scopes || [], accountId: _rsSess.accountId || '' });
+                try { await kbCache.unlockCache(); } catch (e) {}
+                if (store.online && store.serverUrl) { try { await store.init(); } catch (e) {} }
+                return true;
+              }
             }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+        return false;
+      })();
+      window.__v2RestorePromise.then(function () { window.__v2RestorePromise = null; }, function () { window.__v2RestorePromise = null; });
+      if (await window.__v2RestorePromise) return;
     }
     var dlg = document.getElementById('adminDlg');
     /* A login dialog is already open — leave it; the gate is satisfied. */
@@ -14430,7 +14443,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '3.70'; /*v2.40*/
+const APP_VERSION = '3.71'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -27115,7 +27128,7 @@ function pollAppVersion() { checkAppVersion(); setInterval(checkAppVersion, 6000
 pollAppVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppVersion(); });
 (function () { const rb = document.getElementById('updateBannerBtn'); if (rb) rb.onclick = () => location.reload(); })();
-v2ApplyIdbData().then(() => store.init()).then(() => { if (store.online) { store.closeServerDown(); window.v2BootGate(); } else { store.showServerDown(); } });
+v2ApplyIdbData().then(() => store.init()).then(() => { if (store.online) { store.closeServerDown(); window.v2BootGate().then(() => ticketSweeps()); /*v3.71-SWEEP-BOOT: the load-time sweep above ran while store.online was still false, so its close of a resolved ticket never reached the server — the save stayed local and the pull (store.init() _applyState) reverted the ticket to the server's 'resolved'; run the sweep once more here, AFTER the gate finishes: v2BootGate shares its in-flight session restore as a promise, so this .then runs only once the token is set and the fresh server state has landed (unlock + init) and the save reaches the server at boot instead of waiting up to 60s for the periodic tick. A plain synchronous call here raced the restore and its save 401'd (driver v371 proved it: V371-5 failed with the sync form). The once-a-day slaWarned gate still caps each SLA notif at one per day and auto-close fires once per ticket, so the second run is cheap and idempotent; the restore wipes the load-time notif + keys, so the boot sweep's notif is the only surviving one — never a duplicate*/ } else { store.showServerDown(); } });
 ticketSweeps(); /*UNIFIED-v1: auto-close + SLA warnings */
 window.__v2SweepTimer = setInterval(ticketSweeps, 60000); /*v3.70-SWEEP-PERIODIC: the sweep above ran only once, at load — in a session left open all day (the normal desktop use) a ticket resolved at 09:00 never auto-closed and an SLA breach at 11:00 never notified until the next reload; now the sweep re-runs every 60s (same cadence as pollAppVersion) so auto-close + SLA warns/breaches land without a reload; the once-a-day slaWarned gate still caps each notif at one per day and auto-close fires once per ticket, so the 60s cadence costs one cheap pass over the tickets and no extra save when nothing is due*/
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ticketSweeps(); }); /*v3.70-SWEEP-PERIODIC: a tab that was hidden for hours (or a laptop that slept) re-sweeps the moment it becomes visible again, same pattern as checkAppVersion's visibilitychange listener above — so a breach that happened while hidden notifies immediately instead of waiting for the next 60s tick*/
