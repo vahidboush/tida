@@ -1,0 +1,76 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V365-0 built HTML shows 3.65; v3.64-FIRST-BREACH-NOTIF once, v3.62-SLA-BREACH-NOTIF once, v3.59-AD-BADGES once, v3.58-TRIAGE-BADGES once, v3.56-IMPORT-BADGES once, v3.55-MYUNIT-BADGES once, v3.53-REASSIGN-BADGES once, v3.52-PULL-BADGES twice, v3.50-TAKE-BADGES twice, v3.49-TIMELINE-REFER-BADGES once, v3.47-REFER-BADGES twice": {
+      "ok": true,
+      "extra": "old364=1 old362=1 old359=1 old358=1 old356=1 old355=1 old353=1 old352=2 old350=2 old349=1 old347=2"
+    },
+    "V365-0b clean build has no pilot names and shows 3.65": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V365-0c marker v3.65-SWEEP-BADGES once in template, inside ticketSweeps next to the tail updateNotifBadges() in the `if (closed || warned)` branch": {
+      "ok": true,
+      "extra": "markerTpl=1 inSweeps=true tailUbInSweeps=true dist=23"
+    },
+    "V365-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V365-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V365-3 roster synced (14 entries) + OP1/OP2 are role-op (نیما عسگری / بهروز کریمی)": {
+      "ok": true,
+      "extra": "roster>=14: true op1=role-op/نیما عسگری op2=role-op/بهروز کریمی"
+    },
+    "V365-4 fixtures: 3 tickets on the server (open/pending, assignee OP1) with the right SLA math — AUTOCLOSE open (resolve due ~23h), OK due in ~23h, PEND due in ~+24h (pending pause)": {
+      "ok": true,
+      "extra": "local={\"T-V365-AUTOCLOSE\":{\"found\":true,\"status\":\"open\",\"sla\":\"ok\",\"dueInH\":23,\"firstDueInH\":3},\"T-V365-OK\":{\"found\":true,\"status\":\"open\",\"sla\":\"ok\",\"dueInH\":23,\"firstDueInH\":3},\"T-V365-PEND\":{\"found\":true,\"status\":\"pending\",\"sla\":\"ok\",\"dueInH\":24,\"firstDueInH\":4}} server=T-V365-AUTOCLOSE:true/open T-V365-OK:true/open T-V365-PEND:true/pending"
+    },
+    "V365-5 baseline: burn sweep exhausted the pilot T-P01 first-breach (warned>=1, exactly 1 first-breach notif for T-1405-0001); #ticketBadge synced to the live open count; 5s pull stopped; no V365 warn/auto-close notif yet": {
+      "ok": true,
+      "extra": "burn={\"closed\":3,\"warned\":1} pilotFirst=1 badge=11 open=11 unread=9 warn=0 auto=0"
+    },
+    "V365-6 THE BUG (auto-close-only sweep refreshes #ticketBadge): one ticketSweeps() with closed>=1 and warned==0 (no notif at all) repairs the corrupted #ticketBadge to the true live open count — pre-fix the badge stays bogus (۹۹۹) and updateNotifBadges() is never called during the sweep": {
+      "ok": true,
+      "extra": "sweep={\"closed\":1,\"warned\":0} badgeRaw=۱۰ (10) open=10 ubCalls=1 unread=9 (baseline 9) autoNotifs=0"
+    },
+    "V365-7 mixed sweep (warn + auto-close): one ticketSweeps() warns exactly 1 (WARN <4h) and closes >=1 (AUTOCLOSE2); the badge ends correct WITHOUT manual sync; updateNotifBadges() runs exactly twice during the sweep — once mid-loop via the warn pushNotif and once at the end covering the closes after it (pre-fix: exactly once)": {
+      "ok": true,
+      "extra": "sweep={\"closed\":1,\"warned\":1} warn=1 badgeRaw=۱۱ (11) open=11 ubCalls=2 unread=9→10 auto2Notifs=0"
+    },
+    "V365-8 once-a-day gate: a third ticketSweeps() adds NO duplicate warn (warned==0, closed==0, WARN notif still exactly 1) and the badge stays correct without manual sync": {
+      "ok": true,
+      "extra": "sweep={\"closed\":0,\"warned\":0} warn=1 badgeRaw=۱۱ (11) open=11 ubCalls=0"
+    },
+    "V365-9 unread-notif count grew by exactly 1 (the sweep-2 warn; sweeps 1 and 3 added none) and #ticketBadge still agrees with the live open count, raw with no manual sync": {
+      "ok": true,
+      "extra": "unread=10 (baseline 9) badgeRaw=۱۱ (11) open=11"
+    },
+    "V365-10 server: AUTOCLOSE + AUTOCLOSE2 are both closed on the server": {
+      "ok": true,
+      "extra": "auto=closed auto2=closed"
+    },
+    "V365-11 gate: PEND still has its resolve due ~24h away (pending pause counted) and OK is still «ok» — neither got any notif after all sweeps": {
+      "ok": true,
+      "extra": "pend={\"pendSla\":\"ok\",\"pendDueInH\":24,\"okSla\":\"ok\"} okNotifs=0 pendNotifs=0"
+    },
+    "V365-12 final: #ticketBadge agrees with the live open count after a manual sync; unread count is baseline +1; WARN notif still exactly 1": {
+      "ok": true,
+      "extra": "badge=۱۱ (11) open=11 unread=10 baseline=9 warn=1"
+    },
+    "V365-13 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": [
+    "open count at baseline: 11 (badge ۱۱)",
+    "notif arithmetic: baseline unread 9 +0 (V365-6 pure auto-close) +1 (V365-7 mixed warn) +0 (V365-8 gate) +0 (V365-10 server) +0 (V365-11 gates) = 10"
+  ]
+}
