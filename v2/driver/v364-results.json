@@ -1,0 +1,78 @@
+{
+  "size": "1914x1020",
+  "passes": 16,
+  "failures": 0,
+  "consoleErrors": 0,
+  "tests": {
+    "V364-0 built HTML shows 3.64; v3.62-SLA-BREACH-NOTIF once, v3.59-AD-BADGES once, v3.58-TRIAGE-BADGES once, v3.56-IMPORT-BADGES once, v3.55-MYUNIT-BADGES once, v3.53-REASSIGN-BADGES once, v3.52-PULL-BADGES twice, v3.50-TAKE-BADGES twice, v3.49-TIMELINE-REFER-BADGES once, v3.47-REFER-BADGES twice": {
+      "ok": true,
+      "extra": "old362=1 old359=1 old358=1 old356=1 old355=1 old353=1 old352=2 old350=2 old349=1 old347=2"
+    },
+    "V364-0b clean build has no pilot names and shows 3.64": {
+      "ok": true,
+      "extra": "mhd=-1"
+    },
+    "V364-0c marker v3.64-FIRST-BREACH-NOTIF once in template, inside ticketSweeps (next to the first-breach notif text)": {
+      "ok": true,
+      "extra": "markerTpl=1 inSweeps=true textInSweeps=true"
+    },
+    "V364-1 client connects to the test server (network mode)": {
+      "ok": true,
+      "extra": "{\"mode\":\"network\",\"online\":true}"
+    },
+    "V364-2 supervisor login via UI (fresh profile)": {
+      "ok": true,
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\"}"
+    },
+    "V364-3 roster synced (14 entries) + OP1/OP2 are role-op (نیما عسگری / بهروز کریمی)": {
+      "ok": true,
+      "extra": "roster>=14: true op1=role-op/نیما عسگری op2=role-op/بهروز کریمی"
+    },
+    "V364-4 fixtures: 6 tickets on the server (open, assignee OP1) with the right SLA math — FIRSTBREACH first-breached (first due ~-1h, resolve due ~19h), BREACH breached (resolve due ~-24h), WARN due in ~2h, OK due in ~23h, PEND due in ~+24h (pending pause), AUTOCLOSE open": {
+      "ok": true,
+      "extra": "local={\"T-V364-FIRSTBREACH\":{\"found\":true,\"status\":\"open\",\"sla\":\"breached\",\"dueInH\":19,\"firstDueInH\":-1},\"T-V364-BREACH\":{\"found\":true,\"status\":\"open\",\"sla\":\"breached\",\"dueInH\":-24,\"firstDueInH\":-44},\"T-V364-WARN\":{\"found\":true,\"status\":\"open\",\"sla\":\"ok\",\"dueInH\":2,\"firstDueInH\":-18},\"T-V364-OK\":{\"found\":true,\"status\":\"open\",\"sla\":\"ok\",\"dueInH\":23,\"firstDueInH\":3},\"T-V364-PEND\":{\"found\":true,\"status\":\"pending\",\"sla\":\"ok\",\"dueInH\":24,\"firstDueInH\":4},\"T-V364-AUTOCLOSE\":{\"found\":true,\"status\":\"open\",\"sla\":\"ok\",\"dueInH\":23,\"firstDueInH\":3}} server=T-V364-FIRSTBREACH:true/open T-V364-BREACH:true/open T-V364-WARN:true/open T-V364-OK:true/open T-V364-PEND:true/pending T-V364-AUTOCLOSE:true/open"
+    },
+    "V364-5 baseline: no V364 first-breach/breach/warn notif yet; unread-notif badge synced to the unread count; 5s pull stopped": {
+      "ok": true,
+      "extra": "first=0 breach=0 warn=0 badge=8 unread=8"
+    },
+    "V364-6 THE BUG (first-response breach notifies): one ticketSweeps() pushes exactly 1 first-breach notif for T-V364-FIRSTBREACH («مهلت اولین پاسخ را رد کرد») + exactly 1 resolve-breach notif for T-V364-BREACH + exactly 1 <4h warn for T-V364-WARN, and none for OK / PEND / AUTOCLOSE; BREACH gets no first-breach notif on sweep 1 (one SLA notif per sweep — resolve breach first); the stale pilot ticket T-1405-0001 (never answered since 2026-11-10) already has exactly 1 resolve-breach notif from the load-time sweep (see baseline note) and sweep 1 adds NO second one, but pushes exactly 1 first-breach notif for it": {
+      "ok": true,
+      "extra": "sweep={\"closed\":3,\"warned\":4} first=1 breach=1 breachFirst=0 warn=1 pilotFirst=1 pilotBreach=1 basePilotBreach=1 ok=0 pend=0 auto=0 texts=[\"تیکت T-V364-FIRSTBREACH مهلت اولین پاسخ را رد کرد\"]"
+    },
+    "V364-7 once-a-day gate: a second ticketSweeps() adds NO duplicate for FIRSTBREACH/breach/warn, but the doubly-breached BREACH gets its deferred first-breach notif (sweep warned exactly 1); all four slaWarned keys are today": {
+      "ok": true,
+      "extra": "sweep2={\"closed\":0,\"warned\":1} first=1 breach=1 breachFirst=1 warn=1 keys={\"firstKey\":\"2026-12-07\",\"breachKey\":\"2026-12-07\",\"breachFirstKey\":\"2026-12-07\",\"warnKey\":\"2026-12-07\",\"today\":\"2026-12-07\"}"
+    },
+    "V364-8 unread-notif badge grew by exactly 5 (first-breach + breach + warn + pilot T-1405-0001 first-breach on sweep 1, deferred first-breach on sweep 2) WITHOUT manual sync, and agrees with the unread count": {
+      "ok": true,
+      "extra": "badge 8→13 (raw, no sync) unread=13 baselineUnread=8"
+    },
+    "V364-9 sibling auto-close still works: AUTOCLOSE resolved 5 days ago closes on the sweep (default 4 days), no notif for it, closed on the server": {
+      "ok": true,
+      "extra": "local={\"found\":true,\"status\":\"closed\",\"closed\":1} server=closed notifs=0"
+    },
+    "V364-10 gate: PEND still has its resolve due ~24h away (pending pause counted) and OK is still «ok» — neither got any notif after all sweeps": {
+      "ok": true,
+      "extra": "pend={\"pendSla\":\"ok\",\"pendDueInH\":24,\"okSla\":\"ok\"} okNotifs=0 pendNotifs=0"
+    },
+    "V364-11 distinct key: the first-breach key never suppresses the resolve-breach notif — BREACH has exactly 1 resolve-breach + 1 first-breach notif, both keys today and distinct": {
+      "ok": true,
+      "extra": "breach=1 first=1 keys={\"breachKey\":\"2026-12-07\",\"firstKey\":\"2026-12-07\",\"today\":\"2026-12-07\"}"
+    },
+    "V364-12 final: unread badge agrees with the unread count (baseline +5); first-breach + breach + warn notifs still exactly 1 each (BREACH first-breach 1)": {
+      "ok": true,
+      "extra": "badge=۱۳ (13) unread=13 baseline=8 first=1 breach=1 breachFirst=1 warn=1"
+    },
+    "V364-13 no console errors during the run": {
+      "ok": true,
+      "extra": "consoleErrors=0"
+    }
+  },
+  "notes": [
+    "slaWarned keys at baseline: []",
+    "T-1405-0001 notifs at baseline: {\"n\":1,\"texts\":[\"2026-12-07T11:33:46.733Z :: تیکت T-1405-0001 مهلت حل را رد کرد\"],\"dups\":1,\"ticketsN\":21}",
+    "all notifs at baseline (newest 12): [\"2026-12-07T11:33:46.735Z :: تیکت T-1405-0008 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.735Z :: تیکت T-1405-0007 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.735Z :: تیکت T-1405-0006 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.734Z :: تیکت T-1405-0005 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.734Z :: تیکت T-1405-0004 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.734Z :: تیکت T-1405-0003 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.734Z :: تیکت T-1405-0002 مهلت حل را رد کرد\",\"2026-12-07T11:33:46.733Z :: تیکت T-1405-0001 مهلت حل را رد کرد\"]",
+    "notif arithmetic: baseline unread 8 +1 (V364-6 first-breach) +1 (V364-6 breach) +1 (V364-6 warn) +1 (V364-6 pilot T-1405-0001 first-breach) +1 (V364-7 deferred first-breach for BREACH) +0 (V364-9 auto-close) +0 (V364-10 gates) +0 (V364-11 distinct key) = 13"
+  ]
+}
