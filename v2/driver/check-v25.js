@@ -114,7 +114,7 @@ async function run() {
   check('V25-8 triage/draft/command/alerts when off: all 503 ai disabled', trOff.status === 503 && drOff.status === 503 && cmdOff.status === 503 && alOff.status === 503, [trOff.status, drOff.status, cmdOff.status, alOff.status].join('/'));
   await ev(`(async function(){ await refreshAIState(true); return 'ok'; })()`);
   const offUI = await evj(`(function(){ var b=document.getElementById('aiMenuBtn'); return JSON.stringify({ menu: b?b.style.display:'', off: b?b.classList.contains('off'):false, alerts: (document.getElementById('aiAlertsBox')||{style:{}}).style.display, footer: (document.querySelector('.main-footer')||{textContent:''}).textContent }); })()`);
-  check('V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.66', offUI.menu !== 'none' && offUI.off === true && offUI.alerts === 'none' && offUI.footer.indexOf('v3.66') >= 0, JSON.stringify(offUI));
+  check('V25-9 AI off: menu dimmed (off class), alerts box hidden, footer shows v3.67', offUI.menu !== 'none' && offUI.off === true && offUI.alerts === 'none' && offUI.footer.indexOf('v3.67') >= 0, JSON.stringify(offUI));
 
   // ================= 2. Enable AI (mock Ollama) + model change =================
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });
