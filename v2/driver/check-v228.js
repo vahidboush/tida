@@ -227,11 +227,11 @@ async function run() {
 
   // ---- static: built HTML + health ----
   const built = fs.readFileSync(BUILT, 'utf8');
-  check('V228-1 built HTML shows v3.71', built.indexOf('v3.71 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.71"') >= 0);
+  check('V228-1 built HTML shows v3.72', built.indexOf('v3.72 • شبکه‌ای') >= 0 && built.indexOf('APP_VERSION="3.72"') >= 0);
   check('V228-2 built HTML has the v2.28 feature markers + v2.30 employment-type markers', built.indexOf('kb-session-v1') >= 0 && built.indexOf('v2.30-EMPTYPE') >= 0 && built.indexOf('userDelivCheckoutBtn') >= 0 && built.indexOf('ensurePersonnelForRoster') >= 0); /* v2.30-DRV228: dsWarnCorpAblagh is gone */
   check('V228-3 built HTML has no bulk control and no pilot roster', built.indexOf('delivBulkSel') < 0 && built.indexOf('delivBulkGo') < 0 && built.indexOf('delivSelected') < 0 && built.indexOf('PILOT_ROSTER_V218') < 0 && built.indexOf('adminPilotRebuildBtn') < 0 && built.indexOf('1149495006') < 0);
   const health = await api('/api/health', '');
-  check('V228-4 /api/health returns appVersion 3.71', health.status === 200 && health.body && health.body.appVersion === '3.71', JSON.stringify(health.body));
+  check('V228-4 /api/health returns appVersion 3.72', health.status === 200 && health.body && health.body.appVersion === '3.72', JSON.stringify(health.body));
 
   // ---- 27a: session survives a refresh ----
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return store.init(); })()`);
@@ -403,9 +403,14 @@ async function run() {
     return JSON.stringify({ n: list.length, unit: u ? (u.unit || '') : null, status: u ? u.status : null, id: u ? u.id : '' });
   })()`);
   check('V228-20b item 29: the roster entry links to the existing personnel record (exactly one, unit empty, no hardcode)', personA.n === 1 && personA.unit === '' && personA.status === 'در حال کار', JSON.stringify(personA));
-  const opA = await clientEntry(A.entry.id);
-  check('V228-21 role-op gets NOTHING by default (scopes [])', opA && Array.isArray(opA.scopes) && opA.scopes.length === 0, JSON.stringify(opA));
+  /* v3.72-9B-FIX (driver hardening): A.entry is null when the account
+     creation itself failed (e.g. the V228-9b login wedge) — the old code
+     read A.entry.id here and crashed the whole run (TypeError at :406).
+     Record the dependent checks as FAIL and continue with the rest. */
+  const opA = A.entry ? await clientEntry(A.entry.id) : null;
+  check('V228-21 role-op gets NOTHING by default (scopes [])', !!A.entry && opA && Array.isArray(opA.scopes) && opA.scopes.length === 0, JSON.stringify(opA));
   // role-op: the supervisor sets 2 units; they stick across sync + re-render.
+  if (A.entry) {
   await openRow(A.entry.id);
   await ev(`(function(){ var row = document.querySelector('[data-roster-row="${A.entry.id}"]'); row.querySelectorAll('.roster-scope').forEach(function(c, i){ c.checked = i < 2; }); return 'ok'; })()`);
   const savedA = await saveRow(A.entry.id);
@@ -416,12 +421,19 @@ async function run() {
   await sleep(1000);
   const opA3 = await clientEntry(A.entry.id);
   check('V228-24 role-op coverage survives a sync + re-render', opA3 && opA3.scopes.length === 2, JSON.stringify(opA3 && opA3.scopes));
+  } else {
+  check('V228-22 role-op row saves with the 2 supervisor-picked units', false, 'no roster entry A');
+  check('V228-23 role-op keeps exactly the 2 units the supervisor set', false, 'no roster entry A');
+  check('V228-24 role-op coverage survives a sync + re-render', false, 'no roster entry A');
+  }
   // role-op: the unit assignment on the personnel record stays editable.
   await closeSettings();
+  if (personA.id) {
   await ev(`(function(){ editUser(${J(personA.id)}); return 'ok'; })()`);
   await sleep(800);
   await ev(`(function(){ document.getElementById('uUnit').value = 'منطقه ۱'; document.getElementById('userSaveBtn').click(); return 'ok'; })()`);
   await sleep(1200);
+  }
   const unitA = await evj(`(function(){ var u = users.find(function(x){ return (x.nationalId||'') === '0099887701'; }); return JSON.stringify({ unit: u ? (u.unit || '') : null }); })()`);
   check('V228-25 the auto-created personnel record unit is editable (was empty, now منطقه ۱)', unitA.unit === 'منطقه ۱', JSON.stringify(unitA));
   await openSettings('admins');
