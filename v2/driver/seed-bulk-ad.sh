@@ -45,6 +45,23 @@ if ! present "(sAMAccountName=0099888001)"; then
     || { echo "FATAL: bulk AD seed failed"; exit 1; }
 fi
 
+# ---- purge stale unlock-test users (v3.84-AUDIT / V229-123) ----
+# V228-118/V229-118 create a random '009989xxxx' AD user in the persistent
+# test LDAP; leftovers accumulate and a repeated random suffix creates a
+# duplicate sAMAccountName, which breaks the bulk-import select-all count
+# (adBulkSel is keyed by sam, so n = imp - 1). The 009989 range is used
+# only by those unlock tests, so purge it before every battery section.
+# DNs hold Persian chars, so ldapsearch base64-encodes them (dn:: lines).
+ldapsearch -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" -o ldif-wrap=no -b "$BASE_DN" "(sAMAccountName=009989*)" dn 2>/dev/null \
+  | grep '^dn:: ' | sed 's/^dn:: //' | while read -r _b64; do
+  _dn=$(printf '%s' "$_b64" | base64 -d 2>/dev/null)
+  [ -n "$_dn" ] && ldapdelete -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" "$_dn" >/dev/null 2>&1 || true
+done
+ldapsearch -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" -o ldif-wrap=no -b "$BASE_DN" "(sAMAccountName=009989*)" dn 2>/dev/null \
+  | grep '^dn: ' | sed 's/^dn: //' | while read -r _dn; do
+  ldapdelete -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" "$_dn" >/dev/null 2>&1 || true
+done
+
 # ---- reset 0099887721 to canonical (OU=People, office منطقه ۲) ----
 for _dn in "CN=تست ای‌دی,OU=People,DC=shahrdari,DC=local" "CN=تست ای‌دی,OU=Region1,DC=shahrdari,DC=local"; do
   ldapdelete -x -H "$HOST" -D "$BIND_DN" -w "$BIND_PW" "$_dn" >/dev/null 2>&1 || true
