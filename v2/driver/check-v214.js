@@ -220,7 +220,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V214-4 footer shows v3.87', foot.indexOf('v3.87') >= 0, foot.slice(0, 80));
+  check('V214-4 footer shows v3.88', foot.indexOf('v3.88') >= 0, foot.slice(0, 80));
 
   // Test subject: the first plain op-level operator (not AD).
   const subj = await evj(`(function(){
