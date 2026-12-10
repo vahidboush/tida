@@ -162,7 +162,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V211-4 footer shows v3.94', foot.indexOf('v3.94') >= 0, foot.slice(0, 80));
+  check('V211-4 footer shows v3.95', foot.indexOf('v3.95') >= 0, foot.slice(0, 80));
 
   // ---- Personnel stats cards (item 7) ----
   await ev(`(function(){ showView('users'); return 'ok'; })()`);
