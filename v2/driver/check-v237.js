@@ -124,7 +124,7 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V237-0 built HTML shows v4.04 (APP_VERSION + nav markers + org view)', built.indexOf('APP_VERSION="4.04"') >= 0 && built.indexOf('v4.04 • شبکه‌ای') >= 0 && built.indexOf('v2.37-PENCILS') >= 0 && built.indexOf('v2.37-MENURESET') >= 0 && built.indexOf('v2.37-RETURNS') >= 0 && built.indexOf('v2.37-ORGVIEW') >= 0 && built.indexOf('topoViewOrgBtn') >= 0 && built.indexOf('topoOrgWrap') >= 0 && built.indexOf('نمای ستونی') >= 0 && built.indexOf('نمای زنده') >= 0 && built.indexOf('نمای سازمانی') >= 0 && built.indexOf('v2.37-ACCTOGGLE') >= 0 && built.indexOf('v2.37-CHAT-TITLE') >= 0 && built.indexOf('v2.37-ABLGH-FLUSH') >= 0 && built.indexOf('v2.37-SYNC-VER') >= 0 && built.indexOf('v2.37-SYNC-429') >= 0 && built.indexOf('v2.37-ABLGH-EMPTYPE') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.04"') >= 0));
+  check('V237-0 built HTML shows v4.05 (APP_VERSION + nav markers + org view)', built.indexOf('APP_VERSION="4.05"') >= 0 && built.indexOf('v4.05 • شبکه‌ای') >= 0 && built.indexOf('v2.37-PENCILS') >= 0 && built.indexOf('v2.37-MENURESET') >= 0 && built.indexOf('v2.37-RETURNS') >= 0 && built.indexOf('v2.37-ORGVIEW') >= 0 && built.indexOf('topoViewOrgBtn') >= 0 && built.indexOf('topoOrgWrap') >= 0 && built.indexOf('نمای ستونی') >= 0 && built.indexOf('نمای زنده') >= 0 && built.indexOf('نمای سازمانی') >= 0 && built.indexOf('v2.37-ACCTOGGLE') >= 0 && built.indexOf('v2.37-CHAT-TITLE') >= 0 && built.indexOf('v2.37-ABLGH-FLUSH') >= 0 && built.indexOf('v2.37-SYNC-VER') >= 0 && built.indexOf('v2.37-SYNC-429') >= 0 && built.indexOf('v2.37-ABLGH-EMPTYPE') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.05"') >= 0));
   check('V237-0b clean build has no pilot names and no phonebook data', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('__PHONEBOOK_DATA__') < 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
@@ -141,7 +141,7 @@ async function main() {
   }, 30000, 'login page');
   check('V237-1b login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health');
-  check('V237-1 /api/health returns appVersion 4.04', health.status === 200 && health.data && health.data.appVersion === '4.04', JSON.stringify(health.data || health));
+  check('V237-1 /api/health returns appVersion 4.05', health.status === 200 && health.data && health.data.appVersion === '4.05', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
