@@ -127,8 +127,8 @@ async function main() {
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
 
   // ---- static checks on the built HTML (no server needed) ----
-  check('V239-0 built HTML shows v4.11 + skin markers', built.indexOf('APP_VERSION="4.11"') >= 0 && built.indexOf('v4.11 • شبکه‌ای') >= 0 && built.indexOf('skinPrefs') >= 0 && built.indexOf('skinpref:') >= 0 && built.indexOf('applySkin') >= 0 && built.indexOf('skinGet') >= 0 && built.indexOf('skinSet') >= 0 && built.indexOf('data-skin') >= 0 && built.indexOf('apSkin') >= 0 && built.indexOf('ticketAdvBtn') >= 0 && built.indexOf('tk-adv') >= 0 && built.indexOf('collapseTicketSummaries') >= 0 && built.indexOf('SKIN_IDS') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.11"') >= 0) + ' skin=' + (built.indexOf('applySkin') >= 0));
-  check('V239-0b clean build has no pilot names and shows 4.11', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="4.11"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V239-0 built HTML shows v4.12 + skin markers', built.indexOf('APP_VERSION="4.12"') >= 0 && built.indexOf('v4.12 • شبکه‌ای') >= 0 && built.indexOf('skinPrefs') >= 0 && built.indexOf('skinpref:') >= 0 && built.indexOf('applySkin') >= 0 && built.indexOf('skinGet') >= 0 && built.indexOf('skinSet') >= 0 && built.indexOf('data-skin') >= 0 && built.indexOf('apSkin') >= 0 && built.indexOf('ticketAdvBtn') >= 0 && built.indexOf('tk-adv') >= 0 && built.indexOf('collapseTicketSummaries') >= 0 && built.indexOf('SKIN_IDS') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.12"') >= 0) + ' skin=' + (built.indexOf('applySkin') >= 0));
+  check('V239-0b clean build has no pilot names and shows 4.12', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('شبنم اردبیلی') < 0 && builtClean.indexOf('مجید هاشمی') < 0 && builtClean.indexOf('علی شعبانی') < 0 && builtClean.indexOf('لیلا قمی') < 0 && builtClean.indexOf('U-P001') < 0 && builtClean.indexOf('U-P047') < 0 && builtClean.indexOf('U-P084') < 0 && builtClean.indexOf('U-P090') < 0 && builtClean.indexOf('U-P093') < 0 && builtClean.indexOf('U-P082') < 0 && builtClean.indexOf('APP_VERSION="4.12"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   // ---- window + health ----
   win = new BrowserWindow({ width: 1914, height: 1020, show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } });
@@ -144,7 +144,7 @@ async function main() {
   }, 30000, 'login page');
   check('V239-1b login page shows after connect', locked, 'loginView display');
   const health = await api('/api/health');
-  check('V239-1 /api/health returns appVersion 4.11', health.status === 200 && health.data && health.data.appVersion === '4.11', JSON.stringify(health.data || health));
+  check('V239-1 /api/health returns appVersion 4.12', health.status === 200 && health.data && health.data.appVersion === '4.12', JSON.stringify(health.data || health));
 
   // ---- supervisor session ----
   const sup = await loginAs('supervisor', '1234', 'sup');
