@@ -1,4 +1,4 @@
-// check-v285-notif.js — v4.07 drivercheck (marker v2.85-NOTIF-NAV):
+// check-v285-notif.js — v4.08 drivercheck (marker v2.85-NOTIF-NAV):
 // clicking a notification row in the header panel opens its target —
 // ticket detail, server card, or the access-review list (settings ->
 // users). Unknown kinds and stale refs stay put (panel stays open, no
@@ -83,8 +83,8 @@ async function run() {
   const built = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2.html'), 'utf8');
   const builtClean = fs.readFileSync(path.join(__dirname, '..', 'work', 'built-v2-clean.html'), 'utf8');
   const tpl = fs.readFileSync(path.join(__dirname, '..', 'work', 'template-v2.html'), 'utf8');
-  check('V285-0 built HTML shows v4.07 + clickable rows (marker lives in the template source: minifier strips JS comments)', built.indexOf('APP_VERSION="4.07"') >= 0 && built.indexOf('v4.07 • شبکه‌ای') >= 0 && built.indexOf('data-nkind') >= 0 && tpl.indexOf('v2.85-NOTIF-NAV') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.07"') >= 0));
-  check('V285-0b clean build has no pilot names and shows 4.07', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('APP_VERSION="4.07"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
+  check('V285-0 built HTML shows v4.08 + clickable rows (marker lives in the template source: minifier strips JS comments)', built.indexOf('APP_VERSION="4.08"') >= 0 && built.indexOf('v4.08 • شبکه‌ای') >= 0 && built.indexOf('data-nkind') >= 0 && tpl.indexOf('v2.85-NOTIF-NAV') >= 0, 'APP_VERSION=' + (built.indexOf('APP_VERSION="4.08"') >= 0));
+  check('V285-0b clean build has no pilot names and shows 4.08', builtClean.indexOf('محمدیان') < 0 && builtClean.indexOf('همدانی') < 0 && builtClean.indexOf('بابک مازندرانی') < 0 && builtClean.indexOf('APP_VERSION="4.08"') >= 0, 'mhd=' + builtClean.indexOf('محمدیان'));
 
   await ev(`(function(){ store.setServerUrl(${J(SRV)}); return 'ok'; })()`);
   await ev(`(function(){ return store.init(); })()`);
