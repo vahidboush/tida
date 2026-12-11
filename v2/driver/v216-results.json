@@ -14,11 +14,11 @@
     },
     "V216-3 supervisor login": {
       "ok": true,
-      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"token\":\"6b744df97eff0f884e46d5cacccfbb7a\"}"
+      "extra": "{\"level\":\"sup\",\"roleId\":\"role-sup\",\"accountId\":\"\",\"token\":\"482846cffaf7ca485643a40928acb15f\"}"
     },
     "V216-4 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=6b744df9"
+      "extra": "tok=482846cf"
     },
     "V216 seed roster pushed (14)": {
       "ok": true,
@@ -34,7 +34,7 @@
     },
     "V216-5 footer + sidebar show v2.40": {
       "ok": true,
-      "extra": "{\"side\":\"v3.98 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v3.98 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
+      "extra": "{\"side\":\"v4.01 • شبکه‌ای\",\"foot\":\"تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات و ارتباطات شهرداری اراک — v4.01 • سازنده و توسعه‌دهنده: وحید بوش • ۳۳ پرسش • ۲۸ آموزش • ۳۰ تحویل • ۱۰۰ کاربر\"}"
     },
     "V216-6 settings security card subtitle says «نام کاربری»": {
       "ok": true,
@@ -90,7 +90,7 @@
     },
     "V216-19 login as R-P07 (راهبر, assignee of T-P07)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P07\",\"token\":\"50d90b62a5b8fdbac20dae987f1be4cc\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P07\",\"token\":\"7ca1ee996585dd3c573d6d002236523e\"}"
     },
     "V216-20 R-P07 sees T-P07 in scope (assignee) despite unit خارج از پوشش": {
       "ok": true,
@@ -106,7 +106,7 @@
     },
     "V216-23 login as R-P22 (کارشناس شبکه)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"token\":\"55678068280c68b08e0613a5d1ba6824\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-net\",\"accountId\":\"R-P22\",\"token\":\"f23fc4fb4676ffb7f9454da099a9595c\"}"
     },
     "V216-24 R-P22 opens T-P07 (referred to them) with the refer box": {
       "ok": true,
@@ -114,7 +114,7 @@
     },
     "V216-26 login as R-P12 (کارشناس نرم‌افزار)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"token\":\"af90ea121f1bf68e09cd8c678940f95a\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P12\",\"token\":\"4850826f708163db2dc34871f05a387d\"}"
     },
     "V216-25 net->sw: R-P22 referred T-P07 to R-P12 (UI, seen by the destination)": {
       "ok": true,
@@ -126,7 +126,7 @@
     },
     "V216-29 login as R-P03 (راهبر, covers منطقه ۲)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"token\":\"aa7b3552591f58a9930b719812826570\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-op\",\"accountId\":\"R-P03\",\"token\":\"d1011c9b8f531d09584f072bd9a7365f\"}"
     },
     "V216-28 sw->op: R-P12 referred T-P07 to R-P03 (UI, in coverage, seen by the destination)": {
       "ok": true,
@@ -146,7 +146,7 @@
     },
     "V216-33 login as R-P13 (کارشناس نرم‌افزار, current assignee)": {
       "ok": true,
-      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P13\",\"token\":\"a9066a0e12b18e0f8b7e69b9b489d982\"}"
+      "extra": "{\"level\":\"op\",\"roleId\":\"role-sw\",\"accountId\":\"R-P13\",\"token\":\"40c1751c76030982fe1832666cfdb8c5\"}"
     },
     "V216-34 API: referring to an op outside the requester coverage is refused (400)": {
       "ok": true,
