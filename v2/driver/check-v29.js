@@ -198,7 +198,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V29-4 footer shows v4.14', foot.indexOf('v4.14') >= 0, foot.slice(0, 80));
+  check('V29-4 footer shows v4.15', foot.indexOf('v4.15') >= 0, foot.slice(0, 80));
 
   // Enable AI with the mock Ollama.
   const en = await aiSettings(tok, { enabled: true, ollamaUrl: MOCK, model: 'qwen3.5:4b', timeoutSec: 30 });

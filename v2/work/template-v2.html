@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.14 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.15 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.14 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.15 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -11874,7 +11874,7 @@ function initTrash() {
 function myOpenTickets() {
   const me = admin.accountId || '';
   if (!me) return [];
-  return tickets.filter(t => !t.archived && !t.mergedInto && t.assigneeId === me && ['new', 'open', 'pending'].indexOf(t.status) >= 0 && inScopeTicket(t)) /*v4.13-MYTASKS-ARCHIVED-SKIP: «کارهای امروز من» still listed and counted archived tickets (hidden from the ticket list unless show-archived is checked, ticketFilteredList) and merged duplicates — myOpenTickets and myUnassignedInScope had no hidden-ticket guard, unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10) and the ticket-page counts (v4.14) — so archiving my open ticket never removed it from my task list or lowered the myTasks badge (myTasksCount = myOpenTickets + reviews + myUnassignedInScope), and an archived/merged unassigned ticket stayed in the unassigned pool forever (driver v413: mine 7 vs 2 visible, unassigned 4 vs 2); now both filters require !t.archived && !t.mergedInto, and myDueToday/renderMyTasks inherit it; unarchiving counts the ticket again*/ /*VISUAL-FIX-v2.1: my tasks follow «من کجام» */
+  return tickets.filter(t => !t.archived && !t.mergedInto && t.assigneeId === me && ['new', 'open', 'pending'].indexOf(t.status) >= 0 && inScopeTicket(t)) /*v4.13-MYTASKS-ARCHIVED-SKIP: «کارهای امروز من» still listed and counted archived tickets (hidden from the ticket list unless show-archived is checked, ticketFilteredList) and merged duplicates — myOpenTickets and myUnassignedInScope had no hidden-ticket guard, unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10) and the ticket-page counts (v4.15) — so archiving my open ticket never removed it from my task list or lowered the myTasks badge (myTasksCount = myOpenTickets + reviews + myUnassignedInScope), and an archived/merged unassigned ticket stayed in the unassigned pool forever (driver v413: mine 7 vs 2 visible, unassigned 4 vs 2); now both filters require !t.archived && !t.mergedInto, and myDueToday/renderMyTasks inherit it; unarchiving counts the ticket again*/ /*VISUAL-FIX-v2.1: my tasks follow «من کجام» */
     .sort((a, b) => String(a.slaResolveDue || '').localeCompare(String(b.slaResolveDue || '')));
 }
 // تیکت‌های بدون مسئول در محدوده من.
@@ -12240,7 +12240,7 @@ function unifiedReportData() {
   return {
     generatedAt: new Date().toISOString(),
     generatedBy: historyActor(),
-    counts: { servers: sSrv.length, systems: sSrv.filter(s => s.kind === 'system').length, webservers: sSrv.filter(s => s.kind === 'webserver').length, /* v2.21-WEBSERVER */ serversUp: sSrv.filter(s => !s.retired && s.status === 'up').length, serversDown: sSrv.filter(s => !s.retired && s.status === 'down').length, serversRetired: sSrv.filter(s => s.retired).length, netEquip: sNeq.length, users: sUsr.length, tickets: sTkt.length, ticketsOpen: sTkt.filter(t => ['new', 'open', 'pending'].indexOf(t.status) >= 0).length, ticketsBreached: sTkt.filter(t => ticketSlaState(t) === 'breached').length, deliveries: sDel.length, items: sDel.reduce((a, d) => a + (d.items || []).length, 0) },
+    counts: { servers: sSrv.length, systems: sSrv.filter(s => s.kind === 'system').length, webservers: sSrv.filter(s => s.kind === 'webserver').length, /* v2.21-WEBSERVER */ serversUp: sSrv.filter(s => !s.retired && s.status === 'up').length, serversDown: sSrv.filter(s => !s.retired && s.status === 'down').length, serversRetired: sSrv.filter(s => s.retired).length, netEquip: sNeq.length, users: sUsr.length, tickets: sTkt.length, ticketsOpen: sTkt.filter(t => !t.archived && !t.mergedInto && ['new', 'open', 'pending'].indexOf(t.status) >= 0).length, /*v4.15-REPORT-ARCHIVED-SKIP: the unified report counted and listed archived tickets (hidden from the ticket list unless show-archived is checked, ticketFilteredList) and merged duplicates in its queue surfaces — counts ticketsOpen/ticketsBreached here, reportFilteredTickets (the XLSX/CSV ticket sheet) and the reportFilteredData/reportBodyHtml open/breached filters — unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10), the ticket-page counts (v4.12) and my-tasks (v4.13), so the report summary disagreed with the dashboard and with ticketKpis backlog/breached inside the same report (driver v415: open 18 vs 11 visible, breached 11 vs 9); now exactly those queue counts/lists require !t.archived && !t.mergedInto and d.tickets carries archived/mergedInto so the JSON/body filters can apply the same rule — the 'all' report list stays complete (history/export), and counts.tickets (total) is untouched; unarchiving counts the ticket again*/ ticketsBreached: sTkt.filter(t => !t.archived && !t.mergedInto && ticketSlaState(t) === 'breached').length, deliveries: sDel.length, items: sDel.reduce((a, d) => a + (d.items || []).length, 0) },
     ticketKpis: k,
     usersByUnit: byUnit,
     assetsByUnit,
@@ -12248,7 +12248,7 @@ function unifiedReportData() {
     recentChanges: isSw ? [] : changeLog.slice(0, 10).map(h => ({ ts: h.ts, actor: h.actor, role: h.role, action: h.action, kind: h.kind, target: h.target, summary: h.summary })),
     accessReviews: (isSw ? [] : accessReviews.filter(r => { if (admin.levelRank(admin.level) >= 2 || admin.roleId === 'role-net') return true; const u = users.find(x => userFullName(x) === r.userName); return u ? inScopeUser(u) : false; })).map(r => ({ user: r.userName, from: (r.oldPostName || r.oldUnit), to: (r.newPostName || r.newUnit), status: r.status, decidedBy: r.decidedBy, note: r.note })),
     servers: sSrv.map(s => ({ name: s.name, kind: s.kind, host: s.host, unit: s.unit, status: serverEffStatus(s), lastCheck: s.lastCheck, sslExpiry: s.sslExpiry || '', contractEnd: s.contractEnd || '' })), /* v2.21-SSL */
-    tickets: sTkt.map(t => ({ code: t.code, title: t.title, status: t.status, priority: t.priority, requester: (ticketRequester(t) || {}).firstName ? userFullName(ticketRequester(t)) : '', assignee: ticketAssigneeName(t), sla: ticketSlaState(t) })),
+    tickets: sTkt.map(t => ({ code: t.code, title: t.title, status: t.status, priority: t.priority, requester: (ticketRequester(t) || {}).firstName ? userFullName(ticketRequester(t)) : '', assignee: ticketAssigneeName(t), sla: ticketSlaState(t), archived: !!t.archived, mergedInto: t.mergedInto || '' })),
     users: sUsr.map(u => [u.firstName, u.lastName, u.nationalId || '', u.internalPhone || '', u.post || '', u.unit || '', u.ou || '', u.office || '', u.status, userCheckedCount(u)]),
     deliveries: sDel,
     performance: (admin.levelRank(admin.level) >= 2 || admin.roleId === 'role-net' ? operatorPerformance() : operatorPerformance().filter(p => p.name === me)) /* item 13.3 — VISUAL-FIX-v2.1: own row only for op/sw */
@@ -12290,8 +12290,8 @@ function reportSaveSel(sel) { try { localStorage.setItem('kb-report-builder-v1',
 function reportFilteredTickets() {
   const sel = window.__reportSel || reportLoadSel();
   let list = scopedTickets();
-  if (sel.ticketFilter === 'open') list = list.filter(t => ['new', 'open', 'pending'].indexOf(t.status) >= 0);
-  if (sel.ticketFilter === 'breached') list = list.filter(t => ticketSlaState(t) === 'breached');
+  if (sel.ticketFilter === 'open') list = list.filter(t => !t.archived && !t.mergedInto && ['new', 'open', 'pending'].indexOf(t.status) >= 0);
+  if (sel.ticketFilter === 'breached') list = list.filter(t => !t.archived && !t.mergedInto && ticketSlaState(t) === 'breached');
   return list;
 }
 function reportFilteredServers() {
@@ -12311,7 +12311,7 @@ function reportFilteredData() {
   if (sel.sections.usersByUnit) { out.usersByUnit = d.usersByUnit; out.users = d.users; }
   if (sel.sections.assetsByUnit) { out.assetsByUnit = d.assetsByUnit; out.deliveries = d.deliveries; }
   if (sel.sections.servers) out.servers = d.servers.filter(s => sel.serverFilter === 'all' || s.status === sel.serverFilter);
-  if (sel.sections.tickets) out.tickets = d.tickets.filter(t => sel.ticketFilter === 'all' || (sel.ticketFilter === 'open' ? ['new', 'open', 'pending'].indexOf(t.status) >= 0 : t.sla === 'breached'));
+  if (sel.sections.tickets) out.tickets = d.tickets.filter(t => sel.ticketFilter === 'all' || (!t.archived && !t.mergedInto && (sel.ticketFilter === 'open' ? ['new', 'open', 'pending'].indexOf(t.status) >= 0 : t.sla === 'breached')));
   if (sel.sections.accessReviews) out.accessReviews = d.accessReviews;
   if (sel.sections.performance) out.performance = d.performance;
   if (sel.sections.loginLog) out.loginLog = d.loginLog;
@@ -12324,7 +12324,7 @@ function reportBodyHtml(d, sel) {
   sel = sel || window.__reportSel || reportLoadSel();
   const rows = (obj) => Object.keys(obj).sort().map(k => '<tr><td>' + esc(k) + '</td><td>' + faNum(obj[k]) + '</td></tr>').join('');
   const srv = d.servers.filter(s => sel.serverFilter === 'all' || s.status === sel.serverFilter);
-  const tks = d.tickets.filter(t => sel.ticketFilter === 'all' || (sel.ticketFilter === 'open' ? ['new', 'open', 'pending'].indexOf(t.status) >= 0 : t.sla === 'breached'));
+  const tks = d.tickets.filter(t => sel.ticketFilter === 'all' || (!t.archived && !t.mergedInto && (sel.ticketFilter === 'open' ? ['new', 'open', 'pending'].indexOf(t.status) >= 0 : t.sla === 'breached')));
   let h = '<p class="meta">تهیه‌شده: ' + esc(fmtJalaliDT(d.generatedAt)) + ' • توسط: ' + esc(d.generatedBy) + '</p>';
   if (sel.sections.summary) {
     h += '<h4>خلاصه</h4><table class="snipe-mini"><tbody>'
@@ -14486,7 +14486,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.14'; /*v2.40*/
+const APP_VERSION = '4.15'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
