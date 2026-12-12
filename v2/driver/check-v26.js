@@ -203,7 +203,7 @@ async function run() {
   await refreshAgents();
   const menu = await evj(`(function(){ var b=document.querySelector('button[data-view="agents"]'); var g=document.getElementById('agentsBadge'); return JSON.stringify({ menu: !!b, label: b ? b.textContent.trim() : '', badgeDisp: (g||{style:{}}).style.display, badgeTxt: (g||{textContent:''}).textContent.trim(), ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
   check('v26-7 menu «موجودی سیستم‌ها» + badge visible (1 pending)', menu.menu && menu.label.indexOf('موجودی سیستم‌ها') >= 0 && menu.badgeDisp !== 'none' && menu.badgeTxt !== '', JSON.stringify(menu));
-  check('v26-8 footer version v4.17', menu.ver.indexOf('v4.17') >= 0, menu.ver);
+  check('v26-8 footer version v4.18', menu.ver.indexOf('v4.18') >= 0, menu.ver);
   const rows = await readAgentsTable();
   const byPc = {};
   rows.forEach(r => { byPc[r.pc] = r; });
