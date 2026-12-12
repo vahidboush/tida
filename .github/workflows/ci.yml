@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Install Pillow (v2 build logo)
+        run: pip install pillow
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
