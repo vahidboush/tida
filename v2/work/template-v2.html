@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.20 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.21 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.20 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.21 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7538,7 +7538,7 @@ function ticketFilteredList() {
   const q = norm(document.getElementById('ticketQ') ? document.getElementById('ticketQ').value || '' : '');
   return tickets.filter(t => {
     if (!inScopeTicket(t)) return false;
-    if (t.archived && !((document.getElementById('v2ShowArchived') || {}).checked)) return false;
+    if ((t.archived || t.mergedInto) && !((document.getElementById('v2ShowArchived') || {}).checked)) return false; /*v4.21-LIST-MERGED-SKIP: the ticket list itself hid archived tickets unless show-archived was checked but always listed merged duplicates (mergedInto) — while every count already excludes them: the nav badge (v4.09), dashboard live cards (v4.10), ticket-page counts + status summary (v4.12), my-tasks (v4.13), unified report (v4.15), header urgent badge (v4.16), operator performance (v4.18) and the dashboard my-tickets widget (v4.19) — so the breached/open/mine queues and the closed/resolved status filters showed rows the cards never counted (a merged ticket is closed by the merge; reopened afterwards, mergedInto stays set), and the Excel export + chat view, both fed by this list, carried the duplicates too (driver v421: list 25 vs 21 visible, open queue 14 vs backlog 12, breached 11 vs 9, mine 9 vs 5); now a mergedInto ticket is hidden exactly like an archived one, and the same show-archived checkbox reveals both, so the merged history stays one toggle away*/
     if (q && !(norm(t.title).indexOf(q) >= 0 || norm(t.desc).indexOf(q) >= 0 || norm(t.code).indexOf(q) >= 0 || (t.messages || []).some(m => norm(m.text).indexOf(q) >= 0))) return false;
     if (ticketStatusFilter && t.status !== ticketStatusFilter) return false;
     if (ticketPrioFilter && t.priority !== ticketPrioFilter) return false;
@@ -14486,7 +14486,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.20'; /*v2.40*/
+const APP_VERSION = '4.21'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
