@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.15 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.16 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.15 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.16 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7665,7 +7665,7 @@ function urgentItems() {
   /* v2.7: urgent items for the header warning icon (item 24) — FA: سرور/سامانه قطع + تیکت حادثه اولویت‌بالای باز + هشدارهای AI ردنشده؛ EN: down servers/systems, open high-priority incident tickets, undismissed AI alerts. */
   const out = [];
   (scopedServers() || []).forEach(s => { if (serverEffStatus(s) === 'down') out.push({ kind: 'server', id: s.id, title: 'قطع: ' + (s.name || s.id), ts: s.lastCheckAt || s.lastCheck || '' }); });
-  (tickets || []).filter(t => ['new', 'open', 'pending'].indexOf(t.status) >= 0 && t.type === 'incident' && ['high', 'urgent'].indexOf(t.priority) >= 0 && inScopeTicket(t)).forEach(t => out.push({ kind: 'ticket', id: t.id, title: 'تیکت فوری: ' + (t.title || t.code || ''), ts: t.createdAt || '' }));
+  (tickets || []).filter(t => !t.archived && !t.mergedInto && ['new', 'open', 'pending'].indexOf(t.status) >= 0 && t.type === 'incident' && ['high', 'urgent'].indexOf(t.priority) >= 0 && inScopeTicket(t)).forEach(t => out.push({ kind: 'ticket', id: t.id, title: 'تیکت فوری: ' + (t.title || t.code || ''), ts: t.createdAt || '' })); /*v4.16-URGENT-ARCHIVED-SKIP: the header urgent badge/panel counted every scoped open high/urgent incident ticket — including archived tickets (hidden from the list unless show-archived is checked, ticketFilteredList) and merged duplicates (mergedInto stays set) — unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10), the ticket-page counts (v4.12), my-tasks (v4.13) and the unified report (v4.15), so archiving an urgent incident never lowered the urgent badge and the panel kept demanding attention for a hidden or merged-away ticket forever (driver v416: badge 11 vs 7 visible); now the ticket filter requires !t.archived && !t.mergedInto — down servers and AI alerts are untouched, and the archive/unarchive handlers already refresh the header badges via updateNotifBadges (v4.09); unarchiving counts the ticket again*/
   (urgentAIList || []).forEach(a => out.push({ kind: 'ai', id: a.id || '', title: 'هشدار AI: ' + (a.title || ''), ts: '' }));
   return out;
 }
@@ -11874,7 +11874,7 @@ function initTrash() {
 function myOpenTickets() {
   const me = admin.accountId || '';
   if (!me) return [];
-  return tickets.filter(t => !t.archived && !t.mergedInto && t.assigneeId === me && ['new', 'open', 'pending'].indexOf(t.status) >= 0 && inScopeTicket(t)) /*v4.13-MYTASKS-ARCHIVED-SKIP: «کارهای امروز من» still listed and counted archived tickets (hidden from the ticket list unless show-archived is checked, ticketFilteredList) and merged duplicates — myOpenTickets and myUnassignedInScope had no hidden-ticket guard, unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10) and the ticket-page counts (v4.15) — so archiving my open ticket never removed it from my task list or lowered the myTasks badge (myTasksCount = myOpenTickets + reviews + myUnassignedInScope), and an archived/merged unassigned ticket stayed in the unassigned pool forever (driver v413: mine 7 vs 2 visible, unassigned 4 vs 2); now both filters require !t.archived && !t.mergedInto, and myDueToday/renderMyTasks inherit it; unarchiving counts the ticket again*/ /*VISUAL-FIX-v2.1: my tasks follow «من کجام» */
+  return tickets.filter(t => !t.archived && !t.mergedInto && t.assigneeId === me && ['new', 'open', 'pending'].indexOf(t.status) >= 0 && inScopeTicket(t)) /*v4.13-MYTASKS-ARCHIVED-SKIP: «کارهای امروز من» still listed and counted archived tickets (hidden from the ticket list unless show-archived is checked, ticketFilteredList) and merged duplicates — myOpenTickets and myUnassignedInScope had no hidden-ticket guard, unlike the SLA sweep (v4.07), the nav badge (v4.09), the dashboard live cards (v4.10) and the ticket-page counts (v4.16) — so archiving my open ticket never removed it from my task list or lowered the myTasks badge (myTasksCount = myOpenTickets + reviews + myUnassignedInScope), and an archived/merged unassigned ticket stayed in the unassigned pool forever (driver v413: mine 7 vs 2 visible, unassigned 4 vs 2); now both filters require !t.archived && !t.mergedInto, and myDueToday/renderMyTasks inherit it; unarchiving counts the ticket again*/ /*VISUAL-FIX-v2.1: my tasks follow «من کجام» */
     .sort((a, b) => String(a.slaResolveDue || '').localeCompare(String(b.slaResolveDue || '')));
 }
 // تیکت‌های بدون مسئول در محدوده من.
@@ -14486,7 +14486,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.15'; /*v2.40*/
+const APP_VERSION = '4.16'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it

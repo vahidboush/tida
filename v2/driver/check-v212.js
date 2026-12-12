@@ -150,7 +150,7 @@ async function run() {
 
   // Version bump visible in the footer.
   const foot = await ev(`(function(){ return (document.querySelector('.main-footer')||{textContent:''}).textContent; })()`);
-  check('V212-4 footer shows v4.15', foot.indexOf('v4.15') >= 0, foot.slice(0, 80));
+  check('V212-4 footer shows v4.16', foot.indexOf('v4.16') >= 0, foot.slice(0, 80));
 
   // ---- Offline add: warning + local-only badge ----
   await openRosterSettings();
