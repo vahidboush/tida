@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.42 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.43 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.42 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.43 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -8530,7 +8530,7 @@ function ticketConversations() {
     const g = byId[gid] || (byId[gid] = { person: rq, tickets: [], lastTs: '', open: 0 });
     g.tickets.push(t);
     if (!t.archived && !t.mergedInto && ['new', 'open', 'pending'].indexOf(t.status) >= 0) g.open++; /*v4.22-CHAT-ARCHIVED-SKIP: the ticket chat view still counted hidden tickets as queue work — ticketConversations incremented the per-person «N باز» open count for archived tickets (hidden from the list unless show-archived is checked, ticketFilteredList) and merged duplicates, and renderTicketChat's fresh-ticket dot (hasNew) lit for an archived or merged 'new' ticket — unlike the SLA sweep (v4.07), the nav badge (v4.09), dashboard cards (v4.10), ticket-page counts (v4.12), my-tasks (v4.13), unified report (v4.15), urgent badge (v4.16), operator performance (v4.18), my-tickets widget (v4.19) and the ticket list itself (v4.23) — so a conversation row promised more open tickets than the visible queue holds (driver v422: A 4 vs 1 visible, B 2 vs 0) and archiving/merging a new ticket never cleared the dot; now both the open count and the hasNew dot require !t.archived && !t.mergedInto, the same hidden-ticket rule — the conversation ticket array, last-activity preview and person timeline stay complete (history); unarchiving counts and lights again*/
-    [t.createdAt, t.updatedAt].concat((t.messages || []).map(m => m.ts), (t.history || []).map(h => h.ts)).forEach(ts => { if (ts && (!g.lastTs || ts > g.lastTs)) g.lastTs = ts; });
+    if (!t.archived && !t.mergedInto) [t.createdAt, t.updatedAt].concat((t.messages || []).map(m => m.ts), (t.history || []).map(h => h.ts)).forEach(ts => { if (ts && (!g.lastTs || ts > g.lastTs)) g.lastTs = ts; }); /*v4.43-CHATPREVIEW-ARCHIVED-SKIP: the chat conversation row still took its last-activity timestamp/sort key and preview text from hidden tickets — ticketConversations accumulated lastTs over every ticket and renderTicketChat picked the newest ticket of the conversation for the preview, so an archived ticket (hidden from the list unless show-archived is checked, ticketFilteredList) or a merged duplicate supplied the row preview and bumped the conversation to the top, unlike the chat open count + fresh dot (v4.22, which left the preview as history) and every queue surface in the archived-skip series (sweep, badge, dashboard, ticket page, my-tasks, report, urgent, performance, my-widget, list, topo, search, duplicate warning, auto-ticket, merge guard, notif, setup dropdown, server/user/delivery detail, KPI, auto-close, reassign); now lastTs accumulates over visible tickets only and the preview picks the newest visible ticket, the same hidden-ticket rule — the conversation ticket array and person timeline stay complete (history); unarchiving restores the preview and timestamp (driver v443: pre-fix row previewed the archived ticket's message and lastTs was its ts)*/ 
   });
   return Object.keys(byId).map(k => byId[k]).sort((a, b) => String(b.lastTs || '').localeCompare(String(a.lastTs || '')));
 }
@@ -8568,7 +8568,7 @@ function renderTicketChat() {
   }
   if (!convs.length) { el.innerHTML = '<p class="meta">گفت‌وگویی نیست.</p>'; return; }
   el.innerHTML = convs.map(c => {
-    const last = c.tickets.slice().sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))[0];
+    const last = c.tickets.filter(t => !t.archived && !t.mergedInto).slice().sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))[0]; /* v4.43: preview from visible tickets only, see ticketConversations */
     const lastMsg = last ? (last.messages || []).slice().sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')))[0] : null;
     const lastText = lastMsg && lastMsg.text ? lastMsg.text : (last ? (last.title || '') : ''); /*v2.37-CHAT-TITLE: تیکت بی‌عنوان (خلاصه پاسخ ابلاغ) نباید رندر گفت‌وگو را بکشد */
     /*v2.8-DOT: dot = a fresh ticket OR an ablagh ticket still awaiting the expert's confirm/cut.
@@ -14489,7 +14489,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.42'; /*v2.40*/
+const APP_VERSION = '4.43'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
