@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.50 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.51 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.50 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.51 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14491,7 +14491,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.50'; /*v2.40*/
+const APP_VERSION = '4.51'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -15616,7 +15616,7 @@ function renderHome() {
       `<tr data-delivgo="${r.id}"><td>${esc(delivFullName(r))}</td><td>${esc(faNum(r.nationalId))}</td><td>${esc(fmtJalali(r.date))}</td><td>${esc(r.unit || '—')}</td><td>${faNum(r.items.filter(i => i.checked).length)} قلم</td></tr>`).join('')}</tbody></table>`
     : '<p class="meta empty-note">هنوز تحویلی ثبت نشده است — اولین تحویل را از بخش دارایی ثبت کن.</p>'; /*SOFT-SKIN-v1*/ /* v2.26-EMPTY-NOTE-DELIV */
   document.querySelectorAll('#recentDelivBox tr[data-delivgo]').forEach(tr => tr.onclick = () => openDeliveryFromDashboard(tr.dataset.delivgo));
-  document.getElementById('footStats').textContent = admin.roleId === 'role-sw' ? (faNum(scopedServers().length) + ' سرور/سامانه • ' + faNum(scopedTickets().length) + ' تیکت') : (faNum(entries.length) + ' پرسش • ' + faNum(lessons.length) + ' آموزش • ' + faNum(scopedDeliveries().length) + ' تحویل • ' + faNum(scopedUsers().length) + ' کاربر'); /*USER-ACCESS-v1*/ /*VISUAL-FIX-v2.1: «من کجام» — role-sw footer shows only his own server/ticket counts */
+  document.getElementById('footStats').textContent = admin.roleId === 'role-sw' ? (faNum(scopedServers().length) + ' سرور/سامانه • ' + faNum(scopedTickets().filter(t => !t.archived && !t.mergedInto).length) + ' تیکت' /*v4.51-FOOTSTATS-ARCHIVED-SKIP: the dashboard footer stats for role-sw counted scopedTickets().length — including archived tickets (hidden from the list unless show-archived is checked, ticketFilteredList) and merged duplicates — so a software expert's footer promised more tickets than their visible list holds and archiving/merging never lowered it, unlike every queue/count surface in the archived-skip series (sweep, badge, dashboard, ticket page, my-tasks, report, urgent, performance, my-widget, list, chat, map card, search, duplicate warning, auto-ticket, merge guard, notif, setup dropdown, server/user/delivery detail, KPI, auto-close, reassign, chat preview, map edge, timeline, replay, map derived dep); now the footer ticket count requires !t.archived && !t.mergedInto, the same hidden-ticket rule — a closed visible ticket still counts, unarchiving counts again, and the server count plus the non-sw footer are untouched (driver v451: pre-fix footer 5 vs 2 visible)*/) : (faNum(entries.length) + ' پرسش • ' + faNum(lessons.length) + ' آموزش • ' + faNum(scopedDeliveries().length) + ' تحویل • ' + faNum(scopedUsers().length) + ' کاربر'); /*USER-ACCESS-v1*/ /*VISUAL-FIX-v2.1: «من کجام» — role-sw footer shows only his own server/ticket counts */
   refreshAIState(false); renderAIAlertsBox(); /*v2.5-AI*/
   renderMyTicketsWidget(); renderServerStatusWidget(); applyDashLayout(); /* v2.38-DASHWIDGETS */
 }
