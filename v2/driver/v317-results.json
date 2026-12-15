@@ -4,11 +4,11 @@
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
-    "V317-0 built HTML shows 3.17 + bulk-reopen (bulkReopenBtn, ticketBulkReopen, marker)": {
+    "V317-0 built HTML shows 4.53 + bulk-reopen (bulkReopenBtn, ticketBulkReopen, marker)": {
       "ok": true,
       "extra": "bulkReopenBtn in built=true marker in tpl=true"
     },
-    "V317-0b clean build has no pilot names and shows 3.17": {
+    "V317-0b clean build has no pilot names and shows 4.53": {
       "ok": true,
       "extra": "mhd=-1"
     },
