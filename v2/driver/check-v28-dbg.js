@@ -886,7 +886,7 @@ async function run() {
   check('v28-22a shot 52 AI assistant captured', s13 > 30000, s13 + ' bytes');
 
   const ver = await evj(`(function(){ return JSON.stringify({ ver: (document.querySelector('.side-ver')||{textContent:''}).textContent }); })()`);
-  check('v28-35 footer version v4.57', ver.ver.indexOf('v4.57') >= 0, ver.ver);
+  check('v28-35 footer version v4.58', ver.ver.indexOf('v4.58') >= 0, ver.ver);
 }
 
 async function main() {
