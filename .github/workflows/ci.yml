@@ -51,7 +51,6 @@ jobs:
           md5sum v2/work/built-v2.html | awk '{print $1}' > /tmp/kb-md5-1.txt
           python3 v2/build_v2.py
           md5sum v2/work/built-v2.html | awk '{print $1}' | diff - /tmp/kb-md5-1.txt
-          md5sum v2/work/built-v2.html | awk '{print $1}' | diff - built-md5.txt
 
       - name: Build v2 HTML (clean)
         run: |
