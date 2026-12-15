@@ -4,11 +4,11 @@
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
-    "V320-0 built HTML shows 3.20 + bulk-resolve (bulkResolveBtn, ticketBulkResolve, marker)": {
+    "V320-0 built HTML shows 4.56 + bulk-resolve (bulkResolveBtn, ticketBulkResolve, marker)": {
       "ok": true,
       "extra": "bulkResolveBtn in built=true marker in tpl=true"
     },
-    "V320-0b clean build has no pilot names and shows 3.20": {
+    "V320-0b clean build has no pilot names and shows 4.56": {
       "ok": true,
       "extra": "mhd=-1"
     },
@@ -62,7 +62,7 @@
     },
     "V320-13 negative: bulk resolve skips both — statuses/solution unchanged, no new «حل شد» history, selection cleared": {
       "ok": true,
-      "extra": "resolved=resolved/راه‌حل قبلی closed=closed toast=۰ تیکت حل شد. ۲ تیکت رد شد (از قبل حل‌شده/بسته است)."
+      "extra": "resolved=resolved/راه‌حل قبلی closed=closed toast=۰ تیکت حل شد. ۲ تیکت رد شد (از قبل حل‌شده/بسته، بایگانی یا ادغام‌شده است)."
     },
     "V320-14 negative: cancelled prompt — ticket still open, no solution, selection stays (1)": {
       "ok": true,
