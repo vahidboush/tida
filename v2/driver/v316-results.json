@@ -4,11 +4,11 @@
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
-    "V316-0 built HTML shows 3.16 + bulk-close (bulkCloseBtn, ticketBulkClose, marker)": {
+    "V316-0 built HTML shows 4.54 + bulk-close (bulkCloseBtn, ticketBulkClose, marker)": {
       "ok": true,
       "extra": "bulkCloseBtn in built=true marker in tpl=true"
     },
-    "V316-0b clean build has no pilot names and shows 3.16": {
+    "V316-0b clean build has no pilot names and shows 4.54": {
       "ok": true,
       "extra": "mhd=-1"
     },
@@ -42,7 +42,7 @@
     },
     "V316-8 bulk close closes both fixtures (status closed, closedAt set)": {
       "ok": true,
-      "extra": "o1=closed/2026-12-03T17:12:38.219Z n1=closed/2026-12-03T17:12:38.220Z"
+      "extra": "o1=closed/2026-12-15T02:00:22.325Z n1=closed/2026-12-15T02:00:22.326Z"
     },
     "V316-9 bulk close writes the shared reason in history on both («بسته شد — دلیل: دلیل تستی…»)": {
       "ok": true,
