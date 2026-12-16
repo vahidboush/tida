@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.74 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.75 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.74 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.75 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -9842,7 +9842,7 @@ function canReopenTicket(t) {
 // Whether a ticket may be escalated singly (not resolved/closed, has assignee, not archived/merged).
 function canEscalateTicket(t) {
   if (!t || t.status === 'resolved' || t.status === 'closed' || !t.assigneeId) return false;
-  if (t.archived || t.mergedInto) return false; /*v4.70-ESCALATE-ARCHIVED-SKIP: single-ticket escalation had no archived/merged guard — the detail-drawer escalate button (tDetailEscalate in renderTicketDetail) rendered for every non-resolved/non-closed ticket with an assignee and its handler escalated unconditionally, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be escalated singly (assignee cleared, history/routingLog, pushNotif) — unlike single take/refer/close/resolve/reopen (v4.63/v4.64/v4.66/v4.67/v4.74); now the button renders only when canEscalateTicket and the handler refuses archived/merged with a toast before the reason prompt — a visible ticket still escalates and unarchiving lets the next escalation take it (driver v470: pre-fix ARCH-OPEN/MERGED-OPEN both escalated)*/
+  if (t.archived || t.mergedInto) return false; /*v4.70-ESCALATE-ARCHIVED-SKIP: single-ticket escalation had no archived/merged guard — the detail-drawer escalate button (tDetailEscalate in renderTicketDetail) rendered for every non-resolved/non-closed ticket with an assignee and its handler escalated unconditionally, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be escalated singly (assignee cleared, history/routingLog, pushNotif) — unlike single take/refer/close/resolve/reopen (v4.63/v4.64/v4.66/v4.67/v4.75); now the button renders only when canEscalateTicket and the handler refuses archived/merged with a toast before the reason prompt — a visible ticket still escalates and unarchiving lets the next escalation take it (driver v470: pre-fix ARCH-OPEN/MERGED-OPEN both escalated)*/
   return true;
 }
 // آیا تیکت تکی هدف ادغام می‌شود (بسته‌نشده و نه بایگانی/ادغام‌شده).
@@ -9857,6 +9857,13 @@ function canMergeTicket(t) {
 function canReplyTicket(t) {
   if (!t) return false;
   if (t.archived || t.mergedInto) return false; /*v4.73-REPLY-ARCHIVED-SKIP: single-ticket reply/message had no archived/merged guard — the detail-drawer reply box (ticketReplyBox/tMsgSendBtn in renderTicketDetail) rendered for every non-closed ticket and sendTicketMessage posted unconditionally, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be replied to singly (message recorded, firstResponseAt stamped, a resolved one reopened, pushNotif) and an archived/merged closed ticket spawned a follow-up ticket — unlike single take/refer/close/resolve/reopen/escalate/merge (v4.63/v4.64/v4.66/v4.67/v4.69/v4.70 and the merge-target guard); now canReplyTicket requires !t.archived && !t.mergedInto (closed stays allowed, so a visible closed ticket still opens its follow-up), the reply box shows only when it holds and sendTicketMessage refuses archived/merged with a Persian toast before any change; a visible ticket still replies, unarchiving lets the next reply through, the show-archived history list is untouched (driver v473: pre-fix ARCH-OPEN/MERGED-OPEN took a message + firstResponseAt, ARCH-CLOSED/MERGED-CLOSED spawned follow-ups)*/
+  return true;
+}
+// آیا تیکت تکی ویرایش می‌شود (نه بایگانی/ادغام‌شده؛ هر وضعیتی مجاز است تا تیکت بسته مرئی هم اصلاح شود).
+// Whether a ticket may be edited singly (not archived/merged; any status allowed so a visible closed ticket can still be corrected).
+function canEditTicket(t) {
+  if (!t) return false;
+  if (t.archived || t.mergedInto) return false; /*v4.75-EDIT-ARCHIVED-SKIP: single-ticket detail edit had no archived/merged guard — the detail-drawer save button (tDetailSave in renderTicketDetail) rendered unconditionally and its handler applied status/assignee/title/category/topic/priority/requester/due-date/solution edits unconditionally, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be edited singly (status flipped past the close/resolve/reopen guards, priority raised, title rewritten, history/routingLog) — unlike single take/refer/close/resolve/reopen/escalate/merge/reply (v4.63/v4.64/v4.66/v4.67/v4.69/v4.70/v4.72/v4.73) and bulk apply (v4.61); now canEditTicket requires !t.archived && !t.mergedInto (any status stays editable, so a visible closed ticket can still be corrected), the save button renders only when it holds and the handler refuses archived/merged with a Persian toast before any change; a visible ticket still edits, unarchiving lets the next edit through, the show-archived history list is untouched (driver v475: pre-fix ARCH-OPEN/MERGED-OPEN/ARCH-CLOSED/MERGED-CLOSED all took title+priority+status edits)*/
   return true;
 }
 function ticketTakeByMe(t) {
@@ -10398,7 +10405,7 @@ function renderTicketDetail() {
     + '<label>درخواست‌کننده <select id="tDetailRequester">' + users.map(function (u) { return '<option value="' + esc(u.id) + '"' + (t.requesterId === u.id ? ' selected' : '') + '>' + esc(userFullName(u)) + '</option>'; }).join('') + '</select></label>'
     + '</div>'
     + '<div class="row" style="margin-top:8px;flex-wrap:wrap">'
-    + '<button class="btn btn-sm" id="tDetailSave">ذخیره تغییرها</button>'
+    + (canEditTicket(t) ? '<button class="btn btn-sm" id="tDetailSave">ذخیره تغییرها</button>' : '')
     + (canResolveTicket(t) ? '<button class="btn btn-sm" id="tDetailResolve">حل‌شده (با راه‌حل)</button>' : '')
     + (canTakeTicket(t) ? '<button class="btn btn-sm accent" id="tDetailTake">ارجاع به من</button>' : '') /*v3.11-TICKET-TAKE*/
     + (canEscalateTicket(t) ? '<button class="btn btn-sm" id="tDetailEscalate">ارجاع به سرپرست</button>' : '') /*v2.33-MGMT: اسکالیشن*/
@@ -10411,7 +10418,9 @@ function renderTicketDetail() {
     + '</div>'
     + '<label style="display:block;font-size:14px;margin:10px 0 3px;white-space:nowrap">راه‌حل<textarea id="tDetailSolution" rows="2" placeholder="راه‌حل نهایی (برای حل‌شدن اجباری است)">' + esc(t.solution || '') + '</textarea></label>'
     + ablaghTicketBoxHtml(t) + referTicketBoxHtml(t); /*v2.7: تأیید / قطع دسترسی برای تیکت ابلاغ + ارجاع (item 16) */
-  document.getElementById('tDetailSave').onclick = () => requireAdmin('ویرایش تیکت', () => {
+  const saveBtn = document.getElementById('tDetailSave');
+  if (saveBtn) saveBtn.onclick = () => requireAdmin('ویرایش تیکت', () => {
+    if (!canEditTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده ویرایش نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
     const ns = document.getElementById('tDetailStatus').value;
     const na = document.getElementById('tDetailAssignee').value;
     const reason = (document.getElementById('tDetailReassignReason') || {}).value || '';
@@ -14543,7 +14552,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.74'; /*v2.40*/
+const APP_VERSION = '4.75'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
