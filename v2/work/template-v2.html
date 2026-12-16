@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.75 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.76 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.75 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.76 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -9866,6 +9866,13 @@ function canEditTicket(t) {
   if (t.archived || t.mergedInto) return false; /*v4.75-EDIT-ARCHIVED-SKIP: single-ticket detail edit had no archived/merged guard — the detail-drawer save button (tDetailSave in renderTicketDetail) rendered unconditionally and its handler applied status/assignee/title/category/topic/priority/requester/due-date/solution edits unconditionally, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be edited singly (status flipped past the close/resolve/reopen guards, priority raised, title rewritten, history/routingLog) — unlike single take/refer/close/resolve/reopen/escalate/merge/reply (v4.63/v4.64/v4.66/v4.67/v4.69/v4.70/v4.72/v4.73) and bulk apply (v4.61); now canEditTicket requires !t.archived && !t.mergedInto (any status stays editable, so a visible closed ticket can still be corrected), the save button renders only when it holds and the handler refuses archived/merged with a Persian toast before any change; a visible ticket still edits, unarchiving lets the next edit through, the show-archived history list is untouched (driver v475: pre-fix ARCH-OPEN/MERGED-OPEN/ARCH-CLOSED/MERGED-CLOSED all took title+priority+status edits)*/
   return true;
 }
+// آیا تیکت تکی حذف می‌شود (نه بایگانی/ادغام‌شده؛ هر وضعیتی مجاز است تا رکورد اشتباه بسته مرئی هم حذف شود).
+// Whether a ticket may be deleted singly (not archived/merged; any status allowed so a visible closed mistaken record can still be removed).
+function canDeleteTicket(t) {
+  if (!t) return false;
+  if (t.archived || t.mergedInto) return false; /*v4.76-DELETE-ARCHIVED-SKIP: single-ticket mistaken-record delete had no archived/merged guard — the detail-drawer delete button (tDetailDel in renderTicketDetail) rendered unconditionally and its handler sent any ticket to the recycle bin via deleteMistaken, so an archived open ticket (hidden from the list unless show-archived is checked, ticketFilteredList) and a merged duplicate reopened afterwards (mergedInto stays set) could be deleted singly — unlike single take/refer/close/resolve/reopen/escalate/merge/reply/edit (v4.63/v4.64/v4.66/v4.67/v4.69/v4.70/v4.72/v4.73/v4.75) and bulk apply (v4.61); now canDeleteTicket requires !t.archived && !t.mergedInto (any status stays deletable so a visible closed mistaken record can still be removed), the delete button renders only when canDeleteTicket and the handler refuses archived/merged with a Persian toast before any change; visible tickets delete as before, unarchiving lets the next delete through, and the show-archived history list is untouched — driver v476: pre-fix ARCH-OPEN/MERGED-OPEN/ARCH-CLOSED/MERGED-CLOSED were deleted to the trash*/
+  return true;
+}
 function ticketTakeByMe(t) {
   if (!t || !canTakeTicket(t)) return false;
   const me = admin.accountId || '';
@@ -10414,7 +10421,7 @@ function renderTicketDetail() {
     + (t.status === 'resolved' && canReopenTicket(t) ? '<button class="btn btn-sm" id="tDetailReopen">بازگشایی</button>' : '')
     + (t.status === 'closed' && admin.levelRank(admin.level) >= 2 && canReopenTicket(t) ? '<button class="btn btn-sm" id="tDetailReopenClosed">بازگشایی (لغو بستن)</button>' : '')
     + (t.archived ? '<button class="btn btn-sm" id="tDetailUnarchive">خروج از بایگانی</button>' : '<button class="btn btn-sm" id="tDetailArchive">بایگانی</button>')
-    + '<button class="btn danger btn-sm" id="tDetailDel">حذف رکورد اشتباه</button>'
+    + (canDeleteTicket(t) ? '<button class="btn danger btn-sm" id="tDetailDel">حذف رکورد اشتباه</button>' : '')
     + '</div>'
     + '<label style="display:block;font-size:14px;margin:10px 0 3px;white-space:nowrap">راه‌حل<textarea id="tDetailSolution" rows="2" placeholder="راه‌حل نهایی (برای حل‌شدن اجباری است)">' + esc(t.solution || '') + '</textarea></label>'
     + ablaghTicketBoxHtml(t) + referTicketBoxHtml(t); /*v2.7: تأیید / قطع دسترسی برای تیکت ابلاغ + ارجاع (item 16) */
@@ -10530,7 +10537,9 @@ function renderTicketDetail() {
     logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'بازگشایی دستی تیکت بسته‌شده (استثنای بستن خودکار)');
     store.save(); renderTicketDetail(); renderTicketList(); updateNotifBadges(); /*v3.37-TICKET-REOPEN-BADGES: single-ticket reopen (detail «بازگشایی» / «بازگشایی (لغو بستن)») changes status resolved/closed → open (open count +1) but never refreshed the badges — every sibling status path (tDetailResolve, ticketCloseWithReason, ticketBulkClose/Reopen/Resolve, bulkApply) calls updateNotifBadges; now both reopen buttons do too, same one save + one render + badge refresh*/ toast('تیکت بازگشایی شد.');
   }, 'sup');
-  document.getElementById('tDetailDel').onclick = () => requireAdmin('حذف رکورد اشتباه', () => { /*VISUAL-FIX-v2.1: real delete only for a mistakenly-entered ticket */
+  const delBtn = document.getElementById('tDetailDel');
+  if (delBtn) delBtn.onclick = () => requireAdmin('حذف رکورد اشتباه', () => { /*VISUAL-FIX-v2.1: real delete only for a mistakenly-entered ticket */
+    if (!canDeleteTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده حذف نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
     deleteMistaken('ticket', t, t.code + ' — ' + t.title, () => {
       tickets = tickets.filter(x => x.id !== t.id);
       store.save(); closeDrawers(); renderTicketList(); updateNotifBadges(); toast('رکورد اشتباه به سطل بازیافت رفت.');
@@ -14552,7 +14561,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.75'; /*v2.40*/
+const APP_VERSION = '4.76'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
