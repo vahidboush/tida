@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.68 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.69 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.68 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.69 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -9831,6 +9831,13 @@ function canResolveTicket(t) {
   if (t.archived || t.mergedInto) return false; /*v4.67-RESOLVE-ARCHIVED-SKIP: single-ticket resolve had no archived/merged guard — the detail-drawer resolve button (tDetailResolve in renderTicketDetail) rendered for every non-resolved/non-closed ticket and its handler resolved unconditionally given a solution, so an archived open ticket in the show-archived list and a merged duplicate reopened afterwards (mergedInto stays set) could be resolved singly — unlike bulk resolve (v4.57) and single take/refer/close (v4.63/v4.64 and the close guard); now the button renders only when canResolveTicket and the handler refuses archived/merged with a toast — a visible ticket still resolves and unarchiving lets the next resolve take it (driver v467: pre-fix ARCH-OPEN/MERGED-OPEN both resolved)*/
   return true;
 }
+// آیا تیکت تکی بازگشایی می‌شود (حل‌شده/بسته و نه بایگانی/ادغام‌شده).
+// Whether a ticket may be reopened singly (resolved/closed, not archived/merged).
+function canReopenTicket(t) {
+  if (!t || (t.status !== 'resolved' && t.status !== 'closed')) return false;
+  if (t.archived || t.mergedInto) return false; /*v4.69-REOPEN-ARCHIVED-SKIP: single-ticket reopen had no archived/merged guard — the detail-drawer reopen buttons (tDetailReopen for resolved, tDetailReopenClosed for closed + rank>=2 in renderTicketDetail) rendered unconditionally and their handlers reopened unconditionally, so an archived resolved/closed ticket in the show-archived list and a merged duplicate (closed by the merge, mergedInto set) could be reopened singly — unlike bulk reopen (v4.54) and single take/refer/close/resolve (v4.63/v4.64/v4.66/v4.67); now both buttons render only when canReopenTicket (the rank gate for closed stays) and both handlers refuse archived/merged with a toast — a visible ticket still reopens and unarchiving lets the next reopen take it (driver v469: pre-fix ARCH-RESOLVED/ARCH-CLOSED/MERGED-CLOSED all reopened)*/
+  return true;
+}
 function ticketTakeByMe(t) {
   if (!t || !canTakeTicket(t)) return false;
   const me = admin.accountId || '';
@@ -10376,8 +10383,8 @@ function renderTicketDetail() {
     + (t.status !== 'resolved' && t.status !== 'closed' && t.assigneeId ? '<button class="btn btn-sm" id="tDetailEscalate">ارجاع به سرپرست</button>' : '') /*v2.33-MGMT: اسکالیشن*/
     + (t.status !== 'closed' && !t.archived ? '<button class="btn btn-sm" id="tDetailMerge">ادغام با تیکت دیگر</button>' : '') /*v2.33-MGMT: ادغام تکراری*/
     + (t.status === 'resolved' && admin.levelRank(admin.level) >= 2 && canCloseTicket(t) ? '<button class="btn btn-sm" id="tDetailClose">بستن تیکت</button>' : '')
-    + (t.status === 'resolved' ? '<button class="btn btn-sm" id="tDetailReopen">بازگشایی</button>' : '')
-    + (t.status === 'closed' && admin.levelRank(admin.level) >= 2 ? '<button class="btn btn-sm" id="tDetailReopenClosed">بازگشایی (لغو بستن)</button>' : '')
+    + (t.status === 'resolved' && canReopenTicket(t) ? '<button class="btn btn-sm" id="tDetailReopen">بازگشایی</button>' : '')
+    + (t.status === 'closed' && admin.levelRank(admin.level) >= 2 && canReopenTicket(t) ? '<button class="btn btn-sm" id="tDetailReopenClosed">بازگشایی (لغو بستن)</button>' : '')
     + (t.archived ? '<button class="btn btn-sm" id="tDetailUnarchive">خروج از بایگانی</button>' : '<button class="btn btn-sm" id="tDetailArchive">بایگانی</button>')
     + '<button class="btn danger btn-sm" id="tDetailDel">حذف رکورد اشتباه</button>'
     + '</div>'
@@ -10470,6 +10477,7 @@ function renderTicketDetail() {
   if (closeBtn) closeBtn.onclick = () => requireAdmin('بستن تیکت', () => { ticketCloseWithReason(t); renderTicketDetail(); }, 'sup'); /*v2.33-MGMT: بستن با دلیل*/
   const reopenBtn = document.getElementById('tDetailReopen');
   if (reopenBtn) reopenBtn.onclick = () => requireAdmin('بازگشایی تیکت', () => {
+    if (!canReopenTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده بازگشایی نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
     const reason = prompt('دلیل بازگشایی تیکت ' + (t.code || '') + ' را بنویس:');
     if (reason === null) return;
     if (!reason.trim()) { toast('دلیل بازگشایی را بنویس.'); return; }
@@ -10480,6 +10488,7 @@ function renderTicketDetail() {
   }, 'op'); /*v2.33-MGMT: بازگشایی با دلیل*/
   const reopenClosedBtn = document.getElementById('tDetailReopenClosed');
   if (reopenClosedBtn) reopenClosedBtn.onclick = () => requireAdmin('بازگشایی تیکت بسته‌شده', () => {
+    if (!canReopenTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده بازگشایی نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
     /* Manual exception to the auto-close rule: a supervisor can undo a
        (manual or automatic) close; the override is logged. */
     setTicketStatus(t, 'open');
@@ -14510,7 +14519,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.68'; /*v2.40*/
+const APP_VERSION = '4.69'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
