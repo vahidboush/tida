@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.78 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.79 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.78 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.79 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -8232,8 +8232,7 @@ function ablaghActionFa(a) { return { grant: 'اضافه شود', revoke: 'کم 
 // HTML باکس تیکت ابلاغ را برمی‌گرداند.
 // Returns the ablagh ticket box html.
 function ablaghTicketBoxHtml(t) {
-  if (!t || t.origin !== 'ablagh') return '';
-  if (['new', 'open', 'pending'].indexOf(t.status) < 0) return '';
+  if (!canAblaghTicket(t)) return '';
   const mayAct = (t.assigneeId && t.assigneeId === (admin.accountId || '')) || admin.levelRank(admin.level) >= 2;
   if (!mayAct) return '<p class="meta">تیکت ابلاغ — در انتظار اقدام «' + esc(ticketAssigneeName(t)) + '» است.</p>';
   return '<div class="box box-primary" style="margin-top:10px"><div class="box-header"><h3 class="box-title">اقدام ابلاغ — ' + esc(accessTitle(t.accessKey)) + ' (' + esc(ablaghActionFa(t.ablaghAction)) + ')</h3></div><div class="box-body">'
@@ -8253,6 +8252,7 @@ function bindAblaghTicketBox(t) {
 // اقدام روی تیکت ابلاغ: تأیید یا قطع دسترسی.
 // Acts on an ablagh ticket: confirm or cut access.
 async function ablaghTicketAction(t, mode) {
+  if (!canAblaghTicket(t)) { toast('این تیکت بایگانی یا ادغام شده است؛ اقدام ابلاغ روی آن ممکن نیست.'); return; }
   const note = (document.getElementById('abTicketNote') || {}).value || '';
   const r = await aiFetchJSON('/api/ablagh/tickets/' + encodeURIComponent(t.id) + '/' + mode, { method: 'POST', body: JSON.stringify({ token: admin.token, note: note.trim() }) }, 8000);
   if (!r.ok) { toast('ناموفق: ' + aiErrText(r)); return; }
@@ -9878,6 +9878,14 @@ function canDeleteTicket(t) {
 function canArchiveTicket(t) {
   if (!t) return false;
   if (t.mergedInto) return false; /*v4.78-ARCHIVE-MERGED-SKIP: single-ticket archive/unarchive had no merged guard — the detail-drawer button (tDetailArchive/tDetailUnarchive in renderTicketDetail, label by t.archived) rendered unconditionally and both handlers flipped t.archived unconditionally, so a merged duplicate reopened afterwards (mergedInto stays set) could be archived singly and an archived merged ticket could be unarchived singly, without its merged state changing — the last detail-drawer action without a guard, unlike single take/refer/close/resolve/reopen/escalate/merge/reply/edit/delete (v4.63/v4.64/v4.66/v4.67/v4.69/v4.70/v4.72/v4.73/v4.75/v4.76) and bulk apply (v4.61); now canArchiveTicket requires !t.mergedInto (archived itself only picks the button label, so a visible ticket archives and an archived non-merged ticket unarchives, any status), the button renders only when canArchiveTicket and both handlers refuse merged with a Persian toast before any change; visible/archived non-merged tickets archive/unarchive as before and the show-archived history list is untouched — driver v478: pre-fix MERGED-OPEN archived and MERGED-ARCHIVED unarchived singly*/
+  return true;
+}
+// آیا روی تیکت ابلاغ اقدام (تأیید/قطع دسترسی) می‌شود (ابلاغی، باز و نه بایگانی/ادغام‌شده).
+// Whether an ablagh ticket may be acted on (ablagh origin, open, not archived/merged).
+function canAblaghTicket(t) {
+  if (!t || t.origin !== 'ablagh') return false;
+  if (['new', 'open', 'pending'].indexOf(t.status) < 0) return false;
+  if (t.archived || t.mergedInto) return false; /*v4.79-ABLAGH-ARCHIVED-SKIP: ablagh confirm/cut (ablaghTicketBoxHtml/bindAblaghTicketBox/ablaghTicketAction in the detail drawer) had no archived/merged guard — the box rendered for every new/open/pending ablagh ticket and both buttons POSTed to /api/ablagh/tickets/<id>/confirm|cut, so an archived open ablagh ticket (hidden from the list unless show-archived is checked, ticketFilteredList) and a merged duplicate reopened afterwards (mergedInto stays set) could still confirm or cut a person's access tick in «لیست پرسنل», unlike every other detail-drawer action in the archived-skip series (take v4.63, refer v4.64, close v4.66, resolve v4.67, reopen v4.69, escalate v4.70, merge v4.72, reply v4.73, edit v4.75, delete v4.76, archive) and bulk apply (v4.61); now canAblaghTicket requires ablagh origin + new/open/pending + !archived + !mergedInto, the box renders only then and ablaghTicketAction refuses archived/merged with a Persian toast before any POST — visible ablagh tickets confirm/cut as before, closed and non-ablagh tickets show no box, unarchiving restores it (driver v479: pre-fix ARCH-OPEN/MERGED-OPEN showed confirm+cut and both handler clicks reached the server)*/
   return true;
 }
 function ticketTakeByMe(t) {
@@ -14570,7 +14578,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.78'; /*v2.40*/
+const APP_VERSION = '4.79'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
