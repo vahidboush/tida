@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.84 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.85 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.84 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.85 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14584,7 +14584,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.84'; /*v2.40*/
+const APP_VERSION = '4.85'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14781,7 +14781,8 @@ function openHeadAi() {
 function updateAITicketPanel() {
   const p = document.getElementById('aiTicketPanel');
   if (!p) return;
-  const show = aiAvailable() && !!currentTicketId;
+  const _ait = tickets.find(x => x.id === currentTicketId);
+  const show = aiAvailable() && !!currentTicketId && canEditTicket(_ait); /*v4.85-AITRIAGE-ARCHIVED-SKIP: the AI ticket panel in the detail drawer (aiTicketPanel/updateAITicketPanel + aiTriageCurrent/aiDraftCurrent/aiApplyTriage) had no archived/merged guard — the panel showed for archived open tickets (hidden from the list unless show-archived is checked, ticketFilteredList) and merged duplicates reopened afterwards (mergedInto stays set), and «اعمال پیشنهاد» mutated category/priority/assignee directly, bypassing the drawer-save canEditTicket guard (v4.75) and every other single-ticket archived/merged guard (v4.63-v4.82); now the panel shows only when canEditTicket(t) (not archived, not mergedInto, any status) and triage/draft/apply refuse archived/merged with a Persian toast before any fetch or mutation — visible tickets keep the panel and apply, the detail/history and show-archived list are untouched and unarchiving restores the panel (driver v485: pre-fix panel showed on ARCH/MERGED open+closed and apply mutated both)*/ 
   p.style.display = show ? '' : 'none';
   if (show && aiPanelTicketId !== currentTicketId) {
     aiPanelTicketId = currentTicketId;
@@ -14797,6 +14798,7 @@ function updateAITicketPanel() {
 async function aiTriageCurrent() {
   const t = tickets.find(x => x.id === currentTicketId);
   if (!t) return;
+  if (!canEditTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده ویرایش نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
   const box = document.getElementById('aiTicketResult');
   box.innerHTML = '<p class="meta">در حال بررسی…</p>';
   const r = await aiFetchJSON('/api/ai/triage', { method: 'POST', body: JSON.stringify({ token: admin.token, ticketId: t.id }) }, 120000);
@@ -14815,6 +14817,7 @@ async function aiTriageCurrent() {
 function aiApplyTriage() {
   const t = tickets.find(x => x.id === currentTicketId);
   if (!t || !aiLastTriage) return;
+  if (!canEditTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده ویرایش نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
   if (aiLastTriage.categoryId) t.categoryId = aiLastTriage.categoryId;
   if (aiLastTriage.priority) t.priority = aiLastTriage.priority;
   if (aiLastTriage.assigneeHint) {
@@ -14832,6 +14835,7 @@ function aiApplyTriage() {
 async function aiDraftCurrent() {
   const t = tickets.find(x => x.id === currentTicketId);
   if (!t) return;
+  if (!canEditTicket(t)) { toast('تیکت بایگانی یا ادغام‌شده ویرایش نمی‌شود — اول از بایگانی خارجش کنید.'); return; }
   const box = document.getElementById('aiTicketResult');
   box.innerHTML = '<p class="meta">در حال نوشتن پیش‌نویس…</p>';
   const r = await aiFetchJSON('/api/ai/draft-reply', { method: 'POST', body: JSON.stringify({ token: admin.token, ticketId: t.id }) }, 120000);
