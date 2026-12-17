@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.89 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.90 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.89 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.90 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10466,6 +10466,8 @@ function renderTicketDetail() {
     const solText = document.getElementById('tDetailSolution').value.trim();
     let statusReason = '';
     if (ns !== prevStatus && ns === 'resolved' && !solText) { toast('راه‌حل را بنویس؛ بدون راه‌حل نمی‌شود تیکت را حل‌شده کرد.'); document.getElementById('tDetailSolution').focus(); return; } /*v4.88-DETAIL-STATUS-GUARD: the detail save changed status via the #tDetailStatus dropdown with none of the single-ticket guards — open->resolved with an empty solution (tDetailResolve refuses; the solution placeholder itself says mandatory), open->closed with no reason (ticketCloseWithReason prompts), resolved/closed->open with no reopen reason (tDetailReopen/tDetailReopenClosed prompt, closed reopen supervisor-only); bulk apply got the close/resolve guards in v3.32 but the detail save never did (driver v488: pre-fix all three bypasses saved silently, no prompt); now a status change through the save applies the same guards — resolved needs the solution text, closed/reopen prompt for a reason (empty/cancel aborts the whole save, nothing changes), closed->open below supervisor rank is refused, and the reason lands in history; no-status-change saves and new/open/pending moves are untouched*/
+    if (ns !== prevStatus && prevStatus === 'closed' && ns === 'resolved') { toast('تیکت بسته مستقیم حل‌شده نمی‌شود؛ اول بازگشایی‌اش کنید.'); return; } /*v4.90-DETAIL-SUP-GUARD: the detail-drawer save status dropdown still bypassed the supervisor gates of the dedicated buttons after the v4.88 detail-status guard — an operator could flip resolved->closed from the dropdown (the tDetailClose button renders only for resolved + supervisor rank and its handler is sup-gated) and anyone could flip closed->resolved directly (canResolveTicket excludes closed, tDetailResolve never renders for a closed ticket and bulk resolve skips closed, so a closed ticket must be reopened first, supervisor-only); now tDetailSave refuses closed->resolved for every rank (reopen first) and refuses resolved->closed below supervisor rank, before any prompt or change — supervisor resolved->closed still prompts for the close reason, operator open->closed/open->resolved and the reopen guards are untouched (driver v490: pre-fix op resolved->closed closed with a reason and op/sup closed->resolved both resolved)*/
+    if (ns !== prevStatus && prevStatus === 'resolved' && ns === 'closed' && admin.levelRank(admin.level) < 2) { toast('بستن تیکت حل‌شده فقط برای سرپرست ممکن است.'); return; }
     if (ns !== prevStatus && ns === 'closed') { const r = prompt('دلیل بستن تیکت ' + (t.code || '') + ' را بنویس:'); if (r === null || r === undefined) return; if (!r.trim()) { toast('دلیل بستن را بنویس.'); return; } statusReason = r.trim(); }
     if (ns !== prevStatus && (prevStatus === 'resolved' || prevStatus === 'closed') && ['new', 'open', 'pending'].indexOf(ns) >= 0) {
       if (prevStatus === 'closed' && admin.levelRank(admin.level) < 2) { toast('بازگشایی تیکت بسته فقط برای سرپرست ممکن است.'); return; }
@@ -14596,7 +14598,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.89'; /*v2.40*/
+const APP_VERSION = '4.90'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
