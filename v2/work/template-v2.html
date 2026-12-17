@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.83 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.84 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.83 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.84 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7784,6 +7784,8 @@ function renderTicketList() {
   /*v3.13-TICKET-SELECT-ALL: header «select all» checkbox — selects/deselects
     only the tickets on the current page (filtered + paginated); state is
     synced with the row checkboxes in bindTicketBulkBar below. */
+  /*v4.84-BULKSEL-ARCHIVED-SKIP: the bulk-selection checkbox (.tkt-bulk) rendered enabled for archived/merged rows in the show-archived list and select-all selected them too, so the bulk bar count and bulk prompts counted hidden tickets every bulk action then skips (v4.54-v4.61); now archived/merged row checkboxes are disabled and never checked, stale selections are pruned on render, select-all covers enabled rows only and the row change handler refuses archived/merged — visible tickets (any status) stay selectable, detail/eye and show-archived history untouched, unarchiving re-enables (driver v484: pre-fix select-all took all 6 fixtures, bar counted 6)*/
+  Array.from(ticketBulkSel).forEach(function (id) { const bt = tickets.find(x => x.id === id); if (!bt || bt.archived || bt.mergedInto) ticketBulkSel.delete(id); });
   el.innerHTML = ticketBulkBarHtml() + '<table class="table table-hover table-striped"><thead><tr><th style="width:34px"><input type="checkbox" id="tktBulkAll" title="انتخاب همه"></th><th>کد</th><th>عنوان</th><th>درخواست‌کننده</th><th>واحد / منطقه</th><th>دسته</th><th>اولویت</th><th>وضعیت</th><th>مسئول</th><th>SLA</th><th>تاریخ</th><th>اقدامات</th></tr></thead><tbody>' + list.map(t => {
     const rq = ticketRequester(t);
     const sla = ticketSlaState(t);
@@ -7794,7 +7796,7 @@ function renderTicketList() {
       const remMs = ticketDue(t, 'resolve') - Date.now();
       slaTimer = remMs >= 3600000 ? faNum(Math.floor(remMs / 3600000)) + ' ساعت مانده' : faNum(Math.max(1, Math.ceil(remMs / 60000))) + ' دقیقه مانده';
     }
-    return '<tr data-ticket="' + t.id + '"><td><input type="checkbox" class="tkt-bulk" data-id="' + t.id + '"' + (ticketBulkSel.has(t.id) ? ' checked' : '') + '></td><td>' + esc(t.code || '') + '</td><td><a href="javascript:void(0)" class="ticket-link" data-id="' + t.id + '">' + esc(t.title) + '</a>' + (t.followUpOf ? ' <span class="meta">(پیگیری)</span>' : '') + '</td><td>' + esc(rq ? userFullName(rq) : '—') + '</td><td>' + esc(tun || '—') + ((treg && treg !== tun) ? '<br><span class="meta">' + esc(treg) + '</span>' : '') + '</td><td>' + esc((ticketCatById(t.categoryId) || {}).name || '—') + '</td><td><span class="tkt-prio ' + t.priority + '">' + TICKET_PRIO_FA[t.priority] + '</span></td><td><span class="label ' + (t.status === 'closed' ? 'label-gray' : t.status === 'resolved' ? 'label-green' : t.status === 'pending' ? 'label-yellow' : 'label-net') + '">' + TICKET_STATUS_FA[t.status] + '</span></td><td>' + esc(ticketAssigneeName(t)) + '</td><td>' + (sla === 'breached' ? '<span class="tkt-prio urgent">نقض‌شده</span>' : '<span class="meta">' + slaTimer + '</span>') + '</td><td>' + esc(fmtJalali(t.createdAt ? t.createdAt.slice(0, 10) : '')) + '</td><td><span class="mini-act"><button type="button" class="icon-btn" data-tact="detail" data-id="' + t.id + '" title="جزئیات">' + IC.eye + '</button>' + (canTakeTicket(t) ? '<button type="button" class="icon-btn" data-tact="take" data-id="' + t.id + '" title="ارجاع به من">' + IC.checkCircle + '</button>' : '') + (canEditTicket(t) ? '<button type="button" class="icon-btn" data-tact="edit" data-id="' + t.id + '" title="ویرایش (وضعیت، مسئول، راه‌حل)">' + IC.edit + '</button>' : '') + (canCloseTicket(t) ? '<button type="button" class="icon-btn" data-tact="close" data-id="' + t.id + '" title="بستن تیکت (حذف نمی‌شود)">' + IC.check + '</button>' : '') + '</span></td></tr>';
+    return '<tr data-ticket="' + t.id + '"><td><input type="checkbox" class="tkt-bulk" data-id="' + t.id + '"' + ((t.archived || t.mergedInto) ? ' disabled title="تیکت بایگانی یا ادغام‌شده انتخاب نمی‌شود"' : (ticketBulkSel.has(t.id) ? ' checked' : '')) + '></td><td>' + esc(t.code || '') + '</td><td><a href="javascript:void(0)" class="ticket-link" data-id="' + t.id + '">' + esc(t.title) + '</a>' + (t.followUpOf ? ' <span class="meta">(پیگیری)</span>' : '') + '</td><td>' + esc(rq ? userFullName(rq) : '—') + '</td><td>' + esc(tun || '—') + ((treg && treg !== tun) ? '<br><span class="meta">' + esc(treg) + '</span>' : '') + '</td><td>' + esc((ticketCatById(t.categoryId) || {}).name || '—') + '</td><td><span class="tkt-prio ' + t.priority + '">' + TICKET_PRIO_FA[t.priority] + '</span></td><td><span class="label ' + (t.status === 'closed' ? 'label-gray' : t.status === 'resolved' ? 'label-green' : t.status === 'pending' ? 'label-yellow' : 'label-net') + '">' + TICKET_STATUS_FA[t.status] + '</span></td><td>' + esc(ticketAssigneeName(t)) + '</td><td>' + (sla === 'breached' ? '<span class="tkt-prio urgent">نقض‌شده</span>' : '<span class="meta">' + slaTimer + '</span>') + '</td><td>' + esc(fmtJalali(t.createdAt ? t.createdAt.slice(0, 10) : '')) + '</td><td><span class="mini-act"><button type="button" class="icon-btn" data-tact="detail" data-id="' + t.id + '" title="جزئیات">' + IC.eye + '</button>' + (canTakeTicket(t) ? '<button type="button" class="icon-btn" data-tact="take" data-id="' + t.id + '" title="ارجاع به من">' + IC.checkCircle + '</button>' : '') + (canEditTicket(t) ? '<button type="button" class="icon-btn" data-tact="edit" data-id="' + t.id + '" title="ویرایش (وضعیت، مسئول، راه‌حل)">' + IC.edit + '</button>' : '') + (canCloseTicket(t) ? '<button type="button" class="icon-btn" data-tact="close" data-id="' + t.id + '" title="بستن تیکت (حذف نمی‌شود)">' + IC.check + '</button>' : '') + '</span></td></tr>';
   }).join('') + '</tbody></table>';
   v2RenderPager(el, 'tickets', _v2all.length);
   bindTicketBulkBar(el); /*v2.33-MGMT*/
@@ -10257,7 +10259,7 @@ function bindTicketBulkBar(el) {
     apply keeps its own op gate). Clicking it while indeterminate checks all. */
   const all = document.getElementById('tktBulkAll');
   if (all) {
-    const cbs = Array.from(el.querySelectorAll('.tkt-bulk'));
+    const cbs = Array.from(el.querySelectorAll('.tkt-bulk:not(:disabled)'));
     const n = cbs.filter(function (cb) { return cb.checked; }).length;
     all.checked = cbs.length > 0 && n === cbs.length;
     all.indeterminate = n > 0 && n < cbs.length;
@@ -10268,6 +10270,8 @@ function bindTicketBulkBar(el) {
   }
   el.querySelectorAll('.tkt-bulk').forEach(function (cb) {
     cb.onchange = function () {
+      const bt = tickets.find(x => x.id === cb.dataset.id);
+      if (!bt || bt.archived || bt.mergedInto) { ticketBulkSel.delete(cb.dataset.id); cb.checked = false; toast('تیکت بایگانی یا ادغام‌شده انتخاب نمی‌شود.'); renderTicketList(); return; }
       if (cb.checked) ticketBulkSel.add(cb.dataset.id); else ticketBulkSel.delete(cb.dataset.id);
       renderTicketList();
     };
@@ -14580,7 +14584,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.83'; /*v2.40*/
+const APP_VERSION = '4.84'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
