@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.80 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.81 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.80 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.81 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -8615,7 +8615,7 @@ function personTimelineEvents(person) {
     .filter(t => showArchivedTl || (!t.archived && !t.mergedInto)); /*v4.46-TIMELINE-ARCHIVED-SKIP: the person timeline (chat thread) still listed archived tickets (hidden from the list unless show-archived is checked, ticketFilteredList) and merged duplicates — personTimelineEvents had no hidden-ticket guard, so opening a conversation showed the archived/merged ticket events, their messages and referral entries, counted them in the timeline summary KPIs, exported them in the timeline CSV and even offered inline refer/pending-ablagh actions on them, unlike the chat row itself (v4.22 open count, v4.43 preview) and every queue surface in the archived-skip series (badge, dashboard, ticket page, my-tasks, report, urgent, performance, my-widget, list, chat, map card, search, duplicate warning, auto-ticket, merge guard, notif, setup dropdown, server/user/delivery detail, KPI, auto-close, reassign, chat preview, map edge); now personTimelineEvents applies the same show-archived toggle as the ticket list — hidden tickets stay out of the thread/summary/CSV until show-archived is checked (history one toggle away, like v4.21), a closed visible ticket still shows, and unarchiving shows the ticket again (driver v446: pre-fix timeline carried all 5 fixture tickets' ticket/message/refer events vs 2 visible)*/
   const pTicketIds = pTickets.map(t => t.id);
   pTickets.forEach(t => {
-    evs.push({ ts: t.createdAt, kind: 'ticket', reg: t.code || '', title: 'تیکت: ' + t.title, detail: (t.desc || '') + ' • وضعیت: ' + (TICKET_STATUS_FA[t.status] || t.status) + ' • اولویت: ' + (TICKET_PRIO_FA[t.priority] || t.priority || '—') + ' • دسته: ' + ((ticketCatById(t.categoryId) || {}).name || '—') + ' • ثبت: ' + fmtJalaliDT(t.createdAt) + (t.dueAt ? ' • مهلت حل: ' + fmtJalaliDT(t.dueAt) : '') + ' • مسئول: ' + ticketAssigneeName(t) + (t.solution ? ' • راه‌حل: ' + t.solution : ''), actor: '', ticketId: t.id, st: t.status, assigneeId: t.assigneeId, cc: !!(t.ccIds && t.ccIds.length), ccNames: ticketCCNames(t), pendingAblagh: t.origin === 'ablagh' && ['new', 'open', 'pending'].indexOf(t.status) >= 0, mayAct: (t.assigneeId && t.assigneeId === (admin.accountId || '')) || admin.levelRank(admin.level) >= 2, referable: canReferTicket(t) && ['resolved', 'closed'].indexOf(t.status) < 0 }); /*v2.8: فیلدهای رشته چت */
+    evs.push({ ts: t.createdAt, kind: 'ticket', reg: t.code || '', title: 'تیکت: ' + t.title, detail: (t.desc || '') + ' • وضعیت: ' + (TICKET_STATUS_FA[t.status] || t.status) + ' • اولویت: ' + (TICKET_PRIO_FA[t.priority] || t.priority || '—') + ' • دسته: ' + ((ticketCatById(t.categoryId) || {}).name || '—') + ' • ثبت: ' + fmtJalaliDT(t.createdAt) + (t.dueAt ? ' • مهلت حل: ' + fmtJalaliDT(t.dueAt) : '') + ' • مسئول: ' + ticketAssigneeName(t) + (t.solution ? ' • راه‌حل: ' + t.solution : ''), actor: '', ticketId: t.id, st: t.status, assigneeId: t.assigneeId, cc: !!(t.ccIds && t.ccIds.length), ccNames: ticketCCNames(t), pendingAblagh: canAblaghTicket(t), /*v4.81-TIMELINE-ABLAGH-ARCHIVED-SKIP: person-timeline inline ablagh confirm/cut had no archived/merged guard — the pendingAblagh flag in personTimelineEvents only checked origin+status, so with show-archived checked the timeline listed archived open and merged-reopened ablagh tickets WITH confirm/cut buttons (personTimelineEventHtml) and bindTimelineThreadActions POSTed straight to /api/ablagh/tickets/<id>/confirm|cut, bypassing the v4.79 detail-drawer guard (canAblaghTicket/ablaghTicketAction); the inline refer handler likewise POSTed to /api/tickets/<id>/refer without rechecking canReferTicket, so a ticket archived/merged after render still referred. Now pendingAblagh is canAblaghTicket(t) (ablagh, new/open/pending, !archived, !mergedInto) so the buttons disappear for hidden tickets, and bindTimelineThreadActions refuses archived/merged confirm/cut and non-referable refer with a Persian toast before any POST — visible tickets confirm/cut/refer as before, closed/plain rows show no confirm/cut, unarchiving restores the buttons and the show-archived timeline history (detail buttons) is untouched (driver v481: pre-fix ARCH-OPEN/MERGED-OPEN showed confirm+cut+note and all three handler clicks reached the server)*/ mayAct: (t.assigneeId && t.assigneeId === (admin.accountId || '')) || admin.levelRank(admin.level) >= 2, referable: canReferTicket(t) && ['resolved', 'closed'].indexOf(t.status) < 0 }); /*v2.8: فیلدهای رشته چت */
     (t.messages || []).forEach(m => evs.push({ ts: m.ts, kind: 'message', reg: t.code || '', title: 'پیام در تیکت ' + (t.code || ''), detail: m.text || '', actor: m.author || '', ticketId: t.id, cc: !!(t.ccIds && t.ccIds.length), ccNames: ticketCCNames(t) })); /*v2.8: فیلدهای رشته چت */
     (t.history || []).forEach(h => { if (h && typeof h.text === 'string' && h.text.indexOf('ارجاع شد:') === 0) evs.push({ ts: h.ts, kind: 'refer', reg: t.code || '', title: 'ارجاع تیکت ' + (t.code || ''), detail: h.text, actor: h.actor || '', ticketId: t.id, cc: !!(t.ccIds && t.ccIds.length), ccNames: ticketCCNames(t) }); /*v2.8: فیلدهای رشته چت */ }); /*v2.7-REFER: referral entries (item 16) show in the person's timeline */
   });
@@ -8715,6 +8715,7 @@ function bindTimelineThreadActions() {
     if (!t) return;
     if (b.dataset.tlDetail) { openTicketDetail(tid); return; }
     if (b.dataset.tlRefer) {
+      if (!canReferTicket(t)) { toast('این تیکت بایگانی یا ادغام شده است؛ ارجاع روی آن ممکن نیست.'); return; }
       const toSel = document.querySelector('[data-refer-to="' + tid + '"]');
       const noteInp = document.querySelector('[data-refer-note="' + tid + '"]');
       const toId = toSel ? toSel.value : '';
@@ -8726,6 +8727,7 @@ function bindTimelineThreadActions() {
       renderPersonTimeline(personTimelinePersonId); renderTicketList(); updateNotifBadges(); /*v3.49-TIMELINE-REFER-BADGES: an inline refer from the chat thread moves the ticket out of the referrer's scope when it was visible only via the assignee rule (v2.16) — the pull drops it as a tombstone (open count -1) — but this branch never refreshed the badges after aiPullNow (renderAll never calls updateNotifBadges); the sibling confirm/cut branch in the same function and both v3.47 refer paths (single + bulk) call updateNotifBadges; now the inline refer does too, same one pull + one render + badge refresh*/
       return;
     }
+    if (!canAblaghTicket(t)) { toast('این تیکت بایگانی یا ادغام شده است؛ اقدام ابلاغ روی آن ممکن نیست.'); return; }
     const mode = b.dataset.tlConfirm ? 'confirm' : 'cut';
     if (mode === 'cut' && !confirm('دسترسی «' + accessTitle(t.accessKey) + '» قطع شود؟')) return;
     const noteInp = document.querySelector('[data-note-for="' + tid + '"]');
@@ -14578,7 +14580,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.80'; /*v2.40*/
+const APP_VERSION = '4.81'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
