@@ -164,7 +164,7 @@ async function run() {
   const tpl = fs.readFileSync(path.join(__dirname, '..', 'work', 'template-v2.html'), 'utf8');
   const marker = 'v3.38-TICKET-DETAIL-SAVE-BADGES';
   const markerCount = tpl.split(marker).length - 1;
-  const saveIdx = tpl.indexOf("getElementById('tDetailSave').onclick");
+  const saveIdx = tpl.indexOf("saveBtn.onclick"); // handler binds via saveBtn (getElementById anchor went stale)
   const m1 = tpl.indexOf(marker);
   // The save handler must call updateNotifBadges() after renderTicketList(),
   // before the marker comment on the same statement.
@@ -255,6 +255,7 @@ async function run() {
   before = await badgeNow();
   await openDetail('T-V338-RESOLVED');
   await setDetailStatus('open');
+  await ev(`(function(){ window.__promptQueue = ['دلیل بازگشایی v338']; return 'ok'; })()`); // v4.88-DETAIL-STATUS-GUARD: dropdown reopen prompts for a reason
   await clickDetailBtn('tDetailSave');
   const afterR = await ticketState('T-V338-RESOLVED');
   const svR = await serverTicketState('T-V338-RESOLVED');
@@ -278,6 +279,7 @@ async function run() {
   t0 = await ev(`(function(){ return new Date().toISOString(); })()`);
   await openDetail('T-V338-OPEN2');
   await setDetailStatus('closed');
+  await ev(`(function(){ window.__promptQueue = ['دلیل بستن v338']; return 'ok'; })()`); // v4.88-DETAIL-STATUS-GUARD: dropdown close prompts for a reason
   await clickDetailBtn('tDetailSave');
   const afterO2c = await ticketState('T-V338-OPEN2');
   const svO2c = await serverTicketState('T-V338-OPEN2');
