@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.99 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.00 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.99 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.00 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10722,8 +10722,8 @@ function sendTicketMessage() {
   const kind = document.getElementById('tMsgKind').value;
   const text = document.getElementById('tMsgText').value.trim();
   if (!text && !ticketMsgImages.length) { toast('متن پیام را بنویس یا عکس بگذار.'); return; }
-  if (t.status === 'closed') {
-    // A reply to a closed ticket opens a follow-up ticket (research §5.2).
+  if (t.status === 'closed' && kind !== 'internal') { /*v5.00-INTERNAL-NOTE: an internal note (یادداشت داخلی, operators only — the requester never sees it) had every side effect of a public reply in sendTicketMessage: it stamped firstResponseAt, stopping the first-response SLA clock and hiding the breach from ticketSlaState, the sweep's first-breach notif and the avg-first metric; it reopened a resolved ticket (clearing resolvedAt, resetting the auto-close clock); it flipped new -> open; posted on a closed ticket it spawned a follow-up ticket; and the «پاسخ تازه» notification quoted the note text. Now only a public reply stamps firstResponseAt / reopens resolved / flips new -> open / spawns the closed-ticket follow-up — an internal note only records the message (+ history) on the ticket itself whatever its status, and its notification names the ticket without quoting the note (driver v500: pre-fix internal notes stamped firstResponseAt on open/new, reopened the resolved fixture, and spawned a follow-up from the closed fixture)*/
+    // A public reply to a closed ticket opens a follow-up ticket (research §5.2).
     const f = normalizeTicket({ code: ticketCodeNext(), title: 'پیگیری: ' + t.title, desc: text || 'پیگیری تیکت ' + (t.code || ''), type: t.type, categoryId: t.categoryId, topicId: t.topicId, priority: t.priority, requesterId: t.requesterId, assetRef: t.assetRef, accessKey: t.accessKey, serverId: t.serverId, assigneeId: t.assigneeId, status: 'open', followUpOf: t.id }); /*v4.99-FOLLOWUP-ATTACHMENTS: replying to a closed ticket opens a follow-up ticket, but the follow-up only carried the reply text as its desc — attached images (ticketMsgImages) were silently dropped, the image queue and its hint were never cleared (the normal reply path clears both), so the stale images attached themselves to the NEXT message sent on any ticket, and the closed ticket's topicId was not carried either (categoryId was); now the follow-up carries topicId and, when images are attached, a first message with the text + attachments, and the queue/hint/text are cleared exactly like the normal path (driver v499: pre-fix text+image and image-only closed replies lost the image, left queue=1 with the hint showing, and the follow-up topicId was empty)*/
     if (ticketMsgImages.length) f.messages.push({ id: 'M' + Date.now().toString(36), author: getActor(), kind, text, ts: new Date().toISOString(), attachments: ticketMsgImages.map(a => ({ name: a.name, data: a.data })) });
     ticketHist(f, 'تیکت پیگیری از ' + (t.code || '') + ' ساخته شد');
@@ -10738,12 +10738,12 @@ function sendTicketMessage() {
   }
   const msg = { id: 'M' + Date.now().toString(36), author: getActor(), kind, text, ts: new Date().toISOString(), attachments: ticketMsgImages.map(a => ({ name: a.name, data: a.data })) };
   t.messages.push(msg);
-  if (!t.firstResponseAt && kind) t.firstResponseAt = new Date().toISOString();
-  if (t.status === 'resolved') {
+  if (!t.firstResponseAt && kind === 'public') t.firstResponseAt = new Date().toISOString();
+  if (t.status === 'resolved' && kind === 'public') {
     setTicketStatus(t, 'open');
     t.resolvedAt = '';
     ticketHist(t, 'با پاسخ تازه بازگشایی شد');
-  } else if (t.status === 'new') {
+  } else if (t.status === 'new' && kind === 'public') {
     setTicketStatus(t, 'open');
   }
   ticketHist(t, 'پیام ' + (kind === 'internal' ? 'داخلی' : 'عمومی') + ' ثبت شد');
@@ -10752,7 +10752,7 @@ function sendTicketMessage() {
   ticketMsgImages = [];
   document.getElementById('tMsgImgHint').textContent = '';
   renderTicketDetail(); renderTicketList();
-  pushNotif('ticket', 'پاسخ تازه در تیکت ' + (t.code || '') + ': ' + (text || 'عکس').slice(0, 60), t.id);
+  pushNotif('ticket', kind === 'internal' ? 'یادداشت داخلی در تیکت ' + (t.code || '') + ' ثبت شد' : 'پاسخ تازه در تیکت ' + (t.code || '') + ': ' + (text || 'عکس').slice(0, 60), t.id);
 }
 /* ---- export ---- */
 const TICKET_EXPORT_HEADERS = ['ردیف', 'کد', 'عنوان', 'نوع', 'دسته', 'اولویت', 'وضعیت', 'درخواست‌کننده', 'مسئول', 'سرور/سامانه', 'دارایی', 'اولین پاسخ', 'حل', 'نقض SLA', 'تاریخ ثبت'];
@@ -14607,7 +14607,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.99'; /*v2.40*/
+const APP_VERSION = '5.00'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
