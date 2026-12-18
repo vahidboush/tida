@@ -394,6 +394,7 @@ async function run() {
   })()`);
   check('U19 resolve ticket with a solution -> resolved', res1.status === 'resolved' && /درایور/.test(res1.solution || ''), JSON.stringify(res1));
   const reopen = await evj(`(function(){
+    document.getElementById('tMsgKind').value = 'public'; /* v5.01-AUDIT: U18 left kind=internal; an internal note must not reopen (v5.00-INTERNAL-NOTE) */
     document.getElementById('tMsgText').value = 'دوباره همان خطا برگشت.';
     document.getElementById('tMsgSendBtn').click();
     return new Promise(res => setTimeout(() => { const t = tickets.find(x => x.id === ${J(tId.id)}); res(JSON.stringify({status: t.status})); }, 600));
