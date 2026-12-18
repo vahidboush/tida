@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v4.96 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v4.97 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.96 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v4.97 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10392,7 +10392,7 @@ function fillDetailTopics(catId, topicId) {
   if (!sel) return;
   const cat = ticketCatById(catId);
   const topics = (cat && cat.topics) || [];
-  sel.innerHTML = '<option value="">— بدون موضوع خاص —</option>' + topics.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === topicId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
+  sel.innerHTML = '<option value="">— بدون موضوع خاص —</option>' + (topicId && !topics.some(function (x) { return x.id === topicId; }) ? '<option value="' + esc(topicId) + '" selected>موضوع فعلی (حذف‌شده)</option>' : '') + topics.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === topicId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
 }
 function renderTicketDetail() {
   const t = tickets.find(x => x.id === currentTicketId);
@@ -10421,17 +10421,17 @@ function renderTicketDetail() {
     + '</dl>'
     + '<div class="row" style="margin-top:8px;flex-wrap:wrap">'
     + '<label>وضعیت <select id="tDetailStatus">' + TICKET_STATUS.map(s => '<option value="' + s + '"' + (t.status === s ? ' selected' : '') + '>' + TICKET_STATUS_FA[s] + '</option>').join('') + '</select></label>'
-    + '<label>مسئول <select id="tDetailAssignee"><option value="">— بدون مسئول —</option>' + admin.roster.filter(r => (r.roleId || '') !== 'role-guest').map(r => '<option value="' + esc(r.id) + '"' + (t.assigneeId === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></label>'
+    + '<label>مسئول <select id="tDetailAssignee"><option value="">— بدون مسئول —</option>' + (t.assigneeId && !admin.roster.some(r => (r.roleId || '') !== 'role-guest' && r.id === t.assigneeId) ? '<option value="' + esc(t.assigneeId) + '" selected>' + esc((admin.roster.find(r => r.id === t.assigneeId) || {}).name || 'مسئول فعلی (خارج از فهرست)') + '</option>' : '') + admin.roster.filter(r => (r.roleId || '') !== 'role-guest').map(r => '<option value="' + esc(r.id) + '"' + (t.assigneeId === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') + '</select></label>' /*v4.97-DETAIL-ORPHAN-SELECT: the detail-drawer selects only listed current roster/category/topic/user entries, so when a ticket's stored assignee/category/topic/requester was no longer among the options (assignee removed from the roster or a role-guest excluded from the assignee list, deleted category/topic, removed requester, empty category/requester) the select fell back to its first option — an otherwise-unchanged save then silently rewrote category/requester to the first entry and cleared the topic (each with history), or demanded a reassign reason and unassigned the ticket, blocking even a title-only edit; now renderTicketDetail and fillDetailTopics add a selected option carrying the current orphan value, so an unchanged save preserves it and only an explicit change rewrites it (driver v497: pre-fix title-only save on a ghost-assignee ticket was refused outright and the category/topic/requester selects showed first-option/empty values)*/
     + (Array.isArray(t.ccIds) && t.ccIds.length ? '<div class="hint" style="margin:2px 0 6px">کپی: ' + t.ccIds.map(function (id) { var r = (admin.roster || []).find(function (x) { return x.id === id; }); return esc(r ? r.name : id); }).join('، ') + '</div>' : '') /*v2.7: «کپی: راهبر» — CC recipients see the ticket too */
     + '<label>دلیل جابه‌جایی <input id="tDetailReassignReason" placeholder="وقتی مسئول عوض می‌شود، دلیل را بنویس"></label>'
     + '<label>مهلت حل <input type="text" id="tDetailDue" data-jalali data-with-time readonly data-iso="' + toLocalInput(t.slaResolveDue || '') + '" value="' + (t.slaResolveDue ? (fmtJalali((t.slaResolveDue || '').slice(0, 10)) + ' ' + faNum((toLocalInput(t.slaResolveDue || '') || '').slice(11))) : '') + '" title="خالی = مهلت دسته"></label>'
     + '</div>'
     + '<div class="row" style="margin-top:8px;flex-wrap:wrap">' /*v2.33-MGMT: ویرایش کامل بعد از ثبت*/
     + '<label>عنوان <input id="tDetailTitle" value="' + esc(t.title) + '" style="min-width:220px"></label>'
-    + '<label>دسته <select id="tDetailCat">' + ticketCats.map(function (c) { return '<option value="' + esc(c.id) + '"' + (t.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>'
+    + '<label>دسته <select id="tDetailCat">' + (!ticketCats.some(function (c) { return c.id === t.categoryId; }) ? '<option value="' + esc(t.categoryId || '') + '" selected>' + (t.categoryId ? 'دسته فعلی (حذف‌شده)' : '— بدون دسته —') + '</option>' : '') + ticketCats.map(function (c) { return '<option value="' + esc(c.id) + '"' + (t.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>'
     + '<label>موضوع <select id="tDetailTopic"></select></label>'
     + '<label>اولویت <select id="tDetailPrio">' + Object.keys(TICKET_PRIO_FA).map(function (p) { return '<option value="' + p + '"' + (t.priority === p ? ' selected' : '') + '>' + TICKET_PRIO_FA[p] + '</option>'; }).join('') + '</select></label>'
-    + '<label>درخواست‌کننده <select id="tDetailRequester">' + users.map(function (u) { return '<option value="' + esc(u.id) + '"' + (t.requesterId === u.id ? ' selected' : '') + '>' + esc(userFullName(u)) + '</option>'; }).join('') + '</select></label>'
+    + '<label>درخواست‌کننده <select id="tDetailRequester">' + (!users.some(function (u) { return u.id === t.requesterId; }) ? '<option value="' + esc(t.requesterId || '') + '" selected>' + (t.requesterId ? 'درخواست‌کننده فعلی (حذف‌شده)' : '— بدون درخواست‌کننده —') + '</option>' : '') + users.map(function (u) { return '<option value="' + esc(u.id) + '"' + (t.requesterId === u.id ? ' selected' : '') + '>' + esc(userFullName(u)) + '</option>'; }).join('') + '</select></label>'
     + '</div>'
     + '<div class="row" style="margin-top:8px;flex-wrap:wrap">'
     + (canEditTicket(t) ? '<button class="btn btn-sm" id="tDetailSave">ذخیره تغییرها</button>' : '')
@@ -14604,7 +14604,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '4.96'; /*v2.40*/
+const APP_VERSION = '4.97'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
