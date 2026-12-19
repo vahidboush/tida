@@ -198,7 +198,9 @@ async function run() {
   check('V511-7 regression: resolved, archived, merged and other-requester tickets keep the old assignee; no log entries for them', res.assigneeId === 'OP-V511-OLD' && arc.assigneeId === 'OP-V511-OLD' && mer.assigneeId === 'OP-V511-OLD' && oth.assigneeId === 'OP-V511-OLD' && r.log.indexOf('T-V511-RESOLVED') < 0 && r.log.indexOf('T-V511-ARCH') < 0 && r.log.indexOf('T-V511-MERGED') < 0 && r.log.indexOf('T-V511-OTHER') < 0, JSON.stringify(r.byId));
   // Regression: a second run moves nothing more and adds no log entries.
   const r2 = await scenario(2);
-  check('V511-8 regression: second reassignment run moves 0 more and adds no log entries', r2.n1 === 2 && r2.n2 === 0 && r2.logCount === r2.logCount1 && r2.byId['T-V511-MOVE1'].assigneeId === 'OP-V511-A' && r2.byId['T-V511-MOVE2'].assigneeId === 'OP-V511-B', JSON.stringify(r2));
+  // v5.14: the second run hits the keep branches, which now logChange
+  // (v5.14-REASSIGN-KEEP-CHANGE-LOG) — 2 more entries, still 0 moved.
+  check('V511-8 regression: second reassignment run moves 0 more and adds 2 keep-branch log entries (v5.14)', r2.n1 === 2 && r2.n2 === 0 && r2.logCount === r2.logCount1 + 2 && r2.byId['T-V511-MOVE1'].assigneeId === 'OP-V511-A' && r2.byId['T-V511-MOVE2'].assigneeId === 'OP-V511-B', JSON.stringify(r2));
   check('V511-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ closeDrawers(); if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);
