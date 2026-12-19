@@ -4,11 +4,11 @@
   "failures": 0,
   "consoleErrors": 0,
   "tests": {
-    "V338-0 built HTML shows 3.38 + save-badge marker once in template (in tDetailSave, after renderTicketList)": {
+    "V338-0 built HTML shows 4.89 + save-badge marker once in template (in tDetailSave, after renderTicketList)": {
       "ok": true,
       "extra": "markerTpl=1 saveIdx=true m1>save=true r1=true r1<m1=true"
     },
-    "V338-0b clean build has no pilot names and shows 3.38": {
+    "V338-0b clean build has no pilot names and shows 4.89": {
       "ok": true,
       "extra": "mhd=-1"
     },
@@ -38,7 +38,7 @@
     },
     "V338-7 detail save (dropdown open→resolved) of OPEN1: status resolved with FRESH resolvedAt, badge -1 (local + server)": {
       "ok": true,
-      "extra": "local=resolved/2026-12-05T11:20:31.489Z server=resolved badge 3→2 toast=ذخیره شد."
+      "extra": "local=resolved/2026-12-17T23:10:28.396Z server=resolved badge 3→2 toast=ذخیره شد."
     },
     "V338-8 detail save (dropdown resolved→open) of RESOLVED: status open, BOTH stamps cleared, badge +1 (local + server)": {
       "ok": true,
@@ -50,7 +50,7 @@
     },
     "V338-10 detail save (dropdown open→closed) of OPEN2: status closed with FRESH closedAt, badge -1 (local + server)": {
       "ok": true,
-      "extra": "local=closed/2026-12-05T11:20:40.809Z server=closed badge 3→2 toast=ذخیره شد."
+      "extra": "local=closed/2026-12-17T23:10:37.727Z server=closed badge 3→2 toast=ذخیره شد."
     },
     "V338-11 detail save (dropdown open→pending) of RESOLVED: status pending (still in the open set), badge unchanged (local + server)": {
       "ok": true,
