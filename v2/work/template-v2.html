@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.22 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.23 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.22 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.23 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -13144,6 +13144,7 @@ function renderUserStatusesMgr() {
     if (!confirm('وضعیت «' + name + '» حذف شود؟')) return;
     USER_STATUSES = USER_STATUSES.filter(x => x !== name);
     USER_STATUS_WITH_RETURN = USER_STATUS_WITH_RETURN.filter(x => x !== name);
+    logRefChange('وضعیت کاربر «' + name + '»', name, 'حذف شد'); /*v5.23-USER-REF-CHANGE-LOG: deleting a user status (renderUserStatusesMgr) or an employment type (renderEmploymentTypesMgr), adding a user status (openUserStatusEditor add branch) and saving an employment type (openEmploymentTypeEditor etSave, add and edit) changed records with no logChange — renaming a user status records logRefChange, and deleting a pool/category/canned/routing-rule/absence/role/department/post/access type logs logRefChange(..., 'حذف شد'), so the global change log silently missed who deleted/added/saved these user references; all four handlers now logRefChange like their siblings (add: before=null, edit: before=old name/flags summary).*/
     saveColl(KEY_UST, USER_STATUSES);
     saveColl(KEY_USR2, USER_STATUS_WITH_RETURN);
     store.save(); renderUserStatusesMgr(); toast('حذف شد.');
@@ -13175,6 +13176,7 @@ function openUserStatusEditor(name) {
       if (USER_STATUSES.indexOf(n) >= 0) { toast('این وضعیت تکراری است.'); return; }
       USER_STATUSES.push(n);
       if (hr) USER_STATUS_WITH_RETURN.push(n);
+      logRefChange('وضعیت کاربر «' + n + '»', null, n + (hr ? ' • تاریخ بازگشت دارد' : ''));
     }
     saveColl(KEY_UST, USER_STATUSES);
     saveColl(KEY_USR2, USER_STATUS_WITH_RETURN);
@@ -13201,6 +13203,7 @@ function renderEmploymentTypesMgr() {
     if (t.id === 'et-sherkati') { if (!confirm('نوع «شرکتی» حذف شود؟ هشدار ابلاغ برای نیروهای شرکتی از این به بعد بی‌اثر می‌شود.')) return; }
     else if (!confirm('نوع استخدام «' + t.name + '» حذف شود؟')) return;
     employmentTypes = employmentTypes.filter(x => x.id !== t.id);
+    logRefChange('نوع استخدام «' + t.name + '»', t.name, 'حذف شد');
     saveColl(KEY_EMT, employmentTypes);
     store.save(); renderEmploymentTypesMgr(); toast('حذف شد.');
   });
@@ -13221,10 +13224,15 @@ function openEmploymentTypeEditor(id) {
     const ca = document.getElementById('etAblagh').checked;
     const cd = document.getElementById('etDeliver').checked;
     const existing = empTypeById(t.id);
-    if (existing) { existing.name = n; existing.canAblagh = ca; existing.canDeliver = cd; }
-    else {
+    const etSummary = (nm, a, d) => nm + ' • ابلاغ: ' + (a ? 'دارد' : 'ندارد') + ' • تحویل: ' + (d ? 'دارد' : 'ندارد');
+    if (existing) {
+      const before = etSummary(existing.name, existing.canAblagh, existing.canDeliver);
+      existing.name = n; existing.canAblagh = ca; existing.canDeliver = cd;
+      logRefChange('نوع استخدام «' + n + '»', before, etSummary(n, ca, cd));
+    } else {
       if (employmentTypes.some(x => x.name === n)) { toast('این نام تکراری است.'); return; }
       employmentTypes.push({ id: t.id, name: n, canAblagh: ca, canDeliver: cd });
+      logRefChange('نوع استخدام «' + n + '»', null, etSummary(n, ca, cd));
     }
     saveColl(KEY_EMT, employmentTypes);
     store.save(); closeAdminDlg(); renderEmploymentTypesMgr(); toast('ذخیره شد.');
@@ -14632,7 +14640,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.22'; /*v2.40*/
+const APP_VERSION = '5.23'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
