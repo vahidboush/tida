@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.23 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.24 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.23 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.24 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -13256,6 +13256,7 @@ function renderNetEqTypesMgr() {
     if (inUse.length) { mgrRefuse('نوع «' + name + '» را نمی‌شود حذف کرد؛ ' + faNum(inUse.length) + ' تجهیز دارند: ' + inUse.map(e => e.name || e.id).join('، ')); return; }
     if (!confirm('نوع «' + name + '» حذف شود؟')) return;
     NETEQ_TYPES = NETEQ_TYPES.filter(x => x !== name);
+    logRefChange('نوع تجهیز شبکه «' + name + '»', name, 'حذف شد'); /*v5.24-ASSET-REF-DELETE-CHANGE-LOG: deleting a network-equipment type (renderNetEqTypesMgr), a delivery item or delivery group (renderDelivItemsMgr) or an asset tag (renderAssetTagsMgr) removed the record with no logChange — saving/adding all four records logRefChange, and deleting a pool/category/canned/routing-rule/absence/role/department/post/access type/user status/employment type logs logRefChange(..., 'حذف شد'), so the global change log silently missed who deleted these asset references; all four delete handlers now logRefChange like their siblings.*/
     saveColl(KEY_NET, NETEQ_TYPES);
     store.save(); renderNetEqTypesMgr(); if (typeof renderNetEquip === 'function') renderNetEquip(); toast('حذف شد.');
   });
@@ -13338,6 +13339,7 @@ function renderDelivItemsMgr() {
     if (inUse.length) { mgrRefuse('قلم «' + name + '» را نمی‌شود حذف کرد؛ ' + faNum(inUse.length) + ' تحویل دارند: ' + inUse.map(d => delivFullName(d)).join('، ')); return; }
     if (!confirm('قلم «' + name + '» حذف شود؟')) return;
     DELIVERY_GROUPS.forEach(g => { g.items = g.items.filter(x => x !== name); });
+    logRefChange('قلم تحویل «' + name + '»', name, 'حذف شد');
     saveColl(KEY_DG, DELIVERY_GROUPS);
     syncDelivItems(); store.save(); renderDelivItemsMgr(); delivRefreshViews(); toast('حذف شد.');
   });
@@ -13350,6 +13352,7 @@ function renderDelivItemsMgr() {
     if (!confirm('گروه «' + name + '» با همه قلم‌هایش حذف شود؟')) return;
     DELIVERY_GROUPS = DELIVERY_GROUPS.filter(g => g.group !== name);
     delivGroupFilters = delivGroupFilters.filter(g => g !== name); /* v2.30-DELIV-MULTI (item 22) */
+    logRefChange('گروه تحویل «' + name + '»', name, 'حذف شد');
     saveColl(KEY_DG, DELIVERY_GROUPS);
     syncDelivItems(); store.save(); renderDelivItemsMgr(); delivRefreshViews(); toast('حذف شد.');
   });
@@ -13464,6 +13467,7 @@ function renderAssetTagsMgr() {
     }
     if (!confirm('برچسب «' + t.name + '» حذف شود؟')) return;
     ASSET_TAGS = ASSET_TAGS.filter(x => x.id !== id);
+    logRefChange('برچسب «' + t.name + '»', t.name, 'حذف شد');
     saveColl(KEY_ATG, ASSET_TAGS);
     store.save(); renderAssetTagsMgr(); assetTagRefreshViews(); toast('حذف شد.');
   });
@@ -14640,7 +14644,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.23'; /*v2.40*/
+const APP_VERSION = '5.24'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
