@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.41 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.42 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.41 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.42 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10370,6 +10370,7 @@ function mergeTickets(keep, other) {
   updateNotifBadges(); /*v3.40-TICKET-MERGE-BADGES: mergeTickets closes the merged ticket (setTicketStatus → closed, open count -1) but never refreshed the badges — every sibling status path (tDetailResolve, tDetailReopen/ReopenClosed, ticketCloseWithReason, ticketBulkClose/Reopen/Resolve, bulkApply, tDetailSave) calls updateNotifBadges; now the merge does too, same one save + one render + badge refresh in the caller*/
   ticketHist(other, 'ادغام شد در تیکت ' + (keep.code || '') + ' — تاریخچه‌اش آنجا مانده است');
   logChange('edit', 'ticket', 'تیکت ' + (other.code || '') + ' «' + other.title + '»', 'ادغام شد در ' + (keep.code || ''));
+  pushNotif('ticket', 'تیکت ' + (other.code || '') + ' در تیکت ' + (keep.code || '') + ' ادغام شد', keep.id); /*v5.42-MERGE-NOTIF: mergeTickets closed the merged duplicate (mergedInto + status closed) with ticketHist + logChange but no pushNotif; every sibling ticket action that changes who must act notifies (creation paths, follow-up v4.03, escalate, reply, setup v5.38, resource request v5.39, AD transfer), so the notification bell silently missed a merge and the duplicate's assignee/requester never learned it was merged away; the merge now pushNotif like its siblings, ref = the surviving ticket (notifVisible hides merged tickets, v4.31) (driver v542: pre-fix a merge left notifs empty).*/
 }
 // تبدیل ISO به مقدار datetime-local.
 // Converts an ISO date to a datetime-local input value.
@@ -14661,7 +14662,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.41'; /*v2.40*/
+const APP_VERSION = '5.42'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
