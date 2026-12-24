@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.73 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.74 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.73 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.74 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -8258,6 +8258,7 @@ async function ablaghTicketAction(t, mode) {
   const note = (document.getElementById('abTicketNote') || {}).value || '';
   const r = await aiFetchJSON('/api/ablagh/tickets/' + encodeURIComponent(t.id) + '/' + mode, { method: 'POST', body: JSON.stringify({ token: admin.token, note: note.trim() }) }, 8000);
   if (!r.ok) { toast('ناموفق: ' + aiErrText(r)); return; }
+  pushNotif('ticket', 'تیکت ' + (t.code || '') + (mode === 'confirm' ? ' تأیید ابلاغ شد — دسترسی «' + accessTitle(t.accessKey) + '» به‌روز شد' : ' قطع دسترسی ابلاغ شد — دسترسی «' + accessTitle(t.accessKey) + '» قطع شد') + (note.trim() ? ' — ' + note.trim() : ''), t.id); /*v5.74-ABLAGH-NOTIF: acting on an ablagh ticket in the detail drawer (ablaghTicketAction confirm/cut) updated the person's access tick server-side but recorded no pushNotif on either path; every sibling ticket action notifies (refer v5.72, take v5.44, close v5.45, resolve v5.47, reopen v5.48, escalate, merge v5.42) and an acted-on ablagh ticket stays visible (notifVisible hides only archived/merged), so the notification bell silently missed an access grant confirmation or an access cut and the supervisor/requester never learned the ablagh was acted on; ablaghTicketAction now pushNotif like its siblings after a successful POST, naming the ticket code and the access (plus the expert note when present) — a failed POST and archived/merged/closed guard refusals (canAblaghTicket, v4.79) notify nothing and make no POST, and server/history/toast/badge behaviour is untouched (driver v574: pre-fix confirm and cut left notifs empty)*/
   await aiPullNow();
   renderTicketDetail(); renderTicketList(); updateNotifBadges();
   toast(mode === 'confirm' ? 'تأیید شد و تیک دسترسی به‌روز شد.' : 'دسترسی قطع شد.');
@@ -14682,7 +14683,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.73'; /*v2.40*/
+const APP_VERSION = '5.74'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
