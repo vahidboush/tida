@@ -9,10 +9,11 @@
 // assignee never learned the ticket was theirs.
 // Fix: only in the moved branch (next && next !== t.assigneeId)
 // pushNotif naming the ticket code, the new unit and old -> new
-// assignee; the same-operator and no-operator keep branches notify
-// nothing (assignee unchanged, like a no-change save), and
-// resolved/closed/archived/merged/other-requester tickets stay
-// untouched and notify nothing.
+// assignee; resolved/closed/archived/merged/other-requester
+// tickets stay untouched and notify nothing.
+// UPDATE v5.71 (v5.71-UNIT-KEEP-NOTIF): the same-operator and
+// no-operator keep branches now pushNotif too — checks 5/7/8
+// below assert the new totals (3 after the first call, 4 total).
 // Driven live: roster scopes pinned so the round-robin is
 // deterministic (2 eligible ops for the new unit), fixtures
 // (2 moved open/pending, 1 resolved, 1 closed, 1 archived,
@@ -177,10 +178,10 @@ async function run() {
   })()`);
   check('V565-4 reassignTicketsForUser present, OP1 unlocked as op, tickets loaded', fx.tickets > 0 && fx.fn === 'function' && fx.op === OP1 && fx.level === 'op', JSON.stringify(fx));
   const r = await scenario();
-  check('V565-5 THE BUG: open ticket A moves opB -> opA on requester unit change and records a ticket notification naming code + new unit + old -> new assignee', r.n1 === 2 && r.aAssignee === r.opA && r.afterFirst === 2 && r.notifs.indexOf('ticket:' + r.aId + ':تیکت ' + r.aCode + ' با تغییر واحد درخواست‌کننده به «' + r.unit + '» مسئولش از «' + r.opBName + '» به «' + r.opAName + '» تغییر کرد') >= 0, JSON.stringify(r));
+  check('V565-5 THE BUG: open ticket A moves opB -> opA on requester unit change and records a ticket notification naming code + new unit + old -> new assignee', r.n1 === 2 && r.aAssignee === r.opA && r.afterFirst === 3 && r.notifs.indexOf('ticket:' + r.aId + ':تیکت ' + r.aCode + ' با تغییر واحد درخواست‌کننده به «' + r.unit + '» مسئولش از «' + r.opBName + '» به «' + r.opAName + '» تغییر کرد') >= 0, JSON.stringify(r));
   check('V565-6 THE BUG: pending ticket B moves opA -> opB on requester unit change and records a ticket notification naming code + new unit + old -> new assignee', r.bAssignee === r.opB && r.notifs.indexOf('ticket:' + r.bId + ':تیکت ' + r.bCode + ' با تغییر واحد درخواست‌کننده به «' + r.unit + '» مسئولش از «' + r.opAName + '» به «' + r.opBName + '» تغییر کرد') >= 0, JSON.stringify(r));
-  check('V565-7 resolved, closed, archived, merged and other-requester tickets stay untouched, gain no history and notify nothing (total exactly 2)', r.cAssignee === r.opB && r.dAssignee === r.opB && r.eAssignee === r.opB && r.fAssignee === r.opB && r.gAssignee === r.opB && r.histC === '' && r.histD === '' && r.histE === '' && r.histF === '' && r.histG === '' && r.notifCount === 2 && r.notifs.indexOf('T-V565-C') < 0 && r.notifs.indexOf('T-V565-D') < 0 && r.notifs.indexOf('T-V565-E') < 0 && r.notifs.indexOf('T-V565-F') < 0 && r.notifs.indexOf('T-V565-G') < 0, JSON.stringify(r));
-  check('V565-8 same-operator keep and no-operator keep branches keep the assignee, record history and notify nothing; exactly 2 visible notifications, 4 log entries, moved history on A and B', r.n2 === 0 && r.hAssignee === r.opA && r.iAssignee === r.opA && r.histH.indexOf('مسئول همان') >= 0 && r.histI.indexOf('راهبری برای واحد تازه پیدا نشد') >= 0 && r.notifCount === 2 && r.notifVisibleCount === 2 && r.logCount === 4 && r.histA.indexOf('تخصیص چرخشی به') >= 0 && r.histB.indexOf('تخصیص چرخشی به') >= 0, JSON.stringify(r));
+  check('V565-7 resolved, closed, archived, merged and other-requester tickets stay untouched, gain no history and notify nothing', r.cAssignee === r.opB && r.dAssignee === r.opB && r.eAssignee === r.opB && r.fAssignee === r.opB && r.gAssignee === r.opB && r.histC === '' && r.histD === '' && r.histE === '' && r.histF === '' && r.histG === '' && r.notifs.indexOf('T-V565-C') < 0 && r.notifs.indexOf('T-V565-D') < 0 && r.notifs.indexOf('T-V565-E') < 0 && r.notifs.indexOf('T-V565-F') < 0 && r.notifs.indexOf('T-V565-G') < 0, JSON.stringify(r));
+  check('V565-8 same-operator keep and no-operator keep branches keep the assignee, record history and notify (v5.71-UNIT-KEEP-NOTIF); exactly 4 visible notifications, 4 log entries, moved history on A and B', r.n2 === 0 && r.hAssignee === r.opA && r.iAssignee === r.opA && r.histH.indexOf('مسئول همان') >= 0 && r.histI.indexOf('راهبری برای واحد تازه پیدا نشد') >= 0 && r.notifCount === 4 && r.notifVisibleCount === 4 && r.notifs.indexOf('ticket:T-V565-H:') >= 0 && r.notifs.indexOf('ticket:T-V565-I:') >= 0 && r.logCount === 4 && r.histA.indexOf('تخصیص چرخشی به') >= 0 && r.histB.indexOf('تخصیص چرخشی به') >= 0, JSON.stringify(r));
   check('V565-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);
