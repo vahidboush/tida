@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.79 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.80 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.79 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.80 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14686,7 +14686,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.79'; /*v2.40*/
+const APP_VERSION = '5.80'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -15094,6 +15094,14 @@ async function aiConfirmCommand(confirmId) {
   if (!r.ok) { box.innerHTML = '<p class="meta">خطا: ' + esc(aiErrText(r)) + '</p>'; return; }
   box.innerHTML = '<p>انجام شد.</p><pre dir="ltr" style="text-align:left;white-space:pre-wrap">' + esc(JSON.stringify(r.data.result || {}, null, 2)) + '</pre>';
   await aiPullNow();
+  var _aiTool = (r.data && r.data.tool) || '', _aiRes = (r.data && r.data.result) || {};
+  var _aiNotifTicket = function (tid, text) { var _t = tickets.find(function (x) { return x.id === tid; }); if (_t && !_t.archived && !_t.mergedInto) pushNotif('ticket', text, _t.id); };
+  if (_aiTool === 'ticket.create' && _aiRes.ticketId) _aiNotifTicket(_aiRes.ticketId, 'تیکت تازه ' + (_aiRes.code || _aiRes.ticketId) + ' با دستیار فرمان ثبت شد: ' + (_aiRes.title || ''));
+  else if (_aiTool === 'ticket.assign' && _aiRes.ticketId) _aiNotifTicket(_aiRes.ticketId, 'تیکت ' + (_aiRes.code || '') + ' با دستیار فرمان به «' + (_aiRes.assigneeName || _aiRes.assigneeId || '') + '» ارجاع شد');
+  else if (_aiTool === 'ticket.set_status' && _aiRes.ticketId) _aiNotifTicket(_aiRes.ticketId, 'تیکت ' + (_aiRes.code || '') + ' با دستیار فرمان وضعیتش به «' + (TICKET_STATUS_FA[_aiRes.status] || _aiRes.status || '') + '» تغییر کرد');
+  else if (_aiTool === 'ticket.add_note' && _aiRes.ticketId) _aiNotifTicket(_aiRes.ticketId, 'یادداشت داخلی با دستیار فرمان در تیکت ' + (_aiRes.code || '') + ' ثبت شد');
+  else if (_aiTool === 'ticket.resolve' && _aiRes.ticketId) _aiNotifTicket(_aiRes.ticketId, 'تیکت ' + (_aiRes.code || '') + ' با دستیار فرمان حل شد');
+  else if (_aiTool === 'ablagh.create' && Array.isArray(_aiRes.ticketIds)) _aiRes.ticketIds.forEach(function (tid, i) { _aiNotifTicket(tid, 'تیکت ابلاغ تازه ' + (((_aiRes.ticketCodes || [])[i]) || tid) + ' با دستیار فرمان ثبت شد' + (_aiRes.number ? ' (ابلاغ ' + _aiRes.number + ')' : '')); }); /*v5.80-AI-COMMAND-TICKET-NOTIF: confirming an AI command (aiConfirmCommand, POST /api/ai/command/confirm) executes ticket tools server-side (ticket.create/assign/set_status/add_note/resolve, and ablagh.create creating access tickets) and only pulled the fresh records + toasted, but recorded no pushNotif for any of them; every sibling ticket path notifies (manual create, refer v5.72, resolve v5.47, status v5.54, internal note, ablagh create v5.78) and an acted-on ticket stays visible (notifVisible hides only archived/merged), so the notification bell silently missed AI-command ticket work and the assignee/supervisor never learned work was waiting or done; aiConfirmCommand now pushNotif after a successful confirm + pull per ticket result (per created ticket for ablagh.create, naming code/title/assignee/status/ablagh number), only when the pulled ticket is neither archived nor merged — a failed confirm and a non-ticket tool (task.create) notify nothing, and server/pull/toast behaviour is untouched (driver v580: pre-fix create/assign/resolve/ablagh confirms left notifs empty)*/
   toast('انجام شد.');
 }
 
