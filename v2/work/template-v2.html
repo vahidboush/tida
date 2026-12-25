@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.89 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.90 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.89 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.90 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14698,7 +14698,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.89'; /*v2.40*/
+const APP_VERSION = '5.90'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -20851,10 +20851,12 @@ function processAssetImport(rows, map, sum) {
   });
   const newRecs = [];
   let idSeq = 0;
+  let firstMergedId = ''; /* delivery-import notification ref (v5.90) */
   groupOrder.forEach(gk => {
     const g = groups.get(gk);
     const ex = existingByKey.get(g.nationalId ? g.nationalId : 'CUST:' + norm(delivFullName(g))); /*STAGE2-P1 (P1-5): identity only — gk carries today's date, the stored record carries its own */
     if (ex) {
+      if (!firstMergedId) firstMergedId = ex.id;
       g.items.forEach(it => {
         const slot = (ex.items || []).find(x => norm(x.asset || x.assetNo || '') && norm(x.asset || x.assetNo || '') === norm(it.asset));
         if (slot) return; /* already delivered — seenAssets should have caught it */
@@ -20884,6 +20886,7 @@ function processAssetImport(rows, map, sum) {
       faNum(sum.duplicates.length) + ' تکراری رد شد' +
       (sum.invalid.length ? '، ' + faNum(sum.invalid.length) + ' نامعتبر' : ''));
   }
+  if (!sum.error && (sum.addedRecords || sum.mergedItems)) pushNotif('delivery', 'ایمپورت لیست دارایی: ' + faNum(sum.addedRecords) + ' رکورد تازه و ' + faNum(sum.addedItems + sum.mergedItems) + ' قلم ثبت/ادغام شد', (newRecs[0] && newRecs[0].id) || firstMergedId); /* delivery-import summary notification (v5.90): same one-summary rule as the 13-column path below */
   if (newRecs.length || sum.mergedItems || (!sum.error && sum.totalRows > 0)) { store.save(); renderDelivList(); }
   return sum;
 }
@@ -20989,10 +20992,12 @@ function processDeliveryImport(rows) {
   }
   const newRecs = [];
   let idSeq = 0;
+  let firstMergedId = ''; /* delivery-import notification ref (v5.90) */
   groupOrder.forEach(gk => {
     const g = groups.get(gk);
     const ex = findDelivByIdentity(g.nationalId || (g.firstName + ' ' + g.lastName).trim(), g.date); /*STAGE2-P1 (P1-5) */
     if (ex) {
+      if (!firstMergedId) firstMergedId = ex.id;
       g.items.forEach(it => {
         const slot = (ex.items || []).find(x => norm(delivItemType(x.item)) === norm(it.item) && (!it.serial || norm(x.serial || '') === norm(it.serial)) && (!it.asset || norm(x.asset || x.assetNo || '') === norm(it.asset)));
         if (slot) { /*STAGE2-P1: a non-delivered slot (stock/repair/retired) is re-delivered by the import; a delivered slot was already rejected as a duplicate above */
@@ -21046,6 +21051,7 @@ function processDeliveryImport(rows) {
       faNum(sum.duplicates.length) + ' تکراری رد شد' +
       (sum.invalid.length ? '، ' + faNum(sum.invalid.length) + ' نامعتبر' : ''));
   }
+  if (!sum.error && (sum.addedRecords || sum.mergedItems)) pushNotif('delivery', 'ایمپورت لیست دارایی: ' + faNum(sum.addedRecords) + ' رکورد تازه و ' + faNum(sum.addedItems + sum.mergedItems) + ' قلم ثبت/ادغام شد', (newRecs[0] && newRecs[0].id) || firstMergedId); /*v5.90-DELIVERY-IMPORT-NOTIF: importing a delivery/asset file (processDeliveryImport 13-column path above and processAssetImport asset-register path) created fresh delivery records and merged items into existing ones recording only logChange + toast — single-item lifecycle actions got their delivery notification in v5.86, record-level save/receipt in v5.87 and bulk toggle in v5.89, but a bulk import landing many custodians' assets at once still recorded no pushNotif, so the notification bell silently missed the import and nobody but the actor learned new assets had arrived (ticket JSON import got its summary notification in v5.81); both import paths now pushNotif('delivery', ...) ONCE per import that added records or merged items, naming the fresh-record and item counts and ref-ing the first fresh (or first merged) delivery — one summary, not per record, so a bulk import cannot flood the 50-notification cap, and the scoped delivery visibility branch covers it — duplicate-only, invalid-only and empty imports notify nothing, and import/logChange/toast behaviour is untouched (driver v590: pre-fix fresh + asset-format + merged-only imports left notifs empty)*/
   if (newRecs.length || sum.mergedItems || (!sum.error && sum.totalRows > 0)) { store.save(); renderDelivList(); }
   return sum;
 }
