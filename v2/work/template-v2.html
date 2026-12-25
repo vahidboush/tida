@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.86 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.87 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.86 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.87 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -12234,6 +12234,7 @@ function confirmDeliveryReceipt(delivId) {
   d.receivedAt = new Date().toISOString();
   d.receivedBy = historyActor();
   logChange('edit', 'delivery', 'تحویل «' + delivFullName(d) + '»', 'تأیید دریافت ثبت شد (توسط ' + d.receivedBy + ')', { recordId: d.id });
+  pushNotif('delivery', 'تأیید دریافت تحویل «' + delivFullName(d) + '» ثبت شد', d.id);
   store.save(); renderDelivDetail(); toast('تأیید دریافت ثبت شد.');
 }
 // چاپ رسید تحویل.
@@ -14697,7 +14698,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.86'; /*v2.40*/
+const APP_VERSION = '5.87'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -17986,6 +17987,7 @@ function saveDelivery() {
       if (scopeActive() && (coverageUnits() || []).indexOf(unit) < 0) toast('هشدار: واحد «' + unit + '» بیرون از محدوده دسترسی توست.');
       normalizeDelivery(ex); /*STAGE2-P1: itemIds + lifecycle on edit */
       logChange('edit', 'delivery', 'تحویل «' + delivFullName(ex) + '»', 'ویرایش شد • ' + faNum(ex.items.filter(i => i.checked).length) + ' قلم', { recId: ex.id });
+      pushNotif('delivery', 'تحویل «' + delivFullName(ex) + '» ویرایش شد — ' + faNum(ex.items.filter(i => i.checked).length) + ' قلم' + (oldCust && oldCust !== custodian.id ? '؛ تحویل‌گیرنده عوض شد' : '') + (removed.length ? '؛ ' + faNum(removed.length) + ' قلم حذف شد' : ''), ex.id);
       store.save(); renderDelivList(); resetDelivForm(); closeDrawers(); showDelivMsg('ویرایش تحویل ذخیره شد.'); toast('ویرایش تحویل ذخیره شد.');
       return;
     }
@@ -17994,6 +17996,7 @@ function saveDelivery() {
   normalizeDelivery(rec); /*STAGE2-P1: itemIds + lifecycle on create */
   logChange('add', 'delivery', 'تحویل «' + delivFullName(rec) + '»', faNum(rec.items.filter(i => i.checked).length) + ' قلم تحویل شد', { recId: rec.id });
   deliveries.unshift(rec);
+  pushNotif('delivery', 'تحویل تازه «' + delivFullName(rec) + '» ثبت شد — ' + faNum(rec.items.filter(i => i.checked).length) + ' قلم تحویل شد', rec.id); /*v5.87-DELIVERY-SAVE-NOTIF: delivery record-level actions (saveDelivery create/edit above and confirmDeliveryReceipt) registered or changed a delivery, or closed its receipt loop, recording only logChange + toast — item lifecycle actions got their delivery notification in the previous release, but creating a whole delivery, editing it (custodian change / items removed) or confirming receipt still recorded no pushNotif, so the notification bell silently missed assets being handed over, reassigned or received and nobody but the actor learned of it; saveDelivery now pushNotif('delivery', ...) once per create and once per edit (naming the custodian and checked item count, plus custodian-change / removed-items notes on edit) and confirmDeliveryReceipt pushNotif('delivery', ...) ref-ing the delivery, covered by the scoped delivery visibility branch — validation refusals, confirm-cancel, already-received, unknown delivery and save/receipt/logChange/toast behaviour are untouched (driver v587: pre-fix create+edit+receipt left notifs empty)*/
   store.save(); renderDelivList(); resetDelivForm(); closeDrawers(); showDelivMsg('تحویل ثبت شد.'); toast('تحویل ثبت شد.');
 }
 document.getElementById('delivSaveBtn').onclick = () => requireAdmin('ثبت تحویل', saveDelivery, 'op');
