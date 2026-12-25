@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.88 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.89 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.88 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.89 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14698,7 +14698,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.88'; /*v2.40*/
+const APP_VERSION = '5.89'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -18416,9 +18416,11 @@ function delivToggleAll(r) {
     if (!confirm('همه اقلام تحویل «' + delivFullName(r) + '» برگشت بخورند؟')) return;
     mov.forEach(it => setItemStatus(it, 'stock', 'بازگشت گروهی'));
     logChange('edit', 'delivery', 'تحویل «' + delivFullName(r) + '»', 'همه اقلام برگشت خورد', { recId: r.id });
+    pushNotif('delivery', 'همه اقلام تحویل «' + delivFullName(r) + '» برگشت خورد — ' + faNum(mov.length) + ' قلم به انبار برگشت', r.id);
   } else {
     mov.forEach(it => setItemStatus(it, 'delivered', 'تحویل گروهی'));
     logChange('edit', 'delivery', 'تحویل «' + delivFullName(r) + '»', 'همه اقلام تحویل داده شد', { recId: r.id });
+    if (mov.length) pushNotif('delivery', 'همه اقلام تحویل «' + delivFullName(r) + '» تحویل داده شد — ' + faNum(mov.length) + ' قلم', r.id); /*v5.89-DELIVERY-TOGGLE-NOTIF: bulk delivery actions (delivToggleAll return-all/re-deliver-all above and the list-row bulk return-to-stock in renderDelivList) moved every deliverable item of a delivery recording only logChange + toast — single-item lifecycle actions got their delivery notification in v5.86 and record-level save/receipt in v5.87, but returning or re-delivering a whole delivery at once still recorded no pushNotif, so the notification bell silently missed all of a custodian's assets going back to stock or out again and nobody but the actor learned of it; delivToggleAll now pushNotif('delivery', ...) once per bulk direction (only when movable items exist, naming the custodian and movable count) and the list-row bulk return does the same, ref-ing the delivery and covered by the scoped delivery visibility branch — confirm-cancel, already-in-stock, repair/retired items and status/history/logChange/toast behaviour are untouched (driver v589: pre-fix bulk return + re-deliver + row return left notifs empty)*/
   }
   store.save(); renderDelivList();
   if (view === 'delivdetail') renderDelivDetail();
@@ -18509,6 +18511,7 @@ function renderDelivList() {
       if (!confirm('همه اقلام تحویل «' + delivFullName(r) + '» به انبار برگردد؟ رکورد تحویل در دیتا می‌ماند و حذف نمی‌شود.')) return;
       mov.forEach(it => setItemStatus(it, 'stock', 'بازگشت گروهی (به‌جای حذف)'));
       logChange('edit', 'delivery', 'تحویل «' + delivFullName(r) + '»', 'همه اقلام به انبار برگشت — تحویل در دیتا می‌ماند');
+      pushNotif('delivery', 'همه اقلام تحویل «' + delivFullName(r) + '» به انبار برگشت — ' + faNum(mov.length) + ' قلم', r.id);
       store.save(); renderDelivList(); toast('اقلام به انبار برگشت.');
     }, 'op');
     if (b.dataset.dact === 'print') printDelivery(r);
