@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v5.83 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v5.84 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.83 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v5.84 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -6385,13 +6385,16 @@ function myPendingReviews() {
   /* Reviews relevant to the current operator (cross-machine alert):
      supervisor/manager sees all; an operator sees reviews where the old
      or the new unit is inside their scopes; an operator with no coverage sees none (v2.17-COVERAGE-SCOPE). */
-  return accessReviews.filter(r => {
-    if (r.status !== 'pending') return false;
-    if (admin.levelRank(admin.level) >= 2) return true;
-    if (!scopeActive()) return true;
-    if (myUnit) return r.oldUnit === myUnit || r.newUnit === myUnit; /*VISUAL-FIX-v2.1: «من کجام» narrows reviews to the chosen place */
-    return scopeUnits().indexOf(r.oldUnit) >= 0 || scopeUnits().indexOf(r.newUnit) >= 0;
-  });
+  return accessReviews.filter(r => r.status === 'pending' && reviewInScope(r));
+}
+// آیا بررسی در پوشش کاربر جاری است.
+// Whether the review is in the current operator's scope.
+function reviewInScope(r) {
+  if (!r) return false;
+  if (admin.levelRank(admin.level) >= 2) return true;
+  if (!scopeActive()) return true;
+  if (myUnit) return r.oldUnit === myUnit || r.newUnit === myUnit; /*VISUAL-FIX-v2.1: «من کجام» narrows reviews to the chosen place */
+  return scopeUnits().indexOf(r.oldUnit) >= 0 || scopeUnits().indexOf(r.newUnit) >= 0;
 }
 // انتقال دارایی به‌ی کاربر.
 // Transfers the asset to user.
@@ -7182,6 +7185,7 @@ function notifVisible(n) {
   if (n.kind === 'ticket') { const t = tickets.find(x => x.id === n.ref); return !!t && !t.archived && !t.mergedInto && inScopeTicket(t); } /*v4.31-NOTIF-ARCHIVED-SKIP: notifVisible's ticket branch only required in-scope — an unread notification for a ticket later archived (hidden from the list unless show-archived is checked, ticketFilteredList) or merged away kept counting in the bell/ticket notif badges and listing in the header panel, the ticket-page notif box and the my-tasks unread alerts forever, unlike every queue/count surface in the archived-skip series (v4.07 sweep stops CREATING such notifs, v4.09 badge, v4.10 dashboard, v4.12 ticket page, v4.13 my-tasks, v4.15 report, v4.16 urgent, v4.18 performance, v4.19 my-widget, v4.21 list, v4.22 chat, v4.24 map card, v4.25 search, v4.27 duplicate warning, v4.28 auto-ticket, merge guard); now the ticket branch requires !t.archived && !t.mergedInto, the same hidden-ticket rule — the notif is not deleted and markNotifsRead only marks visible ones (v3.10), so it stays unread while hidden and reappears on unarchive (the archive/unarchive handlers already refresh the badges, v4.09); a closed visible ticket's notif still shows (notifs are not a queue) — driver v431: pre-fix unread visible 4 vs 2, panel/box listed all 4, mark-all-read consumed the hidden ones*/
   if (n.kind === 'server') { const s = servers.find(x => x.id === n.ref); return !!s && inScopeServer(s) && inServerScope(s); }
   if (n.kind === 'review') { const r = accessReviews.find(x => x.id === n.ref); return !!r && myPendingReviews().some(x => x.id === r.id); }
+  if (n.kind === 'review-done') { const r = accessReviews.find(x => x.id === n.ref); return !!r && r.status === 'decided' && reviewInScope(r); } /*review-done visibility (v5.84): an applied-review notification must stay scope-bound like the pending 'review' one (STABILITY-v2.4.2) — decided + reviewInScope, so an out-of-scope operator never sees another unit's access/asset decision*/
   return true;
 }
 /*v3.10-NOTIF-READ-ALL-SCOPED: «خوانده‌شدن همه» فقط اعلان‌های قابل‌مشاهده
@@ -7711,7 +7715,7 @@ function renderHeadNotifPanel() {
     nothing navigates, the row just loses its bold in place (no panel
     re-render — re-rendering would detach the click target and the
     document-level click-outside handler would close the panel). */
-  list.querySelectorAll('.hp-row[data-nkind]').forEach(r => r.onclick = () => { const k = r.dataset.nkind, ref = r.dataset.nref; markNotifRead(r.dataset.nid); var nav = false; if (k === 'ticket') { const t = (tickets || []).find(x => x.id === ref); if (t) { closeHeadPanels(); showView('tickets'); openTicketDetail(t.id); nav = true; } } else if (k === 'server') { if ((servers || []).some(x => x.id === ref)) { closeHeadPanels(); openServerDetail(ref); nav = true; } } else if (k === 'review') { closeHeadPanels(); showView('settings'); showSettingsSection('users'); nav = true; } if (!nav) r.classList.remove('unread'); });
+  list.querySelectorAll('.hp-row[data-nkind]').forEach(r => r.onclick = () => { const k = r.dataset.nkind, ref = r.dataset.nref; markNotifRead(r.dataset.nid); var nav = false; if (k === 'ticket') { const t = (tickets || []).find(x => x.id === ref); if (t) { closeHeadPanels(); showView('tickets'); openTicketDetail(t.id); nav = true; } } else if (k === 'server') { if ((servers || []).some(x => x.id === ref)) { closeHeadPanels(); openServerDetail(ref); nav = true; } } else if (k === 'review' || k === 'review-done') { closeHeadPanels(); showView('settings'); showSettingsSection('users'); nav = true; } if (!nav) r.classList.remove('unread'); });
 }
 // رندر پنل هشدارهای فوری هدر.
 // Renders the header urgent alerts panel.
@@ -13712,7 +13716,10 @@ function applyAccessReview(id, where) {
     const dec = (form && form.decision) || a.decision || '';
     const to = (form && form.transferTo) || a.transferTo || '';
     a.decision = dec; a.transferTo = to;
-    if (dec === 'stock' && returnAssetToStock(a.delivId, a.itemId, 'به انبار برگشت — بررسی جابه‌جایی ' + r.userName)) stocked++;
+    if (dec === 'stock' && returnAssetToStock(a.delivId, a.itemId, 'به انبار برگشت — بررسی جابه‌جایی ' + r.userName)) {
+      stocked++;
+      logChange('transfer', 'delivery', 'تحویل «' + r.userName + '»', 'قلم «' + a.label + '» به انبار برگشت (بررسی جابه‌جایی)');
+    }
     else if (dec === 'transfer' && to && transferAssetToUser(a.delivId, a.itemId, to, 'منتقل شد — بررسی جابه‌جایی ' + r.userName)) {
       moved++;
       logChange('transfer', 'delivery', 'تحویل «' + r.userName + '»', 'قلم «' + a.label + '» به «' + userFullName(users.find(x => x.id === to) || {}) + '» منتقل شد');
@@ -13724,6 +13731,7 @@ function applyAccessReview(id, where) {
   r.decidedBy = historyActor();
   r.note = 'اعمال شد: ' + faNum(stocked) + ' به انبار، ' + faNum(moved) + ' منتقل، ' + faNum(kept) + ' ماند';
   store.save();
+  pushNotif('review-done', 'بررسی جابه‌جایی «' + r.userName + '» اعمال شد: ' + faNum(stocked) + ' قلم به انبار، ' + faNum(moved) + ' منتقل، ' + faNum(kept) + ' ماند' + (accChanged ? '، ' + faNum(accChanged) + ' دسترسی عوض شد' : ''), r.id); /*v5.84-REVIEW-APPLY-NOTIF: applying an access review after a post/unit move (applyAccessReview) changed the person's accesses and stocked/transferred/kept their delivered assets with only a toast — creating the review notifies ('review', pending-only visibility in notifVisible) but applying it recorded no pushNotif, and a stock-returned item got no logChange either (transfer did), so the notification bell and the change log silently missed an access/asset decision and the supervisor/new-unit operator never learned it was done; applyAccessReview now logChange for stock returns like transfers and pushNotif('review-done', ...) naming the person and the stocked/moved/kept/access counts, with a scoped notifVisible branch (decided + reviewInScope, extracted from myPendingReviews with identical behaviour) and header-panel click navigation like 'review' — dismiss (no change) stays silent, creation 'review' notifs stay pending-only, and access/asset/note/toast behaviour is untouched (driver v584: pre-fix apply left notifs empty and the stock return unlogged). Ticketing notification paths were re-checked first and had no fresh gap (archive/trash-delete deliberately silent), so this piece comes from assets, the next standing priority.*/
   renderAccessReviews(); renderHomeReviews();
   if (typeof renderUserList === 'function') renderUserList();
   toast('بررسی اعمال شد.');
@@ -14688,7 +14696,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '5.83'; /*v2.40*/
+const APP_VERSION = '5.84'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
