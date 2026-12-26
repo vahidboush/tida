@@ -163,8 +163,8 @@ async function run() {
   const r = await scenario();
   check('V595-5 THE BUG: restoring a task template from trash brings it back (name/title/priority/labels/checklist/phase intact)', r.backA === true && r.nameA === 'الگوی برگردان تست' && r.titleA.indexOf('عنوان') >= 0 && r.prioA === 'high' && r.labelsA === 1 && r.checklistA === 2 && r.phaseA === 'فاز تست', JSON.stringify(r));
   check('V595-6 second template restore brings it back too; template count grows by exactly two', r.backB === true && r.nameB === 'الگوی برگردان دوم' && r.after === r.before + 2, JSON.stringify(r));
-  check('V595-7 behaviour untouched: trash emptied of both templates, both restores change-logged, no template notification invented', r.trashLeft === 0 && r.logCount >= 2 && (r.logText.split('از سطل بازیافت برگردانده شد').length - 1) >= 2 && r.notifCount === 0, r.logText);
-  check('V595-8 id-clash refusal stays in trash without duplicating, unknown id is a no-op, sibling user/server restores still work and server restore still notifies once', r.clashStillInTrash === true && r.clashCount === 1 && r.userBack === true && r.serverBack === true && r.serverNotif === 1 && r.tplNotif === 0, JSON.stringify(r));
+  check('V595-7 behaviour untouched: trash emptied of both templates, both restores change-logged, template notification per restore (v6.05)', r.trashLeft === 0 && r.logCount >= 2 && (r.logText.split('از سطل بازیافت برگردانده شد').length - 1) >= 2 && r.notifCount === 2, r.logText);
+  check('V595-8 id-clash refusal stays in trash without duplicating, unknown id is a no-op, sibling user/server restores still work and server restore still notifies once', r.clashStillInTrash === true && r.clashCount === 1 && r.userBack === true && r.serverBack === true && r.serverNotif === 1 && r.tplNotif === 2, JSON.stringify(r));
   check('V595-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);

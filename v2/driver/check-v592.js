@@ -114,14 +114,15 @@ const scenario = () => evj(`(function(){
     logText: logText, logCount: changeLog.length
   };
   // silent paths: non-delivery restore, id-clash restore, unknown id
-  // v5.98: user restore notifies now — silent non-X path uses taskTemplate
-  var u = { id: 'TT-V592-X', name: 'الگوی برگردان', title: 'الگوی برگردان' };
-  trash.push(mkTrash('TR-V592-U', 'taskTemplate', u, 'الگوی برگردان'));
+  // v5.98: user restore notifies now — silent non-X path used taskTemplate;
+  // v6.05: template restore notifies now — silent non-X path uses roster (last silent kind)
+  var u = { id: 'RO-V592-X', name: 'راهبر برگردان' };
+  trash.push(mkTrash('TR-V592-U', 'roster', u, 'راهبر برگردان'));
   var clash = mkDeliv('D-V592-A', 'تکراری', 'برگردان', '0092345678');
   trash.push(mkTrash('TR-V592-C', 'delivery', clash, 'تکراری برگردان'));
   var beforeSilent = notifs.length;
   trashRestore('TR-V592-U');
-  out.userBack = !!taskTemplates.find(function(x){ return x.id === 'TT-V592-X'; });
+  out.userBack = !!admin.roster.find(function(x){ return x.id === 'RO-V592-X'; });
   trashRestore('TR-V592-C');
   trashRestore('TR-V592-GONE');
   out.silentDelta = notifs.length - beforeSilent;
