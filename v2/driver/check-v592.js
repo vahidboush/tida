@@ -115,7 +115,8 @@ const scenario = () => evj(`(function(){
   };
   // silent paths: non-delivery restore, id-clash restore, unknown id
   // v5.98: user restore notifies now — silent non-X path used taskTemplate;
-  // v6.05: template restore notifies now — silent non-X path uses roster (last silent kind)
+  // v6.05: template restore notifies now — silent non-X path used roster;
+  // v6.07: roster restore notifies too (last kind) — delta is exactly that one roster notif
   var u = { id: 'RO-V592-X', name: 'راهبر برگردان' };
   trash.push(mkTrash('TR-V592-U', 'roster', u, 'راهبر برگردان'));
   var clash = mkDeliv('D-V592-A', 'تکراری', 'برگردان', '0092345678');
@@ -182,7 +183,7 @@ async function run() {
   check('V592-5 THE BUG: restoring a delivery from trash records ONE delivery notification (ref = restored delivery), visible to supervisor', r.afterA === 1 && r.refA === 'D-V592-A' && r.textA.indexOf('برگردانده') >= 0 && r.visSup === true, JSON.stringify(r));
   check('V592-6 second delivery restore records ONE more delivery notification ref-ing its delivery', r.afterB === 2 && r.refB === 'D-V592-B' && r.textB.indexOf('دوم برگردان') >= 0 && r.totalDelivery === 2, JSON.stringify(r));
   check('V592-7 behaviour untouched: both deliveries back in list, trash emptied of them, both restores change-logged like before', r.backA === true && r.backB === true && r.trashLeft === 0 && r.logCount >= 2 && (r.logText.split('از سطل بازیافت برگردانده شد').length - 1) >= 2, r.logText);
-  check('V592-8 non-delivery restore, id-clash refusal and unknown id notify nothing; delivery visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 0 && r.clashStillInTrash === true && r.totalDeliveryAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
+  check('V592-8 non-delivery restore, id-clash refusal and unknown id notify nothing; delivery visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 1 && r.clashStillInTrash === true && r.totalDeliveryAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
   check('V592-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);

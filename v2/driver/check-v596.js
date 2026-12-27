@@ -113,7 +113,8 @@ const scenario = () => evj(`(function(){
   };
   // silent paths: non-neteq restore, id-clash restore, unknown id
   // v5.98: user restore notifies now — silent non-X path used taskTemplate;
-  // v6.05: template restore notifies now — silent non-X path uses roster (last silent kind)
+  // v6.05: template restore notifies now — silent non-X path used roster;
+  // v6.07: roster restore notifies too (last kind) — delta is exactly that one roster notif
   var u = { id: 'RO-V596-X', name: 'راهبر برگردان' };
   trash.push(mkTrash('TR-V596-U', 'roster', u, 'راهبر برگردان'));
   var clash = mkEq('NE-V596-A', 'تکراری برگردان');
@@ -181,7 +182,7 @@ async function run() {
   check('V596-5 THE BUG: restoring network equipment from trash records ONE neteq notification (ref = restored record), visible to supervisor', r.afterA === 1 && r.refA === 'NE-V596-A' && r.textA.indexOf('برگردانده') >= 0 && r.visSup === true, JSON.stringify(r));
   check('V596-6 second neteq restore records ONE more neteq notification ref-ing its record', r.afterB === 2 && r.refB === 'NE-V596-B' && r.textB.indexOf('رادیو برگردان دوم') >= 0 && r.totalNeteq === 2, JSON.stringify(r));
   check('V596-7 behaviour untouched: both records back in list, trash emptied of them, both restores change-logged like before', r.backA === true && r.backB === true && r.trashLeft === 0 && r.logCount >= 2 && (r.logText.split('از سطل بازیافت برگردانده شد').length - 1) >= 2, r.logText);
-  check('V596-8 non-neteq restore, id-clash refusal and unknown id notify nothing; neteq visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 0 && r.clashStillInTrash === true && r.totalNeteqAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
+  check('V596-8 non-neteq restore, id-clash refusal and unknown id notify nothing; neteq visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 1 && r.clashStillInTrash === true && r.totalNeteqAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
   check('V596-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);

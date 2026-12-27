@@ -113,7 +113,8 @@ const scenario = () => evj(`(function(){
   };
   // silent paths: non-server restore, id-clash restore, unknown id
   // v5.98: user restore notifies now — silent non-X path used taskTemplate;
-  // v6.05: template restore notifies now — silent non-X path uses roster (last silent kind)
+  // v6.05: template restore notifies now — silent non-X path used roster;
+  // v6.07: roster restore notifies too (last kind) — delta is exactly that one roster notif
   var u = { id: 'RO-V593-X', name: 'راهبر برگردان' };
   trash.push(mkTrash('TR-V593-U', 'roster', u, 'راهبر برگردان'));
   var clash = mkSrv('S-V593-A', 'تکراری برگردان');
@@ -180,7 +181,7 @@ async function run() {
   check('V593-5 THE BUG: restoring a server from trash records ONE server notification (ref = restored server), visible to supervisor', r.afterA === 1 && r.refA === 'S-V593-A' && r.textA.indexOf('برگردانده') >= 0 && r.visSup === true, JSON.stringify(r));
   check('V593-6 second server restore records ONE more server notification ref-ing its server', r.afterB === 2 && r.refB === 'S-V593-B' && r.textB.indexOf('سامانه برگردان دوم') >= 0 && r.totalServer === 2, JSON.stringify(r));
   check('V593-7 behaviour untouched: both servers back in list, trash emptied of them, both restores change-logged like before', r.backA === true && r.backB === true && r.trashLeft === 0 && r.logCount >= 2 && (r.logText.split('از سطل بازیافت برگردانده شد').length - 1) >= 2, r.logText);
-  check('V593-8 non-server restore, id-clash refusal and unknown id notify nothing; server visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 0 && r.clashStillInTrash === true && r.totalServerAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
+  check('V593-8 non-server restore, id-clash refusal and unknown id notify nothing; server visibility is scope-bound (out-of-scope op hidden, in-scope shown, stale ref hidden)', r.userBack === true && r.silentDelta === 1 && r.clashStillInTrash === true && r.totalServerAfter === 2 && r.visOutScope === false && r.visInScope === true && r.visStaleRef === false, JSON.stringify(r));
   check('V593-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);
