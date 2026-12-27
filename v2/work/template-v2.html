@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v6.07 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v6.08 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.07 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.08 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -7194,6 +7194,7 @@ function notifVisible(n) {
   if (n.kind === 'lesson') { const l = lessons.find(x => String(x.num) === String(n.ref)); return !!l; } /*lesson visibility (v6.04): a restored-lesson notification must not outlive its record like ticket/server/delivery/neteq/user/project/task/entry (STABILITY-v2.4.2) — the lesson must still exist; lessons are global (no unit scope), so any role sees it while the record exists and a stale ref stays hidden instead of fail-open*/
   if (n.kind === 'taskTemplate') { const tp = taskTemplates.find(x => x.id === n.ref); return !!tp; } /*taskTemplate visibility (v6.05): a restored-template notification must not outlive its record like ticket/server/delivery/neteq/user/project/task/entry/lesson (STABILITY-v2.4.2) — the template must still exist; templates are global (no unit scope), so any role sees it while the record exists and a stale ref stays hidden instead of fail-open*/
   if (n.kind === 'roster') { const ro = (admin.roster || []).find(x => x.id === n.ref); return !!ro; } /*roster visibility (v6.07): a restored-operator notification must not outlive its record like ticket/server/delivery/neteq/user/project/task/entry/lesson/taskTemplate (STABILITY-v2.4.2) — the roster entry must still exist (the roster is global, no unit scope), so a stale ref stays hidden instead of fail-open (driver v607)*/ 
+  if (n.kind === 'trash') { return admin.level === 'sup'; } /*trash visibility (v6.08): a permanently-deleted record no longer exists to scope-check like ticket/server/delivery/neteq/user/project/task/entry/lesson/taskTemplate/roster (STABILITY-v2.4.2) and trashPurge itself is supervisor-gated (requireAdmin 'sup'), so a trash-purge notification is supervisor-only instead of fail-open to every role (driver v608)*/ 
   if (n.kind === 'review-done') { const r = accessReviews.find(x => x.id === n.ref); return !!r && r.status === 'decided' && reviewInScope(r); } /*review-done visibility (v5.85): an applied-review notification must stay scope-bound like the pending 'review' one (STABILITY-v2.4.2) — decided + reviewInScope, so an out-of-scope operator never sees another unit's access/asset decision*/
   return true;
 }
@@ -11996,6 +11997,7 @@ function trashPurge(id) {
   if (!confirm('«' + item.name + '» برای همیشه حذف شود؟ این کار برگشت ندارد.')) return;
   trash = trash.filter(x => x.id !== id);
   logChange('delete', item.kind, '«' + item.name + '»', 'از سطل بازیافت برای همیشه حذف شد', { recordId: item.recordId });
+  pushNotif('trash', (TRASH_KIND_FA[item.kind] || item.kind) + ' «' + item.name + '» از سطل بازیافت برای همیشه حذف شد', item.recordId); /*v6.08-TRASH-PURGE-NOTIF: permanently deleting one recycle-bin item (trashPurge, supervisor-gated and irreversible) removed it recording only logChange + toast — restoring from trash notifies for all 11 kinds (ticket v5.77, delivery v5.92, server v5.93, neteq v5.96, user v5.98, project v5.99, task v6.01, entry v6.02, lesson v6.04, task template v6.05, roster v6.07), but the permanent delete recorded no pushNotif, so the notification bell silently missed the one irreversible trash action and a supervisor never saw in notifications that a record was gone for good; trashPurge now records one pushNotif('trash', ...) per purged item naming its kind (TRASH_KIND_FA) and name and ref-ing its recordId, with a supervisor-only 'trash' branch in notifVisible (the record no longer exists to scope-check and purge is sup-gated) so it is not fail-open to every role — unknown ids and a declined confirm notify nothing and keep the item, restores keep their own notifications, and purge/log/badge/toast behaviour is untouched; emptying the whole bin and the automatic expiry purge stay silent for a later piece (driver v608: pre-fix both purges left notifs empty and unknown-kind visibility was fail-open)*/
   store.save(); renderTrash(); updateTrashBadge(); toast('برای همیشه حذف شد.');
 }
 // پاک‌سازی سطل منقضی‌شده.
@@ -14717,7 +14719,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '6.07'; /*v2.40*/
+const APP_VERSION = '6.08'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
