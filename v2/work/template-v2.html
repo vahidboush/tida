@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v6.13 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v6.14 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.13 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.14 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -8741,8 +8741,10 @@ function bindTimelineThreadActions() {
       const r = await aiFetchJSON('/api/tickets/' + encodeURIComponent(tid) + '/refer', { method: 'POST', body: JSON.stringify({ token: admin.token, toId: toId, note: (noteInp ? noteInp.value : '') || '' }) }, 8000);
       if (!r.ok) { toast('خطا: ' + aiErrText(r)); return; }
       pushNotif('ticket', 'تیکت ' + (t.code || '') + ' به «' + (((admin.roster || []).find(function (r) { return r.id === toId; }) || {}).name || '') + '» ارجاع شد' + (((noteInp ? noteInp.value : '') || '').trim() ? ' — ' + ((noteInp ? noteInp.value : '') || '').trim() : ''), t.id);
+      logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'ارجاع شد به «' + (((admin.roster || []).find(function (r) { return r.id === toId; }) || {}).name || '') + '»' + (((noteInp ? noteInp.value : '') || '').trim() ? ' — ' + ((noteInp ? noteInp.value : '') || '').trim() : ''));
       toast('تیکت ارجاع داده شد.');
       await aiPullNow();
+      store.save();
       renderPersonTimeline(personTimelinePersonId); renderTicketList(); updateNotifBadges(); /*v3.49-TIMELINE-REFER-BADGES: an inline refer from the chat thread moves the ticket out of the referrer's scope when it was visible only via the assignee rule (v2.16) — the pull drops it as a tombstone (open count -1) — but this branch never refreshed the badges after aiPullNow (renderAll never calls updateNotifBadges); the sibling confirm/cut branch in the same function and both v3.47 refer paths (single + bulk) call updateNotifBadges; now the inline refer does too, same one pull + one render + badge refresh*/
       return;
     }
@@ -10025,10 +10027,12 @@ async function ticketBulkRefer() {
     const r = await aiFetchJSON('/api/tickets/' + encodeURIComponent(t.id) + '/refer', { method: 'POST', body: JSON.stringify({ token: admin.token, toId: toId, note: 'دسته‌جمعی' }) }, 8000);
     if (!r.ok) { skipped++; continue; }
     pushNotif('ticket', 'تیکت ' + (t.code || '') + ' به «' + destName + '» ارجاع شد (دسته‌جمعی)', t.id); /*v5.72-REFER-NOTIF: referring a ticket to another operator/expert — detail-drawer refer box (bindReferTicketBox), bulk refer (ticketBulkRefer) and person-timeline inline refer (bindTimelineThreadActions) — changed the assignee server-side (history + timeline audit) but recorded no pushNotif on any of the three paths; every sibling assignee-change path notifies (single/bulk reassign v5.50, take v5.44, escalate, unit-change reassign v5.65/v5.71) and a referred ticket stays visible (notifVisible hides only archived/merged), so the notification bell silently missed a referral and nobody learned the ticket had a new owner; now all three refer paths pushNotif like their siblings after a successful refer POST, naming the ticket code and the destination (detail/timeline add the note when present, bulk with the (دسته‌جمعی) suffix) — a failed POST, an archived/merged guard refusal and bulk-skipped tickets (resolved/archived/merged/already-assignee) notify nothing, and server/history/toast/badge behaviour is untouched (driver v572: pre-fix detail and bulk refers left notifs empty)*/
+    logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'ارجاع شد به «' + destName + '» (دسته‌جمعی)'); /*v6.14-REFER-CHANGE-LOG: referring a ticket to another operator/expert — detail-drawer refer box (bindReferTicketBox), bulk refer (ticketBulkRefer) and person-timeline inline refer (bindTimelineThreadActions) — changed the assignee server-side and pushNotif since v5.72, but recorded no logChange on any of the three paths; every sibling ticket action records logChange('edit','ticket',...) (take v5.05, close, reopen v5.03, resolve, merge, reassign), so the global change log / activity feed silently missed every referral and a supervisor auditing who handed a ticket to whom found nothing; all three refer paths now logChange like their siblings after a successful refer POST, naming the ticket code/title and the destination (detail/timeline add the note when present, bulk with the (دسته‌جمعی) suffix), then store.save() after aiPullNow so the history entry persists — a failed POST, an archived/merged guard refusal and bulk-skipped tickets (resolved/archived/merged/already-assignee) log nothing, and server/history/toast/badge/notification behaviour is untouched (driver v614: pre-fix detail+bulk refers left changeLog empty)*/
     referred++;
   }
   ticketBulkSel.clear();
   await aiPullNow();
+  store.save();
   updateNotifBadges(); /*v3.47-REFER-BADGES: a refer moves the ticket out of the referrer's scope when it was visible only via the assignee rule (v2.16) — the pull drops it as a tombstone (open count -1) — but neither refer path refreshed the badges after aiPullNow (renderAll never calls updateNotifBadges); every sibling status path (resolve, reopen, bulk close/reopen/resolve, bulkApply, detail save, merge, decide/register RR, setup ticket) calls updateNotifBadges; now both refer paths do too, same one pull + one render + badge refresh*/
   renderTicketList();
   toast(faNum(referred) + ' تیکت به «' + destName + '» ارجاع شد.' + (skipped ? ' ' + faNum(skipped) + ' تیکت رد شد (حل‌شده/بسته، از قبل ارجاع‌شده، بدون دسترسی، بایگانی یا ادغام‌شده است).' : ''));
@@ -10085,8 +10089,10 @@ function bindReferTicketBox(t) {
     const r = await aiFetchJSON('/api/tickets/' + encodeURIComponent(t.id) + '/refer', { method: 'POST', body: JSON.stringify({ token: admin.token, toId: toId, note: note }) }, 8000);
     if (!r.ok) { toast('خطا: ' + aiErrText(r)); return; }
     pushNotif('ticket', 'تیکت ' + (t.code || '') + ' به «' + (((admin.roster || []).find(function (r) { return r.id === toId; }) || {}).name || '') + '» ارجاع شد' + (note.trim() ? ' — ' + note.trim() : ''), t.id);
+    logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'ارجاع شد به «' + (((admin.roster || []).find(function (r) { return r.id === toId; }) || {}).name || '') + '»' + (note.trim() ? ' — ' + note.trim() : ''));
     toast('تیکت ارجاع داده شد.');
     await aiPullNow();
+    store.save();
     updateNotifBadges(); /*v3.47-REFER-BADGES: a refer moves the ticket out of the referrer's scope when it was visible only via the assignee rule (v2.16) — the pull drops it as a tombstone (open count -1) — but neither refer path refreshed the badges after aiPullNow (renderAll never calls updateNotifBadges); every sibling status path (resolve, reopen, bulk close/reopen/resolve, bulkApply, detail save, merge, decide/register RR, setup ticket) calls updateNotifBadges; now both refer paths do too, same one pull + one render + badge refresh*/
     renderTicketDetail();
     renderTicketList();
@@ -14722,7 +14728,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '6.13'; /*v2.40*/
+const APP_VERSION = '6.14'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
