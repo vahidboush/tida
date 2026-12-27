@@ -110,7 +110,7 @@ const scenario = () => evj(`(function(){
     logText: logText, logCount: changeLog.length
   };
   // silent paths: already-empty bin, declined confirm; single purge
-  // still notifies once (v6.08); expiry purge stays silent
+  // still notifies once (v6.08); expiry purge now notifies once (v6.11)
   var beforeSilent = notifs.length;
   eb.click();
   out.emptyDelta = notifs.length - beforeSilent;
@@ -188,7 +188,7 @@ async function run() {
   check('V610-5 THE BUG: emptying the bin (3 items) records ONE trash notification naming the count, visible to supervisor, bin empty', r.afterA === 1 && r.textA.indexOf('سطل بازیافت خالی شد') >= 0 && r.textA.indexOf('۳') >= 0 && r.visSup === true && r.trashLeftA === 0, JSON.stringify(r));
   check('V610-6 second empty (2 items) records ONE more trash notification naming its count', r.afterB === 2 && r.textB.indexOf('۲') >= 0 && r.totalTrash === 2 && r.trashLeftB === 0, JSON.stringify(r));
   check('V610-7 behaviour untouched: both empties change-logged like before with their counts', r.logCount >= 2 && (r.logText.split('خالی شد:').length - 1) >= 2 && r.logText.indexOf('۳ مورد برای همیشه حذف شد') >= 0 && r.logText.indexOf('۲ مورد برای همیشه حذف شد') >= 0, r.logText);
-  check('V610-8 already-empty bin and declined confirm notify nothing and keep items; single purge still notifies once (v6.08); expiry purge stays silent; trash visibility supervisor-only (op/none hidden)', r.emptyDelta === 0 && r.declineDelta === 0 && r.fStillAfterDecline === true && r.purgeDelta === 1 && r.purgeKind === 'trash' && r.expiryPurged === 1 && r.expiryDelta === 0 && r.trashLeftEnd === 0 && r.totalTrashAfter === 3 && r.visOp === false && r.visNone === false && r.visSupAgain === true, JSON.stringify(r));
+  check('V610-8 already-empty bin and declined confirm notify nothing and keep items; single purge still notifies once (v6.08); expiry purge now notifies once (v6.11); trash visibility supervisor-only (op/none hidden)', r.emptyDelta === 0 && r.declineDelta === 0 && r.fStillAfterDecline === true && r.purgeDelta === 1 && r.purgeKind === 'trash' && r.expiryPurged === 1 && r.expiryDelta === 1 && r.trashLeftEnd === 0 && r.totalTrashAfter === 4 && r.visOp === false && r.visNone === false && r.visSupAgain === true, JSON.stringify(r));
   check('V610-9 no console errors during the run', consoleErrors === 0, 'consoleErrors=' + consoleErrors);
   await ev(`(function(){ if (!window.__v2PullTimer) window.v2StartRecPull(); return 'ok'; })()`);
   await sleep(400);
