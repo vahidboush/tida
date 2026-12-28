@@ -710,6 +710,15 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				if aiStr(m, "origin") == "transfer-notice" {
 					continue
 				}
+				// Archived/merged tickets
+				// never move (same guard as the client unit-change
+				// reassignment, v6.25) — this loop had none, so an
+				// archived open ticket and a merged duplicate were
+				// reassigned like visible ones (driver v628 pre-fix:
+				// G/H moved, reassigned=3 instead of 1).
+				if b, _ := m["archived"].(bool); b || aiStr(m, "mergedInto") != "" {
+					continue
+				}
 				// Only راهبر-assigned tickets move; expert tickets stay
 				// with their expert (the ابلاغ tickets above included).
 				assignee := aiStr(m, "assigneeId")
@@ -736,6 +745,18 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				hist, _ := m["history"].([]any)
 				m["history"] = append([]any{map[string]any{"ts": now, "actor": "سرپرست",
 					"text": "ابلاغ " + req.Number + ": واحد به «" + req.Unit + "» عوض شد؛ مسئول به «" + rr.Name + "» منتقل شد (قبلاً: " + oldName + ")"}}, hist...)
+				// v6.28-ABLAGH-ROUTING-LOG: the move recorded
+				// assigneeId + history but never a routingLog entry —
+				// unlike its sisters take, bulkApply (v6.22), refer
+				// (v6.23), client unit-change (v6.25), AI triage
+				// (v6.26), detail-save and escalation, which all
+				// record {ts, actor, how, assigneeId}; so the detail
+				// drawer's routing log silently missed every ablagh
+				// reassignment. Skipped tickets continue above and
+				// get none (driver v628: pre-fix routingLen 0).
+				routing, _ := m["routingLog"].([]any)
+				m["routingLog"] = append(routing, map[string]any{"ts": now, "actor": "سرپرست",
+					"how": "ابلاغ " + req.Number + ": تغییر واحد به «" + req.Unit + "» — انتقال مسئول به «" + rr.Name + "»", "assigneeId": rr.ID})
 				s.state.Tickets = ablaghReplaceRaw(s.state.Tickets, aiStr(m, "id"), ablaghMarshal(m))
 				reassigned++
 			}
