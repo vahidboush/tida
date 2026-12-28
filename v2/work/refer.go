@@ -157,6 +157,23 @@ func (s *server) handleTicketRefer(w http.ResponseWriter, r *http.Request) {
 	t["updatedAt"] = now
 	hist, _ := t["history"].([]any)
 	t["history"] = append([]any{map[string]any{"ts": now, "actor": actor, "text": text}}, hist...)
+	// v6.23-REFER-ROUTING-LOG: referring a ticket changed the assignee
+	// server-side and recorded history + pushNotif (v5.72) + logChange
+	// (v6.14) but never appended a routingLog entry — unlike its sisters
+	// take, bulkApply reassignment (v6.22), detail-save reassignment,
+	// escalation and creation, which all record {ts, actor, how,
+	// assigneeId}; so the detail drawer's routing log
+	// (ticketRoutingLogHtml) silently missed every referral. Now the
+	// refer handler appends the same entry (how: ارجاع تیکت + note);
+	// refused referrals (already-assignee, coverage, unknown
+	// destination) return before this and get none (driver v623:
+	// pre-fix routingLen 0 after two bulk refers).
+	how := "ارجاع تیکت"
+	if req.Note != "" {
+		how += " — " + req.Note
+	}
+	routing, _ := t["routingLog"].([]any)
+	t["routingLog"] = append(routing, map[string]any{"ts": now, "actor": actor, "how": how, "assigneeId": req.ToID})
 	s.state.Tickets = ablaghReplaceRaw(s.state.Tickets, aiStr(t, "id"), ablaghMarshal(t))
 	summary := "ارجاع به «" + dest.Name + "»"
 	if req.Note != "" {
