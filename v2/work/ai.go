@@ -1740,6 +1740,24 @@ func (s *server) aiExecWrite(view roleView, actor, name string, args map[string]
 		prev := aiStr(t, "assigneeId")
 		t["assigneeId"] = aid
 		aiHist(t, "هوش مصنوعی", fmt.Sprintf("مسئول از «%s» به «%s» تغییر کرد", prev, aname))
+		// v6.38-AI-ASSIGN-ROUTING-LOG: the AI command ticket.assign
+		// changed assigneeId + history but appended no routingLog
+		// entry — unlike its sisters take, bulkApply reassignment
+		// (v6.22), refer (v6.23), unit-change (v6.25), AI triage
+		// (v6.26), ablagh (v6.28), auto-ticket (v6.29), follow-up
+		// (v6.31), setup (v6.32), resreq (v6.34), AD-transfer
+		// (v6.35) and ablagh-create (v6.37), which all record
+		// {ts, actor, how, assigneeId}; so the detail drawer's
+		// routing log silently missed every AI-command assignment;
+		// now only an actual change appends the same entry (how:
+		// ارجاع با دستیار فرمان — تخصیص به «name») — same-assignee
+		// and unknown-assignee paths get none (driver v638:
+		// pre-fix routingLen 0 and detail routing log empty).
+		if aid != prev {
+			routing, _ := t["routingLog"].([]any)
+			t["routingLog"] = append(routing, map[string]any{"ts": aiNowISO(), "actor": "هوش مصنوعی",
+				"how": "ارجاع با دستیار فرمان — تخصیص به «" + aname + "»", "assigneeId": aid})
+		}
 		if err := s.aiApplyRecord(view, "tickets", aiStr(t, "id"), t); err != nil {
 			return nil, err
 		}
