@@ -622,6 +622,29 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 		if assigneeID == "" {
 			desc += "\nمسئول سامانه مشخص نشده — سرپرست بررسی کند."
 		}
+		// v6.37-ABLAGH-CREATE-ROUTING-LOG: the per-access tickets
+		// minted here and the transfer notice below were created
+		// with assigneeId + history but no routingLog field at
+		// all — v6.28 only fixed reassignment of existing
+		// tickets. Every sister creation path (manual, resreq
+		// v6.34, setup v6.32, follow-up v6.31, auto-ticket v6.29,
+		// AD transfer v6.35) seeds {ts, actor, how, assigneeId},
+		// so the detail drawer's routing log silently missed why
+		// an ablagh ticket landed with that expert/راهبر. Now
+		// both seed the same entry when an assignee is set;
+		// unassigned tickets get an empty log (driver v637:
+		// pre-fix routingLen 0 on both created tickets).
+		routing := []any{}
+		if assigneeID != "" {
+			assigneeName := ""
+			for _, e := range s.admin.Roster {
+				if e.ID == assigneeID {
+					assigneeName = e.Name
+				}
+			}
+			routing = []any{map[string]any{"ts": now, "actor": actorLabel,
+				"how": "ابلاغ " + req.Number + ": تیکت دسترسی «" + ablaghAccessTitle(key) + "» — تخصیص به «" + assigneeName + "»", "assigneeId": assigneeID}}
+		}
 		tid := agentNewID("T")
 		t := map[string]any{
 			"id": tid, "code": s.aiNextTicketCode(),
@@ -635,8 +658,9 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			"solution": "", "slaFirstDue": "", "slaResolveDue": "",
 			"slaPausedMs": 0, "pendingSince": "", "kbIds": []any{},
 			"messages": []any{}, "followUpOf": "",
-			"history": []any{map[string]any{"ts": now, "actor": actorLabel, "text": "از ابلاغ " + req.Number + " ساخته شد • اقدام: " + verb}},
-			"origin":  "ablagh", "ablaghId": ablaghID, "ablaghRef": req.Number,
+			"history":    []any{map[string]any{"ts": now, "actor": actorLabel, "text": "از ابلاغ " + req.Number + " ساخته شد • اقدام: " + verb}},
+			"routingLog": routing,
+			"origin":     "ablagh", "ablaghId": ablaghID, "ablaghRef": req.Number,
 			"ablaghDate": req.Date, "ablaghAction": action,
 		}
 		s.state.Tickets = append([]json.RawMessage{ablaghMarshal(t)}, s.state.Tickets...)
@@ -787,6 +811,11 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 			if srcID == "" {
 				status = "new"
 			}
+			noticeRouting := []any{}
+			if srcID != "" {
+				noticeRouting = []any{map[string]any{"ts": now, "actor": actorLabel,
+					"how": "اطلاع‌رسانی انتقال از «" + prevUnit + "» به «" + req.Unit + "» — تخصیص به راهبر مبدأ «" + src.Name + "»", "assigneeId": srcID}}
+			}
 			ntid := agentNewID("T")
 			nt := map[string]any{
 				"id": ntid, "code": s.aiNextTicketCode(),
@@ -800,8 +829,9 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				"solution": "", "slaFirstDue": "", "slaResolveDue": "",
 				"slaPausedMs": 0, "pendingSince": "", "kbIds": []any{},
 				"messages": []any{}, "followUpOf": "",
-				"history": []any{map[string]any{"ts": now, "actor": actorLabel, "text": "اطلاع‌رسانی انتقال (ابلاغ " + req.Number + ")"}},
-				"origin":  "transfer-notice", "ablaghId": ablaghID, "ablaghRef": req.Number,
+				"history":    []any{map[string]any{"ts": now, "actor": actorLabel, "text": "اطلاع‌رسانی انتقال (ابلاغ " + req.Number + ")"}},
+				"routingLog": noticeRouting,
+				"origin":     "transfer-notice", "ablaghId": ablaghID, "ablaghRef": req.Number,
 				"ablaghDate": req.Date, "ablaghAction": "",
 			}
 			s.state.Tickets = append([]json.RawMessage{ablaghMarshal(nt)}, s.state.Tickets...)
