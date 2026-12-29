@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v6.33 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v6.34 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.33 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.34 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -10969,7 +10969,7 @@ function registerResourceRequest(details, contractor) {
   rec = normalizeServer(servers.find(s => s.id === rec.id) || rec);
   const rr = { id: 'RR' + Date.now().toString(36), contractor: contractor || '', details: details, status: 'pending', note: '', requestedBy: admin.accountId || '', requestedByName: myRosterName(), createdAt: new Date().toISOString(), decidedBy: '', decidedAt: '', ticketId: '', ticketStatus: 'open' };
   rec.resourceRequests.push(rr);
-  const t = normalizeTicket({ code: ticketCodeNext(), title: 'درخواست افزایش منابع «' + rec.name + '»', desc: 'پیمانکار/مشاور: ' + (contractor || '—') + '\nمنابع موردنیاز: ' + details + '\nسرور/سامانه: ' + rec.name, origin: 'resreq', requesterId: admin.accountId || '', assigneeId: netId, categoryId: 'tc-network', priority: 'high', status: 'open' }); /*v2.35-CATS: tc-net -> tc-network*/ /* v2.25-BUG10: the resreq ticket carries its real requester (the filing expert) */
+  const t = normalizeTicket({ code: ticketCodeNext(), title: 'درخواست افزایش منابع «' + rec.name + '»', desc: 'پیمانکار/مشاور: ' + (contractor || '—') + '\nمنابع موردنیاز: ' + details + '\nسرور/سامانه: ' + rec.name, origin: 'resreq', requesterId: admin.accountId || '', assigneeId: netId, categoryId: 'tc-network', priority: 'high', status: 'open', routingLog: [{ ts: new Date().toISOString(), actor: historyActor(), how: 'درخواست افزایش منابع «' + rec.name + '» — تخصیص به کارشناس سخت‌افزار «' + ((admin.roster.find(function (r) { return r.id === netId; }) || {}).name || '') + '»', assigneeId: netId }] }); /*v6.34-RESREQ-ROUTING-LOG: registering a server resource-increase request (registerResourceRequest) routed its ticket to the network expert (firstNetRosterId) and recorded ticketHist + logChange (v5.33) + pushNotif (v5.39) but never wrote a routingLog entry — unlike manual creation (which seeds routingLog) and its sisters take, bulkApply reassignment (v6.22), refer (v6.23), unit-change reassignment (v6.25), AI triage (v6.26), ablagh (v6.28), auto-ticket (v6.29), follow-up (v6.31) and setup (v6.32), which all record {ts, actor, how, assigneeId}; so the detail drawer's routing log (ticketRoutingLogHtml) silently missed why the resource-request ticket landed with that expert; now the created ticket seeds the same entry (how: درخواست افزایش منابع «server» — تخصیص به کارشناس سخت‌افزار «name») — the refused paths (no server name, no network expert) create nothing and get none and the rest of the behaviour is untouched (driver v634: pre-fix routingLen 0 and detail routing log empty)*/ /*v2.35-CATS: tc-net -> tc-network*/ /* v2.25-BUG10: the resreq ticket carries its real requester (the filing expert) */
   rr.ticketId = t.id;
   const i = servers.findIndex(s => s.id === rec.id); if (i >= 0) servers[i] = rec; else servers.push(rec);
   tickets.push(t);
@@ -14736,7 +14736,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '6.33'; /*v2.40*/
+const APP_VERSION = '6.34'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
