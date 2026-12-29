@@ -1681,7 +1681,21 @@ func (s *server) aiExecWrite(view roleView, actor, name string, args map[string]
 		if aid, how, what := s.routeTicketGo(t, true); aid != "" {
 			t["assigneeId"] = aid
 			routeHow, routeWhat = how, what
-			t["routingLog"] = []any{map[string]any{"at": aiNowISO(), "by": "ai", "reason": how + " — " + what, "assigneeId": aid}}
+			// v6.40-AI-CREATE-ROUTING-LOG: the routed AI-created
+			// ticket seeded routingLog in the legacy shape
+			// {at, by, reason, assigneeId} while every sister
+			// creation path (manual, resreq v6.34, setup v6.32,
+			// follow-up v6.31, auto-ticket v6.29, AD transfer
+			// v6.35, ablagh-create v6.37) and AI assign (v6.38)
+			// record {ts, actor, how, assigneeId}, and the detail
+			// drawer's ticketRoutingLogHtml reads e.ts/e.how; so
+			// the routing log showed an empty date and empty
+			// reason with only the assignee arrow. Now the seed
+			// uses the same shape (how: ثبت با دستیار فرمان —
+			// <route how> — <route what>); unrouted creates keep
+			// the empty log (driver v640: pre-fix how/actor/ts
+			// empty and detail routing log blank).
+			t["routingLog"] = []any{map[string]any{"ts": aiNowISO(), "actor": "هوش مصنوعی", "how": "ثبت با دستیار فرمان — " + how + " — " + what, "assigneeId": aid}}
 		} else {
 			routeHow, routeWhat = how, what
 		}
