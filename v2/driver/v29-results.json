@@ -10,7 +10,7 @@
     },
     "V29-2 supervisor session token issued": {
       "ok": true,
-      "extra": "tok=0f97f4b1"
+      "extra": "tok=8b10cb95"
     },
     "V29 seed roster pushed (14)": {
       "ok": true,
@@ -36,7 +36,7 @@
       "ok": true,
       "extra": ""
     },
-    "V29-4 footer shows v6.47": {
+    "V29-4 footer shows v6.50": {
       "ok": true,
       "extra": "تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — سازمان فناوری اطلاعات"
     },
@@ -46,7 +46,7 @@
     },
     "V29-6 health reachable with mock": {
       "ok": true,
-      "extra": "{\"enabled\":true,\"latencyMs\":17,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
+      "extra": "{\"enabled\":true,\"latencyMs\":23,\"model\":\"qwen3.5:4b\",\"reachable\":true}"
     },
     "V29-7 org.chart command: units include منطقه ۱ (live)": {
       "ok": true,
@@ -66,7 +66,7 @@
     },
     "V29-11 confirm ابلاغ: 200 + 1 ticket code": {
       "ok": true,
-      "extra": "{\"ablaghId\":\"A06a069dbdd12\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"T750cebf6050c\"]}"
+      "extra": "{\"ablaghId\":\"A7837d710f7f8\",\"createdUser\":false,\"number\":\"۱۴۰۵-۹۹۹\",\"personId\":\"U-P001\",\"reassigned\":0,\"ticketCodes\":[\"T-1405-0016\"],\"ticketIds\":[\"Tca98c89fa8b7\"]}"
     },
     "V29-12 a05 ticket → assignee R-P12 + CC destination only (R-P02, مالی->منطقه ۱) + single departure notice to R-P09, user post/unit updated": {
       "ok": true,
