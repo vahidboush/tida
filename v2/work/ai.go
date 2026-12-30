@@ -1768,9 +1768,30 @@ func (s *server) aiExecWrite(view roleView, actor, name string, args map[string]
 		// and unknown-assignee paths get none (driver v638:
 		// pre-fix routingLen 0 and detail routing log empty).
 		if aid != prev {
+			// v6.52-AI-ASSIGN-PREV-ASSIGNEE: the routingLog how
+			// (v6.38) named only the new assignee, never who held
+			// the ticket before — unlike escalate (v6.41),
+			// bulkApply (v6.43), detail-save (v6.44), unit-change
+			// (v6.46), AI triage (v6.47), take (v6.49) and refer
+			// (v6.50); now how appends the previous assignee
+			// keeping the old text as prefix (بدون مسئول when
+			// unassigned, — when the previous id is not in the
+			// roster) — same-assignee and unknown-assignee paths
+			// untouched (driver v652: pre-fix both AI assigns how
+			// named nobody before).
+			prevName := "بدون مسئول"
+			if prev != "" {
+				prevName = "—"
+				for _, e := range s.admin.Roster {
+					if e.ID == prev {
+						prevName = e.Name
+						break
+					}
+				}
+			}
 			routing, _ := t["routingLog"].([]any)
 			t["routingLog"] = append(routing, map[string]any{"ts": aiNowISO(), "actor": "هوش مصنوعی",
-				"how": "ارجاع با دستیار فرمان — تخصیص به «" + aname + "»", "assigneeId": aid})
+				"how": "ارجاع با دستیار فرمان — تخصیص به «" + aname + "» — قبلاً: «" + prevName + "»", "assigneeId": aid})
 		}
 		if err := s.aiApplyRecord(view, "tickets", aiStr(t, "id"), t); err != nil {
 			return nil, err
