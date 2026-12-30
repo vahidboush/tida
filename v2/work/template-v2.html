@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v6.48 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v6.49 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.48 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.49 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -9927,7 +9927,7 @@ function ticketTakeByMe(t) {
   ticketHist(t, 'تیکت را برداشت — مسئول «' + ticketAssigneeName(t) + '» شد');
   logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'برداشته شد — مسئول «' + ticketAssigneeName(t) + '» شد'); /*v5.05-TAKE-CHANGE-LOG: taking a ticket (ticketTakeByMe + ticketBulkTakeByMe) recorded ticketHist + routingLog but no logChange — every sibling ticket action records the change log (create, resolve, close, reopen, bulk close/reopen/resolve, detail save, archive/unarchive, merge, escalate), so the global change log silently missed who took a ticket; now both take paths logChange like their siblings, bulk with the (دسته‌جمعی) suffix (driver v505: pre-fix single and bulk takes left changeLog empty)*/
   pushNotif('ticket', 'تیکت ' + (t.code || '') + ' برداشته شد — مسئول «' + ticketAssigneeName(t) + '» شد', t.id); /*v5.44-TAKE-NOTIF: taking a ticket (ticketTakeByMe + ticketBulkTakeByMe) assigned the taker (new->open, ticketHist + logChange v5.05 + routingLog) but no pushNotif; every sibling ticket action that changes who must act notifies (creation paths, follow-up v4.03, escalate, reply, setup v5.38, resource request v5.39, AD transfer v5.41, merge v5.42), so the notification bell silently missed a take and the requester/supervisor never learned the ticket now has an owner; both take paths now pushNotif like their siblings, bulk with the (دسته‌جمعی) suffix (driver v544: pre-fix single and bulk takes left notifs empty).*/
-  t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'برداشتن تیکت توسط مسئول', assigneeId: me }]);
+  t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'برداشتن تیکت توسط مسئول «' + ticketAssigneeName(t) + '» — قبلاً: «بدون مسئول»', assigneeId: me }]); /*v6.49-TAKE-ROUTING-LOG: ticketTakeByMe + ticketBulkTakeByMe recorded ticketHist + logChange (v5.05) + pushNotif (v5.44) naming the taker, but their routingLog how read only 'برداشتن تیکت توسط مسئول' naming neither the taker nor the previous state — unlike bulkApply (v6.43), detail-save reassignment (v6.44), escalation (v6.41), unit-change reassignment (v6.46) and AI triage (v6.47); take only ever takes unassigned tickets (canTakeTicket), so the previous assignee is always بدون مسئول; now how appends the taker name + قبلاً: «بدون مسئول» keeping the old text as prefix (bulk adds (دسته‌جمعی)) — assigned/resolved/closed/archived/merged refusals untouched (driver v649: pre-fix the taken tickets how named nobody)*/
   t.updatedAt = new Date().toISOString();
   store.save(); renderTicketList(); updateNotifBadges(); /*v3.50-TAKE-BADGES: taking a ticket pulls it into the taker's scope — an unassigned ticket whose requester is outside the taker's coverage (v2.17) is invisible to them until the take makes them its assignee (v2.16 assignee rule), so the scoped open count grows by 1 (status new -> open is counted either way) — but neither take path refreshed the badges; every sibling status path (resolve, reopen, bulk close/reopen/resolve, bulkApply, detail save, merge, refer, setup ticket) calls updateNotifBadges; now both take paths do too, same one save + one render + badge refresh*/
   toast('تیکت به شما ارجاع شد.');
@@ -9951,7 +9951,7 @@ function ticketBulkTakeByMe() {
     ticketHist(t, 'تیکت را برداشت — مسئول «' + ticketAssigneeName(t) + '» شد (دسته‌جمعی)');
     logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'برداشته شد — مسئول «' + ticketAssigneeName(t) + '» شد (دسته‌جمعی)');
     pushNotif('ticket', 'تیکت ' + (t.code || '') + ' برداشته شد — مسئول «' + ticketAssigneeName(t) + '» شد (دسته‌جمعی)', t.id);
-    t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'برداشتن تیکت توسط مسئول', assigneeId: me }]);
+    t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'برداشتن تیکت توسط مسئول «' + ticketAssigneeName(t) + '» — قبلاً: «بدون مسئول» (دسته‌جمعی)', assigneeId: me }]);
     t.updatedAt = new Date().toISOString();
     taken++;
   });
@@ -14736,7 +14736,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '6.48'; /*v2.40*/
+const APP_VERSION = '6.49'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
