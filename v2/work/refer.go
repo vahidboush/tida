@@ -168,7 +168,18 @@ func (s *server) handleTicketRefer(w http.ResponseWriter, r *http.Request) {
 	// refused referrals (already-assignee, coverage, unknown
 	// destination) return before this and get none (driver v623:
 	// pre-fix routingLen 0 after two bulk refers).
-	how := "ارجاع تیکت"
+	// v6.50-REFER-ROUTING-LOG: the refer handler recorded history as
+	// from -> to + note, but its routingLog how (v6.23) read only
+	// 'ارجاع تیکت' + note naming neither the previous nor the new
+	// assignee — unlike bulkApply (v6.43), detail-save reassignment
+	// (v6.44), escalation (v6.41), unit-change reassignment (v6.46),
+	// AI triage (v6.47) and take (v6.49); so the detail drawer's
+	// routing log showed a referral with no hand-off names (only the
+	// assigneeId arrow). Now how reads 'ارجاع تیکت — از «from» به
+	// «to»' (+ note), keeping the old prefix — refused/skipped
+	// referrals still return before this and get none (driver v650:
+	// pre-fix how named nobody).
+	how := "ارجاع تیکت — از «" + fromName + "» به «" + dest.Name + "»"
 	if req.Note != "" {
 		how += " — " + req.Note
 	}
