@@ -1640,7 +1640,7 @@ body{line-height:1.65}
   </ul>
   <div class="sidebar-foot">
     <button class="side-foot-btn" id="serverBtn"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> پنل تنظیمات</button> <!-- v2.21-MGMT-PANEL -->
-    <div class="side-ver">v6.46 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
+    <div class="side-ver">v6.47 • شبکه‌ای</div> <!--v2.23--> <!--v2.7-ABLIGH-->
   </div>
 </aside>
 <div class="content-wrapper">
@@ -2609,7 +2609,7 @@ body{line-height:1.65}
     </div></div>
   </section>
 </main>
-  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.46 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
+  <footer class="main-footer">تیدا — سامانه جامع راهبری و پشتیبانی سیستم‌های رایانه‌ای — <span id="footOrgName">سازمان فناوری اطلاعات و ارتباطات شهرداری اراک</span> — v6.47 • سازنده و توسعه‌دهنده: وحید بوش • <span id="footStats"></span></footer> <!-- v2.48-CREDIT: creator/developer credit in the footer -->
 </div>
 <div id="printArea"></div>
 
@@ -14736,7 +14736,7 @@ function stopTimer() {
 /* v2.21-LIVE (item 16): the app version this page was built from — compared
    with the server's appVersion in /api/health to offer a refresh when a
    newer build is deployed. Bump with the version strings. */
-const APP_VERSION = '6.46'; /*v2.40*/
+const APP_VERSION = '6.47'; /*v2.40*/
 /* v2.25-LOGIN-VER: v2ShowLoginPage() (script block 2) reads APP_VERSION,
    which lives here in block 3 — it ran before this line existed, so the
    login footer read "نسخه " (V225-12). Set the footer again now, so it
@@ -14974,7 +14974,7 @@ function aiApplyTriage() {
   if (aiLastTriage.priority) t.priority = aiLastTriage.priority;
   if (aiLastTriage.assigneeHint) {
     const r = (admin.roster || []).find(x => x.name === aiLastTriage.assigneeHint);
-    if (r && r.id !== t.assigneeId) { t.assigneeId = r.id; t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'پیشنهاد هوش مصنوعی — تخصیص به «' + r.name + '»', assigneeId: r.id }]); } /*v6.26-AI-TRIAGE-ROUTING-LOG: aiApplyTriage could change the assignee via assigneeHint and recorded ticketHist + logChange (v5.12) + pushNotif (v5.69) but never appended a routingLog entry — unlike its sisters take, bulkApply reassignment (v6.22), refer (v6.23), unit-change reassignment (v6.25), detail-save reassignment and escalation, which all record {ts, actor, how, assigneeId}; so the detail drawer's routing log (ticketRoutingLogHtml) silently missed every AI-triage reassignment; now only a hint resolving to a different roster assignee appends the same entry (how: پیشنهاد هوش مصنوعی — تخصیص به «name») — same-assignee, no-hint and unknown-hint applies and archived/merged refusals get none since the assignee did not change or the ticket is untouched (driver v626: pre-fix the moved ticket left routingLen 0)*/
+    if (r && r.id !== t.assigneeId) { const prevName = t.assigneeId ? (((admin.roster || []).find(x => x.id === t.assigneeId) || {}).name || '—') : 'بدون مسئول'; t.assigneeId = r.id; t.routingLog = (t.routingLog || []).concat([{ ts: new Date().toISOString(), actor: historyActor(), how: 'پیشنهاد هوش مصنوعی — تخصیص به «' + r.name + '» — قبلاً: «' + prevName + '»', assigneeId: r.id }]); } /*v6.26-AI-TRIAGE-ROUTING-LOG: aiApplyTriage could change the assignee via assigneeHint and recorded ticketHist + logChange (v5.12) + pushNotif (v5.69) but never appended a routingLog entry — unlike its sisters take, bulkApply reassignment (v6.22), refer (v6.23), unit-change reassignment (v6.25), detail-save reassignment and escalation, which all record {ts, actor, how, assigneeId}; so the detail drawer's routing log (ticketRoutingLogHtml) silently missed every AI-triage reassignment; now only a hint resolving to a different roster assignee appends the same entry (how: پیشنهاد هوش مصنوعی — تخصیص به «name») — same-assignee, no-hint and unknown-hint applies and archived/merged refusals get none since the assignee did not change or the ticket is untouched (driver v626: pre-fix the moved ticket left routingLen 0)*/ /*v6.47-AI-TRIAGE-PREV-ASSIGNEE: aiApplyTriage recorded ticketHist + logChange (v5.12) + pushNotif (v5.69) and a routingLog entry (v6.26), but its how read only the new assignee and named no previous assignee — unlike bulkApply (v6.43), detail-save reassignment (v6.44), escalation (v6.41) and unit-change reassignment (v6.46); so the detail drawer's routing log silently missed who held the ticket before the AI triage apply; now how appends the previous assignee keeping the old text as prefix (name resolved from the roster before assigneeId changes, بدون مسئول when the ticket had no assignee, — when the previous id is not in the roster) — same-assignee, no-hint and unknown-hint applies and archived/merged refusals untouched (driver v647: pre-fix the moved tickets how lacked the previous assignee)*/
   }
   ticketHist(t, 'پیشنهاد هوش مصنوعی اعمال شد (' + (aiLastTriage.category || '') + ' / ' + (TICKET_PRIO_FA[aiLastTriage.priority] || aiLastTriage.priority) + ')');
   logChange('edit', 'ticket', 'تیکت ' + (t.code || '') + ' «' + t.title + '»', 'پیشنهاد هوش مصنوعی اعمال شد (' + (aiLastTriage.category || '') + ' / ' + (TICKET_PRIO_FA[aiLastTriage.priority] || aiLastTriage.priority) + ')'); /*v5.12-AI-TRIAGE-CHANGE-LOG: applying the AI triage suggestion (aiApplyTriage mutates category/priority/assignee) recorded ticketHist but no logChange — every sibling ticket-edit path records the change log (detail save, bulk apply, take, refer, escalate, merge, archive/unarchive), so the global change log silently missed AI-triage edits; now aiApplyTriage logChange like its siblings, naming the suggested category and priority (driver v512: pre-fix AI triage left changeLog empty)*/
