@@ -778,9 +778,16 @@ func (s *server) ablaghCreateLocked(req ablaghCreateRequest, viaAI bool) (*ablag
 				// drawer's routing log silently missed every ablagh
 				// reassignment. Skipped tickets continue above and
 				// get none (driver v628: pre-fix routingLen 0).
+				// v6.53-ABLAGH-PREV-ASSIGNEE: the how named only unit +
+				// new راهبر, never who held the ticket before (history
+				// did) — unlike escalate (v6.41), bulkApply (v6.43),
+				// detail-save (v6.44), unit-change (v6.46), AI triage
+				// (v6.47), take (v6.49), refer (v6.50), AI assign (v6.52).
+				// Append the previous assignee; old text stays prefix
+				// (driver v653: pre-fix how had no قبلاً).
 				routing, _ := m["routingLog"].([]any)
 				m["routingLog"] = append(routing, map[string]any{"ts": now, "actor": "سرپرست",
-					"how": "ابلاغ " + req.Number + ": تغییر واحد به «" + req.Unit + "» — انتقال مسئول به «" + rr.Name + "»", "assigneeId": rr.ID})
+					"how": "ابلاغ " + req.Number + ": تغییر واحد به «" + req.Unit + "» — انتقال مسئول به «" + rr.Name + "» — قبلاً: «" + oldName + "»", "assigneeId": rr.ID})
 				s.state.Tickets = ablaghReplaceRaw(s.state.Tickets, aiStr(m, "id"), ablaghMarshal(m))
 				reassigned++
 			}
