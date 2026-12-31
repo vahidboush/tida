@@ -6,7 +6,7 @@
     },
     "scale: 1500 users render under 1000ms": {
       "ok": true,
-      "extra": "renderMs=48"
+      "extra": "renderMs=71"
     },
     "scale: 1500 users render one page (25 rows, no freeze)": {
       "ok": true,
@@ -26,56 +26,56 @@
     },
     "scale: 1000 tickets filter+render under 1000ms": {
       "ok": true,
-      "extra": "{\"tickets\":1015,\"filterMs\":2,\"renderMs\":20,\"rows\":0,\"vis\":1015}"
+      "extra": "{\"tickets\":1015,\"filterMs\":4,\"renderMs\":37,\"rows\":0,\"vis\":1015}"
     }
   },
   "measures": {
     "pilot-100-users": {
       "users": 100,
-      "renderMs": 55,
+      "renderMs": 90,
       "rows": 25,
       "rowsDirect": 600,
       "filterMs": 0,
       "searchHits": 7,
-      "searchMs": 7,
+      "searchMs": 13,
       "saveMs": 0,
-      "lsBytes": 17585,
+      "lsBytes": 17583,
       "dumpBytes": 3031580,
-      "dumpMs": 81
+      "dumpMs": 76
     },
     "org-1500-users": {
       "users": 1500,
-      "renderMs": 48,
+      "renderMs": 71,
       "rows": 25,
       "rowsDirect": 600,
       "filterMs": 1,
       "searchHits": 7,
-      "searchMs": 21,
+      "searchMs": 35,
       "saveMs": 0,
-      "lsBytes": 2642234,
+      "lsBytes": 2642232,
       "dumpBytes": 13291781,
-      "dumpMs": 396
+      "dumpMs": 329
     },
     "ceiling-10000-users": {
       "users": 10000,
-      "renderMs": 70,
+      "renderMs": 117,
       "rows": 25,
       "rowsDirect": 600,
-      "filterMs": 10,
+      "filterMs": 51,
       "searchHits": 7,
-      "searchMs": 113,
+      "searchMs": 143,
       "saveMs": 0,
-      "lsBytes": 8516235,
+      "lsBytes": 8516233,
       "dumpBytes": 75599786,
-      "dumpMs": 2096
+      "dumpMs": 2100
     },
     "persist-10000-after-reload": {
       "users": 10000
     },
     "tickets-1000": {
       "tickets": 1015,
-      "filterMs": 2,
-      "renderMs": 20,
+      "filterMs": 4,
+      "renderMs": 37,
       "rows": 0,
       "vis": 1015
     }
